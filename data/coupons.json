@@ -1,15 +1,4 @@
 {
-  "modifiedAt": 1795789356974,
-  "coupons": [
-    {
-      "id": "cp_1795676619569",
-      "code": "MOMENTUMXHNI",
-      "type": "percent",
-      "amount": 100,
-      "appliesTo": "monthly",
-      "active": true,
-      "createdAt": "2026-11-26",
-      "usedCount": 1
-    }
-  ]
+  "modifiedAt": 1795967522259,
+  "coupons": []
 }
