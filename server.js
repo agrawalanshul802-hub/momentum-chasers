@@ -6981,7 +6981,7 @@ const server = http.createServer(async (req, res) => {
         settings: {
           monthlyPrice: parseFloat(s.monthlyPrice) || 999,
           quarterlyPrice: parseFloat(s.quarterlyPrice) || 2499,
-          yearlyPrice: parseFloat(s.yearlyPrice) || 7999,
+          yearlyPrice: (s.yearlyPrice !== undefined && s.yearlyPrice !== null) ? (parseFloat(s.yearlyPrice) || 0) : 7999,
           tipPrice: parseFloat(s.monthlyPrice) || 999,
           weeklyPrice: parseFloat(s.quarterlyPrice) || 2499,
           gatewayBrand: s.gatewayBrand || 'Momentum Chasers Gateway',
@@ -7013,7 +7013,10 @@ const server = http.createServer(async (req, res) => {
       const prev = getStoredGatewaySettings();
       const mPrice = parseFloat(body.monthlyPrice) || parseFloat(prev.monthlyPrice) || 999;
       const qPrice = parseFloat(body.quarterlyPrice) || parseFloat(prev.quarterlyPrice) || 2499;
-      const yPrice = parseFloat(body.yearlyPrice) || parseFloat(prev.yearlyPrice) || 7999;
+      const yRaw = body.yearlyPrice;
+      const yPrice = (yRaw !== undefined)
+        ? ((yRaw === '' || yRaw === null || Number(yRaw) <= 0) ? 0 : (parseFloat(yRaw) || 0))
+        : (prev.yearlyPrice !== undefined && prev.yearlyPrice !== null ? (parseFloat(prev.yearlyPrice) || 0) : 7999);
       const updated = {
         monthlyPrice: mPrice,
         quarterlyPrice: qPrice,

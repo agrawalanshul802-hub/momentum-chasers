@@ -1639,9 +1639,9 @@
               oninput="syncGatewayPricesToIdeaForm()">
           </div>
           <div class="form-group">
-            <label class="form-label">👑 Yearly VIP Pass Price (₹) * (12 Months)</label>
-            <input type="number" id="gw-price-yearly" class="form-input" value="7999" required
-              oninput="syncGatewayPricesToIdeaForm()">
+            <label class="form-label">👑 Yearly VIP Pass Price (₹) (Optional · Blank = Disabled)</label>
+            <input type="number" id="gw-price-yearly" class="form-input" value="7999" min="0"
+              placeholder="Leave blank to disable Yearly" oninput="syncGatewayPricesToIdeaForm()">
           </div>
         </div>
         <input type="hidden" id="gw-price-tip" value="999">
@@ -3239,7 +3239,7 @@
             var s = data.settings;
             var m = s.monthlyPrice || 999;
             var q = s.quarterlyPrice || s.weeklyPrice || 2499;
-            var y = s.yearlyPrice || 7999;
+            var y = (s.yearlyPrice !== undefined && s.yearlyPrice !== null) ? (Number(s.yearlyPrice) > 0 ? s.yearlyPrice : '') : 7999;
 
             if (document.getElementById('gw-price-monthly')) document.getElementById('gw-price-monthly').value = m;
             if (document.getElementById('gw-price-quarterly')) document.getElementById('gw-price-quarterly').value = q;

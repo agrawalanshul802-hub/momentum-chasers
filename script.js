@@ -14797,14 +14797,20 @@
       };
     }
     if (raw.includes('year') || raw.includes('365')) {
-      const price = parseInt(gw.yearlyPrice, 10) || 7999;
-      return {
-        tierKey: 'yearly',
-        days: 365,
-        price: price,
-        label: 'Yearly VIP Access (365 Days)',
-        title: 'Yearly VIP Pass (365 Days)'
-      };
+      const hasExplicitYearly = (gw.yearlyPrice !== undefined && gw.yearlyPrice !== null && gw.yearlyPrice !== '');
+      const parsedYearly = parseInt(gw.yearlyPrice, 10);
+      const yearlyDisabled = hasExplicitYearly && (isNaN(parsedYearly) || parsedYearly <= 0);
+      if (!yearlyDisabled) {
+        const price = (!isNaN(parsedYearly) && parsedYearly > 0) ? parsedYearly : 7999;
+        return {
+          tierKey: 'yearly',
+          days: 365,
+          price: price,
+          disabled: false,
+          label: 'Yearly VIP Access (365 Days)',
+          title: 'Yearly VIP Pass (365 Days)'
+        };
+      }
     }
     const price = parseInt(gw.quarterlyPrice, 10) || 2499;
     return {
@@ -15400,6 +15406,9 @@
     if (detailPrice) detailPrice.textContent = `₹${formatNumber(price)}`;
 
     // Sync live gateway prices to both View 1 plan cards & View 2 segmented pills
+    const gwObj = State.gatewaySettings || {};
+    const yearlyExplicit = (gwObj.yearlyPrice !== undefined && gwObj.yearlyPrice !== null && gwObj.yearlyPrice !== '');
+    const yearlyEnabled = !yearlyExplicit || (parseInt(gwObj.yearlyPrice, 10) > 0);
     const mCfg = getVipPlanConfig('monthly');
     const qCfg = getVipPlanConfig('quarterly');
     const yCfg = getVipPlanConfig('yearly');
@@ -15415,6 +15424,10 @@
       const el = document.getElementById(elId);
       if (el) el.textContent = '₹' + formatNumber(priceEls[elId]);
     });
+    const yCardEl = document.getElementById('plan-tier-card-yearly');
+    const yPillEl = document.getElementById('view2-plan-yearly');
+    if (yCardEl) yCardEl.style.display = yearlyEnabled ? '' : 'none';
+    if (yPillEl) yPillEl.style.display = yearlyEnabled ? '' : 'none';
 
     // 2. Prepare UPI Payment parameters
     const vpa = (State.gatewaySettings && State.gatewaySettings.directVpa) || '8767823878@slc';
@@ -39030,7 +39043,12 @@
     const yCard = document.getElementById('plan-tier-card-yearly');
     if (mCard) mCard.classList.toggle('is-active', activeTier === 'monthly');
     if (qCard) qCard.classList.toggle('is-active', activeTier === 'quarterly');
-    if (yCard) yCard.classList.toggle('is-active', activeTier === 'yearly');
+    const yearlyExplicit = (gw && gw.yearlyPrice !== undefined && gw.yearlyPrice !== null && gw.yearlyPrice !== '');
+    const yearlyEnabled = !yearlyExplicit || (parseInt(gw.yearlyPrice, 10) > 0);
+    if (yCard) {
+      yCard.style.display = yearlyEnabled ? '' : 'none';
+      yCard.classList.toggle('is-active', yearlyEnabled && activeTier === 'yearly');
+    }
 
     // 2. Update Plan Pills in View 2
     const p1 = document.getElementById('view2-plan-monthly');
@@ -39038,7 +39056,10 @@
     const p3 = document.getElementById('view2-plan-yearly');
     if (p1) p1.classList.toggle('is-active', activeTier === 'monthly');
     if (p2) p2.classList.toggle('is-active', activeTier === 'quarterly');
-    if (p3) p3.classList.toggle('is-active', activeTier === 'yearly');
+    if (p3) {
+      p3.style.display = yearlyEnabled ? '' : 'none';
+      p3.classList.toggle('is-active', yearlyEnabled && activeTier === 'yearly');
+    }
 
     // 3. Update Amount & Plan Readouts across View 1 & View 2
     const detailPrice = document.getElementById('idea-detail-price');
