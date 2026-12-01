@@ -14599,7 +14599,6 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;">
-            <input type="text" id="screener-table-search-input" placeholder="Search stocks..." value="${escapeHtml(State.searchQuery || '')}" autocomplete="off" style="height:30px;padding:4px 10px;font-size:12px;border-radius:4px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);min-width:170px;" />
             <span style="font-size:11px;color:var(--mu);font-weight:600;">Sort By:</span>
             <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 8px;font-size:11px;">
               <option value="default" ${activeSortCol === "default" ? "selected" : ""}>Default Momentum</option>
@@ -14694,6 +14693,7 @@
                     style="height:30px;padding:3px 8px;font-size:11px;border:1px solid var(--ln);border-radius:4px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>↺</span> Reset
             </button>
+            <input type="text" id="screener-table-search-input" placeholder="Search stocks..." value="${escapeHtml(State.searchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
           </div>
         </div>
         
@@ -16293,8 +16293,6 @@
           </div>
 
           <div class="turnover-toolbar">
-            <input type="text" id="turnover-search" class="turnover-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" />
-            
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <select id="turnover-baseline-select" class="styled-select-input" style="height:32px;padding:4px 8px;font-size:12px;">
                 <option value="8" ${State.sectorTurnoverBaseline === 8 ? "selected" : ""}>Trailing 8 Sessions (Default)</option>
@@ -16314,6 +16312,7 @@
             <button class="toolbar-refresh-btn" data-action="refresh-sector-turnover" title="Fetch fresh live EOD Bhavcopy data from NSE archives">
               <span>⚡</span> Refresh
             </button>
+            <input type="text" id="turnover-search" class="turnover-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;width:220px;" />
           </div>
         </div>
 
@@ -16451,9 +16450,6 @@
           </div>
 
           <div class="sector-sort-controls">
-            <!-- Search Sector Indices -->
-            <input type="text" id="sector-indices-search" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 10px;font-size:12px;border-radius:4px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);min-width:160px;" />
-
             <!-- Column Select -->
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <label for="sector-sort-select" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
@@ -16493,6 +16489,7 @@
                     style="height:32px;padding:4px 10px;font-size:11px;border:1px solid var(--ln);border-radius:4px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>↺</span> Reset
             </button>
+            <input type="text" id="sector-indices-search" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
           </div>
         </div>
 
@@ -30606,14 +30603,14 @@
           <span class="ipo-live-status-pill">Historical listing performance</span>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <input type="text" class="global-search-input" id="ipo-search-box"
-            placeholder="Search IPO company / ticker..." value="${escapeHtml(State.ipoSearch)}"
-            style="width:220px;padding:6px 12px;font-size:12px" />
           <div class="pill-segmented-control">${yearBtns}</div>
           <button class="row-action-btn" data-action="ipo-export"
             style="padding:6px 14px;background:var(--sf2);border:1px solid var(--g);color:var(--g);font-weight:700;font-size:12px;cursor:pointer;border-radius:var(--radius-sm)">
             📥 Export
           </button>
+          <input type="text" class="global-search-input" id="ipo-search-box"
+            placeholder="Search IPO company / ticker..." value="${escapeHtml(State.ipoSearch)}"
+            style="width:220px;height:32px;padding:4px 12px;font-size:12px" />
         </div>
       </div>
 
