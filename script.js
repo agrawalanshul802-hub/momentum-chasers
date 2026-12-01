@@ -11969,6 +11969,23 @@
 
       clean = clean.replace(".NS", "").replace(".BO", "");
 
+      if (clean === "NSE") {
+        showToast("NSE (National Stock Exchange) is not yet listed on NSE/BSE. Only BSE (BSE Ltd) is currently listed.", "ℹ️");
+        return null;
+      }
+
+      // 0. Exact symbol match in ST catalog FIRST (before any fuzzy name lookup)
+      const exactSt = ST.find(s => String(s[0] || "").toUpperCase() === clean);
+      if (exactSt) {
+        State.activeStock = exactSt[0];
+        State.view = "stock";
+        window.location.hash = "stock";
+        renderActiveView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`Opened ${exactSt[0]} (${exactSt[8]?.name || exactSt[2]})`, "📈");
+        return exactSt[0];
+      }
+
       // 1. Resolve company names or query terms to canonical ticker symbols
       let canonicalSymbol = clean;
       let companyName = null;
@@ -11977,11 +11994,10 @@
       let baselineSector = "Equities";
       let isIpoRecord = false;
 
-      // Check INDIAN_POPULAR_STOCKS
-      const popMatch = (typeof INDIAN_POPULAR_STOCKS !== "undefined") && INDIAN_POPULAR_STOCKS.find(s =>
-        s.symbol.toUpperCase() === clean ||
-        s.name.toUpperCase().includes(clean) ||
-        clean.includes(s.symbol.toUpperCase())
+      // Check INDIAN_POPULAR_STOCKS (exact symbol first, then company name)
+      const popMatch = (typeof INDIAN_POPULAR_STOCKS !== "undefined") && (
+        INDIAN_POPULAR_STOCKS.find(s => s.symbol.toUpperCase() === clean) ||
+        INDIAN_POPULAR_STOCKS.find(s => s.name.toUpperCase().includes(clean))
       );
       if (popMatch) {
         canonicalSymbol = popMatch.symbol;
