@@ -8246,26 +8246,43 @@ const server = http.createServer(async (req, res) => {
     return true;
   }
 
+  function buildWaitlistEmailText(couponCode) {
+    const safeCode = String(couponCode || 'MOMENTUMXHNI').replace(/[^A-Z0-9_-]/gi, '');
+    return [
+      'Welcome to Momentum Chasers!',
+      '',
+      'Thank you for joining our Christmas Early Access list ahead of our launch on 1 January 2027.',
+      '',
+      `Your Early-Access Coupon Code: ${safeCode}`,
+      '',
+      'Keep this code safe — you can apply it at checkout when Momentum Chasers goes live for your early-access member discount.',
+      '',
+      'Warm regards,',
+      'Team Momentum Chasers',
+      'https://momentumchasers.in'
+    ].join('\r\n');
+  }
+
   function buildWaitlistEmailHtml(couponCode) {
     const safeCode = String(couponCode || 'MOMENTUMXHNI').replace(/[^A-Z0-9_-]/gi, '');
     return [
-      '<div style="font-family:Inter,Arial,sans-serif;background:#071120;color:#eaf1fb;padding:32px 20px;">',
-      '  <div style="max-width:560px;margin:0 auto;background:#0d1d38;border:1px solid rgba(47,207,134,0.35);border-radius:16px;padding:28px;">',
-      '    <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#7cf0b8;font-weight:700;">Momentum Chasers · Christmas Early Access</div>',
-      '    <h1 style="margin:14px 0 10px;font-size:24px;color:#ffffff;">Welcome to Momentum Chasers! 🎄</h1>',
-      '    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#c9d6ea;">Thank you for joining our Christmas Early Access list. We’re thrilled to have you with us ahead of our launch on <strong>1 January 2027</strong>.</p>',
+      '<div style="font-family:Inter,Arial,sans-serif;background:#071120;color:#eaf1fb;padding:28px 18px;">',
+      '  <div style="max-width:560px;margin:0 auto;background:#0d1d38;border:1px solid rgba(47,207,134,0.35);border-radius:16px;padding:26px;">',
+      '    <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#7cf0b8;font-weight:700;">Momentum Chasers · Christmas Early Access</div>',
+      '    <h1 style="margin:14px 0 10px;font-size:22px;color:#ffffff;">Welcome to Momentum Chasers</h1>',
+      '    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#c9d6ea;">Thank you for joining our Christmas Early Access list. We are glad to have you with us ahead of our launch on <strong>1 January 2027</strong>.</p>',
       '    <div style="background:#071120;border:1px dashed #2fcf86;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">',
-      '      <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8fa3c0;margin-bottom:6px;">Your Exclusive Early-Access Coupon Code</div>',
-      `      <div style="font-size:28px;font-weight:800;letter-spacing:0.16em;color:#2fcf86;">${safeCode}</div>`,
+      '      <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#8fa3c0;margin-bottom:6px;">Your Early-Access Coupon Code</div>',
+      `      <div style="font-size:26px;font-weight:800;letter-spacing:0.14em;color:#2fcf86;">${safeCode}</div>`,
       '    </div>',
-      '    <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#c9d6ea;">Keep this code safe — you can apply it at checkout when Momentum Chasers goes live for your early-access member discount.</p>',
-      '    <p style="margin:18px 0 0;font-size:13px;color:#8fa3c0;">Warm wishes,<br><strong style="color:#eaf1fb;">Team Momentum Chasers</strong><br>chasersmomentum@gmail.com</p>',
+      '    <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#c9d6ea;">Keep this code safe — you can apply it at checkout when Momentum Chasers goes live at momentumchasers.in.</p>',
+      '    <p style="margin:18px 0 0;font-size:13px;color:#8fa3c0;">Warm regards,<br><strong style="color:#eaf1fb;">Team Momentum Chasers</strong><br>chasersmomentum@gmail.com</p>',
       '  </div>',
       '</div>'
     ].join('\n');
   }
 
-  function sendSmtpEmail({ host, port, user, pass, from, to, subject, html }) {
+  function sendSmtpEmail({ host, port, user, pass, from, to, subject, text, html }) {
     return new Promise((resolve, reject) => {
       const socket = tls.connect({ host, port: port || 465, servername: host }, () => {});
       socket.setTimeout(12000);
@@ -8321,15 +8338,33 @@ const server = http.createServer(async (req, res) => {
           } else if (stage === 'data') {
             if (code !== 354) return finish(new Error('SMTP DATA failed: ' + line));
             stage = 'body';
-            const safeHtml = html.replace(/^\./gm, '..');
+            const boundary = 'mc_alt_' + crypto.randomBytes(8).toString('hex');
+            const safeText = String(text || '').replace(/^\./gm, '..');
+            const safeHtml = String(html || '').replace(/^\./gm, '..');
+            const msgId = `<${crypto.randomUUID()}@momentumchasers.in>`;
             const msg = [
               `From: Momentum Chasers <${from}>`,
               `To: <${to}>`,
+              `Reply-To: ${from}`,
+              `Date: ${new Date().toUTCString()}`,
+              `Message-ID: ${msgId}`,
               `Subject: ${subject}`,
               'MIME-Version: 1.0',
+              `Content-Type: multipart/alternative; boundary="${boundary}"`,
+              '',
+              `--${boundary}`,
+              'Content-Type: text/plain; charset=UTF-8',
+              'Content-Transfer-Encoding: 8bit',
+              '',
+              safeText,
+              '',
+              `--${boundary}`,
               'Content-Type: text/html; charset=UTF-8',
+              'Content-Transfer-Encoding: 8bit',
               '',
               safeHtml,
+              '',
+              `--${boundary}--`,
               '.'
             ].join('\r\n');
             sendLine(msg);
@@ -8346,7 +8381,8 @@ const server = http.createServer(async (req, res) => {
 
   async function sendWaitlistGreetingEmail(toEmail, couponCode) {
     const fromEmail = (process.env.SMTP_USER || 'chasersmomentum@gmail.com').trim();
-    const subject = `Your Momentum Chasers Christmas Early Access Code: ${couponCode}`;
+    const subject = `Welcome to Momentum Chasers - Your Early-Access Code`;
+    const text = buildWaitlistEmailText(couponCode);
     const html = buildWaitlistEmailHtml(couponCode);
 
     const resendKey = (process.env.RESEND_API_KEY || '').trim();
@@ -8362,6 +8398,7 @@ const server = http.createServer(async (req, res) => {
             from: `Momentum Chasers <${process.env.RESEND_FROM || fromEmail}>`,
             to: [toEmail],
             subject,
+            text,
             html
           })
         });
@@ -8384,6 +8421,7 @@ const server = http.createServer(async (req, res) => {
         from: fromEmail,
         to: toEmail,
         subject,
+        text,
         html
       });
       return { sent: true, provider: 'smtp' };
