@@ -3993,29 +3993,32 @@
     letter-spacing: -0.02em;
     color: #ffffff;
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 1px;
   }
   .mc-stat-val .mc-stat-accent {
     color: var(--cy, #22c55e);
   }
   .mc-stat-lbl {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #94a3b8;
     font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 6px;
   }
   .mc-stat-badge {
     align-self: flex-start;
-    font-size: 0.72rem;
-    padding: 3px 8px;
+    font-size: 0.67rem;
+    padding: 3px 9px;
     border-radius: 20px;
     background: rgba(34, 197, 94, 0.12);
     color: #4ade80;
     border: 1px solid rgba(34, 197, 94, 0.25);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: 4px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    margin-top: auto;
   }
 
   /* Section Header Badges & Typography */
@@ -4464,7 +4467,7 @@
           <span class="mc-stat-badge">Money Flow</span>
         </div>
         <div class="mc-stat-card">
-          <div class="mc-stat-val">50<span class="mc-stat-accent">&times;</span>200</div>
+          <div class="mc-stat-val">50<span class="mc-stat-accent" style="margin:0 4px;">&times;</span>200</div>
           <div class="mc-stat-lbl">Quant EMA Scanners</div>
           <span class="mc-stat-badge">Golden &amp; Death Cross</span>
         </div>
