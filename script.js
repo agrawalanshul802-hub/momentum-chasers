@@ -33305,14 +33305,9 @@
             </button>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <h2 style="font-size:20px;font-weight:700;color:var(--ink);margin:0;display:flex;align-items:center;gap:6px;">
-                Bulk, Block & Insider Deals <span style="font-size:14px;color:var(--mu);cursor:help;" title="Direct institutional NSE & BSE Bulk / Block transactions and SEBI PIT Insider Trading disclosures">ⓘ</span>
+                Bulk, Block & Insider Deals
               </h2>
-              <span class="nav-badge-pill" style="background:rgba(34,197,94,0.15);color:#22c55e;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-                <span class="live-pulse" style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
-                Live Deals & Insider Feed
-              </span>
               <span id="deals-count-badge" class="nav-badge-pill">${deals.length} Deals</span>
-              <span id="deals-last-updated" style="font-size:12px;color:var(--mu);">Live</span>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
