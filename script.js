@@ -13890,6 +13890,48 @@
     });
   }
 
+  let _ipoYearMapCache = null;
+  const LANDMARK_IPO_YEAR_MAP = {
+    INDOFARM: 2025, AJAXENGG: 2025,
+    SAILIFE: 2024, IGIL: 2024, VENTIVE: 2024, CARRARO: 2024, MAMATA: 2024,
+    DAMCAPITAL: 2024, TRANSRAILL: 2024, SENORES: 2024, UNIMECH: 2024,
+    SAGILITY: 2024, BLACKBUCK: 2024, GODAVARIB: 2024, NIVABUPA: 2024,
+    GARUDA: 2024, MANBA: 2024, NORTHARC: 2024, TOLINS: 2024, GALAPREC: 2024,
+    INTERARCH: 2024, ORIENTTECH: 2024, AKUMS: 2024, BANSALWIRE: 2024,
+    IXIGO: 2024, AWFIS: 2024, SRM: 2024, KRYSTAL: 2024, RKSWAMY: 2024,
+    MUKKA: 2024, JUNIPER: 2024, GPTHEALTH: 2024, ENTERO: 2024, JSFB: 2024,
+    RPTECH: 2024, PARKHOTELS: 2024, BLSE: 2024, EPACK: 2024, MEDIASSIST: 2024,
+    ARKADE: 2024, CEIGALL: 2024, SANSTAR: 2024, STANLEY: 2024, JGCHEM: 2024,
+    GOPAL: 2024, EXICOM: 2024,
+    INNOVACAP: 2023, MUFTI: 2023, SURAJEST: 2023, INOXINDIA: 2023,
+    INDIASHLTR: 2023, DOMS: 2023, AZAD: 2023, HAPPYFORGE: 2023,
+    MOTISONS: 2023, MUTHOOTMF: 2023, ASKAUTOLTD: 2023, PROTEAN: 2023,
+    ESAFSFB: 2023, BLUEJET: 2023, IRMENERGY: 2023, SAMHI: 2023, ZAGGLE: 2023,
+    RISHABH: 2023, VISHNU: 2023, TVSSCS: 2023, YATHARTH: 2023, HMAAGRO: 2023,
+    IKIO: 2023, AVALON: 2023, DIVGIITTS: 2023,
+    KAYNES: 2022, MEDANTA: 2022, SYRMA: 2022, AETHER: 2022,
+    DELHIVERY: 2022, CAMPUS: 2022, SULA: 2022,
+    MAPMYINDIA: 2021, PAYTM: 2021, NYKAA: 2021, POLICYBZR: 2021,
+    ETERNAL: 2021, KALYANKJIL: 2021,
+    CAMS: 2020, HAPPSTMNDS: 2020
+  };
+
+  function getStockIpoListingYear(symbol) {
+    const sym = String(symbol || "").trim().toUpperCase();
+    if (!sym) return null;
+    if (!_ipoYearMapCache) {
+      _ipoYearMapCache = { ...LANDMARK_IPO_YEAR_MAP };
+      if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+        IPO_PERF.forEach(r => {
+          if (r && r[9] && r[8]) {
+            _ipoYearMapCache[String(r[9]).trim().toUpperCase()] = r[8];
+          }
+        });
+      }
+    }
+    return _ipoYearMapCache[sym] || null;
+  }
+
   function getStockThematicTag(symbol) {
     if (typeof MASTER_44_SECTORS === "undefined") return null;
     const def = MASTER_44_SECTORS.find(s => s.key === "NIFTY IND DEFENCE");
@@ -13965,8 +14007,10 @@
                   </div>
                 `;
             }
-            const thematicTag = getStockThematicTag(s[0]);
-            if (thematicTag) {
+            const isIpoPreset = State.view === "screener" && State.preset === "i";
+            const ipoYear = isIpoPreset ? getStockIpoListingYear(s[0]) : null;
+            const subBadgeText = ipoYear ? `📅 Listed ${ipoYear}` : getStockThematicTag(s[0]);
+            if (subBadgeText) {
               return `
                   <div>
                     <span class="clickable-sector-badge" data-action="filter-sector" data-sec="${s[2]}">
@@ -13974,7 +14018,7 @@
                     </span>
                     <div style="margin-top:2px;">
                       <span style="font-size:9px;font-weight:600;color:var(--g);background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);padding:1px 5px;border-radius:3px;display:inline-block;white-space:nowrap;">
-                        ${thematicTag}
+                        ${subBadgeText}
                       </span>
                     </div>
                   </div>
