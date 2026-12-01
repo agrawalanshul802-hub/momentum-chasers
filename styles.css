@@ -7683,6 +7683,14 @@ body.theme-white ::-webkit-scrollbar-thumb:hover {
     font-family: var(--font-sans);
 }
 
+.home-hero-search-input:focus,
+.home-hero-search-input:focus-visible {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
 .home-hero-search-input::placeholder {
     color: #64748b;
 }
