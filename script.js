@@ -37868,8 +37868,11 @@
           }
         }
       } else if (e.target.id === "sector-indices-search") {
-        const query = e.target.value.trim().toLowerCase();
-        State.sectorSearchQuery = query;
+        const input = e.target;
+        const selectionStart = input.selectionStart;
+        const selectionEnd = input.selectionEnd;
+        State.sectorSearchQuery = input.value;
+        const query = input.value.trim().toLowerCase();
         const cards = document.querySelectorAll(".sector-card");
         if (cards.length > 0) {
           cards.forEach(card => {
@@ -37878,6 +37881,13 @@
           });
         } else {
           renderActiveView();
+          const refreshedInput = document.getElementById("sector-indices-search");
+          if (refreshedInput) {
+            refreshedInput.focus();
+            if (selectionStart !== null && selectionEnd !== null) {
+              refreshedInput.setSelectionRange(selectionStart, selectionEnd);
+            }
+          }
         }
       } else if (e.target.id === "events-search-box") {
         State.eventsSearch = e.target.value;
