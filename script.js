@@ -14769,6 +14769,7 @@
         atlPrice,
         atlDist,
         isGolden: sm ? Boolean(sm.wEmaCross === "bull" || (sm.wAboveEma50 && sm.wAboveEma200)) : Boolean(weekEmas[2] && weekEmas[3]),
+        crossCandles: (sm && typeof sm.wEmaCrossCandles === "number" && sm.wEmaCrossCandles > 0) ? sm.wEmaCrossCandles : (typeof crossDays === "number" && crossDays > 0 ? crossDays : null),
         raw: sec,
         sm
       };
@@ -14793,6 +14794,7 @@
       atlPrice,
       atlDist,
       isGolden: sm ? Boolean(sm.emaCross === "bull" || (sm.aboveEma50 && sm.aboveEma200)) : Boolean(dayEmas[2] && dayEmas[3]),
+      crossCandles: (sm && typeof sm.emaCrossCandles === "number" && sm.emaCrossCandles > 0) ? sm.emaCrossCandles : (typeof crossDays === "number" && crossDays > 0 ? crossDays : null),
       raw: sec,
       sm
     };
@@ -16399,8 +16401,10 @@
                   ${allTimeColHeader}
                 </th>
                 <th class="${getThClass('cross')}" style="text-align:center" data-action="sort-sectors" data-col="cross" title="Click to sort by 50×200 Crossover">
-                  <div>${crossColHeader}</div>
-                  
+                  <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
+                    <span>${crossColHeader}</span>
+                    <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${tf === 'w' ? 'Weekly' : 'Daily'} time frame</span>
+                  </div>
                 </th>
               </tr>
             </thead>
@@ -16453,9 +16457,12 @@
                       `}
                     </td>
                     <td style="text-align:center">
-                      <span class="crossover-status-tag ${isSecGolden ? "bullish" : "bearish"}">
-                        ${isSecGolden ? "Golden Cross (50>200)" : "Death Cross (50<200)"}
-                      </span>
+                      ${(() => {
+                        const crossSuffix = sec.crossCandles != null && sec.crossCandles > 0 ? `${sec.crossCandles}${tf === 'w' ? 'w' : 'd'}` : '';
+                        return `<span class="crossover-status-tag ${isSecGolden ? "bullish" : "bearish"}">
+                          ● ${crossSuffix ? crossSuffix + ' ' : ''}${isSecGolden ? "Golden Cross (50>200)" : "Death Cross (50<200)"}
+                        </span>`;
+                      })()}
                     </td>
                   </tr>
                 `;
