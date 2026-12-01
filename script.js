@@ -16566,7 +16566,7 @@
                         </div>
                       ` : `
                         <div class="${sec.athDist >= 0 ? 'val-green' : 'val-red'}" style="font-weight:700;color:${sec.athDist >= 0 ? 'var(--g)' : 'var(--r)'};">
-                          ${sec.athDist >= 0 ? '<span class="val-green" style="color:var(--g);font-weight:800;">🔥 At ATH</span>' : `${sec.athDist.toFixed(2)}%`}
+                          ${sec.athDist.toFixed(2)}%
                         </div>
                         <div style="font-size:10px;color:var(--mu);" title="All-Time High Benchmark Level">
                           ATH: ₹${formatNumber(sec.athPrice, 1)}
