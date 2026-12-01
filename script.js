@@ -35837,6 +35837,18 @@
       btn.classList.toggle("active", btn.dataset.tf === (State.timeframe === "w" ? "w" : "d"));
     });
 
+    // Apply per-page zoom level on main content container
+    const VIEW_ZOOM_MAP = {
+      "netflow": "80%",
+      "breadth": "90%",
+      "sectors": "90%",
+      "screener": "90%",
+      "sector-turnover": "90%",
+      "events": "90%",
+      "deals": "90%"
+    };
+    container.style.zoom = VIEW_ZOOM_MAP[State.view] || "100%";
+
     // Dispatch view
     switch (State.view) {
       case "home":
