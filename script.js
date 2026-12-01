@@ -14250,6 +14250,97 @@
     showToast("All table columns restored!", "🎛");
   };
 
+  function getScreenerCopySymbols(mode) {
+    const domRows = Array.from(document.querySelectorAll(".data-table-main tbody tr[data-symbol]"));
+    const pageSymbols = domRows.map(r => r.dataset.symbol).filter(Boolean);
+    const starredSet = new Set((State.watchlist || []).map(s => String(s).trim().toUpperCase()));
+    if (State.view === "screener" && typeof getFilteredScreenerStocks === "function") {
+      const allFiltered = getFilteredScreenerStocks().map(s => s[0]).filter(Boolean);
+      if (mode === "page") return pageSymbols;
+      if (mode === "starred") {
+        const inFilter = allFiltered.filter(sym => starredSet.has(String(sym).trim().toUpperCase()));
+        return inFilter.length > 0 ? inFilter : Array.from(starredSet);
+      }
+      return allFiltered;
+    }
+    if (mode === "starred") {
+      const inDom = pageSymbols.filter(sym => starredSet.has(String(sym).trim().toUpperCase()));
+      return inDom.length > 0 ? inDom : Array.from(starredSet);
+    }
+    return pageSymbols;
+  }
+
+  window.toggleTickerCopyMenu = function (e) {
+    if (e) {
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+      if (typeof e.preventDefault === "function") e.preventDefault();
+    }
+    const menu = document.getElementById("tv-ticker-copy-menu");
+    if (!menu) return;
+    const isOpen = menu.style.display === "block";
+    if (isOpen) {
+      menu.style.display = "none";
+      return;
+    }
+    const setCount = (id, count) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = `(${count})`;
+    };
+    setCount("tv-copy-count-all", getScreenerCopySymbols("all").length);
+    setCount("tv-copy-count-page", getScreenerCopySymbols("page").length);
+    setCount("tv-copy-count-starred", getScreenerCopySymbols("starred").length);
+    menu.style.display = "block";
+    if (!window._tvCopyOutsideBound) {
+      window._tvCopyOutsideBound = true;
+      document.addEventListener("click", () => {
+        const m = document.getElementById("tv-ticker-copy-menu");
+        if (m) m.style.display = "none";
+      });
+    }
+  };
+
+  window.copyScreenerTickersForTV = function (mode, e) {
+    if (e) {
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+      if (typeof e.preventDefault === "function") e.preventDefault();
+    }
+    const menu = document.getElementById("tv-ticker-copy-menu");
+    if (menu) menu.style.display = "none";
+    const symbols = getScreenerCopySymbols(mode);
+    if (!symbols || symbols.length === 0) {
+      showToast(mode === "starred" ? "No starred (★) tickers selected yet." : "No tickers found to copy.", "⚠️");
+      return;
+    }
+    const tvList = symbols.map(sym => (typeof getTradingViewSymbol === "function" ? getTradingViewSymbol(sym) : `NSE:${sym}`)).join(",");
+    const finishToast = () => {
+      const label = mode === "page" ? "Current Page" : mode === "starred" ? "Starred ★" : "All Filtered";
+      showToast(`Copied ${symbols.length} TradingView tickers (${label}) — paste in TradingView Watchlist!`, "📋");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(tvList).then(finishToast).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = tvList;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) { }
+        document.body.removeChild(ta);
+        finishToast();
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = tvList;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) { }
+      document.body.removeChild(ta);
+      finishToast();
+    }
+  };
+
   function renderScreenerView() {
     const screenerSectors = getScreener44Sectors();
 
@@ -16559,7 +16650,28 @@
             <span>Cap</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cap" title="Remove Cap column" onclick="hideScreenerCol(event, 'cap')">✕</button>
           </th>` : ''}
-          <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (A-Z / Z-A)">Ticker & Name</th>
+          <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (A-Z / Z-A)">
+            <span style="display:inline-flex;align-items:center;gap:6px;position:relative;">
+              <span>Ticker &amp; Name</span>
+              <button type="button" class="tv-copy-header-btn" onclick="toggleTickerCopyMenu(event)" title="Copy tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;font-size:10px;font-weight:700;border-radius:4px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
+                <span>📋 Copy TV</span>
+              </button>
+              <div id="tv-ticker-copy-menu" onclick="event.stopPropagation()" style="display:none;position:absolute;left:0;top:24px;z-index:80;min-width:225px;padding:6px;border-radius:8px;background:var(--sf2, #0f172a);border:1px solid var(--ln, rgba(255,255,255,0.14));box-shadow:0 10px 28px rgba(0,0,0,0.45);text-transform:none;letter-spacing:0;">
+                <button type="button" onclick="copyScreenerTickersForTV('all', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>Copy All Filtered Tickers</span>
+                  <span id="tv-copy-count-all" style="font-size:10px;color:var(--g);font-weight:700;"></span>
+                </button>
+                <button type="button" onclick="copyScreenerTickersForTV('page', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>Copy Current Page</span>
+                  <span id="tv-copy-count-page" style="font-size:10px;color:var(--mu);font-weight:700;"></span>
+                </button>
+                <button type="button" onclick="copyScreenerTickersForTV('starred', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>Copy Starred (★ Selected)</span>
+                  <span id="tv-copy-count-starred" style="font-size:10px;color:#f59e0b;font-weight:700;"></span>
+                </button>
+              </div>
+            </span>
+          </th>
           ${State.screenerCols.sector !== false ? `<th class="${getThClass('sector')}" style="text-align:left" data-action="sort-screener" data-col="sector" title="Sort Alphabetically by Sector (A-Z / Z-A)">
             <span>Sector</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="sector" title="Remove Sector column" onclick="hideScreenerCol(event, 'sector')">✕</button>
