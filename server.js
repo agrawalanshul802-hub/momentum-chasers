@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const tls = require('tls');
 const orderFlowEngine = require('./orderflow-engine.js');
 const supabaseStore = require('./supabase-store.js');
 
@@ -6448,7 +6449,8 @@ const server = http.createServer(async (req, res) => {
   const couponsPath = path.join(__dirname, 'data', 'coupons.json');
   const SEED_COUPONS = [
     { id: 'cp_diwali50', code: 'DIWALI50', type: 'flat', amount: 200, appliesTo: 'all', active: true, createdAt: '2026-11-20' },
-    { id: 'cp_vip20', code: 'VIP20', type: 'percent', amount: 20, appliesTo: 'weekly', active: true, createdAt: '2026-11-18' }
+    { id: 'cp_vip20', code: 'VIP20', type: 'percent', amount: 20, appliesTo: 'weekly', active: true, createdAt: '2026-11-18' },
+    { id: 'cp_momentumxhni', code: 'MOMENTUMXHNI', type: 'percent', amount: 25, appliesTo: 'all', active: true, createdAt: '2026-12-01' }
   ];
   let _couponsMemory = null;
   let _couponsModified = false;
@@ -8219,6 +8221,244 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ success: false, error: err.message }));
       return;
     }
+  }
+
+  // 6j. Waitlist + Christmas Early-Access Email Automation
+  const waitlistFilePath = path.join(__dirname, 'data', 'waitlist.json');
+  function getStoredWaitlist() {
+    try {
+      if (fs.existsSync(waitlistFilePath)) {
+        const parsed = JSON.parse(fs.readFileSync(waitlistFilePath, 'utf8'));
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.waitlist)) return parsed.waitlist;
+      }
+    } catch (_) { }
+    return [];
+  }
+  function saveStoredWaitlist(list) {
+    const jsonStr = JSON.stringify(list, null, 2) + '\n';
+    try {
+      fs.mkdirSync(path.dirname(waitlistFilePath), { recursive: true });
+      fs.writeFileSync(waitlistFilePath, jsonStr, 'utf8');
+    } catch (_) { }
+    queueGitHubSync('data/waitlist.json', jsonStr);
+    supabaseStore.syncWaitlist(list);
+    return true;
+  }
+
+  function buildWaitlistEmailHtml(couponCode) {
+    const safeCode = String(couponCode || 'MOMENTUMXHNI').replace(/[^A-Z0-9_-]/gi, '');
+    return [
+      '<div style="font-family:Inter,Arial,sans-serif;background:#071120;color:#eaf1fb;padding:32px 20px;">',
+      '  <div style="max-width:560px;margin:0 auto;background:#0d1d38;border:1px solid rgba(47,207,134,0.35);border-radius:16px;padding:28px;">',
+      '    <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#7cf0b8;font-weight:700;">Momentum Chasers · Christmas Early Access</div>',
+      '    <h1 style="margin:14px 0 10px;font-size:24px;color:#ffffff;">Welcome to Momentum Chasers! 🎄</h1>',
+      '    <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#c9d6ea;">Thank you for joining our Christmas Early Access list. We’re thrilled to have you with us ahead of our launch on <strong>1 January 2027</strong>.</p>',
+      '    <div style="background:#071120;border:1px dashed #2fcf86;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">',
+      '      <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8fa3c0;margin-bottom:6px;">Your Exclusive Early-Access Coupon Code</div>',
+      `      <div style="font-size:28px;font-weight:800;letter-spacing:0.16em;color:#2fcf86;">${safeCode}</div>`,
+      '    </div>',
+      '    <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#c9d6ea;">Keep this code safe — you can apply it at checkout when Momentum Chasers goes live for your early-access member discount.</p>',
+      '    <p style="margin:18px 0 0;font-size:13px;color:#8fa3c0;">Warm wishes,<br><strong style="color:#eaf1fb;">Team Momentum Chasers</strong><br>chasersmomentum@gmail.com</p>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+  }
+
+  function sendSmtpEmail({ host, port, user, pass, from, to, subject, html }) {
+    return new Promise((resolve, reject) => {
+      const socket = tls.connect({ host, port: port || 465, servername: host }, () => {});
+      socket.setTimeout(12000);
+      let buffer = '';
+      let stage = 'greeting';
+      let settled = false;
+      const finish = (err, info) => {
+        if (settled) return;
+        settled = true;
+        try { socket.end(); } catch (_) { }
+        if (err) reject(err);
+        else resolve(info);
+      };
+      const sendLine = (line) => socket.write(line + '\r\n');
+      socket.on('timeout', () => finish(new Error('SMTP connection timed out')));
+      socket.on('error', (err) => finish(err));
+      socket.on('data', (chunk) => {
+        buffer += chunk.toString('utf8');
+        let idx;
+        while ((idx = buffer.indexOf('\r\n')) !== -1) {
+          const line = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          if (/^\d{3}-/.test(line)) continue; // multi-line response continues
+          const code = parseInt(line.slice(0, 3), 10);
+          if (stage === 'greeting') {
+            if (code !== 220) return finish(new Error('SMTP greeting failed: ' + line));
+            stage = 'ehlo';
+            sendLine('EHLO momentumchasers.in');
+          } else if (stage === 'ehlo') {
+            if (code !== 250) return finish(new Error('SMTP EHLO failed: ' + line));
+            stage = 'auth';
+            sendLine('AUTH LOGIN');
+          } else if (stage === 'auth') {
+            if (code !== 334) return finish(new Error('SMTP AUTH failed: ' + line));
+            stage = 'user';
+            sendLine(Buffer.from(user, 'utf8').toString('base64'));
+          } else if (stage === 'user') {
+            if (code !== 334) return finish(new Error('SMTP USER failed: ' + line));
+            stage = 'pass';
+            sendLine(Buffer.from(pass, 'utf8').toString('base64'));
+          } else if (stage === 'pass') {
+            if (code !== 235) return finish(new Error('SMTP password rejected: ' + line));
+            stage = 'mailfrom';
+            sendLine(`MAIL FROM:<${from}>`);
+          } else if (stage === 'mailfrom') {
+            if (code !== 250) return finish(new Error('SMTP MAIL FROM failed: ' + line));
+            stage = 'rcptto';
+            sendLine(`RCPT TO:<${to}>`);
+          } else if (stage === 'rcptto') {
+            if (code !== 250 && code !== 251) return finish(new Error('SMTP RCPT TO failed: ' + line));
+            stage = 'data';
+            sendLine('DATA');
+          } else if (stage === 'data') {
+            if (code !== 354) return finish(new Error('SMTP DATA failed: ' + line));
+            stage = 'body';
+            const safeHtml = html.replace(/^\./gm, '..');
+            const msg = [
+              `From: Momentum Chasers <${from}>`,
+              `To: <${to}>`,
+              `Subject: ${subject}`,
+              'MIME-Version: 1.0',
+              'Content-Type: text/html; charset=UTF-8',
+              '',
+              safeHtml,
+              '.'
+            ].join('\r\n');
+            sendLine(msg);
+          } else if (stage === 'body') {
+            if (code !== 250) return finish(new Error('SMTP message rejected: ' + line));
+            stage = 'quit';
+            sendLine('QUIT');
+            finish(null, { sent: true });
+          }
+        }
+      });
+    });
+  }
+
+  async function sendWaitlistGreetingEmail(toEmail, couponCode) {
+    const fromEmail = (process.env.SMTP_USER || 'chasersmomentum@gmail.com').trim();
+    const subject = `Your Momentum Chasers Christmas Early Access Code: ${couponCode}`;
+    const html = buildWaitlistEmailHtml(couponCode);
+
+    const resendKey = (process.env.RESEND_API_KEY || '').trim();
+    if (resendKey) {
+      try {
+        const resp = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: `Momentum Chasers <${process.env.RESEND_FROM || fromEmail}>`,
+            to: [toEmail],
+            subject,
+            html
+          })
+        });
+        if (resp.ok) return { sent: true, provider: 'resend' };
+      } catch (e) {
+        console.warn('[Waitlist Email] Resend error:', e.message);
+      }
+    }
+
+    const smtpPass = (process.env.SMTP_PASS || '').trim();
+    if (!smtpPass) {
+      return { sent: false, reason: 'SMTP_PASS not configured' };
+    }
+    try {
+      await sendSmtpEmail({
+        host: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
+        port: Number(process.env.SMTP_PORT || 465),
+        user: fromEmail,
+        pass: smtpPass,
+        from: fromEmail,
+        to: toEmail,
+        subject,
+        html
+      });
+      return { sent: true, provider: 'smtp' };
+    } catch (e) {
+      console.warn('[Waitlist Email] SMTP error:', e.message);
+      return { sent: false, reason: e.message };
+    }
+  }
+
+  if (pathname === '/api/waitlist' && req.method === 'GET') {
+    const pin = (parsedUrl.query.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    const list = getStoredWaitlist();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, count: list.length, waitlist: list }));
+    return;
+  }
+
+  if (pathname === '/api/waitlist' && req.method === 'POST') {
+    const body = await parseRequestBody(req);
+    if (!body || typeof body !== 'object') {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Invalid JSON body' }));
+      return;
+    }
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!email || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Please enter a valid email address' }));
+      return;
+    }
+    const source = String(body.source || 'christmas-early-access').slice(0, 60);
+    const couponCode = 'MOMENTUMXHNI';
+
+    // Ensure coupon code MOMENTUMXHNI exists in coupons store
+    const coupons = getStoredCoupons();
+    if (!coupons.some(c => String(c.code || '').toUpperCase() === couponCode)) {
+      coupons.push({
+        id: 'cp_momentumxhni',
+        code: couponCode,
+        type: 'percent',
+        amount: 25,
+        appliesTo: 'all',
+        active: true,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      saveStoredCoupons(coupons);
+    }
+
+    const list = getStoredWaitlist();
+    const alreadyExists = list.some(item => String((typeof item === 'string' ? item : item.email) || '').trim().toLowerCase() === email);
+    if (!alreadyExists) {
+      list.push({
+        email,
+        source,
+        couponCode,
+        createdAt: new Date().toISOString()
+      });
+      saveStoredWaitlist(list);
+    }
+
+    const emailResult = await sendWaitlistGreetingEmail(email, couponCode);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      ok: true,
+      alreadyExists,
+      couponCode,
+      emailSent: Boolean(emailResult && emailResult.sent),
+      emailNote: emailResult && emailResult.reason ? emailResult.reason : null
+    }));
+    return;
   }
 
   // 7. Static File Serving
