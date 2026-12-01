@@ -16588,7 +16588,7 @@
           ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA Cross (50×200)</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in 15min time frame</span>
+              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === 'w' ? 'Weekly' : 'Daily'} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
           </th>` : ''}
