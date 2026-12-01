@@ -16409,7 +16409,7 @@
             <span class="back-arrow">←</span> <span>Back</span>
           </button>
           <div>
-            <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Live Sectoral Indices Dashboard</h2>
+            <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Sector Indices</h2>
             <p class="view-subheading">Relative strength, All-Time High / Low proximity, and EMA status across key National Stock Exchange sector benchmarks.</p>
           </div>
         </div>
