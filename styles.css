@@ -4745,7 +4745,7 @@ body.theme-white .ema-status-pill.amber {
     position: sticky;
     top: 0;
     background: var(--sf);
-    z-index: 12;
+    z-index: 30;
     cursor: default;
     padding: 8px 10px 10px 10px;
     border-bottom: 1px solid var(--ln);
@@ -4839,7 +4839,7 @@ body.theme-white .netflow-header-cell.is-sort-active .netflow-sort-indicator {
     align-self: stretch;
     position: sticky;
     left: 0;
-    z-index: 20;
+    z-index: 10;
     background: var(--sf);
     padding: 8px 12px 8px 10px;
     margin: -6px 0 -6px -10px;
