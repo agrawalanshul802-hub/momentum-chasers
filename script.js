@@ -35674,6 +35674,25 @@
                     </span>
                   </div>
 
+                  <div class="kokonut-menu-item" style="cursor:default;">
+                    <span class="kokonut-item-icon">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                    </span>
+                    <span class="flex-1 text-left">Help Desk</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;">
+                      <a href="mailto:chasersmomentum@gmail.com" title="Email Help Desk: chasersmomentum@gmail.com" aria-label="Email Help Desk"
+                        style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;font-size:13px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);border-radius:6px;text-decoration:none;cursor:pointer;">
+                        📧
+                      </a>
+                      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" title="Telegram Help Desk: t.me/Momentum_Chasers" aria-label="Telegram Help Desk"
+                        style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;font-size:13px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.28);border-radius:6px;text-decoration:none;cursor:pointer;">
+                        ✈️
+                      </a>
+                    </span>
+                  </div>
+
                   <button type="button" class="kokonut-menu-item" data-action="open-stock-alerts-manager">
                     <span class="kokonut-item-icon">
                       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
