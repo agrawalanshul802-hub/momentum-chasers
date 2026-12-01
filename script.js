@@ -12607,6 +12607,62 @@
         window.MomentumCloudSync.saveWatchlist(State.watchlist);
       }
     } catch (e) { }
+    if (typeof syncUserPreferencesToCloud === "function") syncUserPreferencesToCloud();
+  }
+
+  function getActiveCloudUserKey() {
+    try {
+      const cu = window.currentClerkUser || (window.Clerk && window.Clerk.user);
+      const em = (cu && (cu.email || (cu.primaryEmailAddress && cu.primaryEmailAddress.emailAddress))) ||
+        (typeof State !== "undefined" && State.user && State.user.email) || "";
+      return String(em || "").trim().toLowerCase();
+    } catch (_) { return ""; }
+  }
+
+  let _cloudPrefTimer = null;
+  function syncUserPreferencesToCloud() {
+    const userKey = getActiveCloudUserKey();
+    if (!userKey) return;
+    clearTimeout(_cloudPrefTimer);
+    _cloudPrefTimer = setTimeout(() => {
+      try {
+        const theme = localStorage.getItem("momentum_theme_pref") || "midnight";
+        fetch("/api/user/preferences", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userKey,
+            watchlist: State.watchlist || [],
+            alerts: State.stockAlerts || [],
+            theme,
+            screenerCols: State.screenerCols || {}
+          })
+        }).catch(() => { });
+      } catch (_) { }
+    }, 600);
+  }
+
+  async function loadUserPreferencesFromCloud() {
+    const userKey = getActiveCloudUserKey();
+    if (!userKey) return;
+    try {
+      const res = await fetch(`/api/user/preferences?userKey=${encodeURIComponent(userKey)}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const prefs = data && data.preferences;
+      if (!prefs) {
+        syncUserPreferencesToCloud();
+        return;
+      }
+      if (Array.isArray(prefs.watchlist) && prefs.watchlist.length > 0) {
+        State.watchlist = Array.from(new Set([...(State.watchlist || []), ...prefs.watchlist]));
+        renderSidebarWatchlist();
+      }
+      if (Array.isArray(prefs.alerts) && prefs.alerts.length > 0 && (!State.stockAlerts || State.stockAlerts.length === 0)) {
+        State.stockAlerts = prefs.alerts;
+        try { localStorage.setItem("mc_user_stock_alerts", JSON.stringify(State.stockAlerts)); } catch (_) { }
+      }
+    } catch (_) { }
   }
 
   // Update top bar Pause / Live button state & ticker animation play-state
@@ -34367,6 +34423,7 @@
     updateDashboardAlertBadge();
     updateHudAlertBadge();
     if (typeof State !== "undefined" && State.activeStock && typeof updateStockBellToggles === "function") updateStockBellToggles(State.activeStock);
+    if (typeof syncUserPreferencesToCloud === "function") syncUserPreferencesToCloud();
   }
 
   function updateDashboardAlertBadge() {
@@ -40088,6 +40145,7 @@
 
     // Load persisted ticker & watchlist preferences from localStorage & Clerk
     loadTickerPreferences();
+    setTimeout(() => { if (typeof loadUserPreferencesFromCloud === "function") loadUserPreferencesFromCloud(); }, 1800);
     if (typeof PortfolioService !== "undefined" && PortfolioService.syncFromCloud) {
       PortfolioService.syncFromCloud();
     }

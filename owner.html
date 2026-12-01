@@ -1225,6 +1225,9 @@
     <button class="owner-tab-btn" id="btn-tab-ipo-pdfs" onclick="switchOwnerTab('ipo-pdfs')">
       <span>📄</span> <span>IPO PDFs</span>
     </button>
+    <button class="owner-tab-btn" id="btn-tab-users-db" onclick="switchOwnerTab('users-db')">
+      <span>🗄️</span> <span>Users &amp; Cloud DB</span>
+    </button>
   </nav>
 
   <!-- TAB 1: IDEAS STUDIO -->
@@ -1696,6 +1699,51 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- TAB 4B: UNIFIED USERS & SUPABASE CLOUD DB -->
+  <div id="tab-users-db" class="tab-panel" style="display:none;">
+    <div class="studio-card" style="margin-bottom:24px;">
+      <div class="card-title" style="color:#38bdf8;">
+        <span>🗄️</span> <span>Supabase Unified Database Sync</span>
+      </div>
+      <div class="card-subtitle">
+        Ek hi jagah par saara data (Users, VIP Purchases, Waitlist, Coupons, Gateway Settings, Ideas, Feedback, Watchlists) Supabase PostgreSQL mein sync aur manage karein.
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#0b1120;padding:16px;border-radius:8px;border:1px solid #1e293b;">
+        <div>
+          <div style="font-size:12px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Supabase Connection Status</div>
+          <div id="sb-status-text" style="font-size:15px;font-weight:800;color:#fbbf24;margin-top:4px;">Checking status...</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="loadUsersAndDbTab()" style="padding:8px 14px;font-size:12px;">↻ Refresh Status</button>
+          <button type="button" class="btn-primary" id="btn-sync-supabase" onclick="syncAllToSupabase()" style="padding:8px 16px;font-size:12px;width:auto;">☁️ Sync All Data to Supabase</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span><span>👥</span> Registered Users (Clerk + VIP + Watchlist) <span id="owner-users-count" style="font-size:12px;color:#22c55e;"></span></span>
+        <input type="text" id="owner-users-search" class="form-input" placeholder="Search email or name..." oninput="filterOwnerUsersTable(this.value)" style="width:240px;padding:7px 12px;font-size:12px;">
+      </div>
+      <div class="owner-table-wrap" style="margin-top:12px;">
+        <table class="owner-data-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Provider</th>
+              <th>VIP Status</th>
+              <th>Watchlist / Alerts</th>
+              <th>Joined / Last Active</th>
+            </tr>
+          </thead>
+          <tbody id="owner-users-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading registered users...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -3021,7 +3069,7 @@
       activeTab = tabName;
       sessionStorage.setItem('mc_owner_active_tab', tabName);
 
-      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs'];
+      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs', 'users-db'];
       tabs.forEach(function (t) {
         var btn = document.getElementById('btn-tab-' + t);
         var panel = document.getElementById('tab-' + t);
@@ -3040,6 +3088,86 @@
       else if (tabName === 'subscribers') { fetchMasterCode(); fetchPurchases(); }
       else if (tabName === 'pipeline') { fetchPipelineStatus(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
+      else if (tabName === 'users-db') { loadUsersAndDbTab(); }
+    }
+
+    var allOwnerUsers = [];
+    function loadUsersAndDbTab() {
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      var stEl = document.getElementById('sb-status-text');
+      fetch('/api/owner/db-status?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': activePin } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!stEl) return;
+          if (d && d.success && d.supabaseEnabled) {
+            stEl.style.color = '#22c55e';
+            stEl.textContent = 'Connected to Supabase (' + d.supabaseUrl + ')';
+          } else {
+            stEl.style.color = '#fbbf24';
+            stEl.textContent = 'Pending — Add SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in .env / Render (Run supabase-schema.sql first)';
+          }
+        }).catch(function () { });
+
+      fetch('/api/owner/users?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': activePin } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success && Array.isArray(d.users)) {
+            allOwnerUsers = d.users;
+            var cntEl = document.getElementById('owner-users-count');
+            if (cntEl) cntEl.textContent = '(' + allOwnerUsers.length + ')';
+            renderOwnerUsersTable(allOwnerUsers);
+          }
+        }).catch(function () { });
+    }
+
+    function renderOwnerUsersTable(list) {
+      var tbody = document.getElementById('owner-users-tbody');
+      if (!tbody) return;
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No users found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (u) {
+        var joined = u.createdAt ? String(u.createdAt).slice(0, 10) : '-';
+        var lastSign = u.lastSignInAt ? String(u.lastSignInAt).slice(0, 10) : '-';
+        var isVip = u.vipStatus && u.vipStatus.indexOf('VIP') === 0;
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(u.name || 'User') + '</strong><br><span style="font-size:11px;color:#38bdf8;">' + escapeHtml(u.email || '-') + '</span></td>' +
+          '<td><span style="text-transform:uppercase;font-size:11px;font-weight:700;color:#cbd5e1;">' + escapeHtml(u.provider || 'email') + '</span></td>' +
+          '<td><span class="badge-status ' + (isVip ? 'active' : 'disabled') + '">' + escapeHtml(u.vipStatus || 'Free') + '</span></td>' +
+          '<td style="font-size:12px;">★ ' + (u.watchlistCount || 0) + ' Watchlist · 🔔 ' + (u.alertsCount || 0) + ' Alerts</td>' +
+          '<td style="font-size:11px;color:#94a3b8;">Joined: ' + escapeHtml(joined) + '<br>Last: ' + escapeHtml(lastSign) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function filterOwnerUsersTable(q) {
+      var ql = String(q || '').trim().toLowerCase();
+      if (!ql) { renderOwnerUsersTable(allOwnerUsers); return; }
+      renderOwnerUsersTable(allOwnerUsers.filter(function (u) {
+        return (u.email && u.email.toLowerCase().includes(ql)) || (u.name && u.name.toLowerCase().includes(ql));
+      }));
+    }
+
+    function syncAllToSupabase() {
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      var btn = document.getElementById('btn-sync-supabase');
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+      fetch('/api/owner/supabase-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': activePin },
+        body: JSON.stringify({ pin: activePin })
+      }).then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (btn) { btn.disabled = false; btn.textContent = '☁️ Sync All Data to Supabase'; }
+          if (d && d.success) {
+            showToast('Synced to Supabase: ' + d.synced.users + ' users, ' + d.synced.purchases + ' purchases, ' + d.synced.userPrefs + ' profiles!');
+          } else {
+            alert((d && d.error) || 'Supabase sync failed');
+          }
+        }).catch(function () {
+          if (btn) { btn.disabled = false; btn.textContent = '☁️ Sync All Data to Supabase'; }
+        });
     }
 
     // --- TAB 2: COUPONS MANAGER ---

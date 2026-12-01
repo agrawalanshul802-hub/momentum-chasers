@@ -22,6 +22,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const orderFlowEngine = require('./orderflow-engine.js');
+const supabaseStore = require('./supabase-store.js');
 
 // Global process resilience guards against unhandled socket/network aborts
 process.on('uncaughtException', (err) => {
@@ -6439,6 +6440,7 @@ const server = http.createServer(async (req, res) => {
       console.warn('Could not persist owner ideas to disk (ephemeral FS):', e.message);
     }
     queueGitHubSync('data/owner-ideas.json', jsonStr);
+    supabaseStore.syncKv('owner_ideas', ideas);
     return true;
   }
 
@@ -6481,6 +6483,7 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(couponsPath, jsonStr, 'utf8');
     } catch (_) { }
     queueGitHubSync('data/coupons.json', jsonStr);
+    supabaseStore.syncKv('coupons', list);
     return true;
   }
 
@@ -6522,6 +6525,7 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(gatewaySettingsPath, jsonStr, 'utf8');
     } catch (_) { }
     queueGitHubSync('data/gateway-settings.json', jsonStr);
+    supabaseStore.syncKv('gateway_settings', settings);
     return true;
   }
 
@@ -6548,6 +6552,7 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(masterCodePath, jsonStr, 'utf8');
     } catch (_) { }
     queueGitHubSync('data/master-code.json', jsonStr);
+    supabaseStore.syncKv('master_code', obj);
     return true;
   }
 
@@ -6596,6 +6601,7 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(purchasesPath, jsonStr, 'utf8');
     } catch (_) { }
     queueGitHubSync('data/purchases.json', jsonStr);
+    supabaseStore.syncPurchases(list);
     return true;
   }
 
@@ -8041,6 +8047,180 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 6g-8. Unified User Preferences & Owner Users / Supabase Sync APIs
+  const userPrefsPath = path.join(__dirname, 'data', 'user-preferences.json');
+  let _userPrefsMemory = null;
+  function getStoredUserPrefs() {
+    if (_userPrefsMemory !== null) return _userPrefsMemory;
+    try {
+      if (fs.existsSync(userPrefsPath)) {
+        const raw = JSON.parse(fs.readFileSync(userPrefsPath, 'utf8'));
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+          _userPrefsMemory = raw;
+          return _userPrefsMemory;
+        }
+      }
+    } catch (_) { }
+    _userPrefsMemory = {};
+    return _userPrefsMemory;
+  }
+  function saveStoredUserPrefs(map) {
+    _userPrefsMemory = map;
+    const jsonStr = JSON.stringify(map, null, 2) + '\n';
+    try {
+      fs.mkdirSync(path.dirname(userPrefsPath), { recursive: true });
+      fs.writeFileSync(userPrefsPath, jsonStr, 'utf8');
+    } catch (_) { }
+    queueGitHubSync('data/user-preferences.json', jsonStr);
+    return true;
+  }
+
+  if (pathname === '/api/user/preferences') {
+    if (req.method === 'GET') {
+      const userKey = (parsedUrl.query.userKey || parsedUrl.query.email || '').toString().trim().toLowerCase().slice(0, 120);
+      if (!userKey) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'userKey or email is required' }));
+        return;
+      }
+      const prefsMap = getStoredUserPrefs();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: true, preferences: prefsMap[userKey] || null }));
+      return;
+    }
+    if (req.method === 'POST') {
+      const body = await parseRequestBody(req);
+      const userKey = (body.userKey || body.email || '').toString().trim().toLowerCase().slice(0, 120);
+      if (!userKey) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'userKey or email is required' }));
+        return;
+      }
+      const prefsMap = getStoredUserPrefs();
+      const prev = prefsMap[userKey] || {};
+      const nextPref = {
+        watchlist: Array.isArray(body.watchlist) ? body.watchlist.slice(0, 200) : (prev.watchlist || []),
+        alerts: Array.isArray(body.alerts) ? body.alerts.slice(0, 200) : (prev.alerts || []),
+        theme: (body.theme === 'white' || body.theme === 'midnight') ? body.theme : (prev.theme || 'midnight'),
+        screenerCols: (body.screenerCols && typeof body.screenerCols === 'object') ? body.screenerCols : (prev.screenerCols || {}),
+        updatedAt: new Date().toISOString()
+      };
+      prefsMap[userKey] = nextPref;
+      saveStoredUserPrefs(prefsMap);
+      supabaseStore.syncUserPref(userKey, nextPref);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, preferences: nextPref }));
+      return;
+    }
+  }
+
+  if (pathname === '/api/owner/users' && req.method === 'GET') {
+    const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    try {
+      const clerkUsers = await supabaseStore.fetchClerkUsers();
+      const purchases = getStoredPurchases();
+      const prefsMap = getStoredUserPrefs();
+      const now = Date.now();
+      const enriched = clerkUsers.map(u => {
+        const emailLower = (u.email || '').toLowerCase();
+        const userPasses = purchases.filter(p => p.email && String(p.email).toLowerCase() === emailLower);
+        const activePass = userPasses.find(p => {
+          const exp = p.expiresAt ? new Date(p.expiresAt).getTime() : 0;
+          return (p.status === 'Active' || p.status === 'Active (Auto-Verified)') && (!exp || exp > now);
+        });
+        const pref = prefsMap[emailLower] || null;
+        return {
+          ...u,
+          vipStatus: activePass ? `VIP (${activePass.planTier || 'Active'})` : (userPasses[0]?.status || 'Free'),
+          watchlistCount: pref && Array.isArray(pref.watchlist) ? pref.watchlist.length : 0,
+          alertsCount: pref && Array.isArray(pref.alerts) ? pref.alerts.length : 0
+        };
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: true, count: enriched.length, users: enriched }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
+  if (pathname === '/api/owner/db-status' && req.method === 'GET') {
+    const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    const sb = supabaseStore.getSupabaseConfig();
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      success: true,
+      supabaseEnabled: sb.enabled,
+      supabaseUrl: sb.enabled ? sb.url : '',
+      clerkConfigured: Boolean((process.env.CLERK_SECRET_KEY || '').trim())
+    }));
+    return;
+  }
+
+  if (pathname === '/api/owner/supabase-sync' && req.method === 'POST') {
+    const body = await parseRequestBody(req);
+    const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    const sb = supabaseStore.getSupabaseConfig();
+    if (!sb.enabled) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set in .env / Render environment.' }));
+      return;
+    }
+    try {
+      const purchases = getStoredPurchases();
+      await supabaseStore.syncPurchases(purchases);
+      await supabaseStore.syncKv('coupons', getStoredCoupons());
+      await supabaseStore.syncKv('gateway_settings', getStoredGatewaySettings());
+      await supabaseStore.syncKv('master_code', getStoredMasterCode());
+      await supabaseStore.syncKv('owner_ideas', getStoredOwnerIdeas());
+      await supabaseStore.syncKv('launch_settings', getStoredLaunchSettings());
+      const clerkUsers = await supabaseStore.fetchClerkUsers().catch(() => []);
+      const prefsMap = getStoredUserPrefs();
+      for (const uk of Object.keys(prefsMap)) {
+        await supabaseStore.syncUserPref(uk, prefsMap[uk]);
+      }
+      const feedbackPath = path.join(__dirname, 'data', 'feedback.json');
+      if (fs.existsSync(feedbackPath)) {
+        try { await supabaseStore.syncFeedback(JSON.parse(fs.readFileSync(feedbackPath, 'utf8'))); } catch (_) { }
+      }
+      const waitlistPath = path.join(__dirname, 'data', 'waitlist.json');
+      if (fs.existsSync(waitlistPath)) {
+        try { await supabaseStore.syncWaitlist(JSON.parse(fs.readFileSync(waitlistPath, 'utf8'))); } catch (_) { }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        synced: {
+          purchases: purchases.length,
+          users: clerkUsers.length,
+          userPrefs: Object.keys(prefsMap).length
+        }
+      }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
   // 7. Static File Serving
   const launchCfg = getStoredLaunchSettings();
   const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim().toLowerCase();
@@ -8075,12 +8255,13 @@ const server = http.createServer(async (req, res) => {
   const basename = path.basename(filePath).toLowerCase();
   const privateDataFiles = new Set([
     'purchases.json', 'coupons.json', 'gateway-settings.json',
-    'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json'
+    'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json', 'user-preferences.json'
   ]);
   const isPrivateFile = pathParts.some(part => part.startsWith('.')) ||
     pathParts[0]?.toLowerCase() === 'scripts' ||
     (pathParts[0]?.toLowerCase() === 'data' && privateDataFiles.has(basename)) ||
-    basename === 'server.js' || basename === 'package.json' || basename === 'package-lock.json' ||
+    basename === 'server.js' || basename === 'supabase-store.js' || basename === 'supabase-schema.sql' ||
+    basename === 'package.json' || basename === 'package-lock.json' ||
     basename === 'temp_script2.js' || /^audit_.*\.js$/i.test(basename);
   if (path.isAbsolute(resolvedRelativePath) || resolvedRelativePath === '..' || resolvedRelativePath.startsWith(`..${path.sep}`) || isPrivateFile) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
