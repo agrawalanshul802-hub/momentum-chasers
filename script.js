@@ -35960,103 +35960,108 @@
     }
 
     const matchedSymbols = new Set();
-    const matches = [];
+    const candidates = [];
+    const scoreMatch = (sym, name, sector) => {
+      const sl = String(sym || "").toLowerCase();
+      const nl = String(name || "").toLowerCase();
+      const secl = String(sector || "").toLowerCase();
+      if (sl === q) return 0;
+      if (sl.startsWith(q)) return 1;
+      if (nl.startsWith(q)) return 2;
+      if (sl.includes(q)) return 3;
+      if (nl.includes(q)) return 4;
+      if (secl.includes(q)) return 5;
+      return 99;
+    };
 
     // 1. Search existing ST catalog
     for (const s of ST) {
       const sym = s[0];
       const name = (s[8] && s[8].name) ? s[8].name : s[2];
-      if (
-        sym.toLowerCase().includes(q) ||
-        s[2].toLowerCase().includes(q) ||
-        name.toLowerCase().includes(q)
-      ) {
+      const sc = scoreMatch(sym, name, s[2]);
+      if (sc < 99) {
         matchedSymbols.add(sym);
-        matches.push({
+        candidates.push({
           symbol: sym,
           name: name,
           price: s[3],
           chg: s[4],
           sector: s[2],
-          isIpo: false
+          isIpo: false,
+          _score: sc
         });
-        if (matches.length >= 8) break;
       }
     }
 
-    // 2. Search comprehensive INDIAN_POPULAR_STOCKS dictionary (Suraksha, Rentomojo, Tata group, Swiggy, Zomato, etc.)
-    if (matches.length < 8 && typeof INDIAN_POPULAR_STOCKS !== "undefined") {
+    // 2. Search comprehensive INDIAN_POPULAR_STOCKS dictionary
+    if (typeof INDIAN_POPULAR_STOCKS !== "undefined") {
       for (const stk of INDIAN_POPULAR_STOCKS) {
         if (!matchedSymbols.has(stk.symbol)) {
-          if (
-            stk.symbol.toLowerCase().includes(q) ||
-            stk.name.toLowerCase().includes(q) ||
-            (stk.sector && stk.sector.toLowerCase().includes(q))
-          ) {
+          const sc = scoreMatch(stk.symbol, stk.name, stk.sector);
+          if (sc < 99) {
             matchedSymbols.add(stk.symbol);
-            matches.push({
+            candidates.push({
               symbol: stk.symbol,
               name: stk.name,
               price: stk.price,
               chg: stk.chg,
               sector: stk.sector,
-              isIpo: !!stk.isIpo
+              isIpo: !!stk.isIpo,
+              _score: sc
             });
-            if (matches.length >= 8) break;
           }
         }
       }
     }
 
     // 3. Search IPO_PERF (Landmark Indian IPOs)
-    if (matches.length < 8 && typeof IPO_PERF !== "undefined") {
+    if (typeof IPO_PERF !== "undefined") {
       for (const ipo of IPO_PERF) {
         const sym = ipo[9];
         const name = ipo[0];
         if (sym && !matchedSymbols.has(sym)) {
-          if (
-            (sym && sym.toLowerCase().includes(q)) ||
-            (name && name.toLowerCase().includes(q))
-          ) {
+          const sc = scoreMatch(sym, name, "");
+          if (sc < 99) {
             matchedSymbols.add(sym);
-            matches.push({
+            candidates.push({
               symbol: sym,
               name: name,
               price: ipo[6] || ipo[2],
               chg: ipo[7] || 0,
               sector: `${ipo[1] || 'IPO'} · Listing Gain ${ipo[5] || 0}%`,
-              isIpo: true
+              isIpo: true,
+              _score: sc
             });
-            if (matches.length >= 8) break;
           }
         }
       }
     }
 
     // 4. Search Active & Upcoming Live IPOs
-    if (matches.length < 8 && typeof IPOLiveService !== "undefined" && IPOLiveService.data) {
+    if (typeof IPOLiveService !== "undefined" && IPOLiveService.data) {
       const liveList = [...(IPOLiveService.data.current || []), ...(IPOLiveService.data.upcoming || [])];
       for (const ipo of liveList) {
         const sym = ipo.symbol || ipo.company;
         if (sym && !matchedSymbols.has(sym)) {
-          if (
-            (sym && sym.toLowerCase().includes(q)) ||
-            (ipo.company && ipo.company.toLowerCase().includes(q))
-          ) {
+          const sc = scoreMatch(sym, ipo.company, "");
+          if (sc < 99) {
             matchedSymbols.add(sym);
-            matches.push({
+            candidates.push({
               symbol: sym,
               name: ipo.company,
-              price: ipo.issuePrice || 0,
-              chg: ipo.gmp ? Math.round((ipo.gmp / (ipo.issuePrice || 1)) * 1000) / 10 : 0,
-              sector: `${ipo.category || 'IPO'} · GMP ₹${ipo.gmp || 0}`,
-              isIpo: true
+              price: ipo.priceBand || "IPO",
+              chg: 0,
+              sector: `Live IPO · ${ipo.status || 'Open'}`,
+              isIpo: true,
+              _score: sc
             });
-            if (matches.length >= 8) break;
           }
         }
       }
     }
+
+    candidates.sort((a, b) => (a._score - b._score) || String(a.symbol).localeCompare(String(b.symbol)));
+    const matches = candidates.slice(0, 8);
 
     // 5. Search Heatmap Nifty 50 stocks
     if (matches.length < 8 && typeof window !== "undefined" && Array.isArray(window.HEATMAP_NIFTY50_DATA)) {
