@@ -13932,20 +13932,12 @@
     return _ipoYearMapCache[sym] || null;
   }
 
-  const SME_STOCKS_SET = new Set([
-    "SAIURJA", "ANTALA", "VECTRAS", "MAXENGS", "JOHNSONCAB", "HGSINDIALT",
-    "BCSSL", "BAGMANE", "EIMS", "SOLLFEGE", "ACMEUNIV", "ROOPA", "ROBOKIDZ",
-    "SPEEDEX", "AMTECH", "FARMPEACE", "KWICK", "TECHNOCRAT", "LAPL", "AJWA",
-    "SHIVCHEM", "VAMAWOVEN", "APANA", "DHANWEL", "QTFOODS", "VPFL", "TONBO",
-    "SYMBIOTEC"
-  ]);
-
   function isSmeStock(s) {
     if (!s) return false;
-    const sym = String(Array.isArray(s) ? s[0] : s).trim().toUpperCase();
     const meta = Array.isArray(s) ? (s[8] || {}) : {};
     const ex = String(meta.exchange || "").toUpperCase();
-    return SME_STOCKS_SET.has(sym) || ex.includes("SME");
+    const isNewSmePlaceholder = Boolean(meta.pe === 22.4 && meta.pb === 2.1 && meta.mcapCr === 450);
+    return isNewSmePlaceholder || ex.includes("SME");
   }
 
   function getStockThematicTag(symbol) {
