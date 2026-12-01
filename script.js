@@ -13932,6 +13932,22 @@
     return _ipoYearMapCache[sym] || null;
   }
 
+  const SME_STOCKS_SET = new Set([
+    "SAIURJA", "ANTALA", "VECTRAS", "MAXENGS", "JOHNSONCAB", "HGSINDIALT",
+    "BCSSL", "BAGMANE", "EIMS", "SOLLFEGE", "ACMEUNIV", "ROOPA", "ROBOKIDZ",
+    "SPEEDEX", "AMTECH", "FARMPEACE", "KWICK", "TECHNOCRAT", "LAPL", "AJWA",
+    "SHIVCHEM", "VAMAWOVEN", "APANA", "DHANWEL", "QTFOODS", "VPFL", "TONBO",
+    "SYMBIOTEC"
+  ]);
+
+  function isSmeStock(s) {
+    if (!s) return false;
+    const sym = String(Array.isArray(s) ? s[0] : s).trim().toUpperCase();
+    const meta = Array.isArray(s) ? (s[8] || {}) : {};
+    const ex = String(meta.exchange || "").toUpperCase();
+    return SME_STOCKS_SET.has(sym) || ex.includes("SME");
+  }
+
   function getStockThematicTag(symbol) {
     if (typeof MASTER_44_SECTORS === "undefined") return null;
     const def = MASTER_44_SECTORS.find(s => s.key === "NIFTY IND DEFENCE");
@@ -13986,6 +14002,7 @@
               <span style="font-weight:700;color:var(--ink);cursor:pointer" data-action="open-stock" data-symbol="${s[0]}" title="View ${s[0]} details">
                 ${s[0]}
               </span>
+              ${isSmeStock(s) ? `<span class="sme-ticker-badge" title="SME Listed Stock" style="font-size:9px;font-weight:700;letter-spacing:0.4px;color:#f59e0b;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);padding:1px 5px;border-radius:4px;line-height:1.2;">SME</span>` : ""}
               <a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(s[0])}" target="_blank" rel="noopener noreferrer" class="stock-tv-pill" title="Open ${s[0]} live chart directly on TradingView" onclick="event.stopPropagation()">
                 <span>📈</span>
               </a>
