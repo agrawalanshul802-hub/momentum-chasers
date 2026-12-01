@@ -10948,8 +10948,8 @@
     ipoYear: "all",             // Active year filter in Performance Tracker: "all", 2025, 2024, 2023
     ipoSearch: "",              // Column search in tracker
     eventsTab: "economic",      // "economic"|"earnings"|"concall"|"actions"|"holidays"
-    eventsMonth: 10,            // 10 = Nov (0-indexed: 0=Jan .. 10=Nov)
-    eventsYear: 2026,           // 2026
+    eventsMonth: new Date().getMonth(),
+    eventsYear: new Date().getFullYear(),
     eventsSearch: "",           // Text filter in events
     eventsViewMode: "list",     // "list" or "calendar"
     dealsActionFilter: "all",   // "all", "buy", "sell"
@@ -37046,10 +37046,12 @@
         renderActiveView();
       }
       else if (action === "events-reset-today") {
-        State.eventsMonth = 10;
-        State.eventsYear = 2026;
+        const nowDt = new Date();
+        State.eventsMonth = nowDt.getMonth();
+        State.eventsYear = nowDt.getFullYear();
         renderActiveView();
-        showToast("Reset to current month: Nov 2026", "📅");
+        const mShort = (typeof EVENTS_MONTH_NAMES !== "undefined" && EVENTS_MONTH_NAMES[State.eventsMonth]) ? EVENTS_MONTH_NAMES[State.eventsMonth].slice(0, 3) : "";
+        showToast(`Reset to current month: ${mShort} ${State.eventsYear}`, "📅");
       }
       else if (action === "events-export") {
         exportEventsToCSV();
