@@ -14303,10 +14303,10 @@
       showToast(mode === "starred" ? "No starred (★) tickers selected yet." : "No tickers found to copy.", "⚠️");
       return;
     }
-    const tvList = symbols.map(sym => (typeof getTradingViewSymbol === "function" ? getTradingViewSymbol(sym) : `NSE:${sym}`)).join(",");
+    const tvList = symbols.map(sym => (typeof getTradingViewSymbol === "function" ? getTradingViewSymbol(sym) : `NSE:${sym}`)).filter(Boolean).join(",");
     const finishToast = () => {
       const label = mode === "page" ? "Current Page" : mode === "starred" ? "Starred ★" : "All Filtered";
-      showToast(`Copied ${symbols.length} TradingView tickers (${label}) — paste in TradingView Watchlist!`, "📋");
+      showToast(`Copied ${symbols.length} TradingView tickers (${label})! Note: TradingView + Search accepts 1 symbol; use Watchlist ⋯ → Import list (.txt) for bulk.`, "📋");
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(tvList).then(finishToast).catch(() => {
@@ -14331,6 +14331,32 @@
       document.body.removeChild(ta);
       finishToast();
     }
+  };
+
+  window.downloadScreenerTickersForTV = function (mode, e) {
+    if (e) {
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+      if (typeof e.preventDefault === "function") e.preventDefault();
+    }
+    const menu = document.getElementById("tv-ticker-copy-menu");
+    if (menu) menu.style.display = "none";
+    const symbols = getScreenerCopySymbols(mode);
+    if (!symbols || symbols.length === 0) {
+      showToast(mode === "starred" ? "No starred (★) tickers selected yet." : "No tickers found to export.", "⚠️");
+      return;
+    }
+    const tvList = symbols.map(sym => (typeof getTradingViewSymbol === "function" ? getTradingViewSymbol(sym) : `NSE:${sym}`)).filter(Boolean).join(",");
+    const blob = new Blob([tvList], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const label = mode === "page" ? "page" : mode === "starred" ? "starred" : "all-filtered";
+    a.href = url;
+    a.download = `momentum-chasers-tv-${label}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Downloaded ${symbols.length} tickers (.txt)! In TradingView: Watchlist ⋯ → Import list...`, "⬇️");
   };
 
   function renderScreenerView() {
@@ -16665,6 +16691,19 @@
                   <span>Copy Starred (★ Selected)</span>
                   <span id="tv-copy-count-starred" style="font-size:10px;color:#f59e0b;font-weight:700;"></span>
                 </button>
+                <div style="height:1px;background:var(--ln, rgba(255,255,255,0.1));margin:5px 4px;"></div>
+                <button type="button" onclick="downloadScreenerTickersForTV('all', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>⬇️ Download TV .txt (All)</span>
+                </button>
+                <button type="button" onclick="downloadScreenerTickersForTV('page', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>⬇️ Download TV .txt (Page)</span>
+                </button>
+                <button type="button" onclick="downloadScreenerTickersForTV('starred', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
+                  <span>⬇️ Download TV .txt (★)</span>
+                </button>
+                <div style="font-size:9.5px;color:var(--mu);padding:4px 8px 2px;line-height:1.35;">
+                  TradingView: Watchlist ⋯ → Import list (.txt)
+                </div>
               </div>
             </span>
           </th>
