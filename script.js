@@ -38608,6 +38608,24 @@
             }
           });
           console.log(`[ScreeningMantis] Successfully updated ${updatedCount} sector indices with live quotes.`);
+          if (typeof IDX !== "undefined" && Array.isArray(IDX)) {
+            const idxAlias = {
+              "NIFTY 50": "NIFTY 50",
+              "NIFTY BANK": "NIFTY BANK",
+              "NIFTY LARGECAP 100": "NIFTY 100",
+              "NIFTY MIDCAP 150": "NIFTY MIDCAP 150",
+              "NIFTY SMALLCAP 250": "NIFTY SMLCAP 250"
+            };
+            IDX.forEach(row => {
+              const targetSym = idxAlias[String(row[0] || "").toUpperCase()] || String(row[0] || "").toUpperCase();
+              const sm = data.find(x => (x.symbol || "").toUpperCase() === targetSym || (x.displayName || "").toUpperCase() === targetSym);
+              if (sm && typeof sm.currentClose === "number") {
+                row[1] = sm.currentClose;
+                if (typeof sm.chg1d === "number") row[2] = sm.chg1d;
+              }
+            });
+          }
+          if (typeof renderTicker === "function") renderTicker();
           if (State.view === "sectors" || State.view === "heatmap") {
             const container = document.getElementById("view-container");
             if (container) {
@@ -38649,6 +38667,13 @@
               if (Array.isArray(results) && results.length > 0) {
                 snapshotResults = results;
                 break;
+              }
+              if (json && typeof json === "object" && !Array.isArray(json) && !json.emas && !json.snapshot && !json.results) {
+                const keys = Object.keys(json);
+                if (keys.length > 0 && json[keys[0]] && typeof json[keys[0]] === "object") {
+                  snapshotResults = keys.map(sym => ({ symbol: sym, ...json[sym] }));
+                  break;
+                }
               }
             }
           } catch (_) { }
@@ -38729,6 +38754,7 @@
           }
           window._screeningMantisEmaMap = this.cachedEmaMap;
           console.log(`[ScreeningMantis] Synced ${updatedCount} stocks with verified earnings & live quotes.`);
+          if (typeof renderTicker === "function") renderTicker();
           if (typeof syncHeatmapLivePrices === "function") {
             syncHeatmapLivePrices();
           }
