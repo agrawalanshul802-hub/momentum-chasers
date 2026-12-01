@@ -16499,22 +16499,22 @@
           <table class="data-table-main">
             <thead>
               <tr>
-                <th class="${getThClass('default')}" data-action="sort-sectors" data-col="default" title="Click to sort by Sequence (# 1 to 44 or 44 to 1)">
+                <th class="${getThClass('default')}" style="text-align:center" data-action="sort-sectors" data-col="default" title="Click to sort by Sequence (# 1 to 44 or 44 to 1)">
                   #
                 </th>
                 <th class="${getThClass('name')}" data-action="sort-sectors" data-col="name" title="Click to sort Alphabetically (A-Z or Z-A)">
                   Index Benchmark
                 </th>
-                <th class="${getThClass('price')}" style="text-align:right" data-action="sort-sectors" data-col="price" title="Click to sort by Current Level Price (High to Low / Low to High)">
+                <th class="${getThClass('price')}" style="text-align:center" data-action="sort-sectors" data-col="price" title="Click to sort by Current Level Price (High to Low / Low to High)">
                   Current Level
                 </th>
-                <th class="${getThClass('chg')}" style="text-align:right" data-action="sort-sectors" data-col="chg" title="Click to sort by % Change (High to Low / Low to High)">
+                <th class="${getThClass('chg')}" style="text-align:center" data-action="sort-sectors" data-col="chg" title="Click to sort by % Change (High to Low / Low to High)">
                   ${chgColHeader}
                 </th>
                 <th class="${getThClass('ema')}" style="text-align:center" data-action="sort-sectors" data-col="ema" title="Click to sort by EMA Alignment (Above EMAs first / Below EMAs first)">
                   EMA
                 </th>
-                <th class="${getThClass('ath')}" style="text-align:right" data-action="sort-sectors" data-col="ath" title="Click to toggle All Time High / All Time Low">
+                <th class="${getThClass('ath')}" style="text-align:center" data-action="sort-sectors" data-col="ath" title="Click to toggle All Time High / All Time Low">
                   ${allTimeColHeader}
                 </th>
                 <th class="${getThClass('cross')}" style="text-align:center" data-action="sort-sectors" data-col="cross" title="Click to sort by 50×200 Crossover">
@@ -16546,8 +16546,8 @@
                         </a>
                       </div>
                     </td>
-                    <td class="font-mono" style="text-align:right">₹${formatNumber(sec.price, 1)}</td>
-                    <td class="font-mono ${getColorClass(sec.chg)}" style="text-align:right;font-weight:700;color:${sec.chg >= 0 ? 'var(--g)' : 'var(--r)'}">
+                    <td class="font-mono" style="text-align:center">₹${formatNumber(sec.price, 1)}</td>
+                    <td class="font-mono ${getColorClass(sec.chg)}" style="text-align:center;font-weight:700;color:${sec.chg >= 0 ? 'var(--g)' : 'var(--r)'}">
                       ${formatPercent(sec.chg)}
                     </td>
                     <td style="text-align:center">
@@ -16556,7 +16556,7 @@
                       <span class="ema-status-pill ${emas[2] ? "above" : "below"}" title="50 EMA · ${emas[2] ? 'Above' : 'Below'} 50 EMA (ScreeningMantis Live)">50</span>
                       <span class="ema-status-pill ${emas[3] ? "above" : "below"}" title="200 EMA · ${emas[3] ? 'Above' : 'Below'} 200 EMA (ScreeningMantis Live)">200</span>
                     </td>
-                    <td class="font-mono" style="text-align:right">
+                    <td class="font-mono" style="text-align:center">
                       ${(isAllTimeCol && isLowMode) ? `
                         <div class="${sec.atlDist >= 0 ? 'val-green' : 'val-red'}" style="font-weight:700;color:${sec.atlDist >= 0 ? 'var(--g)' : 'var(--r)'};">
                           ${sec.atlDist >= 0 ? '+' : ''}${sec.atlDist.toFixed(2)}%
