@@ -4916,8 +4916,10 @@ async function fetchLiveIndianNews({ query = '', category = 'all' } = {}) {
   const cleanQ = (query || '').trim();
 
   if (cleanQ) {
-    const qStr = encodeURIComponent(`site:moneycontrol.com ${cleanQ}`);
-    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qStr}&hl=en-IN&gl=IN&ceid=IN:en`, 'Moneycontrol'));
+    const qMc = encodeURIComponent(`site:moneycontrol.com ${cleanQ}`);
+    const qBroad = encodeURIComponent(`${cleanQ} (NSE OR BSE OR stock OR share price)`);
+    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qMc}&hl=en-IN&gl=IN&ceid=IN:en`, 'Moneycontrol'));
+    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qBroad}&hl=en-IN&gl=IN&ceid=IN:en`, 'Market News'));
   } else {
     // Comprehensive Moneycontrol feeds: General, Stock Markets, and Corporate Earnings
     feedTasks.push(fetchRssFeed('https://news.google.com/rss/search?q=site:moneycontrol.com&hl=en-IN&gl=IN&ceid=IN:en', 'Moneycontrol'));
@@ -6013,7 +6015,10 @@ const server = http.createServer(async (req, res) => {
 
     let searchTarget = queryParam;
     if (symbolParam && nameParam) {
-      searchTarget = `"${nameParam}" ${symbolParam}`;
+      const shortName = nameParam.replace(/\b(limited|ltd\.?|inc\.?|corp\.?|industries|enterprises)\b/gi, '').replace(/\.\.\./g, '').trim();
+      searchTarget = (shortName && shortName.toUpperCase() !== symbolParam.toUpperCase())
+        ? `(${symbolParam} OR "${shortName}")`
+        : `${symbolParam}`;
     } else if (symbolParam) {
       searchTarget = `${symbolParam}`;
     }

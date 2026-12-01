@@ -11095,7 +11095,7 @@
       if (localBase) {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 3000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
           const localRes = await fetch(`${localBase}${urlPath}`, { cache: "no-store", signal: ctrl.signal });
           clearTimeout(tId);
           if (localRes.ok) {
@@ -17584,7 +17584,7 @@
       if (localBase && !isStaticHost()) {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 3000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
           const response = await fetch(`${localBase}/api/fii-dii`, { cache: 'no-store', signal: ctrl.signal });
           clearTimeout(tId);
           const cType = response.headers.get("content-type") || "";
@@ -17762,7 +17762,7 @@
         // 1. Try local server or Netlify API function
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 3000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
           const res = await fetch(`${localBase}/api/mmi${force ? "?refresh=1" : ""}`, { cache: "no-store", signal: ctrl.signal });
           clearTimeout(tId);
           const cType = res.headers.get("content-type") || "";
@@ -17870,7 +17870,7 @@
         try {
           const refreshQuery = forceRefresh ? "?refresh=1" : "";
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 3000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
           const res = await fetch(`${localBase}/api/ipo${refreshQuery}`, { cache: "no-store", signal: ctrl.signal });
           clearTimeout(tId);
           const cType = res.headers.get("content-type") || "";
@@ -34275,7 +34275,7 @@
       if (localBase && !isStaticHost()) {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 3000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
           const qSym = encodeURIComponent(symbol || "");
           const qName = encodeURIComponent(name || "");
           const res = await fetch(`${localBase}/api/news?symbol=${qSym}&name=${qName}`, { signal: ctrl.signal });
