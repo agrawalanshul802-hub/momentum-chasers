@@ -34294,15 +34294,17 @@
 
       if (newsItems && newsItems.length > 0) {
         const topNews = newsItems.slice(0, 4);
-        container.innerHTML = topNews.map(item => `
-          <div class="tv-news-item" style="cursor:pointer;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);transition:background 0.2s;" onclick="window.open('${item.link}', '_blank', 'noopener,noreferrer')" title="Click to read full story on ${escapeHtml(item.source)}">
+        container.innerHTML = topNews.map(item => {
+          const safeLink = (item.link && /^https?:\/\//i.test(item.link)) ? item.link : '#';
+          return `
+          <div class="tv-news-item" style="cursor:pointer;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);transition:background 0.2s;" onclick="window.open('${escapeHtml(safeLink)}', '_blank', 'noopener,noreferrer')" title="Click to read full story on ${escapeHtml(item.source)}">
             <div class="tv-news-time font-mono" style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mu);margin-bottom:3px;">
               <span>${escapeHtml(item.timeAgo)} · <strong style="color:var(--ink);">${escapeHtml(item.source)}</strong></span>
               <span style="font-size:11px;opacity:0.6;">↗</span>
             </div>
             <div class="tv-news-headline" style="font-size:12px;line-height:1.4;color:var(--ink);font-weight:500;">${escapeHtml(item.title)}</div>
           </div>
-        `).join("");
+        `; }).join("");
         if (statusEl) {
           statusEl.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);"></span> Live (${newsItems.length})`;
         }

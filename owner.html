@@ -3058,7 +3058,8 @@
     }
 
     function fetchCoupons() {
-      fetch('/api/owner/coupons?_t=' + Date.now(), { cache: 'no-store' })
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      fetch('/api/owner/coupons?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': activePin } })
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (data && data.success && Array.isArray(data.coupons)) {
@@ -3232,7 +3233,8 @@
     }
 
     function fetchGatewaySettings() {
-      fetch('/api/owner/gateway-settings?_t=' + Date.now())
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      fetch('/api/owner/gateway-settings?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': activePin } })
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (data && data.success && data.settings) {
@@ -3299,7 +3301,8 @@
 
     // --- TAB 4: MASTER FALLBACK UNLOCK CODE & VIP PASSES ---
     function fetchMasterCode() {
-      fetch('/api/owner/master-code?_t=' + Date.now())
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      fetch('/api/owner/master-code?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': activePin } })
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (data && data.success && data.code) {

@@ -6599,16 +6599,35 @@ const server = http.createServer(async (req, res) => {
     return true;
   }
 
+  function sanitizeJsonObject(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (Array.isArray(obj)) return obj.map(sanitizeJsonObject);
+    const clean = {};
+    for (const k of Object.keys(obj)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      clean[k] = sanitizeJsonObject(obj[k]);
+    }
+    return clean;
+  }
+
   function parseRequestBody(request) {
     return new Promise((resolve) => {
       let data = '';
+      let aborted = false;
       request.on('data', chunk => {
+        if (aborted) return;
         data += chunk;
-        if (data.length > 25e6) request.destroy();
+        if (data.length > 2 * 1024 * 1024) {
+          aborted = true;
+          request.destroy();
+          resolve({});
+        }
       });
       request.on('end', () => {
+        if (aborted) return;
         try {
-          resolve(data ? JSON.parse(data) : {});
+          const parsed = data ? JSON.parse(data) : {};
+          resolve(sanitizeJsonObject(parsed));
         } catch (_) {
           resolve({});
         }
@@ -6908,6 +6927,12 @@ const server = http.createServer(async (req, res) => {
   // 6g-1. Coupons Endpoints
   if (pathname === '/api/owner/coupons') {
     if (req.method === 'GET') {
+      const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        res.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+        return;
+      }
       const coupons = getStoredCoupons();
       res.writeHead(200, {
         'Content-Type': 'application/json',
@@ -7002,6 +7027,12 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/owner/gateway-settings') {
     if (req.method === 'GET') {
+      const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        res.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+        return;
+      }
       const settings = getStoredGatewaySettings();
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
       res.end(JSON.stringify({ success: true, settings }));
@@ -7044,6 +7075,12 @@ const server = http.createServer(async (req, res) => {
   // 6g-3. Master Fallback Code Endpoints
   if (pathname === '/api/owner/master-code') {
     if (req.method === 'GET') {
+      const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        res.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+        return;
+      }
       const mc = getStoredMasterCode();
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
       res.end(JSON.stringify({ success: true, ...mc }));
@@ -7257,11 +7294,21 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/payment/verify-instant' && req.method === 'POST') {
     const body = await parseRequestBody(req);
-    const ideaId = (body.ideaId || '').toString().trim();
-    const txRef = (body.txRef || ('TX-' + Date.now().toString().slice(-8))).toString().trim();
-    const utr = (body.utr || '').toString().trim();
-    const email = (body.email || '').toString().trim().toLowerCase();
-    const userName = (body.userName || '').toString().trim();
+    const ideaId = (body.ideaId || '').toString().trim().slice(0, 60);
+    const txRef = (body.txRef || ('TX-' + Date.now().toString().slice(-8))).toString().trim().slice(0, 50);
+    const utr = (body.utr || '').toString().trim().slice(0, 40);
+    const email = (body.email || '').toString().trim().toLowerCase().slice(0, 120);
+    const userName = (body.userName || '').toString().trim().slice(0, 80);
+    if (utr && !/^[A-Za-z0-9\-_]{6,40}$/.test(utr)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid UTR format. Please enter 6–40 alphanumeric characters.' }));
+      return;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid email address format.' }));
+      return;
+    }
     const mobile = (body.mobile || (userName ? userName : 'UPI Customer') + ' (' + (utr ? 'UTR:' + utr.slice(-6) : txRef.slice(-6)) + ')').toString().trim();
     const gw = getStoredGatewaySettings();
     const tierRaw = (body.planTier || body.plan || body.tier || 'quarterly').toString().toLowerCase();
@@ -8026,8 +8073,15 @@ const server = http.createServer(async (req, res) => {
   const filePath = path.resolve(__dirname, relativePath);
   const resolvedRelativePath = path.relative(__dirname, filePath);
   const basename = path.basename(filePath).toLowerCase();
+  const privateDataFiles = new Set([
+    'purchases.json', 'coupons.json', 'gateway-settings.json',
+    'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json'
+  ]);
   const isPrivateFile = pathParts.some(part => part.startsWith('.')) ||
-    basename === 'server.js' || basename === 'temp_script2.js' || /^audit_.*\.js$/i.test(basename);
+    pathParts[0]?.toLowerCase() === 'scripts' ||
+    (pathParts[0]?.toLowerCase() === 'data' && privateDataFiles.has(basename)) ||
+    basename === 'server.js' || basename === 'package.json' || basename === 'package-lock.json' ||
+    basename === 'temp_script2.js' || /^audit_.*\.js$/i.test(basename);
   if (path.isAbsolute(resolvedRelativePath) || resolvedRelativePath === '..' || resolvedRelativePath.startsWith(`..${path.sep}`) || isPrivateFile) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('404 Not Found');
