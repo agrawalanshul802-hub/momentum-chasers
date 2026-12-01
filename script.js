@@ -16233,12 +16233,12 @@
     const tf = State.timeframe || "ath";
     const tfLabel = tf === "w" ? "Weekly (W) Macro" : tf === "d" ? "Daily (D) Session" : "All-Time High / Low";
     const chgColHeader = tf === "w" ? "Week % Chg" : "Day % Chg";
-    const rsiColHeader = tf === "w" ? "Weekly RSI(14)" : "RSI(14)";
     const crossColHeader = tf === "w" ? "Weekly 50×200 Cross" : "50×200 EMA Cross";
 
     // Map column keys
-    const colMap = { "0": "default", "1": "chg", "2": "rsi", "3": "ath", "4": "price", "5": "name", "6": "cross", "dist": "ath", "ath": "ath", "atl": "ath" };
-    const activeCol = colMap[State.sectorSortCol] || State.sectorSortCol || "ath";
+    const colMap = { "0": "default", "1": "chg", "3": "ath", "4": "price", "5": "name", "6": "cross", "dist": "ath", "ath": "ath", "atl": "ath" };
+    const rawCol = State.sectorSortCol === "rsi" || State.sectorSortCol === "2" ? "ath" : State.sectorSortCol;
+    const activeCol = colMap[rawCol] || rawCol || "ath";
     const activeDir = State.sectorSortDir || (activeCol === "name" || activeCol === "default" ? "asc" : "desc");
 
     // When in All-Time mode:
@@ -16281,7 +16281,6 @@
         }
       }
       if (activeCol === "chg") diff = a.chg - b.chg;
-      else if (activeCol === "rsi") diff = a.rsi - b.rsi;
       else if (activeCol === "price") diff = a.price - b.price;
       else if (activeCol === "name") diff = a.name.localeCompare(b.name);
       else if (activeCol === "cross") diff = (a.isGolden ? 1 : 0) - (b.isGolden ? 1 : 0);
@@ -16297,7 +16296,6 @@
         : "All Time High (High → Low ▼)";
     }
     else if (activeCol === "chg") activeSortSummary = `${chgColHeader} (${activeDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
-    else if (activeCol === "rsi") activeSortSummary = `${rsiColHeader} (${activeDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
     else if (activeCol === "price") activeSortSummary = `Current Level (${activeDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
     else if (activeCol === "name") activeSortSummary = `Index Benchmark (${activeDir === "desc" ? "Z → A ▼" : "A → Z ▲"})`;
     else if (activeCol === "cross") activeSortSummary = `50×200 Crossover (${activeDir === "desc" ? "Golden Cross First ▼" : "Death Cross First ▲"})`;
@@ -16343,7 +16341,6 @@
               <select id="sector-sort-select" class="styled-select-input" data-action="select-sector-sort-col" style="height:32px;padding:4px 8px;font-size:12px;">
                 <option value="ath" ${isCol("ath") ? "selected" : ""}>${isLowMode ? "All Time Low (% from ATL)" : "All Time High (% from ATH)"}</option>
                 <option value="chg" ${isCol("chg") ? "selected" : ""}>% Change (${tf === "w" ? "Week" : "Day"})</option>
-                <option value="rsi" ${isCol("rsi") ? "selected" : ""}>RSI(14) Momentum</option>
                 <option value="price" ${isCol("price") ? "selected" : ""}>Current Level (Price)</option>
                 <option value="name" ${isCol("name") ? "selected" : ""}>Index Benchmark Name</option>
                 <option value="cross" ${isCol("cross") ? "selected" : ""}>50×200 Crossover</option>
@@ -16395,9 +16392,6 @@
                 <th class="${getThClass('chg')}" style="text-align:right" data-action="sort-sectors" data-col="chg" title="Click to sort by % Change (High to Low / Low to High)">
                   ${chgColHeader}
                 </th>
-                <th class="${getThClass('rsi')}" style="text-align:right" data-action="sort-sectors" data-col="rsi" title="Click to sort by RSI(14) (High to Low / Low to High)">
-                  ${rsiColHeader}
-                </th>
                 <th style="text-align:center" title="10, 20, 50, 200 Exponential Moving Averages">
                   EMA
                 </th>
@@ -16434,11 +16428,6 @@
                     <td class="font-mono" style="text-align:right">₹${formatNumber(sec.price, 1)}</td>
                     <td class="font-mono ${getColorClass(sec.chg)}" style="text-align:right;font-weight:700;color:${sec.chg >= 0 ? 'var(--g)' : 'var(--r)'}">
                       ${formatPercent(sec.chg)}
-                    </td>
-                    <td class="font-mono" style="text-align:right">
-                      <span class="${sec.rsi >= 60 ? "val-green" : sec.rsi <= 45 ? "val-red" : "val-amber"}">
-                        ${formatNumber(sec.rsi, 1)}
-                      </span>
                     </td>
                     <td style="text-align:center">
                       <span class="ema-status-pill ${emas[0] ? "above" : "below"}" title="10 EMA · ${emas[0] ? 'Above' : 'Below'} 10 EMA (ScreeningMantis Live)">10</span>
@@ -16505,7 +16494,6 @@
                   <th style="width:40px;">RANK</th>
                   <th>SECTOR BENCHMARK</th>
                   <th style="text-align:right">DAY % CHG</th>
-                  <th style="text-align:right">RSI(14)</th>
                   <th style="text-align:right">% FROM ATH</th>
                   <th style="text-align:center">STATUS</th>
                 </tr>
@@ -16526,7 +16514,6 @@
                       </div>
                     </td>
                     <td style="text-align:right;font-family:var(--font-mono);font-weight:700;color:${sec.chg >= 0 ? "var(--g)" : "var(--r)"}">${sec.chg >= 0 ? "+" : ""}${sec.chg.toFixed(2)}%</td>
-                    <td style="text-align:right;font-family:var(--font-mono);font-weight:600;color:${sec.rsi >= 60 ? "var(--g)" : "var(--mu)"}">${sec.rsi.toFixed(1)}</td>
                     <td style="text-align:right;font-family:var(--font-mono);font-weight:700;color:${sec.athDist >= 0 ? "var(--g)" : "var(--r)"}">${sec.athDist.toFixed(2)}%</td>
                     <td style="text-align:center">
                       <span class="crossover-status-tag ${sec.athDist >= -2 ? "bullish" : "bearish"}">
@@ -37275,7 +37262,6 @@
           const colNames = {
             ath: "All Time High / Low",
             chg: "% Change",
-            rsi: "RSI(14)",
             price: "Current Level",
             name: "Index Benchmark",
             cross: "50×200 Crossover",
