@@ -16238,7 +16238,7 @@
     const crossColHeader = tf === "w" ? "Weekly 50×200 Cross" : "50×200 EMA Cross";
 
     // Map column keys
-    const colMap = { "0": "default", "1": "chg", "3": "ath", "4": "price", "5": "name", "6": "cross", "dist": "ath", "ath": "ath", "atl": "ath" };
+    const colMap = { "0": "default", "1": "chg", "2": "ema", "3": "ath", "4": "price", "5": "name", "6": "cross", "ema": "ema", "dist": "ath", "ath": "ath", "atl": "ath" };
     const rawCol = State.sectorSortCol === "rsi" || State.sectorSortCol === "2" ? "ath" : State.sectorSortCol;
     const activeCol = colMap[rawCol] || rawCol || "ath";
     const activeDir = State.sectorSortDir || (activeCol === "name" || activeCol === "default" ? "asc" : "desc");
@@ -16283,6 +16283,7 @@
         }
       }
       if (activeCol === "chg") diff = a.chg - b.chg;
+      else if (activeCol === "ema") diff = (a.emas || []).filter(Boolean).length - (b.emas || []).filter(Boolean).length;
       else if (activeCol === "price") diff = a.price - b.price;
       else if (activeCol === "name") diff = a.name.localeCompare(b.name);
       else if (activeCol === "cross") diff = (a.isGolden ? 1 : 0) - (b.isGolden ? 1 : 0);
@@ -16298,6 +16299,7 @@
         : "All Time High (High → Low ▼)";
     }
     else if (activeCol === "chg") activeSortSummary = `${chgColHeader} (${activeDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
+    else if (activeCol === "ema") activeSortSummary = `EMA Status (${activeDir === "desc" ? "Above EMAs First ▼" : "Below EMAs First ▲"})`;
     else if (activeCol === "price") activeSortSummary = `Current Level (${activeDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
     else if (activeCol === "name") activeSortSummary = `Index Benchmark (${activeDir === "desc" ? "Z → A ▼" : "A → Z ▲"})`;
     else if (activeCol === "cross") activeSortSummary = `50×200 Crossover (${activeDir === "desc" ? "Golden Cross First ▼" : "Death Cross First ▲"})`;
@@ -16343,6 +16345,7 @@
               <select id="sector-sort-select" class="styled-select-input" data-action="select-sector-sort-col" style="height:32px;padding:4px 8px;font-size:12px;">
                 <option value="ath" ${isCol("ath") ? "selected" : ""}>${isLowMode ? "All Time Low (% from ATL)" : "All Time High (% from ATH)"}</option>
                 <option value="chg" ${isCol("chg") ? "selected" : ""}>% Change (${tf === "w" ? "Week" : "Day"})</option>
+                <option value="ema" ${isCol("ema") ? "selected" : ""}>EMA Status (10/20/50/200)</option>
                 <option value="price" ${isCol("price") ? "selected" : ""}>Current Level (Price)</option>
                 <option value="name" ${isCol("name") ? "selected" : ""}>Index Benchmark Name</option>
                 <option value="cross" ${isCol("cross") ? "selected" : ""}>50×200 Crossover</option>
@@ -16394,7 +16397,7 @@
                 <th class="${getThClass('chg')}" style="text-align:right" data-action="sort-sectors" data-col="chg" title="Click to sort by % Change (High to Low / Low to High)">
                   ${chgColHeader}
                 </th>
-                <th style="text-align:center" title="10, 20, 50, 200 Exponential Moving Averages">
+                <th class="${getThClass('ema')}" style="text-align:center" data-action="sort-sectors" data-col="ema" title="Click to sort by EMA Alignment (Above EMAs first / Below EMAs first)">
                   EMA
                 </th>
                 <th class="${getThClass('ath')}" style="text-align:right" data-action="sort-sectors" data-col="ath" title="Click to toggle All Time High / All Time Low">
@@ -37269,6 +37272,7 @@
           const colNames = {
             ath: "All Time High / Low",
             chg: "% Change",
+            ema: "EMA Status",
             price: "Current Level",
             name: "Index Benchmark",
             cross: "50×200 Crossover",
