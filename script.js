@@ -16269,7 +16269,7 @@
               <div class="turnover-badge">
                 <span>💵</span> MONEY FLOW
               </div>
-              <h2 class="turnover-title">Turnover vs own history</h2>
+              <h2 class="turnover-title">Sector Turnover</h2>
               <p class="turnover-subtitle">Today's turnover vs the sector's own trailing ${State.sectorTurnoverBaseline || 8}-session average</p>
             </div>
           </div>
