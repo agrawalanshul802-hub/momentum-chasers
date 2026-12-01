@@ -14833,12 +14833,16 @@
     const sm = sec._sm || (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedSectorIndices && ScreeningMantisClient.cachedSectorIndices.find(x => x.symbol === name || x.displayName === name));
 
     const curPrice = (sm && typeof sm.currentClose === "number") ? sm.currentClose : basePrice;
+    const liveAth = (sm && typeof sm.ath === "number" && sm.ath > 0) ? sm.ath : null;
     const recordedAth = SECTOR_ATH[name];
-    const athPrice = (recordedAth && recordedAth >= curPrice) ? recordedAth : Math.round(curPrice * 1.045 * 10) / 10;
-    const athDist = Math.min(0, Math.round(((curPrice - athPrice) / athPrice) * 10000) / 100);
+    const baseAth = Math.max(liveAth || 0, recordedAth || 0);
+    const athPrice = baseAth > 0 ? Math.max(baseAth, curPrice) : curPrice;
+    const athDist = athPrice > 0 ? Math.min(0, Math.round(((curPrice - athPrice) / athPrice) * 10000) / 100) : 0;
+    const liveAtl = (sm && typeof sm.atl === "number" && sm.atl > 0) ? sm.atl : null;
     const recordedAtl = SECTOR_ATL[name];
-    const atlPrice = (recordedAtl && recordedAtl <= curPrice) ? recordedAtl : Math.round(curPrice * 0.35 * 10) / 10;
-    const atlDist = Math.max(0, Math.round(((curPrice - atlPrice) / atlPrice) * 10000) / 100);
+    const baseAtl = liveAtl || recordedAtl || 0;
+    const atlPrice = baseAtl > 0 ? Math.min(baseAtl, curPrice) : Math.round(curPrice * 0.35 * 10) / 10;
+    const atlDist = atlPrice > 0 ? Math.max(0, Math.round(((curPrice - atlPrice) / atlPrice) * 10000) / 100) : 0;
 
     if (tf === "w") {
       const weekChg = (sm && typeof sm.chg1w === "number") ? sm.chg1w : (Math.round((dayChg * 2.8 + (dayDist * 0.45) + (dayChg >= 0 ? 0.75 : -0.55)) * 100) / 100);
