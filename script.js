@@ -14398,8 +14398,11 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div style="font-size:11px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:0.06em;display:flex;align-items:center;gap:6px;">
                 <span style="font-size:14px;">💡</span>
-                <span>Owner Ideas & Setups (Published by Owner)</span>
+                <span>Momentum Chasers Live Ideas</span>
                 <span class="owner-live-tag">Live Ideas</span>
+                <span tabindex="0" aria-label="SEBI Disclaimer" title="We are not SEBI registered. The ideas shared here are strictly for educational and informational purposes only and do not constitute investment advice." style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(148,163,184,0.45);background:rgba(148,163,184,0.12);color:var(--mu);font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;cursor:help;position:relative;" onclick="event.stopPropagation(); const tip=this.querySelector('.sebi-i-popover'); if(tip){ tip.style.display = tip.style.display==='block' ? 'none' : 'block'; }" onmouseenter="const tip=this.querySelector('.sebi-i-popover'); if(tip) tip.style.display='block';" onmouseleave="const tip=this.querySelector('.sebi-i-popover'); if(tip) tip.style.display='none';">i
+                  <span class="sebi-i-popover" style="display:none;position:absolute;left:0;top:22px;z-index:50;width:270px;padding:8px 10px;border-radius:6px;background:var(--sf2, #0f172a);border:1px solid var(--ln, rgba(255,255,255,0.12));color:var(--ink, #e2e8f0);font-size:11px;font-weight:500;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,0.45);text-align:left;pointer-events:none;">We are not SEBI registered. The ideas shared here are strictly for educational &amp; informational purposes only and do not constitute investment advice.</span>
+                </span>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <button class="owner-panel-link-btn" data-action="refresh-owner-ideas" title="Refresh live published ideas" style="cursor:pointer;background:transparent;">
