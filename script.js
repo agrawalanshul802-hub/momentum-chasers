@@ -31036,13 +31036,13 @@
               <span class="back-arrow">←</span> <span>Back</span>
             </button>
             <h2 class="events-heading">
-              <span class="events-heading-text">Economic Calendar for</span>
+              <span class="events-heading-text">Economic Calendar</span>
               <span class="events-heading-divider">|</span>
               <div class="events-month-switcher">
                 <button class="events-arrow-btn" data-action="events-prev-month" title="Previous Month">‹</button>
                 <button class="events-arrow-btn" data-action="events-next-month" title="Next Month">›</button>
                 <span class="events-month-display" id="events-month-display">${monthLabel}</span>
-                <button class="events-cal-quick-btn" data-action="events-reset-today" title="Go to Current Month (Nov 2026)">📅</button>
+                <button class="events-cal-quick-btn" data-action="events-reset-today" title="Go to Current Month">📅</button>
               </div>
             </h2>
           </div>
@@ -31062,14 +31062,6 @@
 
         <!-- Live Intelligence Hero Cards Bar -->
         <div class="events-live-hero-bar">
-          <div class="events-hero-card">
-            <div class="events-hero-card-label">
-              <span class="live-feed-beacon active" style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block"></span>
-              Live Exchange Feed
-            </div>
-            <div class="events-hero-card-val" style="color:var(--g)">NSE &amp; BSE Live</div>
-            <div class="events-hero-card-sub">Real-time CMP quotes &amp; day changes</div>
-          </div>
           <div class="events-hero-card" style="cursor:pointer" data-action="events-tab" data-tab="concall">
             <div class="events-hero-card-label">Upcoming Concalls</div>
             <div class="events-hero-card-val">${concallItems.length} Briefings</div>
