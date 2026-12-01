@@ -14599,6 +14599,7 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;">
+            <input type="text" id="screener-table-search-input" placeholder="Search stocks..." value="${escapeHtml(State.searchQuery || '')}" autocomplete="off" style="height:30px;padding:4px 10px;font-size:12px;border-radius:4px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);min-width:170px;" />
             <span style="font-size:11px;color:var(--mu);font-weight:600;">Sort By:</span>
             <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 8px;font-size:11px;">
               <option value="default" ${activeSortCol === "default" ? "selected" : ""}>Default Momentum</option>
@@ -37869,17 +37870,22 @@
 
     // Real-time Sector Indices Search input
     document.addEventListener("input", e => {
-      if (e.target && e.target.id === "screener-search-input") {
+      if (e.target && (e.target.id === "screener-search-input" || e.target.id === "screener-table-search-input")) {
+        const activeId = e.target.id;
+        const selStart = e.target.selectionStart;
+        const selEnd = e.target.selectionEnd;
         const val = e.target.value;
         State.searchQuery = val;
         State.screenerPage = 1;
         clearTimeout(window._screenerSearchTimer);
         window._screenerSearchTimer = setTimeout(() => {
           renderActiveView();
-          const inp = document.getElementById("screener-search-input");
+          const inp = document.getElementById(activeId);
           if (inp) {
             inp.focus();
-            inp.setSelectionRange(inp.value.length, inp.value.length);
+            if (selStart !== null && selEnd !== null) {
+              inp.setSelectionRange(selStart, selEnd);
+            }
           }
         }, 100);
         return;
