@@ -30002,7 +30002,17 @@
             <span class="live-updates-pill"><span class="live-dot-pulse"></span>LIVE UPDATES</span>
           </div>
 
-          <div class="net-worth-value">${formatMoney(totalCurrent, 0)}</div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:6px 0 4px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--mu);margin-bottom:2px;">Current Value</div>
+              <div class="net-worth-value" style="margin:0;">${formatMoney(totalCurrent, 0)}</div>
+            </div>
+            <div style="padding-left:20px;border-left:1px solid var(--ln);">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--mu);margin-bottom:2px;">Invested Capital</div>
+              <div class="net-worth-value" style="margin:0;font-size:24px;">${formatMoney(totalInvested, 0)}</div>
+              <div style="font-size:11px;color:var(--mu);margin-top:2px;">Across ${scopeHoldings.length} equities positions</div>
+            </div>
+          </div>
 
           <div class="net-worth-delta-row">
             <span class="net-worth-delta-amt ${totalGain >= 0 ? 'val-green' : 'val-red'}">
@@ -30031,15 +30041,9 @@
           </div>
         </div>
 
-        <!-- Right Side: Invested Capital & Today's P&L -->
-        <div class="stats-grid-side">
-          <div class="stat-card-modern">
-            <span class="card-label">Invested capital</span>
-            <div class="stat-value">${formatMoney(totalInvested, 0)}</div>
-            <div class="sub" style="font-size:11px;color:var(--mu)">Across ${scopeHoldings.length} equities positions</div>
-          </div>
-
-          <div class="stat-card-modern">
+        <!-- Right Side: Today's P&L -->
+        <div class="stats-grid-side" style="grid-template-columns:1fr;">
+          <div class="stat-card-modern" style="display:flex;flex-direction:column;justify-content:center;">
             <span class="card-label">Today's P&amp;L</span>
             <div class="stat-value ${totalTodayPL >= 0 ? 'val-green' : 'val-red'}">
               ${formatSignedMoney(totalTodayPL, 0)}
