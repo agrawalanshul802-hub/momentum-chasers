@@ -2883,7 +2883,7 @@ body.theme-white .ticker-inline-suggestion-row:hover {
 .fii-dii-period-card h4 {
     margin: 0 0 13px;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 14.5px;
 }
 
 .fii-dii-investor-row {
@@ -2892,12 +2892,12 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     justify-content: space-between;
     gap: 8px;
     color: var(--mu);
-    font-size: 12px;
+    font-size: 13.5px;
 }
 
 .fii-dii-investor-row strong {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13.5px;
 }
 
 .fii-dii-investor-row strong.positive {
@@ -2915,7 +2915,8 @@ body.theme-white .ticker-inline-suggestion-row:hover {
 .fii-dii-investor-detail {
     margin: 4px 0 11px;
     color: var(--mu);
-    font-size: 10px;
+    font-size: 13.5px;
+    font-family: var(--font-mono);
 }
 
 .fii-dii-combined {
@@ -2927,7 +2928,7 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     display: block;
     margin-top: 11px;
     color: var(--mu);
-    font-size: 10px;
+    font-size: 13px;
 }
 
 .fii-dii-empty {
