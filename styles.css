@@ -5620,16 +5620,48 @@ body.theme-white .netflow-cell.active-cell {
     flex-wrap: wrap;
 }
 
-.heatmap-select-wrap {
-    display: flex;
+.heatmap-mode-pills {
+    display: inline-flex;
     align-items: center;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.heatmap-mode-pill {
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.heatmap-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    box-sizing: border-box;
     background: var(--sf2);
     border: 1px solid var(--ln);
-    border-radius: var(--radius-sm);
-    padding: 4px 10px;
+    border-radius: 8px;
+    padding: 0 11px;
     font-size: 12px;
     color: var(--mu);
     gap: 6px;
+    white-space: nowrap;
+}
+
+.heatmap-tool-icon-btn {
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
 }
 
 .heatmap-select {
