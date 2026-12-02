@@ -18395,30 +18395,24 @@
         </div>
       </div>
 
-      <!-- Controls Toolbar with Sector Search & Sort -->
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:8px;position:relative;flex:1;min-width:220px;max-width:380px;">
-          <input type="text" id="netflow-sector-search" placeholder="Search 44 sectors (Auto, Bank, IT, Defence...)" value="${escapeHtml(State.netflowSearch || '')}" style="width:100%;padding:8px 12px 8px 32px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;color:var(--ink);font-size:12px;">
-          <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;">🔍</span>
-          ${State.netflowSearch ? `<button id="netflow-search-clear" data-action="clear-netflow-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;" title="Clear search">✕</button>` : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div class="pill-segmented-control" role="group" aria-label="Sort Sectors" style="padding:2px;">
-            <button type="button" class="pill-segment-btn ${sortCol === null ? 'active' : ''}" data-action="set-netflow-sort" data-dir="default" style="padding:4px 10px;font-size:11px;">Default</button>
-            <button type="button" class="pill-segment-btn ${sortCol !== null && sortDir === 'desc' ? 'active' : ''}" data-action="set-netflow-sort" data-dir="desc" style="padding:4px 10px;font-size:11px;" title="Sort Highest to Lowest (Descending)">▼ Descending</button>
-            <button type="button" class="pill-segment-btn ${sortCol !== null && sortDir === 'asc' ? 'active' : ''}" data-action="set-netflow-sort" data-dir="asc" style="padding:4px 10px;font-size:11px;" title="Sort Lowest to Highest (Ascending)">▲ Ascending</button>
-          </div>
-          <div style="font-size:12px;color:var(--mu);font-family:var(--font-mono);">
-            Showing <strong>${visibleFL.length}</strong> of <strong>${FL.length}</strong> Sectors
-          </div>
-        </div>
-      </div>
-
       <!-- Modern Interactive Net Flow Matrix Table -->
       <div class="netflow-table-card">
-        <div class="netflow-interactive-hint">
-          <span>💡</span>
-          <span>Click any column header (e.g. <strong>${dateLabels[0]}</strong>) to sort <strong>Descending / Ascending</strong>, or click any cell to inspect constituent stocks. Currently inspecting: <strong>${resolvedActiveSec} (${activeDateInfo.shortLabel})</strong></span>
+        <div class="netflow-interactive-hint" style="justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;">
+          <div style="display:flex;align-items:center;gap:8px;position:relative;flex:1;min-width:220px;max-width:340px;">
+            <input type="text" id="netflow-sector-search" placeholder="Search 44 sectors (Auto, Bank, IT, Defence...)" value="${escapeHtml(State.netflowSearch || '')}" style="width:100%;padding:7px 12px 7px 32px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;color:var(--ink);font-size:12px;">
+            <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;">🔍</span>
+            ${State.netflowSearch ? `<button id="netflow-search-clear" data-action="clear-netflow-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;" title="Clear search">✕</button>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="pill-segmented-control" role="group" aria-label="Sort Sectors" style="padding:2px;">
+              <button type="button" class="pill-segment-btn ${sortCol === null ? 'active' : ''}" data-action="set-netflow-sort" data-dir="default" style="padding:4px 10px;font-size:11px;">Default</button>
+              <button type="button" class="pill-segment-btn ${sortCol !== null && sortDir === 'desc' ? 'active' : ''}" data-action="set-netflow-sort" data-dir="desc" style="padding:4px 10px;font-size:11px;" title="Sort Highest to Lowest (Descending)">▼ Descending</button>
+              <button type="button" class="pill-segment-btn ${sortCol !== null && sortDir === 'asc' ? 'active' : ''}" data-action="set-netflow-sort" data-dir="asc" style="padding:4px 10px;font-size:11px;" title="Sort Lowest to Highest (Ascending)">▲ Ascending</button>
+            </div>
+            <div style="font-size:12px;color:var(--mu);font-family:var(--font-mono);">
+              Showing <strong>${visibleFL.length}</strong> of <strong>${FL.length}</strong> Sectors
+            </div>
+          </div>
         </div>
 
         <div class="netflow-table-scroll">
