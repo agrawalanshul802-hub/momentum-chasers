@@ -3712,8 +3712,10 @@ const MomentumMarketEngine = {
             wEma200: r.wEma200,
             emaCross: (r.ema50 && r.ema200) ? (r.ema50 >= r.ema200 ? 'bull' : 'bear') : (r.emaCross || (r.aboveEma50 ? 'bull' : 'bear')),
             emaCrossCandles: r.emaCrossCandles,
+            emaCrossDate: r.emaCrossDate || null,
             wEmaCross: (r.wEma50 && r.wEma200) ? (r.wEma50 >= r.wEma200 ? 'bull' : 'bear') : (r.wEmaCross || (r.wAboveEma50 ? 'bull' : 'bear')),
-            wEmaCrossCandles: r.wEmaCrossCandles
+            wEmaCrossCandles: r.wEmaCrossCandles,
+            wEmaCrossDate: r.wEmaCrossDate || null
           };
         }
       }
@@ -6728,7 +6730,17 @@ const server = http.createServer(async (req, res) => {
         try {
           const chartRaw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(sym + '.NS')}?range=1mo&interval=15m`);
           const parsed = JSON.parse(chartRaw);
-          const closes = (parsed?.chart?.result?.[0]?.indicators?.quote?.[0]?.close || []).filter(c => typeof c === 'number' && isFinite(c) && c > 0);
+          const result = parsed?.chart?.result?.[0];
+          const tsArr = result?.timestamp || [];
+          const rawCloses = result?.indicators?.quote?.[0]?.close || [];
+          const pts = [];
+          for (let i = 0; i < Math.min(tsArr.length, rawCloses.length); i++) {
+            const c = rawCloses[i];
+            if (typeof c === 'number' && isFinite(c) && c > 0) {
+              pts.push({ t: tsArr[i], c });
+            }
+          }
+          const closes = pts.map(p => p.c);
           if (closes.length < 20) return;
           const cur = Number(closes[closes.length - 1].toFixed(2));
           const e10 = calcEmaArr(closes, 10);
@@ -6737,14 +6749,21 @@ const server = http.createServer(async (req, res) => {
           const e200 = calcEmaArr(closes, 200);
           const lastV = (a) => (a.length && a[a.length - 1] != null) ? Number(a[a.length - 1].toFixed(2)) : null;
           const v10 = lastV(e10), v20 = lastV(e20), v50 = lastV(e50), v200 = lastV(e200);
-          let cross = null, candles = null;
+          let cross = null, candles = null, crossDate = null;
           if (v50 != null && v200 != null) {
             cross = v50 >= v200 ? 'bull' : 'bear';
             candles = 0;
+            let crossIdx = closes.length - 1;
             for (let i = closes.length - 1; i >= 0; i--) {
               if (e50[i] == null || e200[i] == null) break;
-              if ((e50[i] >= e200[i] ? 'bull' : 'bear') === cross) candles++;
-              else break;
+              if ((e50[i] >= e200[i] ? 'bull' : 'bear') === cross) {
+                candles++;
+                crossIdx = i;
+              } else break;
+            }
+            const crossTs = pts[crossIdx] ? pts[crossIdx].t : null;
+            if (crossTs) {
+              crossDate = new Date((crossTs + 19800) * 1000).toISOString().slice(0, 10);
             }
           }
           const rec = {
@@ -6755,7 +6774,8 @@ const server = http.createServer(async (req, res) => {
             aboveEma50: v50 != null ? cur >= v50 : false,
             aboveEma200: v200 != null ? cur >= v200 : false,
             emaCross: cross,
-            emaCrossCandles: candles
+            emaCrossCandles: candles,
+            emaCrossDate: crossDate
           };
           cache.set(sym, { ts: now, data: rec });
           outMap[sym] = rec;

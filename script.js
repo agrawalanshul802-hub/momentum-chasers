@@ -12362,6 +12362,25 @@
     return ST[0] || [cleanSym, "MC", "Equities", 500, 1.0, "abr", "a", 1, { name: cleanSym, high52: 600, low52: 400 }];
   };
 
+  function formatEmaCrossDateLabel(crossDate, candles, tf) {
+    let dt = null;
+    if (crossDate && /^\d{4}-\d{2}-\d{2}/.test(String(crossDate))) {
+      dt = new Date(String(crossDate).slice(0, 10) + "T00:00:00");
+    } else if (typeof candles === "number" && candles > 0) {
+      const approxDays = tf === "15m"
+        ? Math.max(0, Math.round((candles / 25) * 1.4))
+        : (tf === "w" ? Math.round(candles * 7) : Math.round(candles * 1.4));
+      dt = new Date(Date.now() - approxDays * 86400000);
+    }
+    if (!dt || isNaN(dt.getTime())) return "";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const d = dt.getDate();
+    const m = months[dt.getMonth()];
+    const y = dt.getFullYear();
+    const curY = new Date().getFullYear();
+    return y === curY ? `${d} ${m}` : `${d} ${m} '${String(y).slice(-2)}`;
+  }
+
   window._ema15mCache = window._ema15mCache || {};
   window._ema15mPending = window._ema15mPending || new Set();
   window._ema15mQueue = window._ema15mQueue || new Set();
@@ -12926,7 +12945,8 @@
         const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
         const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
         const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
-        const candleSuffix = candles != null && candles > 0 ? `${candles}${is15m ? '×15m' : (isW ? 'w' : 'd')}` : '';
+        const crossDate = is15m ? (rec15 ? rec15.emaCrossDate : null) : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
+        const dateTag = formatEmaCrossDateLabel(crossDate, candles, tf);
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
         const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
@@ -12946,12 +12966,12 @@
           }
 
           const label = isGolden
-            ? `● ${candleSuffix ? candleSuffix + ' ' : ''}Golden Cross (50>200)`
-            : `● ${candleSuffix ? candleSuffix + ' ' : ''}Death Cross (50<200)`;
+            ? `● ${dateTag ? dateTag + ' · ' : ''}Golden Cross (50>200)`
+            : `● ${dateTag ? dateTag + ' · ' : ''}Death Cross (50<200)`;
           const tagCls = isGolden ? "bullish" : "bearish";
 
           const tooltip = (e50 != null && e200 != null)
-            ? `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50 EMA ≥ 200 EMA)' : 'Death Cross (50 EMA < 200 EMA)'} · 50 EMA: ₹${formatNumber(e50)}, 200 EMA: ₹${formatNumber(e200)}${candles ? ` (${candles} candles)` : ''}`
+            ? `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50 EMA ≥ 200 EMA)' : 'Death Cross (50 EMA < 200 EMA)'}${dateTag ? ` · Since ${dateTag}` : ''} · 50 EMA: ₹${formatNumber(e50)}, 200 EMA: ₹${formatNumber(e200)}${candles ? ` (${candles} candles)` : ''}`
             : `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50>200)' : 'Death Cross (50<200)'}`;
 
           crossCell.innerHTML = `
@@ -14239,7 +14259,8 @@
             const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
             const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
             const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
-            const candleSuffix = candles != null && candles > 0 ? `${candles}${is15m ? '×15m' : (isW ? 'w' : 'd')}` : '';
+            const crossDate = is15m ? (rec15 ? rec15.emaCrossDate : null) : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
+            const dateTag = formatEmaCrossDateLabel(crossDate, candles, tf);
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
             const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
@@ -14260,12 +14281,12 @@
             }
 
             const label = isGolden
-              ? `● ${candleSuffix ? candleSuffix + ' ' : ''}Golden Cross (50>200)`
-              : `● ${candleSuffix ? candleSuffix + ' ' : ''}Death Cross (50<200)`;
+              ? `● ${dateTag ? dateTag + ' · ' : ''}Golden Cross (50>200)`
+              : `● ${dateTag ? dateTag + ' · ' : ''}Death Cross (50<200)`;
             const tagCls = isGolden ? "bullish" : "bearish";
 
             const tooltip = (e50 != null && e200 != null)
-              ? `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50 EMA ≥ 200 EMA)' : 'Death Cross (50 EMA < 200 EMA)'} · 50 EMA: ₹${formatNumber(e50)}, 200 EMA: ₹${formatNumber(e200)}${candles ? ` (${candles} candles)` : ''}`
+              ? `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50 EMA ≥ 200 EMA)' : 'Death Cross (50 EMA < 200 EMA)'}${dateTag ? ` · Since ${dateTag}` : ''} · 50 EMA: ₹${formatNumber(e50)}, 200 EMA: ₹${formatNumber(e200)}${candles ? ` (${candles} candles)` : ''}`
               : `50×200 EMA Cross: ${isGolden ? 'Golden Cross (50>200)' : 'Death Cross (50<200)'}`;
 
             return `
@@ -38878,8 +38899,10 @@
                 wEma200: s.wEma200,
                 emaCross: s.emaCross,
                 emaCrossCandles: s.emaCrossCandles,
+                emaCrossDate: s.emaCrossDate || null,
                 wEmaCross: s.wEmaCross,
-                wEmaCrossCandles: s.wEmaCrossCandles
+                wEmaCrossCandles: s.wEmaCrossCandles,
+                wEmaCrossDate: s.wEmaCrossDate || null
               };
             }
             const stock = (typeof ST_MAP !== "undefined" && ST_MAP[sym]) || (typeof ST !== "undefined" && ST.find(x => x[0] === sym));

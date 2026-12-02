@@ -651,6 +651,7 @@ async function runEodMarketUpdate() {
                 } else {
                   rec.emaCross = newCross;
                   rec.emaCrossCandles = 1;
+                  rec.emaCrossDate = dateStr;
                 }
               }
             }
