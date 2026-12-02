@@ -33457,12 +33457,27 @@
           </div>
         </div>
 
-        <!-- Dedicated Stock Search Panel -->
-        ${renderDealsStockSearchPanel()}
-
         <!-- Filter Controls Toolbar -->
         <div class="deals-filter-toolbar">
           <div class="deals-filter-left">
+            <!-- Stock Search Input -->
+            <div class="deals-search-input-wrap" style="margin:0;width:240px;min-width:200px;position:relative;">
+              <span style="color:var(--mu);font-size:13px;">🔍</span>
+              <input
+                type="text"
+                id="deals-stock-search-input"
+                placeholder="Search stock name or symbol..."
+                value="${escapeHtml((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') ? State.dealsSelectedStock : (State.dealsSearch ? State.dealsSearch.trim() : ''))}"
+                autocomplete="off"
+                spellcheck="false"
+                style="font-size:12px;padding:4px 0;"
+              >
+              ${((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') || State.dealsSearch) ? `
+                <button id="deals-search-clear-icon" style="background:transparent;border:none;color:var(--mu);cursor:pointer;padding:2px 4px;font-size:12px;display:flex;align-items:center;" title="Clear search">✕</button>
+              ` : ''}
+              <div id="deals-stock-suggestions" class="deals-stock-suggestions" style="display:none;"></div>
+            </div>
+
             <!-- Action Segmented Filter (All, Buy, Sell) -->
             <div class="pill-segmented-control">
               <button class="pill-segment-btn ${State.dealsActionFilter === 'all' ? 'active' : ''}" data-deals-action="all">All</button>
