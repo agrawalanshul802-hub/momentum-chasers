@@ -5174,7 +5174,7 @@
 
   // Technical Presets (Feature 07)
   const PR = [
-    ["a", "All EMAs Aligned", "10 EMA > 20 EMA > 50 EMA > 200 EMA with expanding bullish trend."],
+    ["a", "EMA Gathbandhan", "10 EMA > 20 EMA > 50 EMA > 200 EMA with expanding bullish trend."],
     ["b", "Breakout Stocks", "Close above the highest high of prior 20 sessions (established resistance)."],
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
     ["c", "EMA Milan", "Spread between 10, 20, and 50 EMA is under 2% and contracting (VCP compression)."],
