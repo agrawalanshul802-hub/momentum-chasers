@@ -9733,6 +9733,23 @@ body.view-login #view-container {
     transform: scale(1.06);
 }
 
+.tv-topbar-right .bell-toggle {
+    --bt-h: 30px;
+    --bt-fs: 11px;
+    --bt-icon: 13px;
+    --bt-px: 11px;
+    --bt-gap: 6px;
+    --bt-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+
+.tv-topbar-right .tv-view-toggle-btn {
+    height: 30px;
+    padding: 0 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 body.theme-white .tv-back-btn {
     background: #f1f5f9;
     border-color: #cbd5e1;
@@ -16905,17 +16922,15 @@ body.theme-white .home-hero-title-main::after {
 .bell-toggle__face {
     grid-area: 1 / 1;
     justify-self: start;
+    display: none;
     opacity: 0;
-    filter: blur(2px);
-    transition:
-        opacity var(--bt-fade) ease,
-        filter var(--bt-fade) ease;
+    transition: opacity var(--bt-fade) ease;
 }
 
 .bell-toggle[data-on='false'] .bell-toggle__face--off,
 .bell-toggle[data-on='true'] .bell-toggle__face--on {
+    display: inline-block;
     opacity: 1;
-    filter: blur(0);
 }
 
 
