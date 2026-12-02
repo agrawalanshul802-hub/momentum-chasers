@@ -32,18 +32,18 @@
     "errors": []
   },
   "fiiDii": {
-    "lastRun": "2026-12-02T12:00:37.785Z",
+    "lastRun": "2026-12-02T12:48:50.618Z",
     "status": "success",
-    "date": "2026-12-01",
+    "date": "2026-12-02",
     "source": "Groww + ScreeningMantis Official Feeds",
     "entry": {
-      "date": "2026-12-01",
-      "fiiBuy": 18270.23,
-      "fiiSell": 17666.17,
-      "fiiNet": 604.06,
-      "diiBuy": 16116.61,
-      "diiSell": 16235.97,
-      "diiNet": -119.36
+      "date": "2026-12-02",
+      "fiiBuy": 18495.01,
+      "fiiSell": 17206.61,
+      "fiiNet": 1288.4,
+      "diiBuy": 17077.29,
+      "diiSell": 14809.26,
+      "diiNet": 2268.03
     },
     "sectorTurnover": {
       "latestDate": "02-12",
