@@ -13469,7 +13469,6 @@
             <span class="breadth-kpi-label">
               <span class="breadth-dot d-10"></span> % Above 10 EMA
             </span>
-            <span class="breadth-eval-pill ${getEvaluationClass(b.ema10)}">${b.ema10 >= 60 ? "Strong" : "Neutral"}</span>
           </div>
           <div class="breadth-metric-row">
             <span class="breadth-pct-val ${b.ema10 >= 60 ? "val-green" : "val-amber"}">${b.ema10}%</span>
@@ -13484,7 +13483,6 @@
             <span class="breadth-kpi-label">
               <span class="breadth-dot d-20"></span> % Above 20 EMA
             </span>
-            <span class="breadth-eval-pill ${getEvaluationClass(b.ema20)}">${b.ema20 >= 60 ? "Strong" : "Selective"}</span>
           </div>
           <div class="breadth-metric-row">
             <span class="breadth-pct-val ${b.ema20 >= 60 ? "val-green" : "val-amber"}">${b.ema20}%</span>
@@ -13499,7 +13497,6 @@
             <span class="breadth-kpi-label">
               <span class="breadth-dot d-50"></span> % Above 50 EMA
             </span>
-            <span class="breadth-eval-pill ${getEvaluationClass(b.ema50)}">${b.ema50 >= 60 ? "Strong" : "Pullback"}</span>
           </div>
           <div class="breadth-metric-row">
             <span class="breadth-pct-val ${b.ema50 >= 60 ? "val-green" : "val-amber"}">${b.ema50}%</span>
@@ -13514,7 +13511,6 @@
             <span class="breadth-kpi-label">
               <span class="breadth-dot d-200"></span> % Above 200 EMA
             </span>
-            <span class="breadth-eval-pill ${getEvaluationClass(b.ema200)}">${b.ema200 >= 60 ? "Bull Market" : "Caution"}</span>
           </div>
           <div class="breadth-metric-row">
             <span class="breadth-pct-val ${b.ema200 >= 60 ? "val-green" : "val-amber"}">${b.ema200}%</span>
