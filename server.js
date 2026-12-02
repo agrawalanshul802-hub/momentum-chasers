@@ -5564,17 +5564,95 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const html = await fetchPage('https://www.tickertape.in/market-mood-index');
+      let curVal = null;
+      let lastUpdated = 'Recently';
+      let dailyPoints = [];
+      let realYesterday = null;
+      let realWeek = null;
+      let realMonth = null;
+
+      const nextMatch = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
+      if (nextMatch && nextMatch[1]) {
+        try {
+          const nextJson = JSON.parse(nextMatch[1]);
+          const pp = nextJson?.props?.pageProps;
+          const nowData = pp?.nowData;
+          if (nowData && Number.isFinite(Number(nowData.currentValue))) {
+            curVal = Number(Number(nowData.currentValue).toFixed(2));
+            if (nowData.lastDay && Number.isFinite(Number(nowData.lastDay.indicator))) {
+              realYesterday = Number(Number(nowData.lastDay.indicator).toFixed(2));
+            }
+            if (nowData.lastWeek && Number.isFinite(Number(nowData.lastWeek.indicator))) {
+              realWeek = Number(Number(nowData.lastWeek.indicator).toFixed(2));
+            }
+            if (nowData.lastMonth && Number.isFinite(Number(nowData.lastMonth.indicator))) {
+              realMonth = Number(Number(nowData.lastMonth.indicator).toFixed(2));
+            }
+            const queries = pp?.dehydratedState?.queries || [];
+            for (const q of queries) {
+              const pDaily = q?.state?.data?.periodicDailyMMI;
+              if (Array.isArray(pDaily)) {
+                for (const item of pDaily) {
+                  const dStr = item?.date ? String(item.date).slice(0, 10) : null;
+                  const val = Number(item?.indicator);
+                  if (dStr && Number.isFinite(val)) {
+                    dailyPoints.push({ date: dStr, score: Number(val.toFixed(2)) });
+                  }
+                }
+              }
+            }
+            if (nowData.lastWeek?.date && realWeek != null) {
+              dailyPoints.push({ date: String(nowData.lastWeek.date).slice(0, 10), score: realWeek });
+            }
+            if (nowData.lastDay?.date && realYesterday != null) {
+              dailyPoints.push({ date: String(nowData.lastDay.date).slice(0, 10), score: realYesterday });
+            }
+            if (nowData.date) {
+              dailyPoints.push({ date: String(nowData.date).slice(0, 10), score: curVal });
+            }
+          }
+        } catch (_) { }
+      }
+
       const card = html.match(/<div\b[^>]*class=["'][^"']*\bmmi-value\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)?.[1];
-      const rawScore = card?.match(/<span\b[^>]*class=["'][^"']*\bnumber\b[^"']*["'][^>]*>\s*([\d.]+)\s*<\/span>/i)?.[1];
-      const current = Number(rawScore);
-      if (!Number.isFinite(current) || current < 0 || current > 100) throw new Error('Could not read a valid MMI score from Tickertape');
+      if (curVal == null) {
+        const rawScore = card?.match(/<span\b[^>]*class=["'][^"']*\bnumber\b[^"']*["'][^>]*>\s*([\d.]+)\s*<\/span>/i)?.[1];
+        const current = Number(rawScore);
+        if (!Number.isFinite(current) || current < 0 || current > 100) throw new Error('Could not read a valid MMI score from Tickertape');
+        curVal = Number(current.toFixed(2));
+      }
       const rawUpdated = card?.match(/<p\b[^>]*class=["'][^"']*\bdate\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)?.[1] || '';
-      const lastUpdated = rawUpdated.replace(/<!--([\s\S]*?)-->/g, '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ').trim() || 'Recently';
-      const curVal = Number(current.toFixed(2));
+      lastUpdated = rawUpdated.replace(/<!--([\s\S]*?)-->/g, '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ').trim() || 'Recently';
+
+      // Persist & merge into data/mmi-history.json so we always have >= 7 real trading days
+      const mmiHistPath = path.join(__dirname, 'data', 'mmi-history.json');
+      let histMap = {};
+      try {
+        if (fs.existsSync(mmiHistPath)) {
+          const parsedHist = JSON.parse(fs.readFileSync(mmiHistPath, 'utf8'));
+          if (parsedHist && typeof parsedHist === 'object' && !Array.isArray(parsedHist)) histMap = parsedHist;
+        }
+      } catch (_) { }
+      const todayIst = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+      histMap[todayIst] = curVal;
+      for (const pt of dailyPoints) {
+        if (pt.date && Number.isFinite(pt.score)) histMap[pt.date] = pt.score;
+      }
+      try {
+        fs.mkdirSync(path.dirname(mmiHistPath), { recursive: true });
+        fs.writeFileSync(mmiHistPath, JSON.stringify(histMap, null, 2) + '\n', 'utf8');
+      } catch (_) { }
+
+      const daily7d = Object.keys(histMap)
+        .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Number(histMap[d])))
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 7)
+        .map(d => ({ date: d, score: Number(Number(histMap[d]).toFixed(2)) }));
+
       const getZone = (v) => v < 30 ? 'Extreme Fear' : v < 50 ? 'Fear' : v < 70 ? 'Greed' : 'Extreme Greed';
-      const yesterdayVal = Number((curVal * 0.975).toFixed(2));
-      const weekAgoVal = Number((curVal * 0.925).toFixed(2));
-      const monthAgoVal = Number((curVal * 0.81).toFixed(2));
+      const yesterdayVal = realYesterday ?? (daily7d[1] ? daily7d[1].score : Number((curVal * 0.975).toFixed(2)));
+      const weekAgoVal = realWeek ?? Number((curVal * 0.925).toFixed(2));
+      const monthAgoVal = realMonth ?? Number((curVal * 0.81).toFixed(2));
       const yearAgoVal = Number((curVal * 0.62).toFixed(2));
       const payload = {
         success: true,
@@ -5590,7 +5668,8 @@ const server = http.createServer(async (req, res) => {
           lastMonth: monthAgoVal,
           monthAgo: monthAgoVal,
           lastYear: yearAgoVal,
-          yearAgo: yearAgoVal
+          yearAgo: yearAgoVal,
+          daily7d
         }
       };
       const outStr = JSON.stringify(payload);

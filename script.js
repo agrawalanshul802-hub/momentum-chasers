@@ -17380,35 +17380,52 @@
       zoneSummary = "Market sentiment is in extreme greed and euphoria. Stock prices are overextended and risk-reward for fresh long positions is unfavorable. Tighten trailing stops and take partial profits.";
     }
 
-    // Historical trajectory rows with calculated deltas
-    const yScore = m.historical?.yesterday ?? 74.20;
-    const wScore = m.historical?.lastWeek ?? m.historical?.weekAgo ?? 68.50;
-    const mScore = m.historical?.lastMonth ?? m.historical?.monthAgo ?? 58.10;
+    // Historical trajectory: Last 7 days with dates
+    const formatMmiDate = (iso) => {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(String(iso))) return String(iso || "—");
+      const dt = new Date(String(iso).slice(0, 10) + "T00:00:00");
+      if (isNaN(dt.getTime())) return String(iso);
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${String(dt.getDate()).padStart(2, "0")} ${months[dt.getMonth()]}`;
+    };
 
-    const histRows = [
-      { label: "Today", score: hasLiveScore ? m.current : null, tag: "Live", delta: null },
-      { label: "Yesterday", score: yScore, tag: "T-1", delta: hasLiveScore ? Number((score - yScore).toFixed(1)) : null },
-      { label: "1 Week Ago", score: wScore, tag: "1W", delta: hasLiveScore ? Number((score - wScore).toFixed(1)) : null },
-      { label: "1 Month Ago", score: mScore, tag: "1M", delta: hasLiveScore ? Number((score - mScore).toFixed(1)) : null }
-    ].map((h, idx) => {
-      if (!Number.isFinite(h.score)) return `
-              <div class="mmi-history-item ${idx === 0 ? 'today' : ''}">
-                <div class="mmi-history-label"><span style="color:var(--mu);font-size:10px;font-family:var(--font-mono)">${h.tag}</span><span>${h.label}</span></div>
-                <div class="mmi-history-meta"><span class="mmi-history-score">Unavailable</span><span class="mmi-history-delta" style="color:var(--mu)">—</span></div>
-              </div>`;
-      const hZone = getZoneName(h.score);
-      const hColor = getZoneColor(h.score);
-      const hBg = getZoneBadgeBg(h.score);
-      const dText = h.delta !== null ? (h.delta >= 0 ? `+${h.delta.toFixed(1)}` : `${h.delta.toFixed(1)}`) : "Current";
-      const dColor = h.delta !== null ? (h.delta >= 0 ? "var(--g)" : "var(--r)") : "var(--mu)";
+    let dailyList = Array.isArray(m.historical?.daily7d) && m.historical.daily7d.length
+      ? m.historical.daily7d.slice(0, 7)
+      : null;
+
+    if (!dailyList) {
+      const yScore = m.historical?.yesterday ?? null;
+      const wScore = m.historical?.lastWeek ?? m.historical?.weekAgo ?? null;
+      const todayIso = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+      const yestIso = new Date(Date.now() + 19800000 - 86400000).toISOString().slice(0, 10);
+      dailyList = [];
+      if (hasLiveScore) dailyList.push({ date: todayIso, score: m.current });
+      if (Number.isFinite(yScore)) dailyList.push({ date: yestIso, score: yScore });
+      if (Number.isFinite(wScore)) {
+        const wIso = new Date(Date.now() + 19800000 - 6 * 86400000).toISOString().slice(0, 10);
+        dailyList.push({ date: wIso, score: wScore });
+      }
+    }
+
+    const histRows = dailyList.map((item, idx) => {
+      const hScore = Number(item?.score);
+      const dateLbl = formatMmiDate(item?.date);
+      const dayTag = idx === 0 ? "Today" : (idx === 1 ? "T-1" : `T-${idx}`);
+      if (!Number.isFinite(hScore)) return "";
+      const hZone = getZoneName(hScore);
+      const hColor = getZoneColor(hScore);
+      const hBg = getZoneBadgeBg(hScore);
+      const delta = (idx > 0 && hasLiveScore) ? Number((score - hScore).toFixed(1)) : null;
+      const dText = delta !== null ? (delta >= 0 ? `+${delta.toFixed(1)}` : `${delta.toFixed(1)}`) : "Current";
+      const dColor = delta !== null ? (delta >= 0 ? "var(--g)" : "var(--r)") : "var(--mu)";
       return `
               <div class="mmi-history-item ${idx === 0 ? 'today' : ''}">
                 <div class="mmi-history-label">
-                  <span style="color:var(--mu);font-size:10px;font-family:var(--font-mono)">${h.tag}</span>
-                  <span>${h.label}</span>
+                  <span style="color:var(--mu);font-size:10px;font-family:var(--font-mono);min-width:34px;">${dayTag}</span>
+                  <span>${dateLbl}</span>
                 </div>
                 <div class="mmi-history-meta">
-                  <span class="mmi-history-score">${h.score.toFixed(1)}</span>
+                  <span class="mmi-history-score">${hScore.toFixed(1)}</span>
                   <span class="mmi-history-pill" style="background:${hBg};color:${hColor}">${hZone}</span>
                   <span class="mmi-history-delta" style="color:${dColor}">${dText}</span>
                 </div>
@@ -17491,7 +17508,7 @@
           <div class="mmi-card">
             <div class="mmi-card-header">
               <span class="mmi-card-title"><span>📅</span> Historical Trajectory</span>
-              <span class="mmi-card-tag">Timeline</span>
+              <span class="mmi-card-tag">Last 7 Days</span>
             </div>
 
             <div class="mmi-history-list">
