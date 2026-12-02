@@ -12151,7 +12151,7 @@ body.theme-white #ticker-add-input {
 }
 
 body.theme-white select:not(.heatmap-select):focus,
-body.theme-white input:focus,
+body.theme-white input:not(.home-hero-search-input):focus,
 body.theme-white textarea:focus,
 body.theme-white .screener-select:focus,
 body.theme-white .screener-input:focus,
@@ -12162,6 +12162,15 @@ body.theme-white .global-search-input:focus {
     border-color: #16a34a !important;
     box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18) !important;
     background-color: #ffffff !important;
+}
+
+body.theme-white .home-hero-search-input,
+body.theme-white .home-hero-search-input:focus,
+body.theme-white .home-hero-search-input:focus-visible {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: transparent !important;
 }
 
 body.theme-white select option,
