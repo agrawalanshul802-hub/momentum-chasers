@@ -16826,15 +16826,9 @@
           <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (A-Z / Z-A)">
             <span style="display:inline-flex;align-items:center;gap:6px;position:relative;">
               <span>Ticker &amp; Name</span>
-              <button type="button" class="tv-copy-header-btn" onclick="toggleTickerCopyMenu(event)" title="Copy tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;font-size:10px;font-weight:700;border-radius:4px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
+              <button type="button" class="tv-copy-header-btn" onclick="copyScreenerTickersForTV('page', event)" title="Copy current page tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;font-size:10px;font-weight:700;border-radius:4px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
                 <span>📋 Copy TV</span>
               </button>
-              <div id="tv-ticker-copy-menu" onclick="event.stopPropagation()" style="display:none;position:absolute;left:0;top:24px;z-index:80;min-width:210px;padding:6px;border-radius:8px;background:var(--sf2, #0f172a);border:1px solid var(--ln, rgba(255,255,255,0.14));box-shadow:0 10px 28px rgba(0,0,0,0.45);text-transform:none;letter-spacing:0;">
-                <button type="button" onclick="copyScreenerTickersForTV('page', event)" style="width:100%;text-align:left;padding:7px 9px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;" onmouseover="this.style.background='rgba(34,197,94,0.12)'" onmouseout="this.style.background='transparent'">
-                  <span>Copy Current Page</span>
-                  <span id="tv-copy-count-page" style="font-size:10px;color:var(--g);font-weight:700;"></span>
-                </button>
-              </div>
             </span>
           </th>
           ${State.screenerCols.sector !== false ? `<th class="${getThClass('sector')}" style="text-align:left" data-action="sort-screener" data-col="sector" title="Sort Alphabetically by Sector (A-Z / Z-A)">
