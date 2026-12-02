@@ -6693,6 +6693,81 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (pathname === '/api/ema-15m') {
+    const rawSyms = String(parsedUrl.query?.symbols || '').split(',').map(s => s.trim().toUpperCase().replace(/[^A-Z0-9._&-]/g, '')).filter(Boolean).slice(0, 50);
+    if (!global._mcEma15mCache) global._mcEma15mCache = new Map();
+    const cache = global._mcEma15mCache;
+    const now = Date.now();
+    const TTL = 5 * 60 * 1000;
+
+    const calcEmaArr = (arr, period) => {
+      if (!Array.isArray(arr) || arr.length < period) return [];
+      const k = 2 / (period + 1);
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += arr[i];
+      let ema = sum / period;
+      const out = new Array(arr.length).fill(null);
+      out[period - 1] = ema;
+      for (let i = period; i < arr.length; i++) {
+        ema = arr[i] * k + ema * (1 - k);
+        out[i] = ema;
+      }
+      return out;
+    };
+
+    const outMap = {};
+    const toFetch = [];
+    for (const sym of rawSyms) {
+      const hit = cache.get(sym);
+      if (hit && (now - hit.ts < TTL)) outMap[sym] = hit.data;
+      else toFetch.push(sym);
+    }
+
+    if (toFetch.length > 0) {
+      await Promise.allSettled(toFetch.map(async (sym) => {
+        try {
+          const chartRaw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(sym + '.NS')}?range=1mo&interval=15m`);
+          const parsed = JSON.parse(chartRaw);
+          const closes = (parsed?.chart?.result?.[0]?.indicators?.quote?.[0]?.close || []).filter(c => typeof c === 'number' && isFinite(c) && c > 0);
+          if (closes.length < 20) return;
+          const cur = Number(closes[closes.length - 1].toFixed(2));
+          const e10 = calcEmaArr(closes, 10);
+          const e20 = calcEmaArr(closes, 20);
+          const e50 = calcEmaArr(closes, 50);
+          const e200 = calcEmaArr(closes, 200);
+          const lastV = (a) => (a.length && a[a.length - 1] != null) ? Number(a[a.length - 1].toFixed(2)) : null;
+          const v10 = lastV(e10), v20 = lastV(e20), v50 = lastV(e50), v200 = lastV(e200);
+          let cross = null, candles = null;
+          if (v50 != null && v200 != null) {
+            cross = v50 >= v200 ? 'bull' : 'bear';
+            candles = 0;
+            for (let i = closes.length - 1; i >= 0; i--) {
+              if (e50[i] == null || e200[i] == null) break;
+              if ((e50[i] >= e200[i] ? 'bull' : 'bear') === cross) candles++;
+              else break;
+            }
+          }
+          const rec = {
+            price: cur,
+            ema10: v10, ema20: v20, ema50: v50, ema200: v200,
+            aboveEma10: v10 != null ? cur >= v10 : false,
+            aboveEma20: v20 != null ? cur >= v20 : false,
+            aboveEma50: v50 != null ? cur >= v50 : false,
+            aboveEma200: v200 != null ? cur >= v200 : false,
+            emaCross: cross,
+            emaCrossCandles: candles
+          };
+          cache.set(sym, { ts: now, data: rec });
+          outMap[sym] = rec;
+        } catch (_) { }
+      }));
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' });
+    res.end(JSON.stringify({ ok: true, timeframe: '15m', map: outMap }));
+    return;
+  }
+
   if (pathname === '/api/market/breadth' || pathname === '/api/screeningmantis/breadth') {
     try {
       const limit = parseInt(parsedUrl.query?.limit, 10) || 30;

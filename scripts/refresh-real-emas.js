@@ -1,0 +1,169 @@
+const fs = require('fs');
+const path = require('path');
+
+function calcEmaSeries(arr, period) {
+  if (!Array.isArray(arr) || arr.length < period) return [];
+  const k = 2 / (period + 1);
+  let sum = 0;
+  for (let i = 0; i < period; i++) sum += arr[i];
+  let ema = sum / period;
+  const out = new Array(arr.length).fill(null);
+  out[period - 1] = ema;
+  for (let i = period; i < arr.length; i++) {
+    ema = arr[i] * k + ema * (1 - k);
+    out[i] = ema;
+  }
+  return out;
+}
+
+function getIsoWeekKey(tsSec) {
+  const d = new Date(tsSec * 1000);
+  const utc = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function computeSideAndCandles(e50Series, e200Series) {
+  let lastIdx = -1;
+  for (let i = Math.min(e50Series.length, e200Series.length) - 1; i >= 0; i--) {
+    if (e50Series[i] != null && e200Series[i] != null) {
+      lastIdx = i;
+      break;
+    }
+  }
+  if (lastIdx < 0) return { cross: null, candles: null };
+  const side = e50Series[lastIdx] >= e200Series[lastIdx] ? 'bull' : 'bear';
+  let candles = 0;
+  for (let i = lastIdx; i >= 0; i--) {
+    if (e50Series[i] == null || e200Series[i] == null) break;
+    if ((e50Series[i] >= e200Series[i] ? 'bull' : 'bear') === side) candles++;
+    else break;
+  }
+  return { cross: side, candles };
+}
+
+async function fetchOne(sym) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym + '.NS')}?range=5y&interval=1d`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const result = json?.chart?.result?.[0];
+    if (!result) return null;
+    const ts = result.timestamp || [];
+    const closesRaw = result.indicators?.quote?.[0]?.close || [];
+    const daily = [];
+    for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
+      const c = closesRaw[i];
+      if (typeof c === 'number' && isFinite(c) && c > 0) {
+        daily.push({ t: ts[i], c });
+      }
+    }
+    if (daily.length < 20) return null;
+
+    const dCloses = daily.map(x => x.c);
+    const cur = Number(dCloses[dCloses.length - 1].toFixed(2));
+    const prev = dCloses.length >= 2 ? dCloses[dCloses.length - 2] : cur;
+    const chg1d = prev ? Number((((cur - prev) / prev) * 100).toFixed(2)) : 0;
+
+    const d10 = calcEmaSeries(dCloses, 10);
+    const d20 = calcEmaSeries(dCloses, 20);
+    const d50 = calcEmaSeries(dCloses, 50);
+    const d150 = calcEmaSeries(dCloses, 150);
+    const d200 = calcEmaSeries(dCloses, 200);
+    const dCross = computeSideAndCandles(d50, d200);
+
+    // Aggregate to weekly closes
+    const weekMap = new Map();
+    for (const pt of daily) {
+      weekMap.set(getIsoWeekKey(pt.t), pt.c);
+    }
+    const wCloses = Array.from(weekMap.values());
+    const w10 = calcEmaSeries(wCloses, 10);
+    const w20 = calcEmaSeries(wCloses, 20);
+    const w50 = calcEmaSeries(wCloses, 50);
+    const w200 = calcEmaSeries(wCloses, 200);
+    const wCross = computeSideAndCandles(w50, w200);
+
+    const lastVal = (s) => (s.length && s[s.length - 1] != null) ? Number(s[s.length - 1].toFixed(2)) : null;
+
+    return {
+      currentClose: cur,
+      chg1d,
+      ema10: lastVal(d10),
+      ema20: lastVal(d20),
+      ema50: lastVal(d50),
+      ema150: lastVal(d150),
+      ema200: lastVal(d200),
+      aboveEma10: lastVal(d10) != null ? cur >= lastVal(d10) : undefined,
+      aboveEma20: lastVal(d20) != null ? cur >= lastVal(d20) : undefined,
+      aboveEma50: lastVal(d50) != null ? cur >= lastVal(d50) : undefined,
+      aboveEma200: lastVal(d200) != null ? cur >= lastVal(d200) : undefined,
+      emaCross: dCross.cross,
+      emaCrossCandles: dCross.candles,
+      wEma10: lastVal(w10),
+      wEma20: lastVal(w20),
+      wEma50: lastVal(w50),
+      wEma200: lastVal(w200),
+      wAboveEma10: lastVal(w10) != null ? cur >= lastVal(w10) : undefined,
+      wAboveEma20: lastVal(w20) != null ? cur >= lastVal(w20) : undefined,
+      wAboveEma50: lastVal(w50) != null ? cur >= lastVal(w50) : undefined,
+      wAboveEma200: lastVal(w200) != null ? cur >= lastVal(w200) : undefined,
+      wEmaCross: wCross.cross,
+      wEmaCrossCandles: wCross.candles
+    };
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function main() {
+  const mPath = path.join(__dirname, '..', 'data', 'market-emas.json');
+  const sPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.json');
+  const map = JSON.parse(fs.readFileSync(mPath, 'utf8'));
+  const syms = Object.keys(map);
+  console.log(`Refreshing real Daily + Weekly EMAs for ${syms.length} symbols...`);
+
+  const BATCH = 30;
+  let updated = 0;
+  for (let i = 0; i < syms.length; i += BATCH) {
+    const slice = syms.slice(i, i + BATCH);
+    const res = await Promise.all(slice.map(s => fetchOne(s)));
+    for (let j = 0; j < slice.length; j++) {
+      const u = res[j];
+      if (!u) continue;
+      const rec = map[slice[j]];
+      for (const [k, v] of Object.entries(u)) {
+        if (v !== undefined && v !== null) rec[k] = v;
+        else if (k === 'ema200' || k === 'emaCross' || k === 'emaCrossCandles' || k === 'wEma200' || k === 'wEmaCross' || k === 'wEmaCrossCandles') {
+          rec[k] = null;
+        }
+      }
+      if (rec.ema20) rec.emaDistPct = Number((((rec.currentClose - rec.ema20) / rec.ema20) * 100).toFixed(2));
+      updated++;
+    }
+    if ((i + BATCH) % 300 === 0 || i + BATCH >= syms.length) {
+      console.log(`Progress: ${Math.min(i + BATCH, syms.length)}/${syms.length} (updated ${updated})`);
+    }
+  }
+
+  const outStr = JSON.stringify(map);
+  fs.writeFileSync(mPath, outStr, 'utf8');
+  if (fs.existsSync(sPath)) fs.writeFileSync(sPath, outStr, 'utf8');
+  console.log(`Done! Updated ${updated}/${syms.length} stocks.`);
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

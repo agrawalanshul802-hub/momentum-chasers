@@ -631,6 +631,29 @@ async function runEodMarketUpdate() {
           const q = quoteMap[sym + '.NS'];
           if (q && q.regularMarketPrice > 0) {
             const p = q.regularMarketPrice;
+            const prevClose = rec.currentClose;
+            const isNewSession = prevClose == null || Math.abs(Number(prevClose) - p) > 1e-6;
+            const stepEma = (prev, period) => {
+              if (typeof prev !== 'number' || !isFinite(prev) || prev <= 0) return prev;
+              const k = 2 / (period + 1);
+              return Number((p * k + prev * (1 - k)).toFixed(2));
+            };
+            if (isNewSession) {
+              if (rec.ema10) rec.ema10 = stepEma(rec.ema10, 10);
+              if (rec.ema20) rec.ema20 = stepEma(rec.ema20, 20);
+              if (rec.ema50) rec.ema50 = stepEma(rec.ema50, 50);
+              if (rec.ema150) rec.ema150 = stepEma(rec.ema150, 150);
+              if (rec.ema200) rec.ema200 = stepEma(rec.ema200, 200);
+              if (rec.ema50 && rec.ema200) {
+                const newCross = rec.ema50 >= rec.ema200 ? 'bull' : 'bear';
+                if (rec.emaCross === newCross) {
+                  rec.emaCrossCandles = (Number(rec.emaCrossCandles) || 0) + 1;
+                } else {
+                  rec.emaCross = newCross;
+                  rec.emaCrossCandles = 1;
+                }
+              }
+            }
             rec.currentClose = p;
             if (!q.preserveExistingChg && q.regularMarketChangePercent !== null) {
               rec.chg1d = q.regularMarketChangePercent;
@@ -643,6 +666,7 @@ async function runEodMarketUpdate() {
             if (rec.wEma20) rec.wAboveEma20 = p >= rec.wEma20;
             if (rec.wEma50) rec.wAboveEma50 = p >= rec.wEma50;
             if (rec.wEma200) rec.wAboveEma200 = p >= rec.wEma200;
+            if (rec.wEma50 && rec.wEma200) rec.wEmaCross = rec.wEma50 >= rec.wEma200 ? 'bull' : 'bear';
             if (rec.ema20) rec.emaDistPct = Number((((p - rec.ema20) / rec.ema20) * 100).toFixed(2));
             emaCount++;
           }

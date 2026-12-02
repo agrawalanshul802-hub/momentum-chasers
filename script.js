@@ -12362,12 +12362,66 @@
     return ST[0] || [cleanSym, "MC", "Equities", 500, 1.0, "abr", "a", 1, { name: cleanSym, high52: 600, low52: 400 }];
   };
 
+  window._ema15mCache = window._ema15mCache || {};
+  window._ema15mPending = window._ema15mPending || new Set();
+  window._ema15mQueue = window._ema15mQueue || new Set();
+  window._ema15mTimer = window._ema15mTimer || null;
+  function ensure15mEmasForSymbols(syms) {
+    if (!Array.isArray(syms) || !syms.length) return;
+    let added = false;
+    for (const s of syms) {
+      if (s && !window._ema15mCache[s] && !window._ema15mPending.has(s) && !window._ema15mQueue.has(s)) {
+        window._ema15mQueue.add(s);
+        added = true;
+      }
+    }
+    if (!added || window._ema15mTimer) return;
+    window._ema15mTimer = setTimeout(() => {
+      window._ema15mTimer = null;
+      const batch = Array.from(window._ema15mQueue).slice(0, 50);
+      batch.forEach(s => { window._ema15mQueue.delete(s); window._ema15mPending.add(s); });
+      if (!batch.length) return;
+      fetch(`/api/ema-15m?symbols=${encodeURIComponent(batch.join(','))}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          batch.forEach(s => window._ema15mPending.delete(s));
+          if (d && d.ok && d.map) {
+            let any = false;
+            for (const [k, v] of Object.entries(d.map)) {
+              window._ema15mCache[k] = v;
+              any = true;
+            }
+            if (any && State.timeframe === '15m' && typeof renderActiveView === 'function') {
+              renderActiveView();
+            }
+          }
+        })
+        .catch(() => {
+          batch.forEach(s => window._ema15mPending.delete(s));
+        });
+    }, 20);
+  }
+
   const getStockEmaStatus = s => {
     if (!s) return [false, false, false, false];
     const sym = Array.isArray(s) ? s[0] : (s.symbol || s);
     const tf = State.timeframe || "d";
+    const is15m = tf === "15m";
     const isW = tf === "w";
     const price = Array.isArray(s) ? s[3] : (s.price || 0);
+
+    if (is15m) {
+      const rec15 = window._ema15mCache && window._ema15mCache[sym];
+      if (rec15) {
+        return [
+          Boolean(rec15.aboveEma10),
+          Boolean(rec15.aboveEma20),
+          Boolean(rec15.aboveEma50),
+          Boolean(rec15.aboveEma200)
+        ];
+      }
+      ensure15mEmasForSymbols([sym]);
+    }
 
     // 1. Direct Live EMA from ScreeningMantis (Authentic Primary Source)
     const rec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sym]) ||
@@ -12863,13 +12917,16 @@
         const sSym = row.dataset.symbol || (Array.isArray(s) ? s[0] : s.symbol);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
         const tf = State.timeframe || "d";
+        const is15m = tf === "15m";
         const isW = tf === "w";
-        const e50 = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
-        const e200 = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
-        const candles = smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null;
-        const candleSuffix = candles != null && candles > 0 ? `${candles}${isW ? 'w' : 'd'}` : '';
+        const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[sSym]) : null;
+        if (is15m && !rec15) ensure15mEmasForSymbols([sSym]);
+        const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+        const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+        const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
+        const candleSuffix = candles != null && candles > 0 ? `${candles}${is15m ? '×15m' : (isW ? 'w' : 'd')}` : '';
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-        const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
+        const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
         if (hasLiveEma && (e50 == null || e200 == null)) {
           crossCell.innerHTML = `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;
@@ -14174,13 +14231,16 @@
             <td style="text-align:center" class="stock-cross-cell">
               ${(() => {
             const tf = State.timeframe || "d";
+            const is15m = tf === "15m";
             const isW = tf === "w";
-            const e50 = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
-            const e200 = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
-            const candles = smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null;
-            const candleSuffix = candles != null && candles > 0 ? `${candles}${isW ? 'w' : 'd'}` : '';
+            const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[s[0]]) : null;
+            if (is15m && !rec15) ensure15mEmasForSymbols([s[0]]);
+            const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+            const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+            const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
+            const candleSuffix = candles != null && candles > 0 ? `${candles}${is15m ? '×15m' : (isW ? 'w' : 'd')}` : '';
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-            const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
+            const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
             if (hasLiveEma && (e50 == null || e200 == null)) {
               return `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;
@@ -14557,8 +14617,8 @@
           <div style="display:inline-flex;align-items:center;gap:8px;">
             <span class="screener-label">Timeframe</span>
             <div class="pill-segmented-control" role="group" aria-label="Timeframe">
-              
-              <button class="pill-segment-btn ${State.timeframe === "w" ? "" : "active"}" data-action="set-tf" data-val="d">Daily</button>
+              <button class="pill-segment-btn ${State.timeframe === "15m" ? "active" : ""}" data-action="set-tf" data-val="15m">15 Min</button>
+              <button class="pill-segment-btn ${(State.timeframe !== "w" && State.timeframe !== "15m") ? "active" : ""}" data-action="set-tf" data-val="d">Daily</button>
               <button class="pill-segment-btn ${State.timeframe === "w" ? "active" : ""}" data-action="set-tf" data-val="w">Weekly</button>
             </div>
           </div>
@@ -14661,7 +14721,7 @@
               Showing <strong>${totalMatching > 0 ? (startIdx + 1).toLocaleString("en-IN") : 0}–${endIdx.toLocaleString("en-IN")}</strong> of ${totalMatching.toLocaleString("en-IN")} stocks matching criteria
             </span>
             <span style="font-size:11px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
-              <span>•</span> Sorted by <strong>${activeSortSummary}</strong> · ${State.timeframe === "w" ? "Weekly" : "Daily"} timeframe
+              <span>•</span> Sorted by <strong>${activeSortSummary}</strong> · ${State.timeframe === "15m" ? "15 Min" : (State.timeframe === "w" ? "Weekly" : "Daily")} timeframe
             </span>
             <div class="screener-top-pagination" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;${totalPages <= 1 ? 'display:none;' : ''}">
               <button class="pagination-btn ${curPage <= 1 ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''} style="height:24px;padding:1px 7px;font-size:11px;" title="Previous page">«</button>
@@ -16782,7 +16842,7 @@
           ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA Cross (50×200)</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === 'w' ? 'Weekly' : 'Daily'} time frame</span>
+              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === '15m' ? '15 Min' : (State.timeframe === 'w' ? 'Weekly' : 'Daily')} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
           </th>` : ''}
@@ -37323,7 +37383,8 @@
         renderActiveView();
       }
       else if (action === "set-tf") {
-        State.timeframe = target.dataset.val === "w" ? "w" : "d";
+        const v = target.dataset.val;
+        State.timeframe = (v === "w" || v === "15m") ? v : "d";
         State.screenerPage = 1;
         $$(".timeframe-btn").forEach(b => b.classList.toggle("active", b.dataset.tf === State.timeframe));
         renderActiveView();
@@ -38106,7 +38167,8 @@
     // Top timeframe switch buttons
     $$(".timeframe-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        State.timeframe = btn.dataset.tf === "w" ? "w" : "d";
+        const v = btn.dataset.tf;
+        State.timeframe = (v === "w" || v === "15m") ? v : "d";
         $$(".timeframe-btn").forEach(b => b.classList.toggle("active", b.dataset.tf === State.timeframe));
         renderActiveView();
       });
@@ -38814,7 +38876,9 @@
                 wEma50: s.wEma50,
                 wEma200: s.wEma200,
                 emaCross: s.emaCross,
-                emaCrossCandles: s.emaCrossCandles
+                emaCrossCandles: s.emaCrossCandles,
+                wEmaCross: s.wEmaCross,
+                wEmaCrossCandles: s.wEmaCrossCandles
               };
             }
             const stock = (typeof ST_MAP !== "undefined" && ST_MAP[sym]) || (typeof ST !== "undefined" && ST.find(x => x[0] === sym));
