@@ -14597,12 +14597,6 @@
         </div>
 
         <div class="screener-title-actions" style="display:flex;align-items:center;gap:12px;margin-left:auto;">
-          <!-- Screener Stock Search Input -->
-          <div style="display:inline-flex;align-items:center;position:relative;" class="screener-search-wrap">
-            <span style="position:absolute;left:12px;color:var(--mu);font-size:13px;pointer-events:none;display:flex;align-items:center;" aria-hidden="true">🔍</span>
-            <input type="text" id="screener-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:8px 30px 8px 34px;font-size:13px;color:var(--ink);width:240px;outline:none;transition:border-color 0.2s, box-shadow 0.2s;" />
-            ${State.searchQuery ? `<button id="screener-clear-search" style="position:absolute;right:10px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:0 2px;display:flex;align-items:center;" title="Clear search">✕</button>` : ''}
-          </div>
         </div>
       </div>
 
@@ -14753,6 +14747,12 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;">
+            <!-- Screener Stock Search Input -->
+            <div style="display:inline-flex;align-items:center;position:relative;" class="screener-search-wrap">
+              <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;display:flex;align-items:center;" aria-hidden="true">🔍</span>
+              <input type="text" id="screener-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:5px 26px 5px 28px;font-size:12px;color:var(--ink);width:210px;height:30px;outline:none;transition:border-color 0.2s, box-shadow 0.2s;" />
+              ${State.searchQuery ? `<button id="screener-clear-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;padding:0 2px;display:flex;align-items:center;" title="Clear search">✕</button>` : ''}
+            </div>
             <span style="font-size:11px;color:var(--mu);font-weight:600;">Sort By:</span>
             <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 8px;font-size:11px;">
               <option value="default" ${activeSortCol === "default" ? "selected" : ""}>Default Momentum</option>
@@ -16466,12 +16466,14 @@
             <button class="toolbar-refresh-btn" data-action="refresh-sector-turnover" title="Fetch fresh live EOD Bhavcopy data from NSE archives">
               <span>⚡</span> Refresh
             </button>
-            <input type="text" id="turnover-search" class="turnover-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;width:220px;" />
           </div>
         </div>
 
         <!-- Heatmap Grid Container -->
         <div class="turnover-heatmap-card">
+          <div style="display:flex;align-items:center;justify-content:flex-start;padding:10px 14px 4px;">
+            <input type="text" id="turnover-search" class="turnover-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;width:240px;" />
+          </div>
           <!-- Color Legend Bar (Ratio Scale moved to top) -->
           <div class="turnover-legend-bar">
             <div class="legend-items-list">
@@ -16604,6 +16606,7 @@
           </div>
 
           <div class="sector-sort-controls">
+            <input type="text" id="sector-indices-search" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
             <!-- Column Select -->
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <label for="sector-sort-select" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
@@ -16643,7 +16646,6 @@
                     style="height:32px;padding:4px 10px;font-size:11px;border:1px solid var(--ln);border-radius:4px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>↺</span> Reset
             </button>
-            <input type="text" id="sector-indices-search" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
           </div>
         </div>
 
@@ -29624,7 +29626,10 @@
       </div>
 
       <div class="table-card-container">
-        <div class="table-summary-bar sector-sort-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div class="table-summary-bar sector-sort-toolbar" style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="text" id="valuation-search-input" class="styled-text-input" placeholder="Search index (e.g. Bank, IT, Midcap)..." value="${escapeHtml(State.valuationSearch || '')}" style="height:32px;padding:4px 12px;font-size:12px;width:240px;" autocomplete="off" />
+          </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div class="pill-segmented-control" role="group" aria-label="Valuation Category">
               <button class="pill-segment-btn ${activeCat === 'all' ? 'active' : ''}" data-action="set-valuation-category" data-cat="all">All Indices (${totalCount})</button>
@@ -29632,10 +29637,6 @@
               <button class="pill-segment-btn ${activeCat === 'sectoral' ? 'active' : ''}" data-action="set-valuation-category" data-cat="sectoral">Sectoral</button>
               <button class="pill-segment-btn ${activeCat === 'thematic' ? 'active' : ''}" data-action="set-valuation-category" data-cat="thematic">Thematic & Strategy</button>
             </div>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:10px;">
-            <input type="text" id="valuation-search-input" class="styled-text-input" placeholder="Search index (e.g. Bank, IT, Midcap)..." value="${escapeHtml(State.valuationSearch || '')}" style="height:32px;padding:4px 12px;font-size:12px;width:240px;" autocomplete="off" />
           </div>
         </div>
 
@@ -31222,14 +31223,14 @@
         </div>
 
         <!-- 5 Category Filter Pills (Exact matching Image 2) -->
-        <div class="events-pills-bar">
-          <div class="events-pills-wrap">
-            ${tabsHtml}
-          </div>
+        <div class="events-pills-bar" style="justify-content:flex-start;gap:12px;">
           <div class="events-search-wrap">
             <input type="text" class="global-search-input" id="events-search-box"
               placeholder="Search ${State.eventsTab === 'all' ? 'all events' : State.eventsTab}..." value="${escapeHtml(State.eventsSearch)}"
               style="width:220px;padding:6px 12px;font-size:12px" />
+          </div>
+          <div class="events-pills-wrap">
+            ${tabsHtml}
           </div>
         </div>
       </div>
