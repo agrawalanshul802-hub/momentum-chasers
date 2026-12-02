@@ -30100,8 +30100,6 @@
             <button class="pill-segment-btn ${State.portfolioFilter === 'all' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="all" title="View all positions">All (${allHoldings.length})</button>
             <button class="pill-segment-btn ${State.portfolioFilter === 'profit' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="profit" title="Positions with overall positive return">Gainers (${gainersCount})</button>
             <button class="pill-segment-btn ${State.portfolioFilter === 'loss' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="loss" title="Positions with overall negative return">Losers (${losersCount})</button>
-            <button class="pill-segment-btn ${State.portfolioFilter === 'dayProfit' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="dayProfit" title="Stocks trading green today">Today ↗ (${dayGainersCount})</button>
-            <button class="pill-segment-btn ${State.portfolioFilter === 'dayLoss' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="dayLoss" title="Stocks trading red today">Today ↘ (${dayLosersCount})</button>
           </div>
 
           <div style="display:inline-flex;align-items:center;gap:4px;">
