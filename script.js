@@ -10794,7 +10794,7 @@
     previousView: "home",       // Tracks previous view for back navigation
     user: savedUser,            // Active user object { name, email, plan, avatar, broker }
     authTab: "signin",          // "signin" or "signup"
-    timeframe: "d",             // "d" = Daily (default), "w" = Weekly
+    timeframe: "15m",           // "15m" = 15 Min (default), "d" = Daily, "w" = Weekly
     marketCap: "all",           // "all", "LC", "MC", "SC"
     sector: "all",              // "all" or specific sector
     stockAlerts: getStoredStockAlerts(), // User configured stock alerts
@@ -13989,9 +13989,10 @@
         const emasB = getStockEmaStatus(b).filter(Boolean).length;
         diff = emasA - emasB;
       } else if (activeSortCol === "cross") {
-        const smA = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]);
-        const smB = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]);
+        const is15m = State.timeframe === "15m";
         const isW = State.timeframe === "w";
+        const smA = is15m ? (window._ema15mCache && window._ema15mCache[a[0]]) : ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]));
+        const smB = is15m ? (window._ema15mCache && window._ema15mCache[b[0]]) : ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]));
         const e50A = smA ? (isW ? smA.wEma50 : smA.ema50) : null;
         const e200A = smA ? (isW ? smA.wEma200 : smA.ema200) : null;
         const e50B = smB ? (isW ? smB.wEma50 : smB.ema50) : null;
@@ -16478,8 +16479,8 @@
   }
 
   function renderSectorIndicesContent() {
-    const tf = State.timeframe || "ath";
-    const tfLabel = tf === "w" ? "Weekly (W) Macro" : tf === "d" ? "Daily (D) Session" : "All-Time High / Low";
+    const tf = State.timeframe || "15m";
+    const tfLabel = tf === "w" ? "Weekly (W) Macro" : tf === "15m" ? "15 Min (15m) Session" : tf === "d" ? "Daily (D) Session" : "All-Time High / Low";
     const chgColHeader = tf === "w" ? "Week % Chg" : "Day % Chg";
     const crossColHeader = tf === "w" ? "Weekly 50×200 Cross" : "50×200 EMA Cross";
 
@@ -16650,7 +16651,7 @@
                 <th class="${getThClass('cross')}" style="text-align:center" data-action="sort-sectors" data-col="cross" title="Click to sort by 50×200 Crossover">
                   <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
                     <span>${crossColHeader}</span>
-                    <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${tf === 'w' ? 'Weekly' : 'Daily'} time frame</span>
+                    <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${tf === '15m' ? '15 Min' : (tf === 'w' ? 'Weekly' : 'Daily')} time frame</span>
                   </div>
                 </th>
               </tr>
