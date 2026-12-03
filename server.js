@@ -4143,18 +4143,29 @@ const concallService = {
       const keyDetails = details.consolidatedKeyDetails || details.standaloneKeyDetails || {};
       const ttm = details.ttmConsolidated || details.ttmStandalone || {};
       const ttmPrev = details.ttmConsolidatedPrev || details.ttmStandalonePrev || {};
+      const isBankFormat = String(details.resultFormat || '').toUpperCase() === 'BNK';
 
-      const revCur = Number(ttm.Revenue);
-      const revPrev = Number(ttmPrev.Revenue);
+      const revCurRaw = ttm.Revenue ?? ttm['Net Total Income'] ?? ttm['Total Income'];
+      const revPrevRaw = ttmPrev.Revenue ?? ttmPrev['Net Total Income'] ?? ttmPrev['Total Income'];
+      const revCur = revCurRaw != null ? Number(revCurRaw) : NaN;
+      const revPrev = revPrevRaw != null ? Number(revPrevRaw) : NaN;
       const revGrowthPct = (Number.isFinite(revCur) && Number.isFinite(revPrev) && revPrev !== 0)
         ? Number((((revCur - revPrev) / Math.abs(revPrev)) * 100).toFixed(1))
         : null;
 
-      const patCur = Number(ttm['Net Profit']);
-      const patPrev = Number(ttmPrev['Net Profit']);
+      const patCurRaw = ttm['Net Profit'];
+      const patPrevRaw = ttmPrev['Net Profit'];
+      const patCur = patCurRaw != null ? Number(patCurRaw) : NaN;
+      const patPrev = patPrevRaw != null ? Number(patPrevRaw) : NaN;
       const profitGrowthPct = (Number.isFinite(patCur) && Number.isFinite(patPrev) && patPrev !== 0)
         ? Number((((patCur - patPrev) / Math.abs(patPrev)) * 100).toFixed(1))
         : null;
+
+      const ttmEbitda = ttm.EBITDA ?? ttm['Operating Profit'] ?? null;
+      const ttmEbitdaPct = ttm['EBITDA Details']?.['EBITDA %'] ??
+        (ttmEbitda != null && Number.isFinite(revCur) && revCur > 0 ? Number(((Number(ttmEbitda) / revCur) * 100).toFixed(1)) : null);
+      const ttmNpmPct = ttm['Net Profit Details']?.['NPM %'] ??
+        (Number.isFinite(patCur) && Number.isFinite(revCur) && revCur > 0 ? Number(((patCur / revCur) * 100).toFixed(1)) : null);
 
       // Extract latest values from Performance / Valuation Ratios
       const ratioMap = {};
@@ -4172,7 +4183,7 @@ const concallService = {
         }
       }
 
-      // Extract recent quarterly / period results
+      // Extract recent quarterly / period results (handles both MAN & BNK formats)
       const resMap = details.consolidatedResultSummaryMap || details.standaloneResultSummaryMap || {};
       const quarterlyResults = Object.keys(resMap)
         .sort()
@@ -4182,15 +4193,25 @@ const concallService = {
           const row = entry.Quarterly || entry.HalfYearly || entry.Annual;
           const periodType = entry.Quarterly ? 'Quarterly' : (entry.HalfYearly ? 'HalfYearly' : 'Annual');
           if (!row) return null;
+          const revenue = row.Revenue ?? row['Net Total Income'] ?? row['Total Income'] ?? null;
+          const revYoY = row['Revenue Details']?.['YoY Growth %'] ??
+            row['Net Total Income Details']?.['YoY Growth %'] ??
+            row['Total Income Details']?.['YoY Growth %'] ?? null;
+          const ebitda = row.EBITDA ?? row['Operating Profit'] ?? null;
+          const ebitdaPct = row['EBITDA Details']?.['EBITDA %'] ??
+            (ebitda != null && revenue ? Number(((Number(ebitda) / Number(revenue)) * 100).toFixed(1)) : null);
+          const netProfit = row['Net Profit'] ?? null;
+          const npmPct = row['Net Profit Details']?.['NPM %'] ??
+            (netProfit != null && revenue ? Number(((Number(netProfit) / Number(revenue)) * 100).toFixed(1)) : null);
           return {
             periodKey: k,
             periodType,
-            revenue: row.Revenue ?? null,
-            revYoY: row['Revenue Details']?.['YoY Growth %'] ?? null,
-            ebitda: row.EBITDA ?? null,
-            ebitdaPct: row['EBITDA Details']?.['EBITDA %'] ?? null,
-            netProfit: row['Net Profit'] ?? null,
-            npmPct: row['Net Profit Details']?.['NPM %'] ?? null,
+            revenue,
+            revYoY,
+            ebitda,
+            ebitdaPct,
+            netProfit,
+            npmPct,
             eps: row.EPS ?? null
           };
         })
@@ -4233,6 +4254,7 @@ const concallService = {
         bseScripCode: details.bseScripCode || null,
         sector: details.sector || null,
         industry: details.industry || null,
+        resultFormat: isBankFormat ? 'BNK' : 'MAN',
         keyDetails: {
           price: keyDetails.price ?? null,
           priceOneDayChange: keyDetails.priceOneDayChange ?? null,
@@ -4242,11 +4264,11 @@ const concallService = {
           dividendYield: keyDetails.dividendYield ?? null
         },
         ttm: {
-          revenue: ttm.Revenue ?? null,
-          ebitda: ttm.EBITDA ?? null,
-          ebitdaPct: ttm['EBITDA Details']?.['EBITDA %'] ?? null,
-          netProfit: ttm['Net Profit'] ?? null,
-          npmPct: ttm['Net Profit Details']?.['NPM %'] ?? null,
+          revenue: revCurRaw ?? null,
+          ebitda: ttmEbitda,
+          ebitdaPct: ttmEbitdaPct,
+          netProfit: patCurRaw ?? null,
+          npmPct: ttmNpmPct,
           eps: ttm.EPS ?? null,
           revGrowthPct,
           profitGrowthPct

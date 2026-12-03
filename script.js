@@ -20072,9 +20072,9 @@
               <thead>
                 <tr style="color:var(--mu);border-bottom:1px solid var(--ln);text-align:right;">
                   <th style="padding:8px 12px;text-align:left;">Period</th>
-                  <th style="padding:8px 12px;">Revenue</th>
+                  <th style="padding:8px 12px;">${cc?.resultFormat === "BNK" ? "Net Income" : "Revenue"}</th>
                   <th style="padding:8px 12px;">YoY %</th>
-                  <th style="padding:8px 12px;">EBITDA %</th>
+                  <th style="padding:8px 12px;">${cc?.resultFormat === "BNK" ? "Op. Margin %" : "EBITDA %"}</th>
                   <th style="padding:8px 12px;">Net Profit</th>
                   <th style="padding:8px 12px;">NPM %</th>
                   <th style="padding:8px 12px;">EPS</th>
