@@ -37186,7 +37186,7 @@
         return;
       }
       else if (action === "toggle-watchlist-accordion") {
-        if (e.target.closest("#sidebar-watchlist-add-btn")) return;
+        if (e.target.closest("#sidebar-watchlist-add-btn, #sidebar-watchlist-copy-btn, #sidebar-watchlist-paste-btn, #sidebar-watchlist-link-btn")) return;
         const box = document.getElementById("sidebar-watchlist-box");
         if (box) {
           box.classList.toggle("collapsed");
@@ -38319,15 +38319,209 @@
       }
     });
 
-    // Close Watchlist Quick Add Dropdown when clicking outside
+    // Close Watchlist Quick Add / Paste Dropdown when clicking outside
     document.addEventListener("click", e => {
       if (!e.target.closest(".sidebar-watchlist-box")) {
         const dropdown = document.getElementById("sidebar-watchlist-dropdown");
         const quickBox = document.getElementById("sidebar-watchlist-quick-add");
+        const pasteBox = document.getElementById("sidebar-watchlist-paste-box");
         if (dropdown) dropdown.style.display = "none";
         if (quickBox) quickBox.style.display = "none";
+        if (pasteBox) pasteBox.style.display = "none";
       }
     });
+
+    // Momentum Chasers Exclusive Watchlist Copy / Paste / Share Link
+    function encodeMomentumWatchlist(list) {
+      const clean = Array.from(new Set((list || []).map(s => String(s || "").trim().toUpperCase()).filter(Boolean)));
+      return btoa(unescape(encodeURIComponent(clean.join(","))));
+    }
+
+    function decodeMomentumWatchlistPayload(encoded) {
+      try {
+        const raw = decodeURIComponent(escape(atob(String(encoded || "").trim())));
+        const syms = raw.split(",").map(s => s.trim().toUpperCase()).filter(s => /^[A-Z0-9&.-]{1,24}$/.test(s));
+        return Array.from(new Set(syms));
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function parseMomentumChasersWatchlistInput(rawInput) {
+      const trimmed = String(rawInput || "").trim();
+      if (!trimmed) return { valid: false, symbols: [] };
+
+      if (trimmed.toUpperCase().startsWith("MCWL:")) {
+        const payload = trimmed.slice(5).trim();
+        const symbols = decodeMomentumWatchlistPayload(payload);
+        return { valid: symbols.length > 0, symbols };
+      }
+
+      // Accept Momentum Chasers shareable link (?wl=...)
+      try {
+        const url = new URL(trimmed, window.location.origin);
+        const host = (url.hostname || "").toLowerCase();
+        const isMcHost = host === (window.location.hostname || "").toLowerCase() || host.includes("momentumchasers");
+        const wlParam = url.searchParams.get("wl");
+        if (isMcHost && wlParam) {
+          const symbols = decodeMomentumWatchlistPayload(wlParam);
+          return { valid: symbols.length > 0, symbols };
+        }
+      } catch (e) { }
+
+      return { valid: false, symbols: [] };
+    }
+
+    function copyWatchlistText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, "📋");
+        }).catch(() => {
+          fallbackCopyWatchlistText(text, successMsg);
+        });
+      } else {
+        fallbackCopyWatchlistText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyWatchlistText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "📋");
+      } catch (e) {
+        showToast("Could not copy automatically", "⚠️");
+      }
+      ta.remove();
+    }
+
+    function applyImportedWatchlist(symbols, fromLink) {
+      if (!Array.isArray(State.watchlist)) State.watchlist = [];
+      let added = 0;
+      symbols.forEach(sym => {
+        if (!State.watchlist.includes(sym)) {
+          State.watchlist.push(sym);
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveTickerPreferences();
+        renderTicker();
+        renderSidebarWatchlist();
+        renderTickerModal();
+        renderActiveView();
+      }
+      const box = document.getElementById("sidebar-watchlist-box");
+      if (box) box.classList.remove("collapsed");
+      if (added > 0) {
+        showToast(
+          fromLink
+            ? `Imported ${added} stock(s) from Momentum Chasers link`
+            : `Added ${added} stock(s) to Starred Watchlist`,
+          "★"
+        );
+      } else {
+        showToast(`All ${symbols.length} stock(s) are already in your Watchlist`, "✓");
+      }
+    }
+
+    const wlCopyBtn = document.getElementById("sidebar-watchlist-copy-btn");
+    if (wlCopyBtn) {
+      wlCopyBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (!State.watchlist || State.watchlist.length === 0) {
+          showToast("Starred Watchlist is empty — star stocks first", "⚠️");
+          return;
+        }
+        const code = "MCWL:" + encodeMomentumWatchlist(State.watchlist);
+        copyWatchlistText(code, `Copied ${State.watchlist.length} stocks (Momentum Chasers code)`);
+      });
+    }
+
+    const wlLinkBtn = document.getElementById("sidebar-watchlist-link-btn");
+    if (wlLinkBtn) {
+      wlLinkBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (!State.watchlist || State.watchlist.length === 0) {
+          showToast("Starred Watchlist is empty — star stocks first", "⚠️");
+          return;
+        }
+        const encoded = encodeMomentumWatchlist(State.watchlist);
+        const shareUrl = `${window.location.origin}/?wl=${encodeURIComponent(encoded)}`;
+        copyWatchlistText(shareUrl, `Copied Momentum Chasers link (${State.watchlist.length} stocks)`);
+      });
+    }
+
+    const wlPasteBtn = document.getElementById("sidebar-watchlist-paste-btn");
+    const wlPasteBox = document.getElementById("sidebar-watchlist-paste-box");
+    const wlPasteInput = document.getElementById("sidebar-watchlist-paste-input");
+    const wlImportBtn = document.getElementById("sidebar-watchlist-import-btn");
+
+    function handleWatchlistPasteSubmit() {
+      if (!wlPasteInput) return;
+      const parsed = parseMomentumChasersWatchlistInput(wlPasteInput.value);
+      if (!parsed.valid) {
+        showToast("Only Momentum Chasers code (MCWL:...) or MC link works here", "⚠️");
+        return;
+      }
+      applyImportedWatchlist(parsed.symbols, false);
+      wlPasteInput.value = "";
+      if (wlPasteBox) wlPasteBox.style.display = "none";
+    }
+
+    if (wlPasteBtn && wlPasteBox) {
+      wlPasteBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        const box = document.getElementById("sidebar-watchlist-box");
+        if (box) box.classList.remove("collapsed");
+        const quickBox = document.getElementById("sidebar-watchlist-quick-add");
+        if (quickBox) quickBox.style.display = "none";
+        const willOpen = wlPasteBox.style.display === "none" || !wlPasteBox.style.display;
+        wlPasteBox.style.display = willOpen ? "block" : "none";
+        if (willOpen && wlPasteInput) {
+          wlPasteInput.focus();
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(clipText => {
+              const parsed = parseMomentumChasersWatchlistInput(clipText);
+              if (parsed.valid && !wlPasteInput.value) {
+                wlPasteInput.value = clipText.trim();
+              }
+            }).catch(() => { });
+          }
+        }
+      });
+    }
+
+    if (wlImportBtn) {
+      wlImportBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        handleWatchlistPasteSubmit();
+      });
+    }
+
+    if (wlPasteInput) {
+      wlPasteInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleWatchlistPasteSubmit();
+        } else if (e.key === "Escape") {
+          if (wlPasteBox) wlPasteBox.style.display = "none";
+        }
+      });
+    }
+
+    // Expose decoder for startup ?wl= link import
+    window.__mcImportWatchlistFromUrl = function (wlParam) {
+      const parsed = parseMomentumChasersWatchlistInput("MCWL:" + wlParam);
+      if (parsed.valid) {
+        applyImportedWatchlist(parsed.symbols, true);
+      }
+    };
 
     // Sidebar Watchlist Quick Add input listener
     const watchlistInput = document.getElementById("sidebar-watchlist-input");
@@ -40392,6 +40586,20 @@
     window.updateStockBellToggles = updateStockBellToggles;
     window.renderAlertsGridHTML = renderAlertsGridHTML;
     window.removeWatchlistItem = removeWatchlistItem;
+
+    // Auto-import shared Momentum Chasers watchlist link (?wl=...)
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const wlParam = urlParams.get("wl");
+      if (wlParam && typeof window.__mcImportWatchlistFromUrl === "function") {
+        window.__mcImportWatchlistFromUrl(wlParam);
+        urlParams.delete("wl");
+        const remaining = urlParams.toString();
+        const cleanUrl = window.location.pathname + (remaining ? "?" + remaining : "") + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } catch (e) { }
+
     console.log("Momentum Chasers v2.5 initialized with Yahoo Finance Live Data Engine & BananaPatterns architecture.");
   }
 

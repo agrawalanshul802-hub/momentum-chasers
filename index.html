@@ -361,7 +361,28 @@
                             <span>Starred Watchlist</span>
                             <span id="watchlist-count" style="color:var(--g);font-family:var(--font-mono)">3</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:8px">
+                        <div style="display:flex;align-items:center;gap:4px">
+                            <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-copy-btn"
+                                title="Copy watchlist code (Momentum Chasers only)">
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-paste-btn"
+                                title="Paste Momentum Chasers watchlist code or link">
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                </svg>
+                            </button>
+                            <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-link-btn"
+                                title="Copy shareable Momentum Chasers watchlist link">
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                </svg>
+                            </button>
                             <button class="sidebar-watchlist-add-trigger" id="sidebar-watchlist-add-btn"
                                 title="Add / manage watchlist stocks">＋</button>
                             <svg class="watchlist-section-chevron" viewBox="0 0 24 24" width="12" height="12"
@@ -372,6 +393,14 @@
                         </div>
                     </div>
                     <div class="sidebar-watchlist-collapsible" id="sidebar-watchlist-collapsible">
+                        <!-- Paste / Import Momentum Chasers Watchlist Box (collapsible) -->
+                        <div class="sidebar-watchlist-paste-box" id="sidebar-watchlist-paste-box" style="display:none">
+                            <div style="display:flex;gap:4px;align-items:center">
+                                <input type="text" id="sidebar-watchlist-paste-input" placeholder="Paste MCWL:... or MC link"
+                                    autocomplete="off">
+                                <button type="button" id="sidebar-watchlist-import-btn" class="sidebar-watchlist-import-btn" title="Import watchlist">Add</button>
+                            </div>
+                        </div>
                         <!-- Quick Add Dropdown / Search Box (collapsible) -->
                         <div class="sidebar-watchlist-quick-add" id="sidebar-watchlist-quick-add" style="display:none">
                             <input type="text" id="sidebar-watchlist-search-input" placeholder="Add stock (e.g. TCS)..."
