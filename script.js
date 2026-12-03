@@ -14072,20 +14072,26 @@
     CAMS: 2020, HAPPSTMNDS: 2020
   };
 
-  function getStockIpoListingYear(symbol) {
+  function getStockIpoListingYear(symbol, stockObj) {
     const sym = String(symbol || "").trim().toUpperCase();
     if (!sym) return null;
     if (!_ipoYearMapCache) {
       _ipoYearMapCache = { ...LANDMARK_IPO_YEAR_MAP };
       if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
         IPO_PERF.forEach(r => {
-          if (r && r[9] && r[8]) {
-            _ipoYearMapCache[String(r[9]).trim().toUpperCase()] = r[8];
+          if (r && r[8]) {
+            if (r[9]) _ipoYearMapCache[String(r[9]).trim().toUpperCase()] = r[8];
+            if (r[0]) _ipoYearMapCache[String(r[0]).trim().toUpperCase()] = r[8];
           }
         });
       }
     }
-    return _ipoYearMapCache[sym] || null;
+    if (_ipoYearMapCache[sym]) return _ipoYearMapCache[sym];
+    const meta = stockObj && Array.isArray(stockObj) ? (stockObj[8] || {}) : (stockObj || {});
+    if (meta.ipoYear) return meta.ipoYear;
+    if (meta.listedYear) return meta.listedYear;
+    if (meta.listingDate && /^\d{4}/.test(String(meta.listingDate))) return Number(String(meta.listingDate).slice(0, 4));
+    return null;
   }
 
   function isSmeStock(s) {
@@ -14151,6 +14157,7 @@
                 ${s[0]}
               </span>
               ${isSmeStock(s) ? `<span class="sme-ticker-badge" title="SME Listed Stock" style="font-size:9px;font-weight:700;letter-spacing:0.4px;color:#f59e0b;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);padding:1px 5px;border-radius:4px;line-height:1.2;">SME</span>` : ""}
+              ${(() => { const yr = getStockIpoListingYear(s[0], s); return yr ? `<span class="ipo-year-badge" title="IPO Listed in ${yr}" style="font-size:9px;font-weight:700;color:#6366f1;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.28);padding:1px 5px;border-radius:4px;line-height:1.2;">${yr}</span>` : ""; })()}
               <a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(s[0])}" target="_blank" rel="noopener noreferrer" class="stock-tv-pill" title="Open ${s[0]} live chart directly on TradingView" onclick="event.stopPropagation()">
                 <span>📈</span>
               </a>
