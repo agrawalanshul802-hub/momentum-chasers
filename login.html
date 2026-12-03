@@ -94,7 +94,16 @@
       height: 100vh;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.42;
+      opacity: 0.34;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 40%, rgba(5, 8, 15, 0.25) 0%, rgba(5, 8, 15, 0.82) 78%, rgba(5, 8, 15, 0.96) 100%);
     }
 
     body > section,
@@ -5598,77 +5607,161 @@
         }, 3200);
       }
 
-      // Obsidian Trading Terminal: Subtle Animated Momentum Curves & Candlesticks Background
+      // Stock-Themed LetterGlitch Background (glitchColors: ['#ffffff', '#61dca3'], glitchAmount: 0.5, speed: 1, flow: 0.5, clickEffect: 'tear')
       const canvas = document.getElementById('mc-bg-momentum-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
       const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let w = 0, h = 0, t = 0;
+      const glitchColors = ['#ffffff', '#61dca3'];
+      const glitchAmount = 0.5;
+      const speed = 1;
+      const flow = 0.5;
 
-      function resize() {
+      const stockTokens = [
+        'NIFTY', 'SENSEX', 'RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN',
+        'BAJFIN', 'TRENT', 'ABB', 'SIEMENS', 'HAL', 'BEL', 'BSE', 'ZOMATO', 'TITAN',
+        'MARUTI', 'LT', 'SUNPHARMA', 'EMA10', 'EMA20', 'EMA50', 'EMA200', 'VWAP',
+        'RSI', 'ATH', 'FII+', 'DII+', 'IPO', '50x200', '▲+2.4%', '▲+5.1%', '▼-0.8%',
+        '₹', '%', '15M', 'EOD', 'BULL', 'BREAKOUT'
+      ];
+
+      const cellW = 78;
+      const cellH = 28;
+      let cols = 0, rows = 0, w = 0, h = 0;
+      let grid = [];
+      let tearWaves = [];
+      let lastTime = 0;
+      let glitchAccum = 0;
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      }
+      const paletteRgb = glitchColors.map(hexToRgb);
+
+      function pickToken() {
+        return stockTokens[Math.floor(Math.random() * stockTokens.length)];
+      }
+
+      function pickColorIdx() {
+        return Math.random() < 0.65 ? 1 : 0; // bias toward #61dca3 with #ffffff highlights
+      }
+
+      function initGrid() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth;
         h = window.innerHeight;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cols = Math.ceil(w / cellW) + 2;
+        rows = Math.ceil(h / cellH) + 2;
+        grid = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ci = pickColorIdx();
+            grid.push({
+              r, c,
+              text: pickToken(),
+              color: [...paletteRgb[ci]],
+              targetColor: [...paletteRgb[ci]],
+              alpha: 0.25 + Math.random() * 0.55,
+              progress: 1
+            });
+          }
+        }
       }
-      resize();
-      window.addEventListener('resize', resize);
 
-      const curves = [
-        { color: 'rgba(34, 197, 94, 0.28)', amp: 38, freq: 0.0032, speed: 0.008, yFrac: 0.62, width: 1.6 },
-        { color: 'rgba(56, 189, 248, 0.20)', amp: 28, freq: 0.0041, speed: 0.006, yFrac: 0.68, width: 1.25 },
-        { color: 'rgba(245, 181, 68, 0.16)', amp: 22, freq: 0.0025, speed: 0.005, yFrac: 0.74, width: 1.1 }
-      ];
+      initGrid();
+      window.addEventListener('resize', initGrid);
 
-      function drawFrame() {
-        ctx.clearRect(0, 0, w, h);
+      // clickEffect="tear": horizontal glitch-tear wave from click Y
+      window.addEventListener('click', (e) => {
+        if (reducedMotion) return;
+        tearWaves.push({
+          y: e.clientY,
+          life: 1.0,
+          band: 54
+        });
+      });
 
-        // Subtle drifting candlesticks along the lower half
-        const barStep = 34;
-        const count = Math.ceil(w / barStep) + 2;
-        const shift = (t * 0.35) % barStep;
-        for (let i = 0; i < count; i++) {
-          const idx = Math.floor((t * 0.35) / barStep) + i;
-          const x = i * barStep - shift;
-          const wave = Math.sin(idx * 0.42) * 42 + Math.cos(idx * 0.19) * 26;
-          const baseY = h * 0.68 + wave;
-          const bodyH = 12 + (Math.abs(Math.sin(idx * 1.37)) * 28);
-          const bull = Math.sin(idx * 0.83) >= 0;
-          ctx.strokeStyle = bull ? 'rgba(34, 197, 94, 0.13)' : 'rgba(242, 120, 143, 0.11)';
-          ctx.fillStyle = bull ? 'rgba(34, 197, 94, 0.07)' : 'rgba(242, 120, 143, 0.06)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x, baseY - bodyH * 0.85);
-          ctx.lineTo(x, baseY + bodyH * 0.85);
-          ctx.stroke();
-          ctx.fillRect(x - 4, baseY - bodyH * 0.45, 8, bodyH * 0.9);
+      function updateCells(dt) {
+        const updateCount = Math.max(1, Math.floor(grid.length * 0.045 * glitchAmount));
+        glitchAccum += dt * speed;
+        if (glitchAccum >= 0.07) {
+          glitchAccum = 0;
+          for (let i = 0; i < updateCount; i++) {
+            const idx = Math.floor(Math.random() * grid.length);
+            const cell = grid[idx];
+            if (!cell) continue;
+            cell.text = pickToken();
+            const ci = pickColorIdx();
+            cell.targetColor = [...paletteRgb[ci]];
+            cell.progress = 0;
+          }
         }
 
-        // Smooth glowing EMA curves
-        for (const c of curves) {
-          ctx.beginPath();
-          ctx.strokeStyle = c.color;
-          ctx.lineWidth = c.width;
-          for (let x = 0; x <= w; x += 12) {
-            const y = h * c.yFrac
-              + Math.sin(x * c.freq + t * c.speed) * c.amp
-              + Math.cos(x * c.freq * 0.55 - t * c.speed * 0.7) * (c.amp * 0.5);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+        // Smooth color interpolation + vertical flow drift
+        for (let i = 0; i < grid.length; i++) {
+          const cell = grid[i];
+          if (cell.progress < 1) {
+            cell.progress = Math.min(1, cell.progress + dt * 4 * speed);
+            cell.color[0] += (cell.targetColor[0] - cell.color[0]) * cell.progress;
+            cell.color[1] += (cell.targetColor[1] - cell.color[1]) * cell.progress;
+            cell.color[2] += (cell.targetColor[2] - cell.color[2]) * cell.progress;
           }
-          ctx.stroke();
+        }
+
+        for (let i = tearWaves.length - 1; i >= 0; i--) {
+          tearWaves[i].life -= dt * 2.2;
+          if (tearWaves[i].life <= 0) tearWaves.splice(i, 1);
+        }
+      }
+
+      function draw(now) {
+        const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+        lastTime = now;
+
+        if (!reducedMotion) updateCells(dt);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        ctx.textBaseline = 'middle';
+
+        const flowOffsetY = reducedMotion ? 0 : ((now * 0.018 * flow * speed) % cellH);
+
+        for (let i = 0; i < grid.length; i++) {
+          const cell = grid[i];
+          let x = cell.c * cellW + 8;
+          let y = cell.r * cellH + flowOffsetY;
+          if (y > h + cellH) y -= rows * cellH;
+
+          // Apply clickEffect="tear" horizontal displacement
+          for (let tw = 0; tw < tearWaves.length; tw++) {
+            const wave = tearWaves[tw];
+            const dist = Math.abs(y - wave.y);
+            if (dist < wave.band) {
+              const strength = (1 - dist / wave.band) * wave.life;
+              x += Math.sin(y * 0.35 + now * 0.05) * 28 * strength;
+            }
+          }
+
+          const r = Math.round(cell.color[0]);
+          const g = Math.round(cell.color[1]);
+          const b = Math.round(cell.color[2]);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${cell.alpha})`;
+          ctx.fillText(cell.text, x, y);
         }
 
         if (!reducedMotion) {
-          t += 1;
-          requestAnimationFrame(drawFrame);
+          requestAnimationFrame(draw);
         }
       }
-      drawFrame();
+      requestAnimationFrame(draw);
     })();
   </script>
 
