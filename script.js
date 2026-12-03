@@ -14031,6 +14031,13 @@
         const isGoldA = (e50A != null && e200A != null) ? (Number(e50A) >= Number(e200A)) : (smA ? (isW ? smA.wEmaCross : smA.emaCross) === "bull" : (a[7] >= 3));
         const isGoldB = (e50B != null && e200B != null) ? (Number(e50B) >= Number(e200B)) : (smB ? (isW ? smB.wEmaCross : smB.emaCross) === "bull" : (b[7] >= 3));
         diff = (isGoldA ? 2 : 0) - (isGoldB ? 2 : 0);
+        if (diff === 0) {
+          const rawDateA = smA ? (isW ? smA.wEmaCrossDate : smA.emaCrossDate) : null;
+          const rawDateB = smB ? (isW ? smB.wEmaCrossDate : smB.emaCrossDate) : null;
+          const tsA = rawDateA && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateA)) ? new Date(String(rawDateA).slice(0, 10) + "T00:00:00").getTime() : 0;
+          const tsB = rawDateB && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateB)) ? new Date(String(rawDateB).slice(0, 10) + "T00:00:00").getTime() : 0;
+          diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
+        }
       } else if (activeSortCol === "athDist") {
         diff = getStockAthDistance(a).dist - getStockAthDistance(b).dist;
       } else if (activeSortCol === "earnings") {
