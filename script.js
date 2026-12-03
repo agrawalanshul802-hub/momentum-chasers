@@ -16843,8 +16843,8 @@
           <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (A-Z / Z-A)">
             <span style="display:inline-flex;align-items:center;gap:6px;position:relative;">
               <span>Ticker &amp; Name</span>
-              <button type="button" class="tv-copy-header-btn" onclick="copyScreenerTickersForTV('page', event)" title="Copy current page tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;font-size:10px;font-weight:700;border-radius:4px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
-                <span>📋 Copy TV</span>
+              <button type="button" class="tv-copy-header-btn" onclick="copyScreenerTickersForTV('page', event)" title="Copy current page tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:5px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
+                <span>📋 Copy</span>
               </button>
             </span>
           </th>
