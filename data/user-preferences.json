@@ -7,7 +7,8 @@
       "SMSPHARMA",
       "ABB",
       "ADANIENSOL",
-      "ADANIENT"
+      "ADANIENT",
+      "ADANIPORTS"
     ],
     "alerts": [
       {
@@ -141,7 +142,7 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-03T13:04:19.076Z"
+    "updatedAt": "2026-12-03T13:04:20.577Z"
   },
   "chopraakash2004@gmail.com": {
     "watchlist": [
