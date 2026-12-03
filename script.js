@@ -19486,9 +19486,58 @@
     }).join("");
   }
 
+  const ConcallCompanyService = {
+    cache: new Map(),
+    pending: new Set(),
+    getCached(symbol) {
+      const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+      return this.cache.get(key) || null;
+    },
+    isLoading(symbol) {
+      const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+      return this.pending.has(key);
+    },
+    async fetchCompany(symbol) {
+      const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+      if (!key || this.cache.has(key) || this.pending.has(key)) return;
+      this.pending.add(key);
+      try {
+        const res = await fetch(`/api/concall/company?symbol=${encodeURIComponent(key)}`);
+        if (res.ok) {
+          const json = await res.json();
+          this.cache.set(key, { data: json.data || null, ts: Date.now() });
+        } else {
+          this.cache.set(key, { data: null, ts: Date.now() });
+        }
+      } catch (e) {
+        this.cache.set(key, { data: null, ts: Date.now() });
+      } finally {
+        this.pending.delete(key);
+        if (State.view === "stock" && String(State.activeStock || "").toUpperCase().replace(/\.(NS|BO)$/i, "") === key && (State.stockTab === "fundamentals" || State.stockTab === "results")) {
+          renderStockView();
+        }
+      }
+    }
+  };
+
+  function formatConcallPeriod(periodKey) {
+    const str = String(periodKey || "");
+    if (str.length !== 6) return str;
+    const yr = str.slice(0, 4);
+    const mo = Number(str.slice(4, 6));
+    const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[mo] || mo} ${yr}`;
+  }
+
   function renderStockView() {
     const s = getStockBySymbol(State.activeStock);
     const meta = s[8] || {};
+    if (State.stockTab === "fundamentals" || State.stockTab === "results") {
+      ConcallCompanyService.fetchCompany(s[0]);
+    }
+    const ccEntry = ConcallCompanyService.getCached(s[0]);
+    const cc = ccEntry ? ccEntry.data : null;
+    const ccLoading = ConcallCompanyService.isLoading(s[0]);
     const chart = (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]]) ? CHART_DATA[s[0]] : (typeof getOrGenerateChartData === "function" ? getOrGenerateChartData(s[0]) : {});
     const isIpo = !!(chart.isIpo || meta.isIpo || s[2] === "Landmark IPO");
     const ipoDetails = chart.ipoDetails || meta.ipoData || (typeof IPO_PERF !== "undefined" ? IPO_PERF.find(r => (r[9] && r[9].toUpperCase() === s[0].toUpperCase()) || (r[0] && r[0].toUpperCase() === s[0].toUpperCase())) : null);
@@ -19953,58 +20002,135 @@
       ` : ""}
 
       <!-- Tab 2: Fundamentals & Valuations -->
-      ${State.stockTab === "fundamentals" ? `
+      ${State.stockTab === "fundamentals" ? (() => {
+        const kd = cc?.keyDetails || {};
+        const ttm = cc?.ttm || {};
+        const ratios = cc?.ratios || {};
+        const peVal = kd.pe != null ? kd.pe : meta.pe;
+        const pbVal = kd.pb != null ? kd.pb : meta.pb;
+        const revGrowth = ttm.revGrowthPct != null ? ttm.revGrowthPct : meta.rev;
+        const profitGrowth = ttm.profitGrowthPct != null ? ttm.profitGrowthPct : meta.profit;
+        const roeVal = ratios["ROE %"]?.value;
+        const roceVal = ratios["ROCE %"]?.value;
+        const evEbitda = ratios["EV / EBITDA"]?.value;
+        const debtEq = ratios["Debt To Equity"]?.value;
+        const qRows = Array.isArray(cc?.quarterlyResults) ? cc.quarterlyResults : [];
+        return `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div style="font-size:11.5px;color:var(--mu);display:flex;align-items:center;gap:8px;">
+            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${cc ? "var(--g)" : ccLoading ? "#f59e0b" : "var(--mu)"};"></span>
+            <span>${cc ? `Live Fundamentals & Ratios via <strong style="color:var(--ink)">concall.in</strong> (${escapeHtml(cc.companyName)})` : ccLoading ? "Fetching live fundamentals from concall.in..." : "Showing baseline fundamentals"}</span>
+          </div>
+          <a href="${cc?.concallUrl || "https://concall.in"}" target="_blank" rel="noopener noreferrer" class="earnings-pulse-btn" style="background:rgba(168,85,247,0.14);border:1px solid rgba(168,85,247,0.4);color:#c084fc;text-decoration:none;font-size:11px;padding:4px 10px;">
+            <span>🎧</span> concall.in ↗
+          </a>
+        </div>
+
         <div class="portfolio-kpi-summary-grid">
           <div class="portfolio-kpi-block">
-            <div class="portfolio-kpi-label">P/E Ratio</div>
-            <div class="portfolio-kpi-number">${meta.pe ? formatNumber(meta.pe, 1) + "x" : "N/M"}</div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">Industry Avg: 24.5x</div>
+            <div class="portfolio-kpi-label">P/E Ratio ${evEbitda != null ? "· EV/EBITDA" : ""}</div>
+            <div class="portfolio-kpi-number">${peVal != null ? formatNumber(peVal, 1) + "x" : "N/M"}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${evEbitda != null ? `EV/EBITDA: ${formatNumber(evEbitda, 1)}x` : "TTM Valuation"}</div>
           </div>
 
           <div class="portfolio-kpi-block">
             <div class="portfolio-kpi-label">Price / Book (P/B)</div>
-            <div class="portfolio-kpi-number">${meta.pb ? formatNumber(meta.pb, 1) + "x" : "–"}</div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">Book Value: ₹${formatNumber(s[3] / (meta.pb || 1), 0)}</div>
+            <div class="portfolio-kpi-number">${pbVal != null ? formatNumber(pbVal, 2) + "x" : "–"}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${kd.marketCap != null ? `MCap: ₹${formatNumber(kd.marketCap, 0)} Cr` : `Book Value: ₹${formatNumber(s[3] / (pbVal || 1), 0)}`}</div>
           </div>
 
           <div class="portfolio-kpi-block">
-            <div class="portfolio-kpi-label">YoY Sales Growth</div>
-            <div class="portfolio-kpi-number ${meta.rev >= 10 ? "val-green" : "val-amber"}">+${meta.rev}%</div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">Last 4 Quarters</div>
+            <div class="portfolio-kpi-label">YoY TTM Sales Growth</div>
+            <div class="portfolio-kpi-number ${revGrowth >= 10 ? "val-green" : revGrowth < 0 ? "val-red" : "val-amber"}">${revGrowth != null ? (revGrowth >= 0 ? "+" : "") + revGrowth + "%" : "–"}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${ttm.revenue != null ? `TTM Rev: ₹${formatNumber(ttm.revenue, 0)} Cr` : "Last 4 Quarters"}</div>
           </div>
 
           <div class="portfolio-kpi-block">
-            <div class="portfolio-kpi-label">YoY Profit Growth</div>
-            <div class="portfolio-kpi-number ${meta.profit >= 15 ? "val-green" : meta.profit < 0 ? "val-red" : "val-amber"}">
-              ${meta.profit >= 0 ? "+" + meta.profit : meta.profit}%
+            <div class="portfolio-kpi-label">YoY TTM Profit Growth</div>
+            <div class="portfolio-kpi-number ${profitGrowth >= 15 ? "val-green" : profitGrowth < 0 ? "val-red" : "val-amber"}">
+              ${profitGrowth != null ? (profitGrowth >= 0 ? "+" + profitGrowth : profitGrowth) + "%" : "–"}
             </div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">EBITDA Acceleration</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${ttm.netProfit != null ? `TTM PAT: ₹${formatNumber(ttm.netProfit, 0)} Cr · NPM ${ttm.npmPct ?? "–"}%` : "EBITDA Acceleration"}</div>
           </div>
+
+          ${roeVal != null || roceVal != null ? `
+          <div class="portfolio-kpi-block">
+            <div class="portfolio-kpi-label">ROE % / ROCE %</div>
+            <div class="portfolio-kpi-number ${Number(roeVal) >= 15 ? "val-green" : "val-amber"}">${roeVal != null ? roeVal + "%" : "–"} / ${roceVal != null ? roceVal + "%" : "–"}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${debtEq != null ? `Debt/Equity: ${debtEq}` : ""}${kd.dividendYield != null ? ` · Div Yield: ${kd.dividendYield}%` : ""}</div>
+          </div>` : ""}
         </div>
 
+        ${qRows.length > 0 ? `
+        <div style="margin-top:14px;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;overflow:hidden;">
+          <div style="padding:10px 14px;border-bottom:1px solid var(--ln);font-size:12px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;">
+            <span>Recent Financial Results Summary (₹ Cr)</span>
+            <span style="font-size:11px;color:var(--mu);font-weight:500;">Source: concall.in</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-mono);">
+              <thead>
+                <tr style="color:var(--mu);border-bottom:1px solid var(--ln);text-align:right;">
+                  <th style="padding:8px 12px;text-align:left;">Period</th>
+                  <th style="padding:8px 12px;">Revenue</th>
+                  <th style="padding:8px 12px;">YoY %</th>
+                  <th style="padding:8px 12px;">EBITDA %</th>
+                  <th style="padding:8px 12px;">Net Profit</th>
+                  <th style="padding:8px 12px;">NPM %</th>
+                  <th style="padding:8px 12px;">EPS</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${qRows.map(r => `
+                  <tr style="border-bottom:1px solid var(--ln);">
+                    <td style="padding:8px 12px;text-align:left;font-weight:700;color:var(--ink);">${formatConcallPeriod(r.periodKey)} <span style="font-size:10px;color:var(--mu);font-weight:500;">(${r.periodType === "Quarterly" ? "Qtr" : r.periodType === "HalfYearly" ? "H1" : "FY"})</span></td>
+                    <td style="padding:8px 12px;text-align:right;">${r.revenue != null ? "₹" + formatNumber(r.revenue, 0) : "–"}</td>
+                    <td style="padding:8px 12px;text-align:right;" class="${r.revYoY != null ? (r.revYoY >= 0 ? "val-green" : "val-red") : ""}">${r.revYoY != null ? (r.revYoY >= 0 ? "+" : "") + r.revYoY + "%" : "–"}</td>
+                    <td style="padding:8px 12px;text-align:right;">${r.ebitdaPct != null ? r.ebitdaPct + "%" : "–"}</td>
+                    <td style="padding:8px 12px;text-align:right;">${r.netProfit != null ? "₹" + formatNumber(r.netProfit, 0) : "–"}</td>
+                    <td style="padding:8px 12px;text-align:right;">${r.npmPct != null ? r.npmPct + "%" : "–"}</td>
+                    <td style="padding:8px 12px;text-align:right;">${r.eps != null ? "₹" + formatNumber(r.eps, 2) : "–"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>` : `
         <div class="methodology-explainer-card">
           <strong>Fundamental Momentum Note:</strong> High relative strength stocks demonstrating simultaneous revenue growth (>15%) and profit acceleration (>20%) are classified under William O'Neil's CANSLIM high-conviction momentum tier.
-        </div>
-      ` : ""}
+        </div>`}
+        `;
+      })() : ""}
 
-      <!-- Tab 3: Earnings Calendar & Reactions (Feature 05) -->
-      ${State.stockTab === "results" ? `
+      <!-- Tab 3: Earnings Calendar & Reactions (Feature 05 + concall.in) -->
+      ${State.stockTab === "results" ? (() => {
+        const upcomingConcall = (typeof ConcallLiveService !== "undefined" && Array.isArray(ConcallLiveService.data))
+          ? ConcallLiveService.data.find(c => String(c.symbol || "").toUpperCase() === s[0].toUpperCase())
+          : null;
+        const events = Array.isArray(cc?.earningsEvents) ? cc.earningsEvents : [];
+        const qResults = Array.isArray(cc?.quarterlyResults) ? cc.quarterlyResults : [];
+        return `
         <div class="earnings-display-box">
           <div class="earnings-upcoming-card">
             <div class="countdown-flex-block">
               <div class="countdown-big-number">${earnInfo.daysToGo}</div>
               <div>
                 <div style="font-weight:700;font-size:16px;color:var(--ink)">
-                  Upcoming ${earnInfo.quarterLabel} Earnings Release
+                  ${upcomingConcall ? `${escapeHtml(upcomingConcall.topic)} (${escapeHtml(upcomingConcall.date)})` : `Upcoming ${earnInfo.quarterLabel} Earnings Release`}
                 </div>
                 <div style="font-size:12px;color:var(--mu);margin-top:2px">
-                  Next: <strong>${earnInfo.next}</strong> · ${earnInfo.daysToGo} days to go · <span style="color:var(--mu)">Prev: ${earnInfo.prev}</span>
+                  ${upcomingConcall
+                    ? `Live Concall: <strong>${escapeHtml(upcomingConcall.date)} · ${escapeHtml(upcomingConcall.time || "")}</strong> · Dial-In: ${escapeHtml(upcomingConcall.dialIn || "concall.in")}`
+                    : `Next: <strong>${earnInfo.next}</strong> · ${earnInfo.daysToGo} days to go · <span style="color:var(--mu)">Prev: ${earnInfo.prev}</span>`}
                 </div>
               </div>
             </div>
 
-            <div style="display:flex;align-items:center;gap:12px">
-              <span class="confirmed-status-badge">${earnInfo.status}</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="confirmed-status-badge">${upcomingConcall ? "LIVE CONCALL" : earnInfo.status}</span>
+              <a href="${cc?.concallUrl || "https://concall.in"}" target="_blank" rel="noopener noreferrer" class="earnings-pulse-btn" style="background:rgba(168,85,247,0.14);border:1px solid rgba(168,85,247,0.4);color:#c084fc;text-decoration:none;font-size:11px;padding:6px 10px;">
+                <span>🎧</span> concall.in ↗
+              </a>
               <button class="earnings-alert-btn" id="earnings-alert-trigger" data-action="open-stock-alert" data-symbol="${s[0]}">
                 <span>🔔</span>
                 <span>Set Earnings Alert</span>
@@ -20012,10 +20138,41 @@
             </div>
           </div>
 
-          <div style="font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:0.06em">
-            Previous 4 Quarters Price Reaction History (Close-to-Close next session):
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:0.06em">
+              ${events.length > 0 ? "Quarterly Earnings, Concall Transcripts & Filings (via concall.in):" : ccLoading ? "Syncing Earnings & Concall Filings from concall.in..." : "Previous 4 Quarters Price Reaction History (Close-to-Close next session):"}
+            </div>
           </div>
 
+          ${events.length > 0 ? `
+          <div class="previous-reactions-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+            ${events.slice(0, 4).map(ev => {
+              const matchedRes = qResults.find(q => q.periodKey === ev.quarterKey);
+              const dtStr = ev.dateTime ? String(ev.dateTime).slice(0, 10) : formatConcallPeriod(ev.quarterKey);
+              return `
+                <div class="reaction-quarter-card" style="text-align:left;display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class="reaction-label">${escapeHtml(ev.title || formatConcallPeriod(ev.quarterKey))}</span>
+                    <span style="font-size:10px;color:var(--mu);font-family:var(--font-mono);">${escapeHtml(dtStr)}</span>
+                  </div>
+                  ${matchedRes ? `
+                    <div class="reaction-change-pct ${matchedRes.revYoY != null ? (matchedRes.revYoY >= 0 ? "val-green" : "val-red") : ""}" style="font-size:15px;">
+                      ${matchedRes.revYoY != null ? `Rev ${matchedRes.revYoY >= 0 ? "+" : ""}${matchedRes.revYoY}% YoY` : `PAT ₹${formatNumber(matchedRes.netProfit, 0)} Cr`}
+                    </div>
+                    <div style="font-size:10.5px;color:var(--mu);font-family:var(--font-mono);">
+                      EBITDA ${matchedRes.ebitdaPct ?? "–"}% · EPS ₹${matchedRes.eps ?? "–"}
+                    </div>
+                  ` : `<div style="font-size:11px;color:var(--mu);">Earnings & Concall Filing</div>`}
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;">
+                    ${ev.transcriptUrl ? `<a href="${ev.transcriptUrl}" target="_blank" rel="noopener noreferrer" style="font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);color:var(--g);text-decoration:none;font-weight:600;">Transcript PDF ↗</a>` : ""}
+                    ${ev.pressReleaseUrl ? `<a href="${ev.pressReleaseUrl}" target="_blank" rel="noopener noreferrer" style="font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;text-decoration:none;font-weight:600;">Press Release ↗</a>` : ""}
+                    ${ev.presentationUrl ? `<a href="${ev.presentationUrl}" target="_blank" rel="noopener noreferrer" style="font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.35);color:#c084fc;text-decoration:none;font-weight:600;">PPT ↗</a>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ` : `
           <div class="previous-reactions-grid">
             <div class="reaction-quarter-card">
               <div class="reaction-label">Q1 FY27</div>
@@ -20040,13 +20197,14 @@
               <div class="reaction-change-pct val-green">+0.9%</div>
               <div style="font-size:10px;color:var(--mu)">In-line Results</div>
             </div>
-          </div>
+          </div>`}
 
           <div class="methodology-explainer-card">
-            <strong>Earnings Volatility Disclaimer:</strong> Previous post-earnings reactions are provided for historical volatility context only and do not forecast future earnings gaps. Stocks typically exhibit heightened implied volatility leading into scheduled results dates.
+            <strong>Earnings & Concall Data:</strong> Live quarterly financial results, management conference call schedules, and official BSE transcript/press-release PDFs are sourced via <strong>concall.in</strong>.
           </div>
         </div>
-      ` : ""}
+        `;
+      })() : ""}
     `;
   }
 

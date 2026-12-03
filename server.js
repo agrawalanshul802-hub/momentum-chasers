@@ -4071,6 +4071,199 @@ const concallService = {
 
     if (cached) return cached.data;
     return [];
+  },
+
+  async requestConcallPath(method, leapPath, body = {}) {
+    return new Promise((resolve) => {
+      const postData = body ? JSON.stringify(body) : '';
+      const headers = {
+        'Accept': 'application/json, text/plain, */*',
+        'Origin': 'https://concall.in',
+        'Referer': 'https://concall.in/',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+      };
+      if (method === 'POST') {
+        headers['Content-Type'] = 'application/json';
+        headers['Content-Length'] = Buffer.byteLength(postData);
+      }
+      const req = https.request({
+        hostname: 'api.concall.in',
+        port: 443,
+        path: `/leap${leapPath}`,
+        method,
+        headers,
+        timeout: 10000
+      }, res => {
+        let buf = '';
+        res.on('data', chunk => buf += chunk);
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(buf));
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      });
+      req.on('error', () => resolve(null));
+      req.on('timeout', () => { req.destroy(); resolve(null); });
+      if (method === 'POST') req.write(postData);
+      req.end();
+    });
+  },
+
+  async getCompanyFundamentalBundle(symbol) {
+    const cleanSym = String(symbol || '').trim().toUpperCase().replace(/\.(NS|BO)$/i, '');
+    if (!cleanSym) return null;
+    const cacheKey = `company_bundle_${cleanSym}`;
+    const cached = this.cache.get(cacheKey);
+    if (cached && (Date.now() - cached.time < 15 * 60 * 1000)) {
+      return cached.data;
+    }
+
+    try {
+      const suggestions = await this.requestConcallPath('POST', `/search/getSuggestions?searchString=${encodeURIComponent(cleanSym)}`, {});
+      const list = Array.isArray(suggestions) ? suggestions : [];
+      if (list.length === 0) return null;
+
+      const match =
+        list.find(x => String(x.nseSymbol || '').toUpperCase() === cleanSym) ||
+        list.find(x => String(x.bseScripCode || '') === cleanSym) ||
+        list[0];
+
+      const finCode = match?.finCode;
+      if (!finCode) return null;
+
+      const [details, ratiosResp] = await Promise.all([
+        this.requestConcallPath('POST', `/fetch/getCompanyDetails?companyId=${encodeURIComponent(finCode)}`, {}),
+        this.requestConcallPath('POST', `/fetch/getFinancialRatios?finCode=${encodeURIComponent(finCode)}`, {})
+      ]);
+
+      if (!details || !details.companyName) return null;
+
+      const keyDetails = details.consolidatedKeyDetails || details.standaloneKeyDetails || {};
+      const ttm = details.ttmConsolidated || details.ttmStandalone || {};
+      const ttmPrev = details.ttmConsolidatedPrev || details.ttmStandalonePrev || {};
+
+      const revCur = Number(ttm.Revenue);
+      const revPrev = Number(ttmPrev.Revenue);
+      const revGrowthPct = (Number.isFinite(revCur) && Number.isFinite(revPrev) && revPrev !== 0)
+        ? Number((((revCur - revPrev) / Math.abs(revPrev)) * 100).toFixed(1))
+        : null;
+
+      const patCur = Number(ttm['Net Profit']);
+      const patPrev = Number(ttmPrev['Net Profit']);
+      const profitGrowthPct = (Number.isFinite(patCur) && Number.isFinite(patPrev) && patPrev !== 0)
+        ? Number((((patCur - patPrev) / Math.abs(patPrev)) * 100).toFixed(1))
+        : null;
+
+      // Extract latest values from Performance / Valuation Ratios
+      const ratioMap = {};
+      const ratioGroups = ratiosResp?.consolidatedRatios || ratiosResp?.standaloneRatios || [];
+      for (const grp of ratioGroups) {
+        for (const r of (grp.ratios || [])) {
+          const vals = Array.isArray(r.values) ? r.values : [];
+          if (vals.length > 0) {
+            const sorted = [...vals].sort((a, b) => (b.dateEnd || 0) - (a.dateEnd || 0));
+            const latest = sorted.find(v => v.value !== null && v.value !== undefined);
+            if (latest) {
+              ratioMap[r.name] = { value: latest.value, unit: latest.unit || '', dateEnd: latest.dateEnd };
+            }
+          }
+        }
+      }
+
+      // Extract recent quarterly / period results
+      const resMap = details.consolidatedResultSummaryMap || details.standaloneResultSummaryMap || {};
+      const quarterlyResults = Object.keys(resMap)
+        .sort()
+        .reverse()
+        .map(k => {
+          const entry = resMap[k] || {};
+          const row = entry.Quarterly || entry.HalfYearly || entry.Annual;
+          const periodType = entry.Quarterly ? 'Quarterly' : (entry.HalfYearly ? 'HalfYearly' : 'Annual');
+          if (!row) return null;
+          return {
+            periodKey: k,
+            periodType,
+            revenue: row.Revenue ?? null,
+            revYoY: row['Revenue Details']?.['YoY Growth %'] ?? null,
+            ebitda: row.EBITDA ?? null,
+            ebitdaPct: row['EBITDA Details']?.['EBITDA %'] ?? null,
+            netProfit: row['Net Profit'] ?? null,
+            npmPct: row['Net Profit Details']?.['NPM %'] ?? null,
+            eps: row.EPS ?? null
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+
+      // Extract recent earnings concall & filing links from resourceMap
+      const rMap = details.resourceMap || {};
+      const earningsEvents = Object.keys(rMap)
+        .sort()
+        .reverse()
+        .map(qk => {
+          const bucket = rMap[qk] || {};
+          const liveConcall = (bucket.EARNINGS_LIVE_CONCALL || [])[0];
+          const transcript = (bucket.EARNINGS_CONCALL_TRANSCRIPT || [])[0];
+          const press = (bucket.EARNINGS_PRESS_RELEASE || [])[0];
+          const ppt = (bucket.INVESTOR_PRESENTATION || bucket.EARNINGS_PRESENTATION || [])[0];
+          const audio = (bucket.CONCALL_AUDIO_RECORDING || [])[0];
+          const title = liveConcall?.title || transcript?.title || press?.title || ppt?.title || qk;
+          const dateTime = liveConcall?.dateTime || press?.dateTime || transcript?.dateTime || ppt?.dateTime || audio?.dateTime || null;
+          if (!liveConcall && !transcript && !press && !ppt && !audio) return null;
+          return {
+            quarterKey: qk,
+            title,
+            dateTime,
+            transcriptUrl: transcript?.documentUrl || null,
+            pressReleaseUrl: press?.documentUrl || null,
+            presentationUrl: ppt?.documentUrl || null,
+            audioUrl: audio?.documentUrl || null
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 6);
+
+      const bundle = {
+        finCode,
+        companyName: details.companyName,
+        shortName: details.companyShortName || cleanSym,
+        nseSymbol: details.nseSymbol || cleanSym,
+        bseScripCode: details.bseScripCode || null,
+        sector: details.sector || null,
+        industry: details.industry || null,
+        keyDetails: {
+          price: keyDetails.price ?? null,
+          priceOneDayChange: keyDetails.priceOneDayChange ?? null,
+          marketCap: keyDetails.marketCap ?? null,
+          pe: keyDetails.priceToEarning ?? null,
+          pb: keyDetails.priceToBookValue ?? null,
+          dividendYield: keyDetails.dividendYield ?? null
+        },
+        ttm: {
+          revenue: ttm.Revenue ?? null,
+          ebitda: ttm.EBITDA ?? null,
+          ebitdaPct: ttm['EBITDA Details']?.['EBITDA %'] ?? null,
+          netProfit: ttm['Net Profit'] ?? null,
+          npmPct: ttm['Net Profit Details']?.['NPM %'] ?? null,
+          eps: ttm.EPS ?? null,
+          revGrowthPct,
+          profitGrowthPct
+        },
+        ratios: ratioMap,
+        quarterlyResults,
+        earningsEvents,
+        concallUrl: `https://concall.in/company/${finCode}`
+      };
+
+      this.cache.set(cacheKey, { time: Date.now(), data: bundle });
+      return bundle;
+    } catch (err) {
+      console.warn('ConcallService getCompanyFundamentalBundle error:', err?.message || err);
+      if (cached) return cached.data;
+      return null;
+    }
   }
 };
 
@@ -5846,6 +6039,31 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ status: 'error', error: err?.message || 'Results error', results: [] }));
+      return;
+    }
+  }
+
+  // 6a-3. Concall.in Per-Stock Fundamentals, Ratios & Earnings Filings: /api/concall/company?symbol=TCS
+  if (pathname === '/api/concall/company') {
+    try {
+      const symbol = parsedUrl.query?.symbol || '';
+      const data = await concallService.getCompanyFundamentalBundle(symbol);
+      if (!data) {
+        res.writeHead(404, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ status: 'not_found', symbol, data: null }));
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({
+        status: 'success',
+        source: 'concall.in (Live Indian Equities Fundamentals & Earnings Filings)',
+        timestamp: new Date().toISOString(),
+        data
+      }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'error', error: err?.message || 'Company fetch error', data: null }));
       return;
     }
   }
