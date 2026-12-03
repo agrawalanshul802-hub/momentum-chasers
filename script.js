@@ -12427,24 +12427,10 @@
     if (!s) return [false, false, false, false];
     const sym = Array.isArray(s) ? s[0] : (s.symbol || s);
     const tf = State.timeframe || "d";
-    const is15m = tf === "15m";
     const isW = tf === "w";
     const price = Array.isArray(s) ? s[3] : (s.price || 0);
 
-    if (is15m) {
-      const rec15 = window._ema15mCache && window._ema15mCache[sym];
-      if (rec15) {
-        return [
-          Boolean(rec15.aboveEma10),
-          Boolean(rec15.aboveEma20),
-          Boolean(rec15.aboveEma50),
-          Boolean(rec15.aboveEma200)
-        ];
-      }
-      ensure15mEmasForSymbols([sym]);
-    }
-
-    // 1. Direct Live EMA from ScreeningMantis (Authentic Primary Source)
+    // 1. Direct Live EMA from ScreeningMantis (Daily EOD for 15m/Daily, Weekly for Weekly)
     const rec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sym]) ||
       (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sym]);
     if (rec) {
@@ -12909,21 +12895,18 @@
         const emas = getStockEmaStatus(s);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
         const tf = State.timeframe || "d";
-        const is15m = tf === "15m";
         const isW = tf === "w";
-        const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[sSym]) : null;
-        if (is15m && !rec15) ensure15mEmasForSymbols([sSym]);
-        const e10Val = (is15m && rec15) ? rec15.ema10 : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
-        const e20Val = (is15m && rec15) ? rec15.ema20 : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
-        const e50Val = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-        const e200Val = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+        const e10Val = smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null;
+        const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
+        const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+        const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-        const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
+        const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
-        const above10 = (is15m && rec15) ? Boolean(rec15.aboveEma10) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
-        const above20 = (is15m && rec15) ? Boolean(rec15.aboveEma20) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]);
-        const above50 = (is15m && rec15) ? Boolean(rec15.aboveEma50) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]);
-        const above200 = (is15m && rec15) ? Boolean(rec15.aboveEma200) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]);
+        const above10 = smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0];
+        const above20 = smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1];
+        const above50 = smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2];
+        const above200 = smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3];
 
         const pillFor = (period, val, above) => {
           if (hasLiveEma && val == null) {
@@ -14243,22 +14226,19 @@
             <td style="text-align:center;white-space:nowrap" class="stock-ema-cell">
               ${(() => {
             const tf = State.timeframe || "d";
-            const is15m = tf === "15m";
             const isW = tf === "w";
-            const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[s[0]]) : null;
-            if (is15m && !rec15) ensure15mEmasForSymbols([s[0]]);
-            const price = (is15m && rec15 && rec15.price) ? rec15.price : (Array.isArray(s) ? s[3] : s.price);
-            const e10Val = (is15m && rec15) ? rec15.ema10 : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
-            const e20Val = (is15m && rec15) ? rec15.ema20 : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
-            const e50Val = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-            const e200Val = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+            const price = Array.isArray(s) ? s[3] : s.price;
+            const e10Val = smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null;
+            const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
+            const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+            const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-            const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
+            const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
-            const above10 = (is15m && rec15) ? Boolean(rec15.aboveEma10) : ((e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]));
-            const above20 = (is15m && rec15) ? Boolean(rec15.aboveEma20) : ((e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]));
-            const above50 = (is15m && rec15) ? Boolean(rec15.aboveEma50) : ((e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]));
-            const above200 = (is15m && rec15) ? Boolean(rec15.aboveEma200) : ((e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]));
+            const above10 = (e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
+            const above20 = (e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]);
+            const above50 = (e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]);
+            const above200 = (e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]);
 
             const pillFor = (period, val, above) => {
               if (hasLiveEma && val == null) {
