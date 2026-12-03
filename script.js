@@ -19491,7 +19491,18 @@
     pending: new Set(),
     getCached(symbol) {
       const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
-      return this.cache.get(key) || null;
+      if (this.cache.has(key)) return this.cache.get(key);
+      try {
+        const raw = localStorage.getItem("mc_cc_" + key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (Date.now() - parsed.ts < 15 * 60 * 1000)) {
+            this.cache.set(key, parsed);
+            return parsed;
+          }
+        }
+      } catch (e) { }
+      return null;
     },
     isLoading(symbol) {
       const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
@@ -19499,19 +19510,21 @@
     },
     async fetchCompany(symbol) {
       const key = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
-      if (!key || this.cache.has(key) || this.pending.has(key)) return;
+      if (!key || this.getCached(key) || this.pending.has(key)) return;
       this.pending.add(key);
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
       try {
-        const res = await fetch(`/api/concall/company?symbol=${encodeURIComponent(key)}`);
-        if (res.ok) {
-          const json = await res.json();
-          this.cache.set(key, { data: json.data || null, ts: Date.now() });
-        } else {
-          this.cache.set(key, { data: null, ts: Date.now() });
+        const res = await fetch(`/api/concall/company?symbol=${encodeURIComponent(key)}`, ctrl ? { signal: ctrl.signal } : {});
+        const entry = res.ok ? { data: (await res.json()).data || null, ts: Date.now() } : { data: null, ts: Date.now() };
+        this.cache.set(key, entry);
+        if (entry.data) {
+          try { localStorage.setItem("mc_cc_" + key, JSON.stringify(entry)); } catch (e) { }
         }
       } catch (e) {
         this.cache.set(key, { data: null, ts: Date.now() });
       } finally {
+        if (timer) clearTimeout(timer);
         this.pending.delete(key);
         if (State.view === "stock" && String(State.activeStock || "").toUpperCase().replace(/\.(NS|BO)$/i, "") === key && (State.stockTab === "fundamentals" || State.stockTab === "results")) {
           renderStockView();
@@ -19532,9 +19545,8 @@
   function renderStockView() {
     const s = getStockBySymbol(State.activeStock);
     const meta = s[8] || {};
-    if (State.stockTab === "fundamentals" || State.stockTab === "results") {
-      ConcallCompanyService.fetchCompany(s[0]);
-    }
+    // Prefetch concall.in fundamentals/earnings in background as soon as stock view opens
+    ConcallCompanyService.fetchCompany(s[0]);
     const ccEntry = ConcallCompanyService.getCached(s[0]);
     const cc = ccEntry ? ccEntry.data : null;
     const ccLoading = ConcallCompanyService.isLoading(s[0]);

@@ -4073,6 +4073,9 @@ const concallService = {
     return [];
   },
 
+  finCodeCache: new Map(),
+  keepAliveAgent: new https.Agent({ keepAlive: true, maxSockets: 10 }),
+
   async requestConcallPath(method, leapPath, body = {}) {
     return new Promise((resolve) => {
       const postData = body ? JSON.stringify(body) : '';
@@ -4092,7 +4095,8 @@ const concallService = {
         path: `/leap${leapPath}`,
         method,
         headers,
-        timeout: 10000
+        agent: this.keepAliveAgent,
+        timeout: 5500
       }, res => {
         let buf = '';
         res.on('data', chunk => buf += chunk);
@@ -4116,22 +4120,26 @@ const concallService = {
     if (!cleanSym) return null;
     const cacheKey = `company_bundle_${cleanSym}`;
     const cached = this.cache.get(cacheKey);
-    if (cached && (Date.now() - cached.time < 15 * 60 * 1000)) {
+    if (cached && (Date.now() - cached.time < 30 * 60 * 1000)) {
       return cached.data;
     }
 
     try {
-      const suggestions = await this.requestConcallPath('POST', `/search/getSuggestions?searchString=${encodeURIComponent(cleanSym)}`, {});
-      const list = Array.isArray(suggestions) ? suggestions : [];
-      if (list.length === 0) return null;
+      let finCode = this.finCodeCache.get(cleanSym);
+      if (!finCode) {
+        const suggestions = await this.requestConcallPath('POST', `/search/getSuggestions?searchString=${encodeURIComponent(cleanSym)}`, {});
+        const list = Array.isArray(suggestions) ? suggestions : [];
+        if (list.length === 0) return null;
 
-      const match =
-        list.find(x => String(x.nseSymbol || '').toUpperCase() === cleanSym) ||
-        list.find(x => String(x.bseScripCode || '') === cleanSym) ||
-        list[0];
+        const match =
+          list.find(x => String(x.nseSymbol || '').toUpperCase() === cleanSym) ||
+          list.find(x => String(x.bseScripCode || '') === cleanSym) ||
+          list[0];
 
-      const finCode = match?.finCode;
-      if (!finCode) return null;
+        finCode = match?.finCode;
+        if (!finCode) return null;
+        this.finCodeCache.set(cleanSym, finCode);
+      }
 
       const [details, ratiosResp] = await Promise.all([
         this.requestConcallPath('POST', `/fetch/getCompanyDetails?companyId=${encodeURIComponent(finCode)}`, {}),
