@@ -139,7 +139,8 @@
   },
   "chopraakash2004@gmail.com": {
     "watchlist": [
-      "TONBO"
+      "TONBO",
+      "ABB"
     ],
     "alerts": [
       {
@@ -262,7 +263,7 @@
         "lastTriggeredAt": null
       }
     ],
-    "theme": "midnight",
+    "theme": "white",
     "screenerCols": {
       "cap": true,
       "sector": true,
@@ -273,7 +274,7 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-01T17:19:35.721Z"
+    "updatedAt": "2026-12-03T16:54:17.104Z"
   },
   "trader@momentumchasers.com": {
     "watchlist": [
