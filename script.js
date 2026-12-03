@@ -37423,7 +37423,9 @@
           }
           const quickBox = document.getElementById("sidebar-watchlist-quick-add");
           if (quickBox) quickBox.style.display = "none";
-          const input = document.getElementById("sidebar-watchlist-input");
+          const dropdown = document.getElementById("sidebar-watchlist-dropdown");
+          if (dropdown) dropdown.style.display = "none";
+          const input = document.getElementById("sidebar-watchlist-search-input") || document.getElementById("sidebar-watchlist-input");
           if (input) input.value = "";
         }
       }
@@ -38523,12 +38525,61 @@
       }
     };
 
-    // Sidebar Watchlist Quick Add input listener
-    const watchlistInput = document.getElementById("sidebar-watchlist-input");
-    if (watchlistInput) {
-      watchlistInput.addEventListener("keydown", e => {
+    // Sidebar Watchlist Quick Add (+ button & search input with autocomplete)
+    const wlAddBtn = document.getElementById("sidebar-watchlist-add-btn");
+    const wlQuickBox = document.getElementById("sidebar-watchlist-quick-add");
+    const wlSearchInput = document.getElementById("sidebar-watchlist-search-input") || document.getElementById("sidebar-watchlist-input");
+    const wlDropdown = document.getElementById("sidebar-watchlist-dropdown");
+
+    if (wlAddBtn && wlQuickBox) {
+      wlAddBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        const box = document.getElementById("sidebar-watchlist-box");
+        if (box) box.classList.remove("collapsed");
+        if (wlPasteBox) wlPasteBox.style.display = "none";
+        const willOpen = wlQuickBox.style.display === "none" || !wlQuickBox.style.display;
+        wlQuickBox.style.display = willOpen ? "block" : "none";
+        if (willOpen && wlSearchInput) {
+          wlSearchInput.focus();
+        } else if (wlDropdown) {
+          wlDropdown.style.display = "none";
+        }
+      });
+    }
+
+    if (wlSearchInput) {
+      wlSearchInput.addEventListener("input", () => {
+        if (!wlDropdown) return;
+        const q = wlSearchInput.value.trim().toUpperCase();
+        if (!q) {
+          wlDropdown.style.display = "none";
+          wlDropdown.innerHTML = "";
+          return;
+        }
+        const pool = Array.isArray(State.stocks) ? State.stocks : [];
+        const matches = pool.filter(s => {
+          const sym = (s.symbol || "").toUpperCase();
+          const nm = (s.name || "").toUpperCase();
+          return sym.includes(q) || nm.includes(q);
+        }).slice(0, 8);
+        if (matches.length === 0) {
+          wlDropdown.innerHTML = `<div class="watchlist-quick-item" data-action="add-to-watchlist-dropdown" data-symbol="${escapeHtml(q)}" style="padding:6px 8px;cursor:pointer;font-size:11px;display:flex;justify-content:space-between;align-items:center;"><span>Add <strong>${escapeHtml(q)}</strong></span><span style="color:var(--g);">＋</span></div>`;
+        } else {
+          wlDropdown.innerHTML = matches.map(s => {
+            const starred = State.watchlist.includes(s.symbol);
+            return `<div class="watchlist-quick-item" data-action="add-to-watchlist-dropdown" data-symbol="${escapeHtml(s.symbol)}" style="padding:6px 8px;cursor:pointer;font-size:11px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);">
+              <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${escapeHtml(s.symbol)}</strong> <span style="color:var(--mu);font-size:10px;">${escapeHtml(s.name || "")}</span></div>
+              <span style="color:var(--g);flex-shrink:0;margin-left:6px;">${starred ? "★" : "＋"}</span>
+            </div>`;
+          }).join("");
+        }
+        wlDropdown.style.display = "block";
+      });
+
+      wlSearchInput.addEventListener("keydown", e => {
         if (e.key === "Enter") {
-          const sym = watchlistInput.value.trim().toUpperCase();
+          e.preventDefault();
+          const sym = wlSearchInput.value.trim().toUpperCase();
           if (sym) {
             if (!State.watchlist.includes(sym)) {
               State.watchlist.unshift(sym);
@@ -38539,13 +38590,13 @@
               renderActiveView();
               showToast(`Added ${sym} to Watchlist`, "★");
             }
-            watchlistInput.value = "";
-            const quickBox = document.getElementById("sidebar-watchlist-quick-add");
-            if (quickBox) quickBox.style.display = "none";
+            wlSearchInput.value = "";
+            if (wlDropdown) wlDropdown.style.display = "none";
+            if (wlQuickBox) wlQuickBox.style.display = "none";
           }
         } else if (e.key === "Escape") {
-          const quickBox = document.getElementById("sidebar-watchlist-quick-add");
-          if (quickBox) quickBox.style.display = "none";
+          if (wlDropdown) wlDropdown.style.display = "none";
+          if (wlQuickBox) wlQuickBox.style.display = "none";
         }
       });
     }
