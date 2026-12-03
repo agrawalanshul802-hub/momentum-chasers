@@ -12910,17 +12910,18 @@
         const is15m = tf === "15m";
         const isW = tf === "w";
         const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[sSym]) : null;
-        const e10Val = is15m ? (rec15 ? rec15.ema10 : null) : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
-        const e20Val = is15m ? (rec15 ? rec15.ema20 : null) : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
-        const e50Val = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-        const e200Val = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+        if (is15m && !rec15) ensure15mEmasForSymbols([sSym]);
+        const e10Val = (is15m && rec15) ? rec15.ema10 : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
+        const e20Val = (is15m && rec15) ? rec15.ema20 : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
+        const e50Val = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+        const e200Val = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-        const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
+        const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
-        const above10 = is15m ? (rec15 ? Boolean(rec15.aboveEma10) : emas[0]) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
-        const above20 = is15m ? (rec15 ? Boolean(rec15.aboveEma20) : emas[1]) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]);
-        const above50 = is15m ? (rec15 ? Boolean(rec15.aboveEma50) : emas[2]) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]);
-        const above200 = is15m ? (rec15 ? Boolean(rec15.aboveEma200) : emas[3]) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]);
+        const above10 = (is15m && rec15) ? Boolean(rec15.aboveEma10) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
+        const above20 = (is15m && rec15) ? Boolean(rec15.aboveEma20) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]);
+        const above50 = (is15m && rec15) ? Boolean(rec15.aboveEma50) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]);
+        const above200 = (is15m && rec15) ? Boolean(rec15.aboveEma200) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]);
 
         const pillFor = (period, val, above) => {
           if (hasLiveEma && val == null) {
@@ -12948,13 +12949,13 @@
         const isW = tf === "w";
         const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[sSym]) : null;
         if (is15m && !rec15) ensure15mEmasForSymbols([sSym]);
-        const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-        const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
-        const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
-        const crossDate = is15m ? (rec15 ? rec15.emaCrossDate : null) : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
-        const dateTag = formatEmaCrossDateLabel(crossDate, candles, tf);
+        const e50 = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+        const e200 = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+        const candles = (is15m && rec15) ? rec15.emaCrossCandles : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
+        const crossDate = (is15m && rec15) ? rec15.emaCrossDate : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
+        const dateTag = formatEmaCrossDateLabel(crossDate, candles, (is15m && rec15) ? "15m" : (isW ? "w" : "d"));
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-        const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
+        const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
         if (hasLiveEma && (e50 == null || e200 == null)) {
           crossCell.innerHTML = `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;
@@ -14232,18 +14233,19 @@
             const is15m = tf === "15m";
             const isW = tf === "w";
             const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[s[0]]) : null;
-            const price = is15m && rec15 && rec15.price ? rec15.price : (Array.isArray(s) ? s[3] : s.price);
-            const e10Val = is15m ? (rec15 ? rec15.ema10 : null) : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
-            const e20Val = is15m ? (rec15 ? rec15.ema20 : null) : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
-            const e50Val = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-            const e200Val = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+            if (is15m && !rec15) ensure15mEmasForSymbols([s[0]]);
+            const price = (is15m && rec15 && rec15.price) ? rec15.price : (Array.isArray(s) ? s[3] : s.price);
+            const e10Val = (is15m && rec15) ? rec15.ema10 : (smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null);
+            const e20Val = (is15m && rec15) ? rec15.ema20 : (smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null);
+            const e50Val = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+            const e200Val = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-            const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
+            const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
-            const above10 = is15m ? (rec15 ? Boolean(rec15.aboveEma10) : emas[0]) : ((e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]));
-            const above20 = is15m ? (rec15 ? Boolean(rec15.aboveEma20) : emas[1]) : ((e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]));
-            const above50 = is15m ? (rec15 ? Boolean(rec15.aboveEma50) : emas[2]) : ((e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]));
-            const above200 = is15m ? (rec15 ? Boolean(rec15.aboveEma200) : emas[3]) : ((e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]));
+            const above10 = (is15m && rec15) ? Boolean(rec15.aboveEma10) : ((e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]));
+            const above20 = (is15m && rec15) ? Boolean(rec15.aboveEma20) : ((e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]));
+            const above50 = (is15m && rec15) ? Boolean(rec15.aboveEma50) : ((e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]));
+            const above200 = (is15m && rec15) ? Boolean(rec15.aboveEma200) : ((e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]));
 
             const pillFor = (period, val, above) => {
               if (hasLiveEma && val == null) {
@@ -14271,13 +14273,13 @@
             const isW = tf === "w";
             const rec15 = is15m ? (window._ema15mCache && window._ema15mCache[s[0]]) : null;
             if (is15m && !rec15) ensure15mEmasForSymbols([s[0]]);
-            const e50 = is15m ? (rec15 ? rec15.ema50 : null) : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
-            const e200 = is15m ? (rec15 ? rec15.ema200 : null) : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
-            const candles = is15m ? (rec15 ? rec15.emaCrossCandles : null) : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
-            const crossDate = is15m ? (rec15 ? rec15.emaCrossDate : null) : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
-            const dateTag = formatEmaCrossDateLabel(crossDate, candles, tf);
+            const e50 = (is15m && rec15) ? rec15.ema50 : (smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null);
+            const e200 = (is15m && rec15) ? rec15.ema200 : (smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null);
+            const candles = (is15m && rec15) ? rec15.emaCrossCandles : (smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null);
+            const crossDate = (is15m && rec15) ? rec15.emaCrossDate : (smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null);
+            const dateTag = formatEmaCrossDateLabel(crossDate, candles, (is15m && rec15) ? "15m" : (isW ? "w" : "d"));
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-            const hasLiveEma = Boolean(rec15 || is15m || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
+            const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
             if (hasLiveEma && (e50 == null || e200 == null)) {
               return `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;

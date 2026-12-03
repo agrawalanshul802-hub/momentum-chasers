@@ -2,14 +2,15 @@ const fs = require('fs');
 const path = require('path');
 
 function calcEmaSeries(arr, period) {
-  if (!Array.isArray(arr) || arr.length < period) return [];
+  if (!Array.isArray(arr) || arr.length < 5) return [];
   const k = 2 / (period + 1);
+  const seedLen = Math.min(period, arr.length);
   let sum = 0;
-  for (let i = 0; i < period; i++) sum += arr[i];
-  let ema = sum / period;
+  for (let i = 0; i < seedLen; i++) sum += arr[i];
+  let ema = sum / seedLen;
   const out = new Array(arr.length).fill(null);
-  out[period - 1] = ema;
-  for (let i = period; i < arr.length; i++) {
+  out[seedLen - 1] = ema;
+  for (let i = seedLen; i < arr.length; i++) {
     ema = arr[i] * k + ema * (1 - k);
     out[i] = ema;
   }
@@ -26,7 +27,7 @@ function getIsoWeekKey(tsSec) {
   return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
-function computeSideAndCandles(e50Series, e200Series) {
+function computeSideAndCandles(e50Series, e200Series, pts) {
   let lastIdx = -1;
   for (let i = Math.min(e50Series.length, e200Series.length) - 1; i >= 0; i--) {
     if (e50Series[i] != null && e200Series[i] != null) {
@@ -34,103 +35,123 @@ function computeSideAndCandles(e50Series, e200Series) {
       break;
     }
   }
-  if (lastIdx < 0) return { cross: null, candles: null };
+  if (lastIdx < 0) return { cross: null, candles: null, crossDate: null };
   const side = e50Series[lastIdx] >= e200Series[lastIdx] ? 'bull' : 'bear';
   let candles = 0;
+  let crossIdx = lastIdx;
   for (let i = lastIdx; i >= 0; i--) {
     if (e50Series[i] == null || e200Series[i] == null) break;
-    if ((e50Series[i] >= e200Series[i] ? 'bull' : 'bear') === side) candles++;
-    else break;
+    if ((e50Series[i] >= e200Series[i] ? 'bull' : 'bear') === side) {
+      candles++;
+      crossIdx = i;
+    } else break;
   }
-  return { cross: side, candles };
+  const crossTs = pts && pts[crossIdx] ? pts[crossIdx].t : null;
+  const crossDate = crossTs ? new Date((crossTs + 19800) * 1000).toISOString().slice(0, 10) : null;
+  return { cross: side, candles, crossDate };
 }
 
 async function fetchOne(sym) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym + '.NS')}?range=5y&interval=1d`;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0' }
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    const result = json?.chart?.result?.[0];
-    if (!result) return null;
-    const ts = result.timestamp || [];
-    const closesRaw = result.indicators?.quote?.[0]?.close || [];
-    const daily = [];
-    for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
-      const c = closesRaw[i];
-      if (typeof c === 'number' && isFinite(c) && c > 0) {
-        daily.push({ t: ts[i], c });
+  for (const suffix of ['.NS', '.BO']) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym + suffix)}?range=5y&interval=1d`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(url, {
+        signal: ctrl.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0' }
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const result = json?.chart?.result?.[0];
+      if (!result) continue;
+      const ts = result.timestamp || [];
+      const closesRaw = result.indicators?.quote?.[0]?.close || [];
+      const daily = [];
+      for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
+        const c = closesRaw[i];
+        if (typeof c === 'number' && isFinite(c) && c > 0) {
+          daily.push({ t: ts[i], c });
+        }
       }
+      if (daily.length < 5) continue;
+
+      const dCloses = daily.map(x => x.c);
+      const cur = Number(dCloses[dCloses.length - 1].toFixed(2));
+      const prev = dCloses.length >= 2 ? dCloses[dCloses.length - 2] : cur;
+      const chg1d = prev ? Number((((cur - prev) / prev) * 100).toFixed(2)) : 0;
+
+      const d10 = calcEmaSeries(dCloses, 10);
+      const d20 = calcEmaSeries(dCloses, 20);
+      const d50 = calcEmaSeries(dCloses, 50);
+      const d150 = calcEmaSeries(dCloses, 150);
+      const d200 = calcEmaSeries(dCloses, 200);
+      const dCross = computeSideAndCandles(d50, d200, daily);
+
+      // Aggregate to weekly closes
+      const weekMap = new Map();
+      for (const pt of daily) {
+        weekMap.set(getIsoWeekKey(pt.t), pt);
+      }
+      const wPts = Array.from(weekMap.values());
+      const wCloses = wPts.map(x => x.c);
+      const w10 = calcEmaSeries(wCloses, 10);
+      const w20 = calcEmaSeries(wCloses, 20);
+      const w50 = calcEmaSeries(wCloses, 50);
+      const w200 = calcEmaSeries(wCloses, 200);
+      const wCross = computeSideAndCandles(w50, w200, wPts);
+
+      const lastVal = (s) => (s.length && s[s.length - 1] != null) ? Number(s[s.length - 1].toFixed(2)) : null;
+
+      return {
+        currentClose: cur,
+        chg1d,
+        ema10: lastVal(d10),
+        ema20: lastVal(d20),
+        ema50: lastVal(d50),
+        ema150: lastVal(d150),
+        ema200: lastVal(d200),
+        aboveEma10: lastVal(d10) != null ? cur >= lastVal(d10) : undefined,
+        aboveEma20: lastVal(d20) != null ? cur >= lastVal(d20) : undefined,
+        aboveEma50: lastVal(d50) != null ? cur >= lastVal(d50) : undefined,
+        aboveEma200: lastVal(d200) != null ? cur >= lastVal(d200) : undefined,
+        emaCross: dCross.cross,
+        emaCrossCandles: dCross.candles,
+        emaCrossDate: dCross.crossDate,
+        wEma10: lastVal(w10),
+        wEma20: lastVal(w20),
+        wEma50: lastVal(w50),
+        wEma200: lastVal(w200),
+        wAboveEma10: lastVal(w10) != null ? cur >= lastVal(w10) : undefined,
+        wAboveEma20: lastVal(w20) != null ? cur >= lastVal(w20) : undefined,
+        wAboveEma50: lastVal(w50) != null ? cur >= lastVal(w50) : undefined,
+        wAboveEma200: lastVal(w200) != null ? cur >= lastVal(w200) : undefined,
+        wEmaCross: wCross.cross,
+        wEmaCrossCandles: wCross.candles,
+        wEmaCrossDate: wCross.crossDate
+      };
+    } catch (_) {
+    } finally {
+      clearTimeout(timer);
     }
-    if (daily.length < 20) return null;
-
-    const dCloses = daily.map(x => x.c);
-    const cur = Number(dCloses[dCloses.length - 1].toFixed(2));
-    const prev = dCloses.length >= 2 ? dCloses[dCloses.length - 2] : cur;
-    const chg1d = prev ? Number((((cur - prev) / prev) * 100).toFixed(2)) : 0;
-
-    const d10 = calcEmaSeries(dCloses, 10);
-    const d20 = calcEmaSeries(dCloses, 20);
-    const d50 = calcEmaSeries(dCloses, 50);
-    const d150 = calcEmaSeries(dCloses, 150);
-    const d200 = calcEmaSeries(dCloses, 200);
-    const dCross = computeSideAndCandles(d50, d200);
-
-    // Aggregate to weekly closes
-    const weekMap = new Map();
-    for (const pt of daily) {
-      weekMap.set(getIsoWeekKey(pt.t), pt.c);
-    }
-    const wCloses = Array.from(weekMap.values());
-    const w10 = calcEmaSeries(wCloses, 10);
-    const w20 = calcEmaSeries(wCloses, 20);
-    const w50 = calcEmaSeries(wCloses, 50);
-    const w200 = calcEmaSeries(wCloses, 200);
-    const wCross = computeSideAndCandles(w50, w200);
-
-    const lastVal = (s) => (s.length && s[s.length - 1] != null) ? Number(s[s.length - 1].toFixed(2)) : null;
-
-    return {
-      currentClose: cur,
-      chg1d,
-      ema10: lastVal(d10),
-      ema20: lastVal(d20),
-      ema50: lastVal(d50),
-      ema150: lastVal(d150),
-      ema200: lastVal(d200),
-      aboveEma10: lastVal(d10) != null ? cur >= lastVal(d10) : undefined,
-      aboveEma20: lastVal(d20) != null ? cur >= lastVal(d20) : undefined,
-      aboveEma50: lastVal(d50) != null ? cur >= lastVal(d50) : undefined,
-      aboveEma200: lastVal(d200) != null ? cur >= lastVal(d200) : undefined,
-      emaCross: dCross.cross,
-      emaCrossCandles: dCross.candles,
-      wEma10: lastVal(w10),
-      wEma20: lastVal(w20),
-      wEma50: lastVal(w50),
-      wEma200: lastVal(w200),
-      wAboveEma10: lastVal(w10) != null ? cur >= lastVal(w10) : undefined,
-      wAboveEma20: lastVal(w20) != null ? cur >= lastVal(w20) : undefined,
-      wAboveEma50: lastVal(w50) != null ? cur >= lastVal(w50) : undefined,
-      wAboveEma200: lastVal(w200) != null ? cur >= lastVal(w200) : undefined,
-      wEmaCross: wCross.cross,
-      wEmaCrossCandles: wCross.candles
-    };
-  } catch (_) {
-    return null;
-  } finally {
-    clearTimeout(timer);
   }
+  return null;
 }
 
 async function main() {
   const mPath = path.join(__dirname, '..', 'data', 'market-emas.json');
   const sPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.json');
+  const uPath = path.join(__dirname, '..', 'data', 'stocks-universe.json');
   const map = JSON.parse(fs.readFileSync(mPath, 'utf8'));
+  if (fs.existsSync(uPath)) {
+    const u = JSON.parse(fs.readFileSync(uPath, 'utf8'));
+    const st = Array.isArray(u) ? u : (u.stocks || []);
+    for (const row of st) {
+      if (Array.isArray(row) && row[0] && !map[row[0]]) {
+        map[row[0]] = {};
+      }
+    }
+  }
   const syms = Object.keys(map);
   console.log(`Refreshing real Daily + Weekly EMAs for ${syms.length} symbols...`);
 

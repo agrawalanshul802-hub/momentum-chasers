@@ -6782,14 +6782,15 @@ const server = http.createServer(async (req, res) => {
     const TTL = 5 * 60 * 1000;
 
     const calcEmaArr = (arr, period) => {
-      if (!Array.isArray(arr) || arr.length < period) return [];
+      if (!Array.isArray(arr) || arr.length < 5) return [];
       const k = 2 / (period + 1);
+      const seedLen = Math.min(period, arr.length);
       let sum = 0;
-      for (let i = 0; i < period; i++) sum += arr[i];
-      let ema = sum / period;
+      for (let i = 0; i < seedLen; i++) sum += arr[i];
+      let ema = sum / seedLen;
       const out = new Array(arr.length).fill(null);
-      out[period - 1] = ema;
-      for (let i = period; i < arr.length; i++) {
+      out[seedLen - 1] = ema;
+      for (let i = seedLen; i < arr.length; i++) {
         ema = arr[i] * k + ema * (1 - k);
         out[i] = ema;
       }
@@ -6806,59 +6807,62 @@ const server = http.createServer(async (req, res) => {
 
     if (toFetch.length > 0) {
       await Promise.allSettled(toFetch.map(async (sym) => {
-        try {
-          const chartRaw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(sym + '.NS')}?range=1mo&interval=15m`);
-          const parsed = JSON.parse(chartRaw);
-          const result = parsed?.chart?.result?.[0];
-          const tsArr = result?.timestamp || [];
-          const rawCloses = result?.indicators?.quote?.[0]?.close || [];
-          const pts = [];
-          for (let i = 0; i < Math.min(tsArr.length, rawCloses.length); i++) {
-            const c = rawCloses[i];
-            if (typeof c === 'number' && isFinite(c) && c > 0) {
-              pts.push({ t: tsArr[i], c });
+        for (const suffix of ['.NS', '.BO']) {
+          try {
+            const chartRaw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(sym + suffix)}?range=60d&interval=15m`);
+            const parsed = JSON.parse(chartRaw);
+            const result = parsed?.chart?.result?.[0];
+            const tsArr = result?.timestamp || [];
+            const rawCloses = result?.indicators?.quote?.[0]?.close || [];
+            const pts = [];
+            for (let i = 0; i < Math.min(tsArr.length, rawCloses.length); i++) {
+              const c = rawCloses[i];
+              if (typeof c === 'number' && isFinite(c) && c > 0) {
+                pts.push({ t: tsArr[i], c });
+              }
             }
-          }
-          const closes = pts.map(p => p.c);
-          if (closes.length < 20) return;
-          const cur = Number(closes[closes.length - 1].toFixed(2));
-          const e10 = calcEmaArr(closes, 10);
-          const e20 = calcEmaArr(closes, 20);
-          const e50 = calcEmaArr(closes, 50);
-          const e200 = calcEmaArr(closes, 200);
-          const lastV = (a) => (a.length && a[a.length - 1] != null) ? Number(a[a.length - 1].toFixed(2)) : null;
-          const v10 = lastV(e10), v20 = lastV(e20), v50 = lastV(e50), v200 = lastV(e200);
-          let cross = null, candles = null, crossDate = null;
-          if (v50 != null && v200 != null) {
-            cross = v50 >= v200 ? 'bull' : 'bear';
-            candles = 0;
-            let crossIdx = closes.length - 1;
-            for (let i = closes.length - 1; i >= 0; i--) {
-              if (e50[i] == null || e200[i] == null) break;
-              if ((e50[i] >= e200[i] ? 'bull' : 'bear') === cross) {
-                candles++;
-                crossIdx = i;
-              } else break;
+            const closes = pts.map(p => p.c);
+            if (closes.length < 5) continue;
+            const cur = Number(closes[closes.length - 1].toFixed(2));
+            const e10 = calcEmaArr(closes, 10);
+            const e20 = calcEmaArr(closes, 20);
+            const e50 = calcEmaArr(closes, 50);
+            const e200 = calcEmaArr(closes, 200);
+            const lastV = (a) => (a.length && a[a.length - 1] != null) ? Number(a[a.length - 1].toFixed(2)) : null;
+            const v10 = lastV(e10), v20 = lastV(e20), v50 = lastV(e50), v200 = lastV(e200);
+            let cross = null, candles = null, crossDate = null;
+            if (v50 != null && v200 != null) {
+              cross = v50 >= v200 ? 'bull' : 'bear';
+              candles = 0;
+              let crossIdx = closes.length - 1;
+              for (let i = closes.length - 1; i >= 0; i--) {
+                if (e50[i] == null || e200[i] == null) break;
+                if ((e50[i] >= e200[i] ? 'bull' : 'bear') === cross) {
+                  candles++;
+                  crossIdx = i;
+                } else break;
+              }
+              const crossTs = pts[crossIdx] ? pts[crossIdx].t : null;
+              if (crossTs) {
+                crossDate = new Date((crossTs + 19800) * 1000).toISOString().slice(0, 10);
+              }
             }
-            const crossTs = pts[crossIdx] ? pts[crossIdx].t : null;
-            if (crossTs) {
-              crossDate = new Date((crossTs + 19800) * 1000).toISOString().slice(0, 10);
-            }
-          }
-          const rec = {
-            price: cur,
-            ema10: v10, ema20: v20, ema50: v50, ema200: v200,
-            aboveEma10: v10 != null ? cur >= v10 : false,
-            aboveEma20: v20 != null ? cur >= v20 : false,
-            aboveEma50: v50 != null ? cur >= v50 : false,
-            aboveEma200: v200 != null ? cur >= v200 : false,
-            emaCross: cross,
-            emaCrossCandles: candles,
-            emaCrossDate: crossDate
-          };
-          cache.set(sym, { ts: now, data: rec });
-          outMap[sym] = rec;
-        } catch (_) { }
+            const rec = {
+              price: cur,
+              ema10: v10, ema20: v20, ema50: v50, ema200: v200,
+              aboveEma10: v10 != null ? cur >= v10 : false,
+              aboveEma20: v20 != null ? cur >= v20 : false,
+              aboveEma50: v50 != null ? cur >= v50 : false,
+              aboveEma200: v200 != null ? cur >= v200 : false,
+              emaCross: cross,
+              emaCrossCandles: candles,
+              emaCrossDate: crossDate
+            };
+            cache.set(sym, { ts: now, data: rec });
+            outMap[sym] = rec;
+            break;
+          } catch (_) { }
+        }
       }));
     }
 
