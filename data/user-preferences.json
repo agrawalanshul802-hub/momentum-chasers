@@ -5,7 +5,9 @@
       "BAJAJ-AUTO",
       "BSE",
       "SMSPHARMA",
-      "ABB"
+      "ABB",
+      "ADANIENSOL",
+      "ADANIENT"
     ],
     "alerts": [
       {
@@ -139,7 +141,7 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-03T13:04:17.183Z"
+    "updatedAt": "2026-12-03T13:04:19.076Z"
   },
   "chopraakash2004@gmail.com": {
     "watchlist": [
