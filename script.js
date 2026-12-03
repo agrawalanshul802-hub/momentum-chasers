@@ -20050,14 +20050,14 @@
             <div class="portfolio-kpi-number ${profitGrowth >= 15 ? "val-green" : profitGrowth < 0 ? "val-red" : "val-amber"}">
               ${profitGrowth != null ? (profitGrowth >= 0 ? "+" + profitGrowth : profitGrowth) + "%" : "–"}
             </div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">${ttm.netProfit != null ? `TTM PAT: ₹${formatNumber(ttm.netProfit, 0)} Cr · NPM ${ttm.npmPct ?? "–"}%` : "EBITDA Acceleration"}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${ttm.netProfit != null ? `TTM PAT: ₹${formatNumber(ttm.netProfit, 0)} Cr${ttm.npmPct != null ? ` · NPM ${ttm.npmPct}%` : ""}` : "EBITDA Acceleration"}</div>
           </div>
 
           ${roeVal != null || roceVal != null ? `
           <div class="portfolio-kpi-block">
             <div class="portfolio-kpi-label">ROE % / ROCE %</div>
             <div class="portfolio-kpi-number ${Number(roeVal) >= 15 ? "val-green" : "val-amber"}">${roeVal != null ? roeVal + "%" : "–"} / ${roceVal != null ? roceVal + "%" : "–"}</div>
-            <div style="font-size:11px;color:var(--mu);margin-top:4px">${debtEq != null ? `Debt/Equity: ${debtEq}` : ""}${kd.dividendYield != null ? ` · Div Yield: ${kd.dividendYield}%` : ""}</div>
+            <div style="font-size:11px;color:var(--mu);margin-top:4px">${[debtEq != null ? `Debt/Equity: ${debtEq}` : "", kd.dividendYield != null ? `Div Yield: ${kd.dividendYield}%` : ""].filter(Boolean).join(" · ") || "Capital Efficiency"}</div>
           </div>` : ""}
         </div>
 
