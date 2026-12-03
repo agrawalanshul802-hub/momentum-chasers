@@ -12603,10 +12603,16 @@
     return CHART_DATA[symbol];
   }
 
-  // Toast Notification System
+  // Toast Notification System (with duplicate suppression)
+  window._recentToasts = window._recentToasts || new Map();
   function showToast(message, icon = "⚡") {
     const shelf = $("#toast-shelf");
     if (!shelf) return;
+    const key = String(message || "");
+    const now = Date.now();
+    const lastTs = window._recentToasts.get(key) || 0;
+    if (now - lastTs < 3000) return;
+    window._recentToasts.set(key, now);
     const toast = document.createElement("div");
     toast.className = "toast-message-card";
     toast.innerHTML = `<span style="font-size:16px">${icon}</span><span>${message}</span>`;
@@ -40151,7 +40157,12 @@
           if (typeof PortfolioService !== "undefined" && PortfolioService.syncFromCloud) {
             PortfolioService.syncFromCloud();
           }
-          showToast(`Welcome, ${result.name}! Signed in with Google.`, "🚀");
+          const toastKey = "mc_welcome_toasted_" + String(result.email || "").toLowerCase();
+          let alreadyToasted = false;
+          try { alreadyToasted = Boolean(sessionStorage.getItem(toastKey)); sessionStorage.setItem(toastKey, "1"); } catch (_) { }
+          if (!alreadyToasted) {
+            showToast(`Welcome, ${result.name}! Signed in with Google.`, "🚀");
+          }
         }
       });
 
