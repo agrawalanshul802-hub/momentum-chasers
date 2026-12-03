@@ -14029,9 +14029,11 @@
       } else if (activeSortCol === "earnings") {
         const earnA = getStockEarningsDates(a);
         const earnB = getStockEarningsDates(b);
-        const dateA = earnA.nextRaw ? new Date(earnA.nextRaw + "T00:00:00").getTime() : 0;
-        const dateB = earnB.nextRaw ? new Date(earnB.nextRaw + "T00:00:00").getTime() : 0;
-        diff = dateA - dateB;
+        const rawA = earnA.prevRaw || earnA.nextRaw || "";
+        const rawB = earnB.prevRaw || earnB.nextRaw || "";
+        const tsA = /^\d{4}-\d{2}-\d{2}/.test(rawA) ? new Date(rawA.slice(0, 10) + "T00:00:00").getTime() : 0;
+        const tsB = /^\d{4}-\d{2}-\d{2}/.test(rawB) ? new Date(rawB.slice(0, 10) + "T00:00:00").getTime() : 0;
+        diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
       } else {
         diff = (a._origIdx || 0) - (b._origIdx || 0);
         return activeSortDir === "desc" ? diff : -diff;
