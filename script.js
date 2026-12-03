@@ -10814,7 +10814,7 @@
     searchQuery: "",            // Text filter in screener
     screenerPage: 1,            // Active screener page
     screenerPageSize: 50,       // Items per page (25, 50, 100, "all")
-    watchlist: ["INDUSINDBK", "BAJAJ-AUTO", "BSE", "SMSPHARMA"], // Default starred stocks
+    watchlist: [], // Empty by default until user stars or adds stocks
     tickerSpeed: "normal",      // "slow", "normal", "fast"
     tickerShowPriceChange: true, // boolean
     tickerShowPercentChange: true, // boolean
