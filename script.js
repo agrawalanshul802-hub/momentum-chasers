@@ -14761,13 +14761,15 @@
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;">
-            <!-- Screener Stock Search Input -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;">
+            <!-- Screener Stock Search Input (Left) -->
             <div style="display:inline-flex;align-items:center;position:relative;" class="screener-search-wrap">
               <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;display:flex;align-items:center;" aria-hidden="true">🔍</span>
-              <input type="text" id="screener-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:5px 26px 5px 28px;font-size:12px;color:var(--ink);width:210px;height:30px;outline:none;transition:border-color 0.2s, box-shadow 0.2s;" />
+              <input type="text" id="screener-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:5px 26px 5px 28px;font-size:12px;color:var(--ink);width:230px;height:30px;outline:none;transition:border-color 0.2s, box-shadow 0.2s;" />
               ${State.searchQuery ? `<button id="screener-clear-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;padding:0 2px;display:flex;align-items:center;" title="Clear search">✕</button>` : ''}
             </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
             <span style="font-size:11px;color:var(--mu);font-weight:600;">Sort By:</span>
             <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 8px;font-size:11px;">
               <option value="default" ${activeSortCol === "default" ? "selected" : ""}>Default Momentum</option>
@@ -14862,7 +14864,7 @@
                     style="height:30px;padding:3px 8px;font-size:11px;border:1px solid var(--ln);border-radius:4px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>↺</span> Reset
             </button>
-            <input type="text" id="screener-table-search-input" placeholder="Search stocks..." value="${escapeHtml(State.searchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
+            </div>
           </div>
         </div>
         
