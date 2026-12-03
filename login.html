@@ -5388,6 +5388,213 @@
     </div>
   </section>
 
+  <!-- LogoCloudSwap: Telegram Channels Showcase -->
+  <style>
+    .mc-logo-cloud-section {
+      width: 100%;
+      padding: 56px 16px 64px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(8, 12, 20, 0.7);
+    }
+    .mc-logo-cloud-header {
+      max-width: 672px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .mc-logo-cloud-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .mc-logo-cloud-subtitle {
+      margin: 12px 0 0;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+    .mc-logo-cloud-grid {
+      max-width: 960px;
+      margin: 40px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 28px 36px;
+    }
+    .mc-logo-swap-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 112px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: clip-path, filter, opacity, transform;
+    }
+    .mc-logo-swap-item:hover {
+      transform: scale(1.07);
+      filter: blur(0px) !important;
+      opacity: 1 !important;
+    }
+    .mc-logo-swap-avatar {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #229ED9, #22c55e);
+      box-shadow: 0 8px 24px rgba(34, 158, 217, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mc-logo-swap-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0b1120;
+    }
+    .mc-logo-swap-tg-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #229ED9;
+      border: 2px solid #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .mc-logo-swap-name {
+      user-select: none;
+      white-space: nowrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .mc-logo-swap-item:hover .mc-logo-swap-name {
+      color: #ffffff;
+    }
+    @keyframes mcLogoWipe {
+      0% {
+        clip-path: inset(0 0% 0 0);
+        filter: blur(0px);
+        opacity: 1;
+      }
+      40% {
+        clip-path: inset(0 100% 0 0);
+        filter: blur(8px);
+        opacity: 0.2;
+      }
+      100% {
+        clip-path: inset(0 0% 0 0);
+        filter: blur(0px);
+        opacity: 1;
+      }
+    }
+    .mc-logo-swap-item.is-waving {
+      animation: mcLogoWipe 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--wipe-delay, 0s);
+    }
+    @media (max-width: 640px) {
+      .mc-logo-cloud-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        justify-items: center;
+        gap: 24px 12px;
+      }
+      .mc-logo-swap-item {
+        width: 92px;
+      }
+    }
+  </style>
+
+  <section class="mc-logo-cloud-section" id="telegram-logo-cloud" aria-label="Telegram Channels">
+    <div class="mc-logo-cloud-header">
+      <h2 class="mc-logo-cloud-title">Trusted Telegram Communities</h2>
+      <p class="mc-logo-cloud-subtitle">Click any channel icon below to join directly on Telegram.</p>
+    </div>
+
+    <div class="mc-logo-cloud-grid" id="mc-logo-cloud-grid">
+      <!-- Telegram Channel 1 (Replace href & img src with your channel link & picture) -->
+      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" class="mc-logo-swap-item" style="--wipe-delay:0s" aria-label="Momentum Chasers Telegram">
+        <span class="mc-logo-swap-avatar">
+          <img src="logo-icon.png?v=2" alt="Momentum Chasers">
+          <span class="mc-logo-swap-tg-badge">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          </span>
+        </span>
+        <span class="mc-logo-swap-name">Momentum Chasers</span>
+      </a>
+
+      <!-- Telegram Channel 2 -->
+      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" class="mc-logo-swap-item" style="--wipe-delay:0.11s" aria-label="Breakout Alerts Telegram">
+        <span class="mc-logo-swap-avatar">
+          <img src="logo-icon.png?v=2" alt="Breakout Alerts">
+          <span class="mc-logo-swap-tg-badge">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          </span>
+        </span>
+        <span class="mc-logo-swap-name">Breakout Alerts</span>
+      </a>
+
+      <!-- Telegram Channel 3 -->
+      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" class="mc-logo-swap-item" style="--wipe-delay:0.22s" aria-label="IPO & GMP Wire Telegram">
+        <span class="mc-logo-swap-avatar">
+          <img src="logo-icon.png?v=2" alt="IPO & GMP Wire">
+          <span class="mc-logo-swap-tg-badge">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          </span>
+        </span>
+        <span class="mc-logo-swap-name">IPO &amp; GMP Wire</span>
+      </a>
+
+      <!-- Telegram Channel 4 -->
+      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" class="mc-logo-swap-item" style="--wipe-delay:0.33s" aria-label="FII DII Flow Telegram">
+        <span class="mc-logo-swap-avatar">
+          <img src="logo-icon.png?v=2" alt="FII & DII Flow">
+          <span class="mc-logo-swap-tg-badge">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          </span>
+        </span>
+        <span class="mc-logo-swap-name">FII / DII Flow</span>
+      </a>
+
+      <!-- Telegram Channel 5 -->
+      <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" class="mc-logo-swap-item" style="--wipe-delay:0.44s" aria-label="Concall Insights Telegram">
+        <span class="mc-logo-swap-avatar">
+          <img src="logo-icon.png?v=2" alt="Concall Insights">
+          <span class="mc-logo-swap-tg-badge">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+          </span>
+        </span>
+        <span class="mc-logo-swap-name">Concall Insights</span>
+      </a>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const items = document.querySelectorAll('#mc-logo-cloud-grid .mc-logo-swap-item');
+      if (!items.length) return;
+      const last = items[items.length - 1];
+      last.addEventListener('animationend', () => {
+        items.forEach(el => el.classList.remove('is-waving'));
+      });
+      setInterval(() => {
+        items.forEach(el => el.classList.add('is-waving'));
+      }, 3200);
+    })();
+  </script>
+
   <footer
     style="padding:48px 0 100px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(8,12,20,0.95);color:var(--muted,#94a3b8);font-size:0.92rem;">
     <div class="wrap" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:24px;">
