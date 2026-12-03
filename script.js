@@ -12410,8 +12410,10 @@
               window._ema15mCache[k] = v;
               any = true;
             }
-            if (any && State.timeframe === '15m' && typeof renderActiveView === 'function') {
-              renderActiveView();
+            if (any && State.timeframe === '15m') {
+              _screenerFilterKey = null;
+              _screenerFilteredCache = null;
+              if (typeof renderActiveView === 'function') renderActiveView();
             }
           }
         })
@@ -14010,9 +14012,13 @@
       } else if (activeSortCol === "chg") {
         diff = Number(a[4]) - Number(b[4]);
       } else if (activeSortCol === "ema") {
-        const emasA = getStockEmaStatus(a).filter(Boolean).length;
-        const emasB = getStockEmaStatus(b).filter(Boolean).length;
-        diff = emasA - emasB;
+        const stA = getStockEmaStatus(a);
+        const stB = getStockEmaStatus(b);
+        const cntA = stA.filter(Boolean).length;
+        const cntB = stB.filter(Boolean).length;
+        const wA = (stA[0] ? 8 : 0) + (stA[1] ? 4 : 0) + (stA[2] ? 2 : 0) + (stA[3] ? 1 : 0);
+        const wB = (stB[0] ? 8 : 0) + (stB[1] ? 4 : 0) + (stB[2] ? 2 : 0) + (stB[3] ? 1 : 0);
+        diff = (cntA * 100 + wA) - (cntB * 100 + wB);
       } else if (activeSortCol === "cross") {
         const is15m = State.timeframe === "15m";
         const isW = State.timeframe === "w";
