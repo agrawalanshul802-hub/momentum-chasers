@@ -19609,15 +19609,17 @@
     const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[s[0]]) ||
       (window._screeningMantisEmaMap && window._screeningMantisEmaMap[s[0]]);
     const hasLiveChart = Boolean(chart && chart.isLive);
-    const e10 = (chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : (smRec ? (smRec.ema10 ?? null) : (hasLiveChart ? null : s[3] * 0.99));
-    const e20 = (chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : (smRec ? (smRec.ema20 ?? null) : (hasLiveChart ? null : s[3] * 0.98));
-    const e50 = (chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : (smRec ? (smRec.ema50 ?? null) : (hasLiveChart ? null : s[3] * 0.97));
-    const e200 = (chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : (smRec ? (smRec.ema200 ?? null) : (hasLiveChart ? null : s[3] * 0.95));
-    const rsiVal = chart.rsi || (s[4] > 0 ? 58.4 : 46.2);
+    const e10 = (smRec && smRec.ema10 != null) ? smRec.ema10 : ((hasLiveChart && chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : null);
+    const e20 = (smRec && smRec.ema20 != null) ? smRec.ema20 : ((hasLiveChart && chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : null);
+    const e50 = (smRec && smRec.ema50 != null) ? smRec.ema50 : ((hasLiveChart && chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : null);
+    const e200 = (smRec && smRec.ema200 != null) ? smRec.ema200 : ((hasLiveChart && chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : null);
+    const rsiVal = (smRec && smRec.rsi != null) ? Number(smRec.rsi) : ((hasLiveChart && chart.rsi != null) ? Number(chart.rsi) : null);
 
     const dist10 = e10 != null ? ((s[3] - e10) / e10 * 100).toFixed(1) : null;
     const dist20 = e20 != null ? ((s[3] - e20) / e20 * 100).toFixed(1) : null;
-    const dist52w = meta.high52 ? Math.max(0, (((meta.high52 - s[3]) / meta.high52) * 100)).toFixed(1) : "10.0";
+    const dist52w = (meta.high52 && meta.high52 > 0)
+      ? Math.max(0, (((meta.high52 - s[3]) / meta.high52) * 100)).toFixed(1)
+      : (smRec && smRec.w52HighDist != null ? Math.abs(Number(smRec.w52HighDist)).toFixed(1) : null);
 
     // Day's range and 52W range calculations
     const latestCandle = chart.candleData && chart.candleData.length > 0 ? chart.candleData[chart.candleData.length - 1] : null;
@@ -19683,16 +19685,20 @@
         positives.push(`Newly listed IPO: 50 & 200 EMAs calibrate after 50/200 trading sessions`);
       }
     } else {
-      if (s[3] >= e10) {
-        positives.push(`Price (₹${formatNumber(s[3])}) trading above 10 EMA (+${dist10}%)`);
-      } else {
-        negatives.push(`Price trading below 10 EMA (${dist10}%)`);
+      if (e10 != null) {
+        if (s[3] >= e10) {
+          positives.push(`Price (₹${formatNumber(s[3])}) trading above 10 EMA (+${dist10}%)`);
+        } else {
+          negatives.push(`Price trading below 10 EMA (${dist10}%)`);
+        }
       }
 
-      if (s[3] >= e20) {
-        positives.push(`Trading above 20 EMA (+${dist20}%) · Short-term momentum positive`);
-      } else {
-        negatives.push(`Below 20 EMA (${dist20}%) · Short-term pullback in progress`);
+      if (e20 != null) {
+        if (s[3] >= e20) {
+          positives.push(`Trading above 20 EMA (+${dist20}%) · Short-term momentum positive`);
+        } else {
+          negatives.push(`Below 20 EMA (${dist20}%) · Short-term pullback in progress`);
+        }
       }
 
       if (e50 != null && e200 != null) {
@@ -19703,16 +19709,20 @@
         }
       }
 
-      if (rsiVal >= 50) {
-        positives.push(`RSI(14) in strong bullish zone at ${rsiVal} and rising`);
-      } else {
-        negatives.push(`RSI(14) in cautious/bearish zone at ${rsiVal}`);
+      if (rsiVal != null) {
+        if (rsiVal >= 50) {
+          positives.push(`RSI(14) in strong bullish zone at ${rsiVal} and rising`);
+        } else {
+          negatives.push(`RSI(14) in cautious/bearish zone at ${rsiVal}`);
+        }
       }
 
-      if (parseFloat(dist52w) < 15) {
-        positives.push(`Trading within ${dist52w}% of 52-Week High (₹${formatNumber(meta.high52)})`);
-      } else {
-        negatives.push(`${dist52w}% away from 52-Week High`);
+      if (dist52w != null && meta.high52) {
+        if (parseFloat(dist52w) < 15) {
+          positives.push(`Trading within ${dist52w}% of 52-Week High (₹${formatNumber(meta.high52)})`);
+        } else {
+          negatives.push(`${dist52w}% away from 52-Week High (₹${formatNumber(meta.high52)})`);
+        }
       }
 
       if (e200 != null) {
@@ -19724,6 +19734,9 @@
       }
     }
 
+    const totalSigCount = positives.length + negatives.length;
+    const dominantCount = Math.max(positives.length, negatives.length);
+    const aiConfidence = totalSigCount > 0 ? Math.round((dominantCount / totalSigCount) * 100) : 50;
     const aiVerdict = positives.length > negatives.length + 1 ? "Bullish" : negatives.length > positives.length + 1 ? "Bearish" : "Neutral";
     const aiVerdictClass = aiVerdict.toLowerCase();
 
@@ -19958,7 +19971,7 @@
               <div class="tv-key-stats-grid">
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">RSI (14)</span>
-                  <span class="tv-stat-val ${rsiVal >= 55 ? "val-green" : rsiVal <= 45 ? "val-red" : "val-amber"}">${rsiVal}</span>
+                  <span class="tv-stat-val ${rsiVal == null ? "val-amber" : rsiVal >= 55 ? "val-green" : rsiVal <= 45 ? "val-red" : "val-amber"}">${rsiVal != null ? rsiVal : "NA"}</span>
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">50×200 Cross</span>
@@ -19966,7 +19979,7 @@
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">10 EMA Spread</span>
-                  <span class="tv-stat-val ${dist10 >= 0 ? "val-green" : "val-red"}">${dist10 > 0 ? "+" : ""}${dist10}%</span>
+                  <span class="tv-stat-val ${dist10 == null ? "val-amber" : dist10 >= 0 ? "val-green" : "val-red"}">${dist10 != null ? ((dist10 > 0 ? "+" : "") + dist10 + "%") : "NA"}</span>
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">200 EMA Support</span>
@@ -20019,11 +20032,11 @@
               </span>
             </h3>
             <p style="font-size:12px;color:var(--ink-secondary);margin-top:4px">
-              Synthesized from 12 OHLCV quantitative indicators across 30 sessions on ${State.timeframe === "d" ? "Daily" : "Weekly"} timeframe.
+              Synthesized from verified Daily EOD EMAs (10/20/50/200), RSI(14), and 52-Week High indicators.
             </p>
           </div>
           <div style="font-family:var(--font-mono);font-size:13px;color:var(--ink)">
-            Confidence Score: <strong style="color:var(--g)">84%</strong>
+            Confidence Score: <strong style="color:var(--g)">${aiConfidence}%</strong>
           </div>
         </div>
 
