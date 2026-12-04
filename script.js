@@ -6205,7 +6205,46 @@
       };
     }
 
-    // HISTORICAL SESSIONS (Session 1+ / T-1, T-2...): Realistic beta-adjusted model with live CMPs
+    // HISTORICAL SESSIONS (Session 1+): Official NSE Bhavcopy constituent closes when loaded
+    if (typeof window !== "undefined" && window._adNetFlowHistory && Array.isArray(window._adNetFlowHistory.dates) && window._adNetFlowHistory.quotesByDate) {
+      const targetIso = window._adNetFlowHistory.dates[sessionIdx];
+      const dayQuotes = targetIso ? window._adNetFlowHistory.quotesByDate[targetIso] : null;
+      if (dayQuotes) {
+        const advancing = [];
+        const declining = [];
+        matchedStocks.forEach(stk => {
+          let sym = stk[0] || stk.symbol;
+          if (sym === "L&TFH") sym = "LTF";
+          if (sym === "TATAMOTORS") sym = "TMPV";
+          const qPair = dayQuotes[sym] || dayQuotes[stk[0]];
+          if (!qPair) return;
+          const stockPrice = Number(qPair[0]) || 0;
+          const chg = Number(qPair[1]) || 0;
+          const liveStock = (typeof ST_MAP !== "undefined") ? (ST_MAP[sym] || ST_MAP[stk[0]]) : (stk[8] || {});
+          const stockName = (liveStock && liveStock.name) ? liveStock.name : (stk[8]?.name || stk.name || sym);
+          const rsi = Number(Math.min(84, Math.max(28, 52 + chg * 3.2)).toFixed(1));
+          const ema = getStockEma(sym, liveStock, stk, chg);
+          const vol = formatVol(liveStock, stk, chg);
+          const item = { symbol: sym, name: stockName, price: stockPrice, chg, rsi, ema, vol };
+          if (chg >= 0) advancing.push(item);
+          else declining.push(item);
+        });
+        if (advancing.length + declining.length > 0) {
+          advancing.sort((a, b) => b.chg - a.chg);
+          declining.sort((a, b) => a.chg - b.chg);
+          return {
+            icon: sectorIcon,
+            description: sectorDesc,
+            label: sectorLabel,
+            advancing,
+            declining,
+            isLive: true
+          };
+        }
+      }
+    }
+
+    // Fallback if Bhavcopy history not yet loaded
     let seed = 0;
     for (let i = 0; i < sectorKey.length; i++) seed += sectorKey.charCodeAt(i);
     seed += (sessionIdx || 0) * 19;
@@ -18108,6 +18147,20 @@
     const pad = n => String(n).padStart(2, "0");
     const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
+    const nseNfDates = (typeof window !== "undefined" && window._adNetFlowHistory && Array.isArray(window._adNetFlowHistory.dates) && window._adNetFlowHistory.dates.length > 0)
+      ? window._adNetFlowHistory.dates
+      : null;
+
+    if (nseNfDates) {
+      return nseNfDates.slice(0, count).map((iso, idx) => {
+        const parts = iso.split("-");
+        const dObj = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+        const shortLabel = formatLabel(dObj);
+        const label = idx === 0 ? `Today (${shortLabel})` : shortLabel;
+        return { iso, shortLabel, label, isToday: idx === 0 };
+      });
+    }
+
     const historyDates = (State.fiiDii && Array.isArray(State.fiiDii.daily) && State.fiiDii.daily.length > 0)
       ? State.fiiDii.daily.map(x => x.date).filter(Boolean)
       : [
@@ -18143,31 +18196,48 @@
     });
   }
 
-  function renderNetFlowView() {
-    // 1. Live Session (Session 0) calculation for all 44 sectors dynamically from live ST_MAP / ST quotes
-    FL.forEach(row => {
-      const sName = row[0];
-      const liveData = getSectorConstituentsForSession(sName, 0, 0);
-      const advCount = liveData.advancing.length;
-      const decCount = liveData.declining.length;
-      const totalCount = advCount + decCount || 1;
-      const liveScore = Math.round(((advCount - decCount) / totalCount) * 100);
-      if (Array.isArray(row[1])) {
-        row[1][0] = liveScore;
-      }
-    });
+  function loadAdNetFlowHistory() {
+    if (typeof window === "undefined" || window._adNetFlowHistory || window._adNetFlowHistoryLoading) return;
+    window._adNetFlowHistoryLoading = true;
+    fetch("/api/netflow-history")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        window._adNetFlowHistoryLoading = false;
+        if (data && Array.isArray(data.dates) && data.dates.length > 0 && data.quotesByDate) {
+          window._adNetFlowHistory = data;
+          if (State.view === "netflow" && typeof renderNetFlowView === "function") {
+            const c = document.getElementById("main-content");
+            if (c) c.innerHTML = renderNetFlowView();
+          }
+        }
+      })
+      .catch(() => { window._adNetFlowHistoryLoading = false; });
+  }
 
+  function renderNetFlowView() {
+    loadAdNetFlowHistory();
     const tf = State.netflowTab || "10";
     let visibleCount = 10;
-    if (tf === "today") {
-      visibleCount = 1;
-    } else if (tf === "5") {
-      visibleCount = 5;
-    } else if (tf === "10") {
-      visibleCount = 10;
-    } else if (tf === "month") {
-      visibleCount = 21;
-    }
+    if (tf === "today") visibleCount = 1;
+    else if (tf === "5") visibleCount = 5;
+    else if (tf === "10") visibleCount = 10;
+    else if (tf === "month") visibleCount = 21;
+
+    const hasRealHist = Boolean(typeof window !== "undefined" && window._adNetFlowHistory && Array.isArray(window._adNetFlowHistory.dates) && window._adNetFlowHistory.quotesByDate);
+
+    // Compute Session 0 (and all historical sessions 1..N when NSE Bhavcopy history is loaded)
+    FL.forEach(row => {
+      const sName = row[0];
+      if (!Array.isArray(row[1])) row[1] = [];
+      const maxSessions = hasRealHist ? Math.min(visibleCount, window._adNetFlowHistory.dates.length) : 1;
+      for (let sIdx = 0; sIdx < maxSessions; sIdx++) {
+        const sessData = getSectorConstituentsForSession(sName, 0, sIdx);
+        const advCount = sessData.advancing.length;
+        const decCount = sessData.declining.length;
+        const totalCount = advCount + decCount || 1;
+        row[1][sIdx] = Math.round(((advCount - decCount) / totalCount) * 100);
+      }
+    });
 
     const tradingDates = getNetFlowTradingDates(visibleCount);
     const dateLabels = tradingDates.map((d, idx) => (idx === 0 && visibleCount <= 10) ? d.label : d.shortLabel);
@@ -40735,6 +40805,7 @@
     // Fetch repository-synced daily EOD universe & verified indicators
     syncNifty500Catalog();
     ScreeningMantisClient.syncAll();
+    loadAdNetFlowHistory();
 
     // Groww publishes FII/DII flows after the cash-market close
     FiiDiiService.fetch();

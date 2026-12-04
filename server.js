@@ -6576,6 +6576,36 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 6e-2. Official NSE 21-Day A/D Net Flow History Endpoint: /api/netflow-history
+  if (pathname === '/api/netflow-history') {
+    const isForce = parsedUrl.query.force === 'true';
+    const cacheKey = 'ad_netflow_history_v1';
+    const cached = CACHE.get(cacheKey);
+    if (!isForce && cached && (Date.now() - cached.time < 5 * 60 * 1000)) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'HIT' });
+      res.end(cached.data);
+      return;
+    }
+    try {
+      if (isForce) {
+        const { runAdNetFlowUpdate } = require('./scripts/update-ad-netflow');
+        await runAdNetFlowUpdate(21).catch(() => { });
+      }
+      const nfPath = path.join(__dirname, 'data', 'ad-netflow-history.json');
+      const outStr = fs.existsSync(nfPath)
+        ? fs.readFileSync(nfPath, 'utf8')
+        : JSON.stringify({ dates: [], quotesByDate: {} });
+      CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'MISS' });
+      res.end(outStr);
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message, dates: [], quotesByDate: {} }));
+      return;
+    }
+  }
+
   // 6f. Official NSE Index Valuation Dashboard Endpoint: /api/market-valuation
   if (pathname === '/api/market-valuation' || pathname === '/api/valuation') {
     const cacheKey = 'market_valuation_v1';

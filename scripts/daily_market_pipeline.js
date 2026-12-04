@@ -16,6 +16,7 @@ const path = require('path');
 const https = require('https');
 const { runFiiScraper } = require('./fetch-fii-dii');
 const { runSectorTurnoverUpdate } = require('./update-sector-turnover');
+const { runAdNetFlowUpdate } = require('./update-ad-netflow');
 const { syncLiveDealsData } = require('./fetch-deals');
 
 const SECTOR_TICKER_MAP = {
@@ -679,6 +680,13 @@ async function runEodMarketUpdate() {
     } catch (emaErr) {
       results.errors.push(`Failed updating ${path.basename(emaFile)}: ${emaErr.message}`);
     }
+  }
+
+  // 5b. Update Official NSE 21-Day A/D Net Flow History (data/ad-netflow-history.json)
+  try {
+    await runAdNetFlowUpdate(21);
+  } catch (nfErr) {
+    results.errors.push(`Failed updating ad-netflow-history.json: ${nfErr.message}`);
   }
 
   // 6. Write pipeline status
