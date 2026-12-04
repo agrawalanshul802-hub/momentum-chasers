@@ -10833,7 +10833,7 @@
     previousView: "home",       // Tracks previous view for back navigation
     user: savedUser,            // Active user object { name, email, plan, avatar, broker }
     authTab: "signin",          // "signin" or "signup"
-    timeframe: "15m",           // "15m" = 15 Min (default), "d" = Daily, "w" = Weekly
+    timeframe: "d",           // "d" = Daily (default), "w" = Weekly
     marketCap: "all",           // "all", "LC", "MC", "SC"
     sector: "all",              // "all" or specific sector
     stockAlerts: getStoredStockAlerts(), // User configured stock alerts
@@ -12465,21 +12465,22 @@
   const getStockEmaStatus = s => {
     if (!s) return [false, false, false, false];
     const sym = Array.isArray(s) ? s[0] : (s.symbol || s);
+    const isW = State.timeframe === "w";
     const price = Array.isArray(s) ? s[3] : (s.price || 0);
 
-    // 1. Direct Live Daily EOD EMA from ScreeningMantis (Always Daily timeframe)
+    // 1. Direct Live Daily/Weekly EOD EMA from ScreeningMantis
     const rec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sym]) ||
       (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sym]);
     if (rec) {
-      const e10 = rec.ema10;
-      const e20 = rec.ema20;
-      const e50 = rec.ema50;
-      const e200 = rec.ema200;
+      const e10 = isW ? rec.wEma10 : rec.ema10;
+      const e20 = isW ? rec.wEma20 : rec.ema20;
+      const e50 = isW ? rec.wEma50 : rec.ema50;
+      const e200 = isW ? rec.wEma200 : rec.ema200;
       return [
-        Boolean(e10 != null && typeof price === "number" && price > 0 ? price >= e10 : rec.aboveEma10),
-        Boolean(e20 != null && typeof price === "number" && price > 0 ? price >= e20 : rec.aboveEma20),
-        Boolean(e50 != null && typeof price === "number" && price > 0 ? price >= e50 : rec.aboveEma50),
-        Boolean(e200 != null && typeof price === "number" && price > 0 ? price >= e200 : rec.aboveEma200)
+        Boolean(e10 != null && typeof price === "number" && price > 0 ? price >= e10 : (isW ? (rec.wAboveEma10 !== undefined ? rec.wAboveEma10 : rec.aboveEma10) : rec.aboveEma10)),
+        Boolean(e20 != null && typeof price === "number" && price > 0 ? price >= e20 : (isW ? (rec.wAboveEma20 !== undefined ? rec.wAboveEma20 : rec.aboveEma20) : rec.aboveEma20)),
+        Boolean(e50 != null && typeof price === "number" && price > 0 ? price >= e50 : (isW ? (rec.wAboveEma50 !== undefined ? rec.wAboveEma50 : rec.aboveEma50) : rec.aboveEma50)),
+        Boolean(e200 != null && typeof price === "number" && price > 0 ? price >= e200 : (isW ? (rec.wAboveEma200 !== undefined ? rec.wAboveEma200 : rec.aboveEma200) : rec.aboveEma200))
       ];
     }
 
@@ -12931,17 +12932,18 @@
         const sSym = row.dataset.symbol || (Array.isArray(s) ? s[0] : s.symbol);
         const emas = getStockEmaStatus(s);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
-        const e10Val = smRec ? smRec.ema10 : null;
-        const e20Val = smRec ? smRec.ema20 : null;
-        const e50Val = smRec ? smRec.ema50 : null;
-        const e200Val = smRec ? smRec.ema200 : null;
+        const isW = State.timeframe === "w";
+        const e10Val = smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null;
+        const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
+        const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+        const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
         const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
-        const above10 = smRec ? Boolean(smRec.aboveEma10) : emas[0];
-        const above20 = smRec ? Boolean(smRec.aboveEma20) : emas[1];
-        const above50 = smRec ? Boolean(smRec.aboveEma50) : emas[2];
-        const above200 = smRec ? Boolean(smRec.aboveEma200) : emas[3];
+        const above10 = smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0];
+        const above20 = smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1];
+        const above50 = smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2];
+        const above200 = smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3];
 
         const pillFor = (period, val, above) => {
           if (hasLiveEma && val == null) {
@@ -12964,11 +12966,12 @@
       if (crossCell) {
         const sSym = row.dataset.symbol || (Array.isArray(s) ? s[0] : s.symbol);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
-        const e50 = smRec ? smRec.ema50 : null;
-        const e200 = smRec ? smRec.ema200 : null;
-        const candles = smRec ? smRec.emaCrossCandles : null;
-        const crossDate = smRec ? smRec.emaCrossDate : null;
-        const dateTag = formatEmaCrossDateLabel(crossDate, candles, "d");
+        const isW = State.timeframe === "w";
+        const e50 = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+        const e200 = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
+        const candles = smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null;
+        const crossDate = smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null;
+        const dateTag = formatEmaCrossDateLabel(crossDate, candles, isW ? "w" : "d");
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
         const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
@@ -12978,8 +12981,8 @@
           let isGolden = false;
           if (e50 != null && e200 != null) {
             isGolden = Number(e50) >= Number(e200);
-          } else if (smRec && smRec.emaCross) {
-            isGolden = smRec.emaCross === "bull";
+          } else if (smRec && (isW ? smRec.wEmaCross : smRec.emaCross)) {
+            isGolden = (isW ? smRec.wEmaCross : smRec.emaCross) === "bull";
           } else if (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].ema50 && CHART_DATA[sSym].ema200 && CHART_DATA[sSym].ema50.length && CHART_DATA[sSym].ema200.length) {
             const cd = CHART_DATA[sSym];
             isGolden = Number(cd.ema50[cd.ema50.length - 1]) >= Number(cd.ema200[cd.ema200.length - 1]);
@@ -14033,18 +14036,19 @@
         const wB = (stB[0] ? 8 : 0) + (stB[1] ? 4 : 0) + (stB[2] ? 2 : 0) + (stB[3] ? 1 : 0);
         diff = (cntA * 100 + wA) - (cntB * 100 + wB);
       } else if (activeSortCol === "cross") {
+        const isW = State.timeframe === "w";
         const smA = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]);
         const smB = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]);
-        const e50A = smA ? smA.ema50 : null;
-        const e200A = smA ? smA.ema200 : null;
-        const e50B = smB ? smB.ema50 : null;
-        const e200B = smB ? smB.ema200 : null;
-        const isGoldA = (e50A != null && e200A != null) ? (Number(e50A) >= Number(e200A)) : (smA ? smA.emaCross === "bull" : (a[7] >= 3));
-        const isGoldB = (e50B != null && e200B != null) ? (Number(e50B) >= Number(e200B)) : (smB ? smB.emaCross === "bull" : (b[7] >= 3));
+        const e50A = smA ? (isW ? smA.wEma50 : smA.ema50) : null;
+        const e200A = smA ? (isW ? smA.wEma200 : smA.ema200) : null;
+        const e50B = smB ? (isW ? smB.wEma50 : smB.ema50) : null;
+        const e200B = smB ? (isW ? smB.wEma200 : smB.ema200) : null;
+        const isGoldA = (e50A != null && e200A != null) ? (Number(e50A) >= Number(e200A)) : (smA ? (isW ? smA.wEmaCross : smA.emaCross) === "bull" : (a[7] >= 3));
+        const isGoldB = (e50B != null && e200B != null) ? (Number(e50B) >= Number(e200B)) : (smB ? (isW ? smB.wEmaCross : smB.emaCross) === "bull" : (b[7] >= 3));
         diff = (isGoldA ? 2 : 0) - (isGoldB ? 2 : 0);
         if (diff === 0) {
-          const rawDateA = smA ? smA.emaCrossDate : null;
-          const rawDateB = smB ? smB.emaCrossDate : null;
+          const rawDateA = smA ? (isW ? smA.wEmaCrossDate : smA.emaCrossDate) : null;
+          const rawDateB = smB ? (isW ? smB.wEmaCrossDate : smB.emaCrossDate) : null;
           const tsA = rawDateA && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateA)) ? new Date(String(rawDateA).slice(0, 10) + "T00:00:00").getTime() : 0;
           const tsB = rawDateB && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateB)) ? new Date(String(rawDateB).slice(0, 10) + "T00:00:00").getTime() : 0;
           diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
@@ -14253,18 +14257,19 @@
           ${State.screenerCols.ema !== false ? `
             <td style="text-align:center;white-space:nowrap" class="stock-ema-cell">
               ${(() => {
+            const isW = State.timeframe === "w";
             const price = Array.isArray(s) ? s[3] : s.price;
-            const e10Val = smRec ? smRec.ema10 : null;
-            const e20Val = smRec ? smRec.ema20 : null;
-            const e50Val = smRec ? smRec.ema50 : null;
-            const e200Val = smRec ? smRec.ema200 : null;
+            const e10Val = smRec ? (isW ? smRec.wEma10 : smRec.ema10) : null;
+            const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
+            const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+            const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
             const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
-            const above10 = (e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(smRec.aboveEma10) : emas[0]);
-            const above20 = (e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(smRec.aboveEma20) : emas[1]);
-            const above50 = (e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(smRec.aboveEma50) : emas[2]);
-            const above200 = (e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(smRec.aboveEma200) : emas[3]);
+            const above10 = (e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
+            const above20 = (e20Val != null && typeof price === "number" && price > 0) ? (price >= e20Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma20 !== undefined ? smRec.wAboveEma20 : smRec.aboveEma20) : smRec.aboveEma20) : emas[1]);
+            const above50 = (e50Val != null && typeof price === "number" && price > 0) ? (price >= e50Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma50 !== undefined ? smRec.wAboveEma50 : smRec.aboveEma50) : smRec.aboveEma50) : emas[2]);
+            const above200 = (e200Val != null && typeof price === "number" && price > 0) ? (price >= e200Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma200 !== undefined ? smRec.wAboveEma200 : smRec.aboveEma200) : smRec.aboveEma200) : emas[3]);
 
             const pillFor = (period, val, above) => {
               if (hasLiveEma && val == null) {
@@ -14287,11 +14292,12 @@
           ${State.screenerCols.cross !== false ? `
             <td style="text-align:center" class="stock-cross-cell">
               ${(() => {
-            const e50 = smRec ? smRec.ema50 : null;
-            const e200 = smRec ? smRec.ema200 : null;
-            const candles = smRec ? smRec.emaCrossCandles : null;
-            const crossDate = smRec ? smRec.emaCrossDate : null;
-            const dateTag = formatEmaCrossDateLabel(crossDate, candles, "d");
+            const isW = State.timeframe === "w";
+            const e50 = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
+            const e200 = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
+            const candles = smRec ? (isW ? smRec.wEmaCrossCandles : smRec.emaCrossCandles) : null;
+            const crossDate = smRec ? (isW ? smRec.wEmaCrossDate : smRec.emaCrossDate) : null;
+            const dateTag = formatEmaCrossDateLabel(crossDate, candles, isW ? "w" : "d");
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
             const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
@@ -14302,8 +14308,8 @@
             let isGolden = false;
             if (e50 != null && e200 != null) {
               isGolden = Number(e50) >= Number(e200);
-            } else if (smRec && smRec.emaCross) {
-              isGolden = smRec.emaCross === "bull";
+            } else if (smRec && (isW ? smRec.wEmaCross : smRec.emaCross)) {
+              isGolden = (isW ? smRec.wEmaCross : smRec.emaCross) === "bull";
             } else if (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].ema50 && CHART_DATA[s[0]].ema200 && CHART_DATA[s[0]].ema50.length && CHART_DATA[s[0]].ema200.length) {
               const cd = CHART_DATA[s[0]];
               isGolden = Number(cd.ema50[cd.ema50.length - 1]) >= Number(cd.ema200[cd.ema200.length - 1]);
@@ -14664,8 +14670,7 @@
           <div style="display:inline-flex;align-items:center;gap:8px;">
             <span class="screener-label">Timeframe</span>
             <div class="pill-segmented-control" role="group" aria-label="Timeframe">
-              <button class="pill-segment-btn ${State.timeframe === "15m" ? "active" : ""}" data-action="set-tf" data-val="15m">15 Min</button>
-              <button class="pill-segment-btn ${(State.timeframe !== "w" && State.timeframe !== "15m") ? "active" : ""}" data-action="set-tf" data-val="d">Daily</button>
+              <button class="pill-segment-btn ${State.timeframe !== "w" ? "active" : ""}" data-action="set-tf" data-val="d">Daily</button>
               <button class="pill-segment-btn ${State.timeframe === "w" ? "active" : ""}" data-action="set-tf" data-val="w">Weekly</button>
             </div>
           </div>
@@ -16886,17 +16891,17 @@
             <span>Earnings 📅</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="earnings" title="Remove Earnings column" onclick="hideScreenerCol(event, 'earnings')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by Daily EMA Alignment (Above EMAs first / Below EMAs first)">
+          ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by EMA Alignment (Above EMAs first / Below EMAs first)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in Daily time frame</span>
+              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === "w" ? "Weekly" : "Daily"} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="ema" title="Remove EMA column" onclick="hideScreenerCol(event, 'ema')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by Daily EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
+          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA Cross (50×200)</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in Daily time frame</span>
+              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === "w" ? "Weekly" : "Daily"} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
           </th>` : ''}
@@ -37681,8 +37686,10 @@
       }
       else if (action === "set-tf") {
         const v = target.dataset.val;
-        State.timeframe = (v === "w" || v === "15m") ? v : "d";
+        State.timeframe = (v === "w") ? "w" : "d";
         State.screenerPage = 1;
+        _screenerFilterKey = null;
+        _screenerFilteredCache = null;
         $$(".timeframe-btn").forEach(b => b.classList.toggle("active", b.dataset.tf === State.timeframe));
         renderActiveView();
       }
