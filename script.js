@@ -12925,15 +12925,13 @@
       if (crossCell) {
         const sSym = row.dataset.symbol || (Array.isArray(s) ? s[0] : s.symbol);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
-        const rec15 = window._ema15mCache && window._ema15mCache[sSym];
-        if (!rec15) ensure15mEmasForSymbols([sSym]);
-        const e50 = rec15 ? rec15.ema50 : (smRec ? smRec.ema50 : null);
-        const e200 = rec15 ? rec15.ema200 : (smRec ? smRec.ema200 : null);
-        const candles = rec15 ? rec15.emaCrossCandles : (smRec ? smRec.emaCrossCandles : null);
-        const crossDate = rec15 ? rec15.emaCrossDate : (smRec ? smRec.emaCrossDate : null);
-        const dateTag = formatEmaCrossDateLabel(crossDate, candles, rec15 ? "15m" : "d");
+        const e50 = smRec ? smRec.ema50 : null;
+        const e200 = smRec ? smRec.ema200 : null;
+        const candles = smRec ? smRec.emaCrossCandles : null;
+        const crossDate = smRec ? smRec.emaCrossDate : null;
+        const dateTag = formatEmaCrossDateLabel(crossDate, candles, "d");
         const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-        const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
+        const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
         if (hasLiveEma && (e50 == null || e200 == null)) {
           crossCell.innerHTML = `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;
@@ -12941,8 +12939,8 @@
           let isGolden = false;
           if (e50 != null && e200 != null) {
             isGolden = Number(e50) >= Number(e200);
-          } else if (smRec && (isW ? smRec.wEmaCross : smRec.emaCross)) {
-            isGolden = (isW ? smRec.wEmaCross : smRec.emaCross) === "bull";
+          } else if (smRec && smRec.emaCross) {
+            isGolden = smRec.emaCross === "bull";
           } else if (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].ema50 && CHART_DATA[sSym].ema200 && CHART_DATA[sSym].ema50.length && CHART_DATA[sSym].ema200.length) {
             const cd = CHART_DATA[sSym];
             isGolden = Number(cd.ema50[cd.ema50.length - 1]) >= Number(cd.ema200[cd.ema200.length - 1]);
@@ -13996,8 +13994,8 @@
         const wB = (stB[0] ? 8 : 0) + (stB[1] ? 4 : 0) + (stB[2] ? 2 : 0) + (stB[3] ? 1 : 0);
         diff = (cntA * 100 + wA) - (cntB * 100 + wB);
       } else if (activeSortCol === "cross") {
-        const smA = (window._ema15mCache && window._ema15mCache[a[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]));
-        const smB = (window._ema15mCache && window._ema15mCache[b[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]));
+        const smA = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]);
+        const smB = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]);
         const e50A = smA ? smA.ema50 : null;
         const e200A = smA ? smA.ema200 : null;
         const e50B = smB ? smB.ema50 : null;
@@ -14250,15 +14248,13 @@
           ${State.screenerCols.cross !== false ? `
             <td style="text-align:center" class="stock-cross-cell">
               ${(() => {
-            const rec15 = window._ema15mCache && window._ema15mCache[s[0]];
-            if (!rec15) ensure15mEmasForSymbols([s[0]]);
-            const e50 = rec15 ? rec15.ema50 : (smRec ? smRec.ema50 : null);
-            const e200 = rec15 ? rec15.ema200 : (smRec ? smRec.ema200 : null);
-            const candles = rec15 ? rec15.emaCrossCandles : (smRec ? smRec.emaCrossCandles : null);
-            const crossDate = rec15 ? rec15.emaCrossDate : (smRec ? smRec.emaCrossDate : null);
-            const dateTag = formatEmaCrossDateLabel(crossDate, candles, rec15 ? "15m" : "d");
+            const e50 = smRec ? smRec.ema50 : null;
+            const e200 = smRec ? smRec.ema200 : null;
+            const candles = smRec ? smRec.emaCrossCandles : null;
+            const crossDate = smRec ? smRec.emaCrossDate : null;
+            const dateTag = formatEmaCrossDateLabel(crossDate, candles, "d");
             const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
-            const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
+            const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
             if (hasLiveEma && (e50 == null || e200 == null)) {
               return `<span class="crossover-status-tag na" title="50×200 EMA Cross: NA (Insufficient trading sessions)">NA</span>`;
@@ -14267,8 +14263,8 @@
             let isGolden = false;
             if (e50 != null && e200 != null) {
               isGolden = Number(e50) >= Number(e200);
-            } else if (smRec && (isW ? smRec.wEmaCross : smRec.emaCross)) {
-              isGolden = (isW ? smRec.wEmaCross : smRec.emaCross) === "bull";
+            } else if (smRec && smRec.emaCross) {
+              isGolden = smRec.emaCross === "bull";
             } else if (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].ema50 && CHART_DATA[s[0]].ema200 && CHART_DATA[s[0]].ema50.length && CHART_DATA[s[0]].ema200.length) {
               const cd = CHART_DATA[s[0]];
               isGolden = Number(cd.ema50[cd.ema50.length - 1]) >= Number(cd.ema200[cd.ema200.length - 1]);
@@ -16858,10 +16854,10 @@
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="ema" title="Remove EMA column" onclick="hideScreenerCol(event, 'ema')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by 15m EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
+          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by Daily EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA Cross (50×200)</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in 15 Min time frame</span>
+              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in Daily time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
           </th>` : ''}
