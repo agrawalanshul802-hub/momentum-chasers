@@ -71,47 +71,11 @@
 
     body {
       margin: 0;
-      background-color: #05080f;
-      background-image:
-        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(34, 197, 94, 0.14), transparent 65%),
-        radial-gradient(ellipse 60% 45% at 88% 28%, rgba(56, 189, 248, 0.08), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 12% 72%, rgba(245, 181, 68, 0.07), transparent 60%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-      background-attachment: fixed;
+      background-color: #070b14;
       color: var(--text);
       font-family: Manrope, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       line-height: 1.55;
       overflow-x: hidden;
-      position: relative;
-    }
-
-    #mc-bg-momentum-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.34;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 40%, rgba(5, 8, 15, 0.25) 0%, rgba(5, 8, 15, 0.82) 78%, rgba(5, 8, 15, 0.96) 100%);
-    }
-
-    body>section,
-    body>main,
-    body>header,
-    body>footer {
-      position: relative;
-      z-index: 1;
     }
 
     a {
@@ -4459,15 +4423,11 @@
 </head>
 
 <body id="top">
-  <canvas id="mc-bg-momentum-canvas" aria-hidden="true"></canvas>
   <div id="sp" aria-hidden="true"></div>
   <button id="up" type="button" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 19V5M5 12l7-7 7 7" />
     </svg></button>
-  <canvas id="mcbg" aria-hidden="true"></canvas>
-  <div class="mcgrid"></div>
-  <div class="mcveil"></div>
   <header class="nav">
     <div class="nv">
       <a class="brand" href="#top" aria-label="Momentum Chasers home"
@@ -5899,177 +5859,6 @@
     </div>
   </section>
 
-  <script>
-    (function () {
-      const items = document.querySelectorAll('#mc-logo-cloud-grid .mc-logo-swap-item');
-      if (items.length) {
-        const last = items[items.length - 1];
-        last.addEventListener('animationend', () => {
-          items.forEach(el => el.classList.remove('is-waving'));
-        });
-        setInterval(() => {
-          items.forEach(el => el.classList.add('is-waving'));
-        }, 3200);
-      }
-
-      // Stock-Themed LetterGlitch Background (glitchColors: ['#ffffff', '#61dca3'], glitchAmount: 0.5, speed: 1, flow: 0.5, clickEffect: 'tear')
-      const canvas = document.getElementById('mc-bg-momentum-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const glitchColors = ['#ffffff', '#61dca3'];
-      const glitchAmount = 0.5;
-      const speed = 1;
-      const flow = 0.5;
-
-      const stockTokens = [
-        'NIFTY', 'SENSEX', 'RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ICICIBANK', 'SBIN',
-        'BAJFIN', 'TRENT', 'ABB', 'SIEMENS', 'HAL', 'BEL', 'BSE', 'ZOMATO', 'TITAN',
-        'MARUTI', 'LT', 'SUNPHARMA', 'EMA10', 'EMA20', 'EMA50', 'EMA200', 'VWAP',
-        'RSI', 'ATH', 'FII+', 'DII+', 'IPO', '50x200', '▲+2.4%', '▲+5.1%', '▼-0.8%',
-        '₹', '%', '15M', 'EOD', 'BULL', 'BREAKOUT'
-      ];
-
-      const cellW = 78;
-      const cellH = 28;
-      let cols = 0, rows = 0, w = 0, h = 0;
-      let grid = [];
-      let tearWaves = [];
-      let lastTime = 0;
-      let glitchAccum = 0;
-
-      function hexToRgb(hex) {
-        const clean = hex.replace('#', '');
-        const num = parseInt(clean, 16);
-        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-      }
-      const paletteRgb = glitchColors.map(hexToRgb);
-
-      function pickToken() {
-        return stockTokens[Math.floor(Math.random() * stockTokens.length)];
-      }
-
-      function pickColorIdx() {
-        return Math.random() < 0.65 ? 1 : 0; // bias toward #61dca3 with #ffffff highlights
-      }
-
-      function initGrid() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        cols = Math.ceil(w / cellW) + 2;
-        rows = Math.ceil(h / cellH) + 2;
-        grid = [];
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const ci = pickColorIdx();
-            grid.push({
-              r, c,
-              text: pickToken(),
-              color: [...paletteRgb[ci]],
-              targetColor: [...paletteRgb[ci]],
-              alpha: 0.25 + Math.random() * 0.55,
-              progress: 1
-            });
-          }
-        }
-      }
-
-      initGrid();
-      window.addEventListener('resize', initGrid);
-
-      // clickEffect="tear": horizontal glitch-tear wave from click Y
-      window.addEventListener('click', (e) => {
-        if (reducedMotion) return;
-        tearWaves.push({
-          y: e.clientY,
-          life: 1.0,
-          band: 54
-        });
-      });
-
-      function updateCells(dt) {
-        const updateCount = Math.max(1, Math.floor(grid.length * 0.045 * glitchAmount));
-        glitchAccum += dt * speed;
-        if (glitchAccum >= 0.07) {
-          glitchAccum = 0;
-          for (let i = 0; i < updateCount; i++) {
-            const idx = Math.floor(Math.random() * grid.length);
-            const cell = grid[idx];
-            if (!cell) continue;
-            cell.text = pickToken();
-            const ci = pickColorIdx();
-            cell.targetColor = [...paletteRgb[ci]];
-            cell.progress = 0;
-          }
-        }
-
-        // Smooth color interpolation + vertical flow drift
-        for (let i = 0; i < grid.length; i++) {
-          const cell = grid[i];
-          if (cell.progress < 1) {
-            cell.progress = Math.min(1, cell.progress + dt * 4 * speed);
-            cell.color[0] += (cell.targetColor[0] - cell.color[0]) * cell.progress;
-            cell.color[1] += (cell.targetColor[1] - cell.color[1]) * cell.progress;
-            cell.color[2] += (cell.targetColor[2] - cell.color[2]) * cell.progress;
-          }
-        }
-
-        for (let i = tearWaves.length - 1; i >= 0; i--) {
-          tearWaves[i].life -= dt * 2.2;
-          if (tearWaves[i].life <= 0) tearWaves.splice(i, 1);
-        }
-      }
-
-      function draw(now) {
-        const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
-        lastTime = now;
-
-        if (!reducedMotion) updateCells(dt);
-
-        ctx.clearRect(0, 0, w, h);
-        ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-        ctx.textBaseline = 'middle';
-
-        const flowOffsetY = reducedMotion ? 0 : ((now * 0.018 * flow * speed) % cellH);
-
-        for (let i = 0; i < grid.length; i++) {
-          const cell = grid[i];
-          let x = cell.c * cellW + 8;
-          let y = cell.r * cellH + flowOffsetY;
-          if (y > h + cellH) y -= rows * cellH;
-
-          // Apply clickEffect="tear" horizontal displacement
-          for (let tw = 0; tw < tearWaves.length; tw++) {
-            const wave = tearWaves[tw];
-            const dist = Math.abs(y - wave.y);
-            if (dist < wave.band) {
-              const strength = (1 - dist / wave.band) * wave.life;
-              x += Math.sin(y * 0.35 + now * 0.05) * 28 * strength;
-            }
-          }
-
-          const r = Math.round(cell.color[0]);
-          const g = Math.round(cell.color[1]);
-          const b = Math.round(cell.color[2]);
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${cell.alpha})`;
-          ctx.fillText(cell.text, x, y);
-        }
-
-        if (!reducedMotion) {
-          requestAnimationFrame(draw);
-        }
-      }
-      requestAnimationFrame(draw);
-    })();
-  </script>
-
   <footer
     style="padding:48px 0 100px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(5,8,15,0.72);backdrop-filter:blur(10px);color:var(--muted,#94a3b8);font-size:0.92rem;">
     <div class="wrap" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:24px;">
@@ -6392,60 +6181,6 @@
         })
       }, { rootMargin: "80px" });
       [].forEach.call(t, function (el) { io.observe(el) });
-    })();
-
-    // floating market-label background (ported from momentumchasers.in)
-    (function () {
-      var cvs = document.getElementById('mcbg'), ctx = cvs.getContext('2d');
-      var W, H, dpr, K = 1, lastW = 0, items = [], last = performance.now(), raf = 0;
-      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var UP = ['+0.84%', '+1.92%', '+2.41%', '+3.15%', '+5.60%', '+7.25%', '\u25B2 1.3%', 'RSI 68', 'RSI 72', 'EMA 20', 'EMA 50', 'MACD \u2191', 'BREAKOUT', '52W HIGH', 'VOL \u2191', 'MOMENTUM', 'SECTOR \u25B2', 'BULLISH', 'NEW HIGH', 'STRONG'];
-      var DOWN = ['-0.42%', '-1.18%', '-2.05%', '-0.87%', '\u25BC 0.9%', 'RSI 34', 'PULLBACK', 'SUPPORT'];
-      var NEUT = ['EMA 200', 'VWAP', 'ATR', 'OHLC', 'NET FLOW', 'HEATMAP', 'SCREENER', 'TREND'];
-      function pick(a) { return a[Math.floor(Math.random() * a.length)] }
-      function mk(init) {
-        var r = Math.random(), txt, col;
-        if (r < .6) { txt = pick(UP); col = '47,207,134' } else if (r < .82) { txt = pick(DOWN); col = '240,67,77' } else { txt = pick(NEUT); col = '143,163,192' }
-        var d = Math.random();
-        var sz = (11 + d * 5) * K, nar = W < 900; return { t: txt, c: col, x: Math.random() < .5 ? 8 + Math.random() * W * .15 : W - 70 - Math.random() * W * .15, y: init ? Math.random() * H : H + 30, s: sz, a: (.1 + d * .2) * (nar ? .6 : 1), v: .012 + d * .03, ph: Math.random() * 6.28, sw: 4 + Math.random() * 8, f: '500 ' + sz.toFixed(1) + 'px Oswald,"Courier New",monospace' }
-      }
-      function size() {
-        dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
-        cvs.width = W * dpr; cvs.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        K = Math.min(1.6, Math.max(1, W / 1600));
-        if (!items.length || Math.abs(W - lastW) > 40) { lastW = W; var n = Math.max(8, Math.min(14, Math.round(W * H / 150000))); items = []; for (var i = 0; i < n; i++)items.push(mk(true)) }
-      }
-      function draw(dt, now) {
-        ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
-        items.forEach(function (p, i) {
-          if (!still) { p.y -= p.v * dt; if (p.y < -30) { items[i] = p = mk(false) } }
-          ctx.font = p.f; ctx.fillStyle = 'rgba(' + p.c + ',' + p.a + ')';
-          ctx.fillText(p.t, p.x + Math.sin(now / 2200 + p.ph) * p.sw, p.y);
-        });
-      }
-      var mcbgInView = true;
-      function loop(t) {
-        if (document.hidden || !mcbgInView || document.body.classList.contains('auth-modal-active')) { raf = 0; return; }
-        if (t - last >= 33) { var dt = Math.min(t - last, 60); last = t; draw(dt, t); }
-        raf = requestAnimationFrame(loop);
-      }
-      function kick() {
-        if (!still && !raf && !document.hidden && mcbgInView && !document.body.classList.contains('auth-modal-active')) {
-          last = performance.now();
-          raf = requestAnimationFrame(loop);
-        }
-      }
-      window._kickMcbg = kick;
-      size(); addEventListener('resize', function () { size(); if (still) draw(0, 0); });
-      document.addEventListener('visibilitychange', kick);
-      var heroEl = document.querySelector('.hero');
-      if (heroEl && 'IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          mcbgInView = entries[0].isIntersecting;
-          if (mcbgInView) kick();
-        }, { rootMargin: '100px' }).observe(heroEl);
-      }
-      if (still) draw(0, 0); else kick();
     })();
 
     // top bar: search palette + Log in / Get started
