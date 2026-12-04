@@ -10416,11 +10416,44 @@
   ];
 
   // Helper to query events by category and month (0-indexed: 0 = Jan .. 11 = Dec)
+  const EconomicLiveService = {
+    cache: new Map(),
+    pending: new Set(),
+    async fetchMonth(year, monthIdx) {
+      const key = `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+      if (this.cache.has(key) || this.pending.has(key)) return;
+      this.pending.add(key);
+      try {
+        const res = await fetch(`/api/economic-calendar?year=${year}&month=${monthIdx + 1}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.events) && json.events.length > 0) {
+            this.cache.set(key, json.events);
+            if (State.view === "events" && typeof renderActiveView === "function") {
+              renderActiveView();
+            }
+            return;
+          }
+        }
+        this.cache.set(key, null);
+      } catch (e) {
+        this.cache.set(key, null);
+      } finally {
+        this.pending.delete(key);
+      }
+    }
+  };
+
   function getEventsForCategory(category, year, month) {
     const monthStr = String(month + 1).padStart(2, "0");
     const prefix = `${year}-${monthStr}`;
 
     if (category === "economic") {
+      const liveEvents = EconomicLiveService.cache.get(prefix);
+      if (Array.isArray(liveEvents) && liveEvents.length > 0) {
+        return liveEvents;
+      }
+      EconomicLiveService.fetchMonth(year, month);
       const match = MASTER_EVENTS_ECONOMIC.filter(e => e.date.startsWith(prefix));
       if (match.length > 0) return match;
       // Dynamic fallback for any other month

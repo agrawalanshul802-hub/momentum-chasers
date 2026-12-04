@@ -6098,6 +6098,87 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 6a-4. Live Economic Calendar Gateway (TradingView IN + US): /api/economic-calendar?year=2026&month=12
+  if (pathname === '/api/economic-calendar') {
+    const nowIst = new Date(Date.now() + 5.5 * 3600 * 1000);
+    const yr = parseInt(parsedUrl.query?.year || String(nowIst.getUTCFullYear()), 10);
+    const mo = parseInt(parsedUrl.query?.month || String(nowIst.getUTCMonth() + 1), 10);
+    const ymKey = `${yr}-${String(mo).padStart(2, '0')}`;
+    const cacheKey = `econ_cal_${ymKey}`;
+    const cached = CACHE.get(cacheKey);
+    if (cached && (Date.now() - cached.time < 15 * 60 * 1000)) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'X-Cache': 'HIT' });
+      res.end(cached.data);
+      return;
+    }
+
+    try {
+      const fromIso = new Date(Date.UTC(yr, mo - 1, 1, 0, 0, 0)).toISOString();
+      const toIso = new Date(Date.UTC(yr, mo, 0, 23, 59, 59)).toISOString();
+      const tvUrl = `https://economic-calendar.tradingview.com/events?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}&countries=IN,US`;
+      const tvRes = await fetch(tvUrl, {
+        signal: AbortSignal.timeout(8500),
+        headers: {
+          'Origin': 'https://www.tradingview.com',
+          'Referer': 'https://www.tradingview.com/',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+      });
+      if (!tvRes.ok) throw new Error(`HTTP ${tvRes.status}`);
+      const json = await tvRes.json();
+      const rawArr = Array.isArray(json?.result) ? json.result : (Array.isArray(json) ? json : []);
+
+      const fmtVal = (v, unit) => {
+        if (v === null || v === undefined || v === '') return '—';
+        const u = unit ? String(unit).trim() : '';
+        return `${v}${u && !String(v).includes(u) ? u : ''}`;
+      };
+
+      const events = rawArr
+        .filter(ev => ev && ev.title && (ev.country === 'IN' || (ev.country === 'US' && (ev.importance ?? 0) >= 0)))
+        .map(ev => {
+          const dtUtc = new Date(ev.date || Date.now());
+          const dtIst = new Date(dtUtc.getTime() + 5.5 * 3600 * 1000);
+          const dateStr = dtIst.toISOString().slice(0, 10);
+          let hr = dtIst.getUTCHours();
+          const min = String(dtIst.getUTCMinutes()).padStart(2, '0');
+          const ampm = hr >= 12 ? 'PM' : 'AM';
+          hr = hr % 12 || 12;
+          const timeStr = `${String(hr).padStart(2, '0')}:${min} ${ampm} IST`;
+          return {
+            id: String(ev.id || `${dateStr}_${ev.title}`),
+            country: ev.country === 'IN' ? '🇮🇳 India' : '🇺🇸 United States',
+            event: String(ev.title),
+            date: dateStr,
+            time: timeStr,
+            period: String(ev.referencePeriod || ev.period || ''),
+            actual: fmtVal(ev.actual, ev.unit),
+            forecast: fmtVal(ev.forecast, ev.unit),
+            prior: fmtVal(ev.previous, ev.unit),
+            impact: ev.importance === 1 ? 'high' : (ev.importance === 0 ? 'medium' : 'low')
+          };
+        })
+        .filter(ev => ev.date.startsWith(ymKey))
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.impact === 'high' ? -1 : 1));
+
+      const outStr = JSON.stringify({
+        status: 'success',
+        source: 'TradingView Economic Calendar (Live IN & US)',
+        month: ymKey,
+        count: events.length,
+        events
+      });
+      CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'X-Cache': 'MISS' });
+      res.end(outStr);
+      return;
+    } catch (err) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ status: 'fallback', error: err?.message || 'Unavailable', month: ymKey, events: [] }));
+      return;
+    }
+  }
+
   // 6b. Live Bulk, Block & Insider Deals Endpoint: /api/deals (NSE Archives Live + SEBI PIT + Persistent History)
   if (pathname === '/api/deals') {
     const isForce = parsedUrl.query.force === 'true';
