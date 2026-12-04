@@ -1,12 +1,12 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-04T17:09:56.425Z",
+    "lastRun": "2026-12-04T18:03:22.884Z",
     "status": "success",
     "date": "2026-12-04",
     "dateLabel": "4 Dec 2026 (3:30 pm Closing)",
     "shortEodLabel": "4 Dec EOD",
     "quoteMatches": 2703,
-    "updatedSectors": 40,
+    "updatedSectors": 46,
     "updatedHeatmapStocks": 956,
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2603,
@@ -32,7 +32,7 @@
     "errors": []
   },
   "fiiDii": {
-    "lastRun": "2026-12-04T17:09:59.406Z",
+    "lastRun": "2026-12-04T18:03:25.293Z",
     "status": "success",
     "date": "2026-12-04",
     "source": "Groww + ScreeningMantis Official Feeds",

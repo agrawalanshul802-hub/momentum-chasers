@@ -436,7 +436,89 @@ async function runEodMarketUpdate() {
   results.quoteMatches = Object.keys(quoteMap).length;
   console.log(`✓ Retrieved ${results.quoteMatches} verified closing quotes for ${dateStr}.`);
 
-  // 2. Update Sector JSON files (44 benchmarks)
+  // 2. Update Sector JSON files (All 46 benchmarks via Official NSE ind_close_all CSV + Yahoo fallback)
+  const NSE_SECTOR_INDEX_MAP = {
+    'NIFTY 100': 'nifty 100',
+    'NIFTY 50': 'nifty 50',
+    'NIFTY AUTO': 'nifty auto',
+    'NIFTY BANK': 'nifty bank',
+    'NIFTY CAPITAL MKT': 'nifty capital markets',
+    'NIFTY CHEMICALS': 'nifty chemicals',
+    'NIFTY COMMODITIES': 'nifty commodities',
+    'NIFTY CONSR DURBL': 'nifty consumer durables',
+    'NIFTY CONSUMPTION': 'nifty india consumption',
+    'NIFTY CORE HOUSING': 'nifty core housing',
+    'NIFTY CPSE': 'nifty cpse',
+    'NIFTY ENERGY': 'nifty energy',
+    'NIFTY EV': 'nifty ev & new age automotive',
+    'NIFTY FIN SERVICE': 'nifty financial services',
+    'NIFTY FMCG': 'nifty fmcg',
+    'NIFTY HEALTHCARE': 'nifty healthcare index',
+    'NIFTY HOUSING': 'nifty housing',
+    'NIFTY IND DEFENCE': 'nifty india defence',
+    'NIFTY IND DIGITAL': 'nifty india digital',
+    'NIFTY IND TOURISM': 'nifty india tourism',
+    'NIFTY INFRA': 'nifty infrastructure',
+    'NIFTY INTERNET': 'nifty india internet',
+    'NIFTY IPO': 'nifty ipo',
+    'NIFTY IT': 'nifty it',
+    'NIFTY MEDIA': 'nifty media',
+    'NIFTY METAL': 'nifty metal',
+    'NIFTY MIDCAP 100': 'nifty midcap 100',
+    'NIFTY MIDCAP 150': 'nifty midcap 150',
+    'NIFTY MIDSML HLTH': 'nifty midsmall healthcare',
+    'NIFTY MNC': 'nifty mnc',
+    'NIFTY MOBILITY': 'nifty mobility',
+    'NIFTY MS FIN SERV': 'nifty midsmall financial services',
+    'NIFTY MS IND CONS': 'nifty midsmall india consumption',
+    'NIFTY MS IT TELCM': 'nifty midsmall it & telecom',
+    'NIFTY OIL AND GAS': 'nifty oil & gas',
+    'NIFTY PHARMA': 'nifty pharma',
+    'NIFTY PSE': 'nifty pse',
+    'NIFTY PSU BANK': 'nifty psu bank',
+    'NIFTY PVT BANK': 'nifty private bank',
+    'NIFTY RAILWAYS PSU': 'nifty india railways psu',
+    'NIFTY REALTY': 'nifty realty',
+    'NIFTY RURAL': 'nifty rural',
+    'NIFTY SERV SECTOR': 'nifty services sector',
+    'NIFTY SMLCAP 100': 'nifty smallcap 100',
+    'NIFTY SMLCAP 250': 'nifty smallcap 250',
+    'NIFTY TRANS LOGIS': 'nifty transportation & logistics'
+  };
+
+  let nseIndexMap = {};
+  try {
+    const [yyyy, mm, dd] = dateStr.split('-');
+    const indUrl = `https://nsearchives.nseindia.com/content/indices/ind_close_all_${dd}${mm}${yyyy}.csv`;
+    const indRes = await fetch(indUrl, {
+      signal: AbortSignal.timeout(10000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    if (indRes.ok) {
+      const csvTxt = await indRes.text();
+      const lines = csvTxt.trim().split(/\r?\n/);
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',');
+        const idxName = (cols[0] || '').trim().toLowerCase();
+        const closeVal = parseFloat(cols[5]);
+        const highVal = parseFloat(cols[3]);
+        const lowVal = parseFloat(cols[4]);
+        const chgPct = parseFloat(cols[7]);
+        if (idxName && Number.isFinite(closeVal) && closeVal > 0) {
+          nseIndexMap[idxName] = {
+            close: Number(closeVal.toFixed(2)),
+            high: Number.isFinite(highVal) ? Number(highVal.toFixed(2)) : closeVal,
+            low: Number.isFinite(lowVal) ? Number(lowVal.toFixed(2)) : closeVal,
+            chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : null
+          };
+        }
+      }
+      console.log(`✓ Fetched official NSE ind_close_all (${Object.keys(nseIndexMap).length} indices for ${dateStr}).`);
+    }
+  } catch (indErr) {
+    console.warn(`⚠️ NSE ind_close_all fetch skipped (${indErr.message}), using Yahoo fallback.`);
+  }
+
   const sectorFiles = [
     path.join(__dirname, '..', 'data', 'market-sectors.json'),
     path.join(__dirname, '..', 'data', 'screeningmantis-sectors.json')
@@ -449,12 +531,23 @@ async function runEodMarketUpdate() {
       let count = 0;
 
       for (const sec of sectors) {
-        const sym = sec.symbol || sec.displayName;
+        const sym = (sec.symbol || sec.displayName || '').toUpperCase();
+        const nseKey = NSE_SECTOR_INDEX_MAP[sym];
+        const nseRow = nseKey ? nseIndexMap[nseKey] : null;
         const ticker = SECTOR_TICKER_MAP[sym];
         const q = ticker ? quoteMap[ticker] : null;
 
+        const prevClose = sec.currentClose;
+        const prevCandleDate = sec.candleDate;
         sec.candleDate = dateStr;
-        if (q && q.regularMarketPrice !== undefined) {
+
+        if (nseRow) {
+          sec.currentClose = nseRow.close;
+          if (nseRow.chgPct !== null) sec.chg1d = nseRow.chgPct;
+          if (sec.ath && nseRow.high > sec.ath) sec.ath = nseRow.high;
+          if (sec.w52High && nseRow.high > sec.w52High) sec.w52High = nseRow.high;
+          count++;
+        } else if (q && q.regularMarketPrice !== undefined) {
           sec.currentClose = q.regularMarketPrice;
           if (!q.preserveExistingChg && q.regularMarketChangePercent !== null) {
             sec.chg1d = q.regularMarketChangePercent;
@@ -463,6 +556,28 @@ async function runEodMarketUpdate() {
         }
 
         const closeP = sec.currentClose || 0;
+        const isNewSession = prevCandleDate !== dateStr && (prevClose == null || Math.abs(Number(prevClose) - closeP) > 1e-6);
+        if (isNewSession && closeP > 0) {
+          const stepSecEma = (prev, period) => {
+            if (typeof prev !== 'number' || !isFinite(prev) || prev <= 0) return prev;
+            const k = 2 / (period + 1);
+            return Number((closeP * k + prev * (1 - k)).toFixed(2));
+          };
+          if (sec.ema10) sec.ema10 = stepSecEma(sec.ema10, 10);
+          if (sec.ema20) sec.ema20 = stepSecEma(sec.ema20, 20);
+          if (sec.ema50) sec.ema50 = stepSecEma(sec.ema50, 50);
+          if (sec.ema200) sec.ema200 = stepSecEma(sec.ema200, 200);
+          if (sec.ema50 && sec.ema200) {
+            const newCross = sec.ema50 >= sec.ema200 ? 'bull' : 'bear';
+            if (sec.emaCross === newCross) {
+              sec.emaCrossCandles = (Number(sec.emaCrossCandles) || 0) + 1;
+            } else {
+              sec.emaCross = newCross;
+              sec.emaCrossCandles = 1;
+            }
+          }
+        }
+
         if (sec.ema10) sec.aboveEma10 = closeP >= sec.ema10;
         if (sec.ema20) sec.aboveEma20 = closeP >= sec.ema20;
         if (sec.ema50) sec.aboveEma50 = closeP >= sec.ema50;
