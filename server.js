@@ -6190,6 +6190,42 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Serve pre-synced data/deals-history.json immediately when not forced, and refresh in background if stale
+    if (!isForce) {
+      try {
+        const histPath = path.join(__dirname, 'data', 'deals-history.json');
+        if (fs.existsSync(histPath)) {
+          const stat = fs.statSync(histPath);
+          const rawHist = JSON.parse(fs.readFileSync(histPath, 'utf8'));
+          const histDeals = Array.isArray(rawHist) ? rawHist : (rawHist.deals || []);
+          if (histDeals.length > 0) {
+            const payload = {
+              status: "success",
+              source: "NSE Official Bulk, Block & Insider Deals Feed",
+              timestamp: new Date(stat.mtimeMs).toISOString(),
+              marketSession: "NSE Equities Trading Session",
+              totalDeals: histDeals.length,
+              totalValueCr: Math.round(histDeals.reduce((acc, d) => acc + (d.valueCr || 0), 0) * 100) / 100,
+              breakdown: {
+                bulk: histDeals.filter(d => d.type === 'Bulk').length,
+                block: histDeals.filter(d => d.type === 'Block').length,
+                insider: histDeals.filter(d => d.type === 'Insider').length
+              },
+              deals: histDeals
+            };
+            const outStr = JSON.stringify(payload);
+            CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+            res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
+            res.end(outStr);
+            if (Date.now() - stat.mtimeMs > 30 * 60 * 1000) {
+              fetchLiveDealsData().catch(() => { });
+            }
+            return;
+          }
+        }
+      } catch (_) { }
+    }
+
     try {
       const liveDeals = await fetchLiveDealsData();
       if (liveDeals && liveDeals.length > 0) {

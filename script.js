@@ -33267,15 +33267,34 @@
         let synced = false;
         if (base) {
           const url = force ? `${base}/api/deals?force=true` : `${base}/api/deals`;
-          const res = await fetch(url);
-          const cType = res.headers.get("content-type") || "";
-          if (res.ok && cType.includes("json")) {
-            const data = await res.json();
-            if (data && Array.isArray(data.deals) && data.deals.length > 0) {
-              liveDealsData = data.deals;
-              synced = true;
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), force ? 15000 : 7000) : null;
+          try {
+            const res = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+            const cType = res.headers.get("content-type") || "";
+            if (res.ok && cType.includes("json")) {
+              const data = await res.json();
+              if (data && Array.isArray(data.deals) && data.deals.length > 0) {
+                liveDealsData = data.deals;
+                synced = true;
+              }
             }
+          } finally {
+            if (timer) clearTimeout(timer);
           }
+        }
+        if (!synced) {
+          try {
+            const histRes = await fetch("data/deals-history.json");
+            if (histRes.ok) {
+              const histJson = await histRes.json();
+              const histArr = Array.isArray(histJson) ? histJson : (histJson.deals || []);
+              if (histArr.length > 0) {
+                liveDealsData = histArr;
+                synced = true;
+              }
+            }
+          } catch (_) { }
         }
         const updatedEl = document.getElementById("deals-last-updated");
         if (updatedEl) {
