@@ -674,6 +674,10 @@ async function runEodMarketUpdate() {
           }
         }
         fs.writeFileSync(emaFile, JSON.stringify(emaMap), 'utf8');
+        if (path.basename(emaFile) === 'screeningmantis-emas.json') {
+          const jsOutPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.js');
+          fs.writeFileSync(jsOutPath, `window._screeningMantisEmaMap = ${JSON.stringify(emaMap)};\n`, 'utf8');
+        }
         results.updatedEmasCount = Math.max(results.updatedEmasCount, emaCount);
         console.log(`✓ Updated ${path.basename(emaFile)} (${emaCount} EMA records -> ${dateStr}).`);
       }
