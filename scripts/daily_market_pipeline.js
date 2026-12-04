@@ -17,6 +17,7 @@ const https = require('https');
 const { runFiiScraper } = require('./fetch-fii-dii');
 const { runSectorTurnoverUpdate } = require('./update-sector-turnover');
 const { runAdNetFlowUpdate } = require('./update-ad-netflow');
+const { run15mCrossUpdate } = require('./update-15m-cross');
 const { syncLiveDealsData } = require('./fetch-deals');
 
 const SECTOR_TICKER_MAP = {
@@ -691,6 +692,13 @@ async function runEodMarketUpdate() {
     await runAdNetFlowUpdate(21);
   } catch (nfErr) {
     results.errors.push(`Failed updating ad-netflow-history.json: ${nfErr.message}`);
+  }
+
+  // 5c. Update EOD 15-Min 50x200 EMA Crossovers & exact crossover dates across all stocks
+  try {
+    await run15mCrossUpdate();
+  } catch (c15Err) {
+    results.errors.push(`Failed updating 15m 50x200 crossovers: ${c15Err.message}`);
   }
 
   // 6. Write pipeline status
