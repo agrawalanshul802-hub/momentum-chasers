@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -143,8 +143,8 @@
     }
 
     .nav {
-      position: fixed;
-      z-index: 50;
+      position: fixed !important;
+      z-index: 999 !important;
       top: max(14px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
@@ -9090,9 +9090,13 @@
 
         const scrollY = window.scrollY + window.innerHeight * 0.42;
         let currentMatch = null;
+        let bestTop = -Infinity;
         for (const link of sectionLinks) {
           const sec = document.getElementById(link.dataset.navTarget);
-          if (sec && sec.offsetTop <= scrollY) {
+          if (!sec) continue;
+          const secTop = sec.getBoundingClientRect().top + window.scrollY;
+          if (secTop <= scrollY && secTop > bestTop) {
+            bestTop = secTop;
             currentMatch = link;
           }
         }
