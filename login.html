@@ -5673,74 +5673,332 @@
     </div>
   </section>
 
-  <!-- ================= SECTION: FAQ ACCORDION ================= -->
-  <section class="sec" id="faq" style="padding:64px 0 54px;background:transparent;">
-    <div class="wrap">
-      <div class="mc-sec-badge">
-        <span>❓</span> FREQUENTLY ASKED QUESTIONS
-      </div>
-      <h2 class="mc-sec-title">
-        Answers to Common Questions About <span class="ser" style="color:#38bdf8;">Our Platform</span>
-      </h2>
-      <p class="mc-sec-desc">
-        Have questions before getting started? Here are direct, transparent answers about Momentum Chasers.
-      </p>
+  <!-- ================= SECTION: FAQ ACCORDION (TEXT REVEAL) ================= -->
+  <section class="sec mc-faq-ruixen" id="faq" aria-label="Frequently Asked Questions" style="padding:72px 0 64px;background:transparent;">
+    <style>
+      .mc-faq-ruixen .mc-faq-container {
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .mc-faq-ruixen .mc-faq-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      @media (min-width: 768px) {
+        .mc-faq-ruixen .mc-faq-grid {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 48px;
+        }
+        .mc-faq-ruixen .mc-faq-left {
+          grid-column: span 2 / span 2;
+        }
+        .mc-faq-ruixen .mc-faq-right {
+          grid-column: span 3 / span 3;
+        }
+      }
+      .mc-faq-ruixen .mc-faq-heading {
+        margin: 0;
+        font-size: clamp(2rem, 3.2vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #f8fafc;
+        line-height: 1.15;
+      }
+      .mc-faq-ruixen .mc-faq-sub {
+        margin: 16px 0 0;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        color: #94a3b8;
+        text-wrap: balance;
+      }
+      .mc-faq-ruixen .mc-faq-support {
+        margin: 24px 0 0;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: #94a3b8;
+      }
+      .mc-faq-ruixen .mc-faq-support-desktop {
+        display: none;
+      }
+      .mc-faq-ruixen .mc-faq-support-mobile {
+        display: block;
+        margin-top: 8px;
+      }
+      @media (min-width: 768px) {
+        .mc-faq-ruixen .mc-faq-support-desktop {
+          display: block;
+        }
+        .mc-faq-ruixen .mc-faq-support-mobile {
+          display: none;
+        }
+      }
+      .mc-faq-ruixen .mc-faq-support a {
+        color: #22c55e;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .mc-faq-ruixen .mc-faq-support a:hover {
+        text-decoration: underline;
+      }
+      .mc-faq-ruixen .mc-acc-list {
+        width: 100%;
+      }
+      .mc-faq-ruixen .mc-acc-item {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      }
+      .mc-faq-ruixen .mc-acc-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+        background: transparent;
+        border: 0;
+        color: #f1f5f9;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.5;
+        text-align: left;
+        cursor: pointer;
+        transition: color 0.2s ease;
+      }
+      .mc-faq-ruixen .mc-acc-trigger:hover {
+        color: #22c55e;
+      }
+      .mc-faq-ruixen .mc-acc-chevron {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        color: #94a3b8;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+      }
+      .mc-faq-ruixen .mc-acc-item.is-open .mc-acc-chevron {
+        transform: rotate(180deg);
+        color: #22c55e;
+      }
+      .mc-faq-ruixen .mc-acc-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .mc-faq-ruixen .mc-acc-item.is-open .mc-acc-content {
+        grid-template-rows: 1fr;
+      }
+      .mc-faq-ruixen .mc-acc-content-inner {
+        overflow: hidden;
+      }
+      .mc-faq-ruixen .mc-acc-body {
+        padding: 0 0 20px;
+        font-size: 0.96875rem;
+        line-height: 1.65;
+        color: #cbd5e1;
+        word-break: break-word;
+        white-space: normal;
+      }
+      .mc-faq-ruixen .mc-acc-body a {
+        color: #22c55e;
+        text-decoration: underline;
+      }
+      @keyframes mcFaqBlurReveal {
+        0% {
+          opacity: 0;
+          filter: blur(10px);
+        }
+        100% {
+          opacity: 1;
+          filter: blur(0px);
+        }
+      }
+      .mc-faq-ruixen .mc-blur-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .mc-faq-ruixen .mc-blur-char {
+        display: inline-block;
+        opacity: 0;
+        filter: blur(10px);
+      }
+      .mc-faq-ruixen .mc-acc-item.is-open .mc-blur-char {
+        animation: mcFaqBlurReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mc-faq-ruixen .mc-blur-char {
+          opacity: 1;
+          filter: none;
+          animation: none !important;
+        }
+      }
+    </style>
 
-      <div class="mc-faq-list">
-        <!-- FAQ 1 -->
-        <div class="mc-faq-item active">
-          <div class="mc-faq-question" onclick="toggleFaq(this)">
-            <span>What is Momentum Chasers and how does it help my trading?</span>
-            <span class="mc-faq-icon">+</span>
-          </div>
-          <div class="mc-faq-answer">
-            Momentum Chasers is India's premier quantitative market screener. It aggregates market quotes across 2,600+
-            NSE and BSE equities, computes mathematical indicators (10/20/50/200 EMAs), and monitors sector
-            relative turnover. It helps you identify high-probability swing and momentum setups in seconds without
-            opening 20 different browser tabs.
-          </div>
+    <div class="mc-faq-container">
+      <div class="mc-faq-grid">
+        <div class="mc-faq-left">
+          <h2 class="mc-faq-heading">FAQs</h2>
+          <p class="mc-faq-sub">
+            Everything you need to know about Momentum Chasers
+          </p>
+          <p class="mc-faq-support mc-faq-support-desktop">
+            Can&rsquo;t find what you&rsquo;re looking for? Reach out to our
+            <a href="#telegram-logo-cloud">Momentum Chasers support team</a>
+            for assistance.
+          </p>
         </div>
 
-        <!-- FAQ 2 -->
-        <div class="mc-faq-item">
-          <div class="mc-faq-question" onclick="toggleFaq(this)">
-            <span>Is Momentum Chasers free to use?</span>
-            <span class="mc-faq-icon">+</span>
-          </div>
-          <div class="mc-faq-answer">
-            Yes! Retail traders can sign in with Google or Email to explore our full quantitative analytics suite, smart
-            screener, market breadth radar, sector heatmap, and sync starred watchlists across devices.
-          </div>
+        <div class="mc-faq-right">
+          <div class="mc-acc-list" id="mc-faq-accordion"></div>
         </div>
 
-        <!-- FAQ 5 -->
-        <div class="mc-faq-item">
-          <div class="mc-faq-question" onclick="toggleFaq(this)">
-            <span>Which stock exchanges and universes are covered?</span>
-            <span class="mc-faq-icon">+</span>
-          </div>
-          <div class="mc-faq-answer">
-            Momentum Chasers covers 2,600+ actively tracked NSE &amp; BSE stocks. This includes Nifty 50, Nifty Midcap
-            150,
-            Nifty Smallcap 250, 44 sectoral &amp; thematic benchmarks, and 230+ recent IPO listings.
-          </div>
-        </div>
-
-        <!-- FAQ 6 -->
-        <div class="mc-faq-item">
-          <div class="mc-faq-question" onclick="toggleFaq(this)">
-            <span>Is Momentum Chasers a SEBI registered investment adviser?</span>
-            <span class="mc-faq-icon">+</span>
-          </div>
-          <div class="mc-faq-answer">
-            <strong>No.</strong> Momentum Chasers is strictly a financial technology, quantitative screening, and
-            mathematical education platform. All trades you execute are self-directed. Please read our <a
-              href="/terms.html" style="color:#22c55e;text-decoration:underline;">Terms &amp; Conditions</a> and consult
-            a SEBI registered financial adviser before trading in equity derivatives.
-          </div>
-        </div>
+        <p class="mc-faq-support mc-faq-support-mobile">
+          Can&rsquo;t find what you&rsquo;re looking for? Contact our
+          <a href="#telegram-logo-cloud">customer support team</a>.
+        </p>
       </div>
     </div>
+
+    <script>
+      (function initTextRevealFaqs() {
+        const container = document.getElementById('mc-faq-accordion');
+        if (!container) return;
+
+        const faqItems = [
+          {
+            id: 'item-1',
+            question: 'What is Momentum Chasers and how does it help my trading?',
+            answer: "Momentum Chasers is India's quantitative market screener. It aggregates market quotes across 2,600+ NSE and BSE equities, computes mathematical indicators (10/20/50/200 EMAs), and monitors sector relative turnover to help you identify high-probability swing and momentum setups in seconds."
+          },
+          {
+            id: 'item-2',
+            question: 'Is Momentum Chasers free to use?',
+            answer: 'Yes! Retail traders can sign in with Google or Email to explore our quantitative analytics suite, smart screener, market breadth radar, sector heatmap, and sync starred watchlists across devices.'
+          },
+          {
+            id: 'item-3',
+            question: 'Which stock exchanges and universes are covered?',
+            answer: 'Momentum Chasers covers 2,600+ actively tracked NSE & BSE stocks, including Nifty 50, Nifty Midcap 150, Nifty Smallcap 250, 44 sectoral & thematic benchmarks, and 230+ recent IPO listings.'
+          },
+          {
+            id: 'item-4',
+            question: 'How does the Multi-Demat Portfolio Tracker keep my data private?',
+            answer: 'Your Zerodha, Groww, Angel One, and Dhan holdings are imported directly via CSV or statement upload and processed with privacy-first local storage encryption so your portfolio stays yours.'
+          },
+          {
+            id: 'item-5',
+            question: 'Is Momentum Chasers a SEBI registered investment adviser?',
+            answer: 'No. Momentum Chasers is strictly a financial technology, quantitative screening, and mathematical education platform. All trades you execute are self-directed — please review our Terms & Conditions and consult a SEBI registered financial adviser before trading.',
+            linkText: 'Terms & Conditions',
+            linkHref: '/terms.html'
+          }
+        ];
+
+        function buildStaggeredParagraph(text, linkText, linkHref) {
+          const p = document.createElement('p');
+          p.className = 'mc-acc-body';
+          p.style.margin = '0';
+
+          let charIdx = 0;
+          const tokens = text.split(' ');
+          tokens.forEach((word, wIdx) => {
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'mc-blur-word';
+            for (const ch of word) {
+              const chSpan = document.createElement('span');
+              chSpan.className = 'mc-blur-char';
+              chSpan.style.animationDelay = (charIdx * 0.012).toFixed(3) + 's';
+              chSpan.textContent = ch;
+              wordSpan.appendChild(chSpan);
+              charIdx++;
+            }
+            p.appendChild(wordSpan);
+            if (wIdx < tokens.length - 1) {
+              p.appendChild(document.createTextNode(' '));
+              charIdx++;
+            }
+          });
+
+          if (linkText && linkHref) {
+            const sep = document.createTextNode(' ');
+            const a = document.createElement('a');
+            a.href = linkHref;
+            a.textContent = linkText;
+            a.style.marginLeft = '4px';
+            p.appendChild(sep);
+            p.appendChild(a);
+          }
+          return p;
+        }
+
+        function setItemOpen(itemEl, open) {
+          if (!open) {
+            itemEl.classList.remove('is-open');
+            const btn = itemEl.querySelector('.mc-acc-trigger');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          const inner = itemEl.querySelector('.mc-acc-content-inner');
+          const faq = faqItems.find(f => f.id === itemEl.dataset.faqId);
+          if (inner && faq) {
+            inner.innerHTML = '';
+            inner.appendChild(buildStaggeredParagraph(faq.answer, faq.linkText, faq.linkHref));
+          }
+          itemEl.classList.add('is-open');
+          const btn = itemEl.querySelector('.mc-acc-trigger');
+          if (btn) btn.setAttribute('aria-expanded', 'true');
+        }
+
+        faqItems.forEach((item, idx) => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'mc-acc-item';
+          itemEl.dataset.faqId = item.id;
+
+          const trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'mc-acc-trigger';
+          trigger.setAttribute('aria-expanded', 'false');
+
+          const qSpan = document.createElement('span');
+          qSpan.textContent = item.question;
+
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          svg.setAttribute('class', 'mc-acc-chevron');
+          svg.setAttribute('aria-hidden', 'true');
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('points', '6 9 12 15 18 9');
+          svg.appendChild(poly);
+
+          trigger.appendChild(qSpan);
+          trigger.appendChild(svg);
+
+          const content = document.createElement('div');
+          content.className = 'mc-acc-content';
+          const inner = document.createElement('div');
+          inner.className = 'mc-acc-content-inner';
+          inner.appendChild(buildStaggeredParagraph(item.answer, item.linkText, item.linkHref));
+          content.appendChild(inner);
+
+          trigger.addEventListener('click', () => {
+            const isOpen = itemEl.classList.contains('is-open');
+            container.querySelectorAll('.mc-acc-item.is-open').forEach(el => setItemOpen(el, false));
+            if (!isOpen) setItemOpen(itemEl, true);
+          });
+
+          itemEl.appendChild(trigger);
+          itemEl.appendChild(content);
+          container.appendChild(itemEl);
+
+          if (idx === 0) setItemOpen(itemEl, true);
+        });
+      })();
+    </script>
   </section>
 
   <!-- LogoCloudSwap: Telegram Channels Showcase -->
