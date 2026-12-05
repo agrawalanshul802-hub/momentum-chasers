@@ -6024,6 +6024,32 @@
   };
 
   // Dynamic Session-Aware Net Flow Constituent Evaluator (Full Universe 44 Sectors)
+  function getSectorSvgIcon(sectorKey, size = 15) {
+    const k = String(sectorKey || "").toUpperCase();
+    const wrap = (paths) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;" aria-hidden="true">${paths}</svg>`;
+    if (k.includes("AUTO") || k.includes("MOBILITY")) return wrap('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>');
+    if (k.includes("BANK") || k.includes("PSE")) return wrap('<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><polygon points="12 2 20 7 4 7"/>');
+    if (k.includes("FIN")) return wrap('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>');
+    if (k.includes("CAPITAL")) return wrap('<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>');
+    if (k.includes("IT") && !k.includes("TELCM") && !k.includes("COMM")) return wrap('<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>');
+    if (k.includes("TELCM") || k.includes("DIGITAL") || k.includes("INTERNET")) return wrap('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>');
+    if (k.includes("PHARMA")) return wrap('<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>');
+    if (k.includes("HEALTH") || k.includes("HLTH")) return wrap('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>');
+    if (k.includes("FMCG") || k.includes("CONSUMPTION") || k.includes("CONS")) return wrap('<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>');
+    if (k.includes("DURBL")) return wrap('<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>');
+    if (k.includes("METAL") || k.includes("COMMODITIES")) return wrap('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>');
+    if (k.includes("REALTY") || k.includes("HOUSING")) return wrap('<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>');
+    if (k.includes("ENERGY") || k.includes("EV") || k.includes("OIL")) return wrap('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>');
+    if (k.includes("INFRA") || k.includes("CPSE")) return wrap('<path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/><path d="M9 20v-5h6v5"/>');
+    if (k.includes("CHEM")) return wrap('<path d="M9 3h6"/><path d="M10 3v5l-4.5 9A2 2 0 0 0 7.3 20h9.4a2 2 0 0 0 1.8-3L14 8V3"/>');
+    if (k.includes("DEFENCE")) return wrap('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>');
+    if (k.includes("RAIL") || k.includes("LOGIS")) return wrap('<rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/>');
+    if (k.includes("TOURISM")) return wrap('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>');
+    if (k.includes("MEDIA")) return wrap('<polygon points="5 3 19 12 5 21 5 3"/>');
+    if (k.includes("IPO")) return wrap('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>');
+    return wrap('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>');
+  }
+
   function getSectorConstituentsForSession(sectorName, score, sessionIdx) {
     const norm = (sectorName || "").toUpperCase().trim();
     const secDef = (typeof MASTER_44_SECTORS !== "undefined") ? MASTER_44_SECTORS.find(s =>
@@ -6044,7 +6070,7 @@
     ) : null;
 
     const sectorKey = secDef ? secDef.key : sectorName;
-    const sectorIcon = secDef ? secDef.icon : (SECTOR_BASE_CONSTITUENTS[sectorName]?.icon || "📊");
+    const sectorIcon = getSectorSvgIcon(sectorKey, 16);
     const sectorDesc = secDef ? secDef.desc : (SECTOR_BASE_CONSTITUENTS[sectorName]?.description || "Sector constituent universe tracking");
     const sectorLabel = secDef ? secDef.label : sectorName;
 
