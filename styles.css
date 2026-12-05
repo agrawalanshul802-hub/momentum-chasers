@@ -15333,7 +15333,7 @@ body.theme-white .idea-metric-pill strong {
 
 /* Stock Alerts Manager Modal */
 #stock-alert-modal {
-    z-index: 100000 !important;
+    z-index: 1000050 !important;
 }
 
 #stock-alerts-manager-modal {
@@ -15393,7 +15393,7 @@ body.theme-white .idea-metric-pill strong {
 }
 
 body.theme-white #stock-alert-modal {
-    z-index: 100000 !important;
+    z-index: 1000050 !important;
 }
 
 #stock-alerts-manager-modal {
@@ -16374,7 +16374,7 @@ body.theme-white .hud-vip-status-card.is-expired {
    ========================================================================== */
 
 #stock-alert-modal {
-    z-index: 100000 !important;
+    z-index: 1000050 !important;
 }
 
 #stock-alerts-manager-modal {
