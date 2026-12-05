@@ -30545,14 +30545,6 @@
           </button>
           <div>
             <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg> ${currentMeta.title}</h2>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;">
-              <button class="nav-link ${State.ipoTab === 'timetable' ? 'active' : ''}" data-view="ipo" data-tab="timetable" style="background:${State.ipoTab === 'timetable' ? 'var(--g)' : 'var(--sf)'};color:${State.ipoTab === 'timetable' ? '#fff' : 'var(--ink)'};border:1px solid ${State.ipoTab === 'timetable' ? 'var(--g)' : 'var(--ln)'};padding:6px 14px;border-radius:var(--radius-sm);cursor:pointer;font-weight:700;font-size:12px;">
-                📅 IPO Timetable
-              </button>
-              <button class="nav-link ${State.ipoTab === 'tracker' ? 'active' : ''}" data-view="ipo" data-tab="tracker" style="background:${State.ipoTab === 'tracker' ? 'var(--g)' : 'var(--sf)'};color:${State.ipoTab === 'tracker' ? '#fff' : 'var(--ink)'};border:1px solid ${State.ipoTab === 'tracker' ? 'var(--g)' : 'var(--ln)'};padding:6px 14px;border-radius:var(--radius-sm);cursor:pointer;font-weight:700;font-size:12px;">
-                🚀 IPO Performance Tracker
-              </button>
-            </div>
             <p class="view-subheading" style="margin-top:6px">${currentMeta.sub}</p>
           </div>
         </div>
