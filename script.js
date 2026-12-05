@@ -15150,6 +15150,7 @@
         atlDist,
         isGolden: sm ? Boolean(sm.wEmaCross === "bull" || (sm.wAboveEma50 && sm.wAboveEma200)) : Boolean(weekEmas[2] && weekEmas[3]),
         crossCandles: (sm && typeof sm.wEmaCrossCandles === "number" && sm.wEmaCrossCandles > 0) ? sm.wEmaCrossCandles : (typeof crossDays === "number" && crossDays > 0 ? crossDays : null),
+        crossDate: (sm && sm.wEmaCrossDate) ? sm.wEmaCrossDate : null,
         raw: sec,
         sm
       };
@@ -15175,6 +15176,7 @@
       atlDist,
       isGolden: sm ? Boolean(sm.emaCross === "bull" || (sm.aboveEma50 && sm.aboveEma200)) : Boolean(dayEmas[2] && dayEmas[3]),
       crossCandles: (sm && typeof sm.emaCrossCandles === "number" && sm.emaCrossCandles > 0) ? sm.emaCrossCandles : (typeof crossDays === "number" && crossDays > 0 ? crossDays : null),
+      crossDate: (sm && sm.emaCrossDate) ? sm.emaCrossDate : null,
       raw: sec,
       sm
     };
@@ -16839,9 +16841,12 @@
                     </td>
                     <td style="text-align:center">
                       ${(() => {
-                        const crossSuffix = sec.crossCandles != null && sec.crossCandles > 0 ? `${sec.crossCandles}${tf === 'w' ? 'w' : 'd'}` : '';
-                        return `<span class="crossover-status-tag ${isSecGolden ? "bullish" : "bearish"}">
-                          ● ${crossSuffix ? crossSuffix + ' ' : ''}${isSecGolden ? "Golden Cross (50>200)" : "Death Cross (50<200)"}
+                        const dateTag = typeof formatEmaCrossDateLabel === "function"
+                          ? formatEmaCrossDateLabel(sec.crossDate, sec.crossCandles, tf)
+                          : "";
+                        const tip = `50×200 EMA Cross: ${isSecGolden ? "Golden Cross (50>200)" : "Death Cross (50<200)"}${dateTag ? " · Since " + dateTag : ""}${sec.crossCandles ? " (" + sec.crossCandles + (tf === "w" ? "w" : "d") + ")" : ""}`;
+                        return `<span class="crossover-status-tag ${isSecGolden ? "bullish" : "bearish"}" title="${escapeHtml(tip)}">
+                          ● ${dateTag ? dateTag + " · " : ""}${isSecGolden ? "Golden Cross (50>200)" : "Death Cross (50<200)"}
                         </span>`;
                       })()}
                     </td>
