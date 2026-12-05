@@ -4614,11 +4614,11 @@
           </div>
           <div class="prog"><i></i></div>
         </div>
-        <div class="fl f1 glass" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
-          title="Click to open Market Mood"><small>Market Mood (MMI)</small><b>79.23</b><em>EXTREME GREED</em></div>
-        <div class="fl f2 glass" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
+        <div class="fl f1 glass" id="hero-mmi-card" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
+          title="Click to open Market Mood"><small>Market Mood (MMI)</small><b id="hero-mmi-val">74.66</b><em id="hero-mmi-zone">EXTREME GREED</em></div>
+        <div class="fl f2 glass" id="hero-nifty-card" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
           title="Click to open Market Snapshot"><small>Nifty 50 &middot; Market
-            Snapshot</small><b>&#8377;1,571.20</b><em>+4.75%</em></div>
+            Snapshot</small><b id="hero-nifty-val">25,698.90</b><em id="hero-nifty-chg">+0.20%</em></div>
         <div class="fl f3 glass" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
           title="Click to open Market Overview"><small>Today&rsquo;s Market Overview</small><b>Emerging Market
             Trends</b><em>Live Exchange Feed</em></div>
@@ -9117,6 +9117,36 @@
         updateOnScroll();
         movePillTo(activeItem);
       });
+    })();
+
+    // Hydrate Hero Nifty 50 & MMI cards with live/EOD server values
+    (function hydrateHeroMarketCards() {
+      fetch('/api/market/sectors')
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          const n50 = d && Array.isArray(d.sectors) && d.sectors.find(s => (s.symbol || s.displayName || '').toUpperCase() === 'NIFTY 50');
+          if (!n50 || !Number.isFinite(Number(n50.currentClose))) return;
+          const valEl = document.getElementById('hero-nifty-val');
+          const chgEl = document.getElementById('hero-nifty-chg');
+          if (valEl) valEl.textContent = Number(n50.currentClose).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (chgEl && typeof n50.chg1d === 'number') {
+            const sign = n50.chg1d >= 0 ? '+' : '';
+            chgEl.textContent = `${sign}${n50.chg1d.toFixed(2)}%`;
+            chgEl.style.color = n50.chg1d >= 0 ? '#22c55e' : '#ef4444';
+          }
+        })
+        .catch(() => {});
+
+      fetch('/api/mmi')
+        .then(r => r.ok ? r.json() : null)
+        .then(m => {
+          if (!m || !Number.isFinite(Number(m.current))) return;
+          const vEl = document.getElementById('hero-mmi-val');
+          const zEl = document.getElementById('hero-mmi-zone');
+          if (vEl) vEl.textContent = Number(m.current).toFixed(2);
+          if (zEl && m.zone) zEl.textContent = String(m.zone).toUpperCase();
+        })
+        .catch(() => {});
     })();
   </script>
 
