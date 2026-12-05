@@ -4919,60 +4919,110 @@ async function fetchLiveIPOsData() {
     const upcomingDataList = pageProps.upcomingDataList || [];
     const closedDataList = pageProps.closedDataList || [];
 
-    const mapOpen = item => {
+    const formatIpoDate = (raw, fallback = "TBA") => {
+      if (raw == null || raw === "" || raw === "TBA") return fallback;
+      const d = typeof raw === 'number' ? new Date(raw) : new Date(String(raw));
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    };
+
+    const formatIpoIssueSize = (rawSize) => {
+      if (rawSize == null || rawSize === "" || rawSize === "TBA" || rawSize === 0) return "TBA";
+      if (typeof rawSize === 'number') {
+        const cr = rawSize >= 1e5 ? rawSize / 1e7 : rawSize;
+        return `₹${Math.round(cr).toLocaleString('en-IN')} Cr`;
+      }
+      return String(rawSize);
+    };
+
+    const fetchGrowwIpoDetail = async (searchId) => {
+      if (!searchId) return null;
+      const dKey = `groww_ipo_detail_${searchId}`;
+      const dCached = CACHE.get(dKey);
+      if (dCached && (Date.now() - dCached.time < 15 * 60 * 1000)) return dCached.data;
+      try {
+        const html = await new Promise((resolve, reject) => {
+          const req = https.get(`https://groww.in/ipo/${encodeURIComponent(searchId)}`, {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+              'Accept': 'text/html,application/xhtml+xml'
+            },
+            timeout: 4500
+          }, res => {
+            let body = '';
+            res.setEncoding('utf8');
+            res.on('data', chunk => body += chunk);
+            res.on('end', () => res.statusCode === 200 ? resolve(body) : reject(new Error('HTTP ' + res.statusCode)));
+          });
+          req.on('error', reject);
+          req.on('timeout', () => { req.destroy(); reject(new Error('Detail timeout')); });
+        });
+        const idx = html.indexOf('__NEXT_DATA__');
+        if (idx === -1) return null;
+        const s = html.indexOf('>', idx) + 1;
+        const e = html.indexOf('</script>', s);
+        const detail = JSON.parse(html.slice(s, e))?.props?.pageProps?.ipoData || null;
+        if (detail) CACHE.set(dKey, { time: Date.now(), data: detail });
+        return detail;
+      } catch {
+        return null;
+      }
+    };
+
+    // Enrich open IPOs + dated upcoming IPOs in parallel with issueSize, RHP PDF, and exact dates
+    const detailTargets = [
+      ...openDataList,
+      ...upcomingDataList.filter(x => x.bidStartTimestamp || x.openingDate).slice(0, 10)
+    ].map(x => x.searchId).filter(Boolean);
+    const detailResults = await Promise.allSettled(detailTargets.map(fetchGrowwIpoDetail));
+    const detailMap = new Map();
+    detailTargets.forEach((sid, idx) => {
+      if (detailResults[idx]?.status === 'fulfilled' && detailResults[idx].value) {
+        detailMap.set(sid, detailResults[idx].value);
+      }
+    });
+
+    const mapIssue = (item, isUpcoming) => {
       const sym = (item.symbol || item.companyName || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      const detail = detailMap.get(item.searchId) || {};
+      const cat0 = (item.categories || detail.categories || []).find(c => c.category === 'IND')
+        || (item.categories || detail.categories || [])[0]
+        || {};
+      const priceMin = item.minPrice ?? detail.minPrice ?? cat0.minPrice ?? item.issuePrice ?? detail.issuePrice ?? null;
+      const priceMax = item.maxPrice ?? detail.maxPrice ?? cat0.maxPrice ?? item.issuePrice ?? detail.issuePrice ?? null;
+      const issuePrice = (priceMin && priceMax)
+        ? (priceMin === priceMax ? priceMin : null)
+        : (item.issuePrice || detail.issuePrice || "TBA");
+      const lot = item.lotSize ?? detail.lotSize ?? cat0.lotSize ?? item.minBidQuantity ?? detail.minBidQuantity ?? cat0.minBidQuantity ?? "TBA";
+
       return {
         id: sym,
-        company: item.companyName || sym,
+        company: item.companyName || detail.companyShortName || sym,
         symbol: sym,
-        status: "OPEN",
-        opens: item.openingDate || "Open Now",
-        closes: item.closingDate || "TBA",
-        listing: item.listingDate || "TBA",
-        allotment: item.allotmentDate || "TBA",
-        priceMin: item.minPrice || item.issuePrice || null,
-        priceMax: item.maxPrice || item.issuePrice || null,
-        issuePrice: item.issuePrice || item.maxPrice || "TBA",
-        lot: item.lotSize || item.minBidQuantity || "TBA",
-        size: item.issueSize ? (typeof item.issueSize === 'number' ? `₹${item.issueSize} Cr` : item.issueSize) : "TBA",
+        status: isUpcoming ? "UPCOMING" : "OPEN",
+        opens: formatIpoDate(item.openingDate || item.bidStartTimestamp || detail.startDate, isUpcoming ? "TBA" : "Open Now"),
+        closes: formatIpoDate(item.closingDate || item.bidEndTimestamp || detail.endDate, "TBA"),
+        listing: formatIpoDate(item.listingDate || detail.listingDate, "TBA"),
+        allotment: formatIpoDate(item.allotmentDate || detail.allotmentDate, "TBA"),
+        priceMin,
+        priceMax,
+        issuePrice,
+        lot,
+        size: formatIpoIssueSize(item.issueSize ?? detail.issueSize),
         gmp: item.gmp || null,
         gmpPct: item.gmpPct || null,
-        gmpSources: item.gmp ? 4 : 0,
+        gmpSources: !isUpcoming && item.gmp ? 4 : 0,
         exchange: "NSE / BSE",
         type: item.isSme ? "SME" : "Mainboard",
-        subscribed: item.overallSubscription ? `${item.overallSubscription}x` : "Open for bidding",
+        subscribed: isUpcoming ? "Draft Filed" : (item.overallSubscription ? `${item.overallSubscription}x` : "Open for bidding"),
         category: item.isSme ? "SME" : "Mainboard",
-        logoUrl: item.logoUrl || null
+        documentUrl: item.documentUrl || detail.documentUrl || null,
+        logoUrl: item.logoUrl || detail.logoUrl || null
       };
     };
 
-    const mapUpcoming = item => {
-      const sym = (item.symbol || item.companyName || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      return {
-        id: sym,
-        company: item.companyName || sym,
-        symbol: sym,
-        status: "UPCOMING",
-        opens: item.openingDate || "TBA",
-        closes: item.closingDate || "TBA",
-        listing: item.listingDate || "TBA",
-        allotment: item.allotmentDate || "TBA",
-        priceMin: item.minPrice || null,
-        priceMax: item.maxPrice || null,
-        issuePrice: item.issuePrice ? (typeof item.issuePrice === 'number' ? `₹${item.issuePrice}` : item.issuePrice) : "TBA",
-        lot: item.lotSize || item.minBidQuantity || "TBA",
-        size: item.issueSize ? (typeof item.issueSize === 'number' ? `₹${item.issueSize} Cr` : item.issueSize) : "TBA",
-        gmp: null,
-        gmpPct: null,
-        gmpSources: 0,
-        exchange: "NSE / BSE",
-        type: item.isSme ? "SME" : "Mainboard",
-        subscribed: "Draft Filed",
-        category: item.isSme ? "SME" : "Mainboard",
-        documentUrl: item.documentUrl || null,
-        logoUrl: item.logoUrl || null
-      };
-    };
+    const mapOpen = item => mapIssue(item, false);
+    const mapUpcoming = item => mapIssue(item, true);
 
     const mapClosed = item => {
       const sym = (item.symbol || item.companyName || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();

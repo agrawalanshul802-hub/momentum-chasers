@@ -30701,6 +30701,22 @@
   function renderIPOPdfBadgeHTML(ipo, compact = false) {
     const pdf = findIPOPdfForIssue(ipo);
     if (!pdf) {
+      if (ipo && ipo.documentUrl && /^https?:\/\//i.test(ipo.documentUrl)) {
+        return `
+          <a href="${escapeHtml(ipo.documentUrl)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="ipo-pdf-pill-btn"
+             style="text-decoration:none"
+             title="Open official RHP / DRHP PDF for ${escapeHtml(ipo.company || "")}">
+            <svg class="ipo-pdf-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M8 15h8M8 18h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>RHP</span>
+          </a>`;
+      }
       return compact ? `<span class="ipo-pdf-empty" title="No PDF attached yet">—</span>` : "";
     }
     const locked = isIPOPdfLockedForUser(pdf);
