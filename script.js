@@ -18473,8 +18473,6 @@
                       </div>
                       <div class="netflow-stock-subline">
                         <span class="netflow-chip ${isAbove ? 'chip-green' : 'chip-red'}">${s.ema}</span>
-                        <span class="netflow-chip font-mono" style="color:${rsiColor}">RSI: ${s.rsi}</span>
-                        <span class="netflow-chip font-mono">Vol: ${s.vol}</span>
                       </div>
                     </div>
                     <div class="netflow-stock-right">
