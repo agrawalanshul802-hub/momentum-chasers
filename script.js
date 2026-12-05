@@ -17543,7 +17543,6 @@
     const histRows = dailyList.map((item, idx) => {
       const hScore = Number(item?.score);
       const dateLbl = formatMmiDate(item?.date);
-      const dayTag = idx === 0 ? "Today" : (idx === 1 ? "T-1" : `T-${idx}`);
       if (!Number.isFinite(hScore)) return "";
       const hZone = getZoneName(hScore);
       const hColor = getZoneColor(hScore);
@@ -17554,7 +17553,7 @@
       return `
               <div class="mmi-history-item ${idx === 0 ? 'today' : ''}">
                 <div class="mmi-history-label">
-                  <span style="color:var(--mu);font-size:10px;font-family:var(--font-mono);min-width:34px;">${dayTag}</span>
+                  ${idx === 0 ? `<span style="color:var(--mu);font-size:10px;font-family:var(--font-mono);min-width:34px;">Today</span>` : ""}
                   <span>${dateLbl}</span>
                 </div>
                 <div class="mmi-history-meta">
