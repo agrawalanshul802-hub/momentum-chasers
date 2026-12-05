@@ -19956,9 +19956,6 @@
                     <strong style="color:${ipoDetails[7] >= 0 ? 'var(--g)' : 'var(--r)'};font-size:14px;font-family:var(--font-mono)">${ipoDetails[7] >= 0 ? '+' : ''}${Number(ipoDetails[7]).toFixed(1)}%</strong>
                   </div>
                 </div>
-                <div style="font-size:12px;color:#38bdf8;font-weight:700;display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);padding:6px 12px;border-radius:6px;border:1px solid rgba(56,189,248,0.3)">
-                  <span>🚀 ${chart.numSessions || 'Active'} Post-Listing Trading Sessions</span>
-                </div>
               </div>
             ` : ''}
             <!-- Dynamic OHLC Bar + Multi-EMA Legends (Updates real-time on crosshair move) -->
