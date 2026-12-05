@@ -503,12 +503,14 @@ async function runEodMarketUpdate() {
         const closeVal = parseFloat(cols[5]);
         const highVal = parseFloat(cols[3]);
         const lowVal = parseFloat(cols[4]);
+        const ptsVal = parseFloat(cols[6]);
         const chgPct = parseFloat(cols[7]);
         if (idxName && Number.isFinite(closeVal) && closeVal > 0) {
           nseIndexMap[idxName] = {
             close: Number(closeVal.toFixed(2)),
             high: Number.isFinite(highVal) ? Number(highVal.toFixed(2)) : closeVal,
             low: Number.isFinite(lowVal) ? Number(lowVal.toFixed(2)) : closeVal,
+            pts: Number.isFinite(ptsVal) ? Number(ptsVal.toFixed(2)) : 0,
             chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : null
           };
         }
@@ -593,48 +595,63 @@ async function runEodMarketUpdate() {
     }
   }
 
-  // 3. Update Heatmap Cache
+  // 3. Update Heatmap Cache (Official NSE Archives Primary + Yahoo Fallback)
   if (hmData) {
     try {
+      let nseBhavToday = {};
+      try {
+        const nfPath = path.join(__dirname, '..', 'data', 'ad-netflow-history.json');
+        if (fs.existsSync(nfPath)) {
+          const nfJson = JSON.parse(fs.readFileSync(nfPath, 'utf8'));
+          if (nfJson && nfJson.quotesByDate && nfJson.quotesByDate[dateStr]) {
+            nseBhavToday = nfJson.quotesByDate[dateStr];
+          }
+        }
+      } catch (_) { }
+
       hmData.asOfDate = dateLabel;
       hmData.dateLabel = `EOD Close (${sessionInfo.shortEodLabel})`;
       hmData.isLive = false;
       hmData.timestamp = new Date().toISOString();
       hmData.stats = hmData.stats || {};
 
-      for (const [secName, ticker] of Object.entries(SECTOR_TICKER_MAP)) {
-        const q = quoteMap[ticker];
-        if (q && q.regularMarketPrice !== undefined) {
-          const p = Number(q.regularMarketPrice).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          const chg = Number(q.regularMarketChange || 0).toFixed(2);
-          const chgPct = Number(q.regularMarketChangePercent || 0).toFixed(2);
-          const isUp = Number(q.regularMarketChange || 0) >= 0;
+      for (const [secName, nseKey] of Object.entries(NSE_SECTOR_INDEX_MAP)) {
+        const nseRow = nseIndexMap[nseKey];
+        const ticker = SECTOR_TICKER_MAP[secName];
+        const q = ticker ? quoteMap[ticker] : null;
+        const priceNum = nseRow ? nseRow.close : (q && q.regularMarketPrice !== undefined ? Number(q.regularMarketPrice) : null);
+        if (priceNum == null) continue;
 
-          if (secName === 'NIFTY 50') {
-            results.nifty50 = { price: p, chg, pct: chgPct, isUp };
-            hmData.stats['Nifty 50'] = {
-              price: p,
-              chg: `${Number(chg) > 0 ? '+' : ''}${chg} (${Number(chgPct) > 0 ? '+' : ''}${chgPct}%) ${isUp ? '↗' : '↘'}`,
-              isUp
-            };
-          } else if (secName === 'NIFTY BANK') {
-            results.bankNifty = { price: p, chg, pct: chgPct, isUp };
-            hmData.stats['Nifty Bank'] = {
-              price: p,
-              chg: `${Number(chg) > 0 ? '+' : ''}${chg} (${Number(chgPct) > 0 ? '+' : ''}${chgPct}%) ${isUp ? '↗' : '↘'}`,
-              isUp
-            };
-          }
+        const p = priceNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const chg = nseRow ? Number(nseRow.pts || 0).toFixed(2) : Number(q?.regularMarketChange || 0).toFixed(2);
+        const chgPctVal = nseRow && nseRow.chgPct !== null ? nseRow.chgPct : Number(q?.regularMarketChangePercent || 0);
+        const chgPct = Number(chgPctVal).toFixed(2);
+        const isUp = Number(chgPctVal) >= 0;
 
-          if (q.preserveExistingChg && hmData.stats[secName]) {
-            hmData.stats[secName].price = p;
-          } else {
-            hmData.stats[secName] = {
-              price: p,
-              chg: `${Number(chgPct) > 0 ? '+' : ''}${chgPct}% ${isUp ? '↗' : '↘'}`,
-              isUp
-            };
-          }
+        if (secName === 'NIFTY 50') {
+          results.nifty50 = { price: p, chg, pct: chgPct, isUp };
+          hmData.stats['Nifty 50'] = {
+            price: p,
+            chg: `${Number(chg) > 0 ? '+' : ''}${chg} (${Number(chgPct) > 0 ? '+' : ''}${chgPct}%) ${isUp ? '↗' : '↘'}`,
+            isUp
+          };
+        } else if (secName === 'NIFTY BANK') {
+          results.bankNifty = { price: p, chg, pct: chgPct, isUp };
+          hmData.stats['Nifty Bank'] = {
+            price: p,
+            chg: `${Number(chg) > 0 ? '+' : ''}${chg} (${Number(chgPct) > 0 ? '+' : ''}${chgPct}%) ${isUp ? '↗' : '↘'}`,
+            isUp
+          };
+        }
+
+        if (!nseRow && q && q.preserveExistingChg && hmData.stats[secName]) {
+          hmData.stats[secName].price = p;
+        } else {
+          hmData.stats[secName] = {
+            price: p,
+            chg: `${Number(chgPct) > 0 ? '+' : ''}${chgPct}% ${isUp ? '↗' : '↘'}`,
+            isUp
+          };
         }
       }
 
@@ -643,8 +660,18 @@ async function runEodMarketUpdate() {
         for (const arr of Object.values(hmData.indices)) {
           if (Array.isArray(arr)) {
             for (const item of arr) {
+              const bhavPair = nseBhavToday[item.symbol];
               const q = quoteMap[item.symbol + '.NS'];
-              if (q && q.regularMarketPrice !== undefined) {
+              if (bhavPair && Number.isFinite(bhavPair[0])) {
+                item.price = bhavPair[0];
+                item.chg = bhavPair[1];
+                if (q && q.regularMarketVolume > 0) {
+                  item.volume = q.regularMarketVolume > 10000000
+                    ? (q.regularMarketVolume / 10000000).toFixed(2) + ' Cr'
+                    : (q.regularMarketVolume / 100000).toFixed(1) + ' L';
+                }
+                hmStockCount++;
+              } else if (q && q.regularMarketPrice !== undefined) {
                 item.price = q.regularMarketPrice;
                 if (!q.preserveExistingChg && q.regularMarketChangePercent !== null) {
                   item.chg = q.regularMarketChangePercent;
