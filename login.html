@@ -6391,21 +6391,9 @@
     }
     window.closeToolAccessModal = closeToolAccessModal;
 
-    function openDirectAuth(mode, toolName) {
+    function openDirectAuth(mode) {
       closeToolAccessModal();
       var m = mode || "signup";
-      var banner = document.getElementById("auth-tool-banner");
-      var bTitle = document.getElementById("auth-tool-banner-title");
-      var bText = document.getElementById("auth-tool-banner-text");
-      if (toolName) {
-        if (banner) {
-          banner.style.display = "block";
-          if (bTitle) bTitle.textContent = "Log In or Sign Up to Access " + toolName;
-          if (bText) bText.textContent = "Create an account or sign in to get instant access to " + toolName + " and full live market screening.";
-        }
-      } else {
-        if (banner) banner.style.display = "none";
-      }
       if (typeof window.openAuth === "function") {
         window.openAuth(m);
       } else {
@@ -7302,16 +7290,6 @@
         </div>
         <h2 class="auth-title" id="auth-card-title">Welcome back</h2>
         <p class="auth-sub" id="auth-card-sub">Log in to sync your watchlists, alerts, and lessons.</p>
-      </div>
-
-      <!-- Tool Specific Access Banner -->
-      <div id="auth-tool-banner"
-        style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(34, 197, 94,0.12);border:1px solid rgba(34, 197, 94,0.3);color:#38bdf8;font-size:12.5px;line-height:1.45;text-align:left;">
-        <div style="font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-          <span>🔒</span> <span id="auth-tool-banner-title">Login / Signup Required</span>
-        </div>
-        <div id="auth-tool-banner-text" style="color:#cbd5e1;font-size:12px;">Please log in or create an account to get
-          full access.</div>
       </div>
 
       <!-- Mode Tabs -->
