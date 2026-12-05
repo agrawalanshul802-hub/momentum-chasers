@@ -6048,77 +6048,91 @@
     const sectorDesc = secDef ? secDef.desc : (SECTOR_BASE_CONSTITUENTS[sectorName]?.description || "Sector constituent universe tracking");
     const sectorLabel = secDef ? secDef.label : sectorName;
 
-    // Collect ALL constituent stocks for this sector
-    const matchedStocks = [];
-    const seenSyms = new Set();
+    // Collect ALL constituent stocks for this sector (memoized by sectorKey + ST length)
+    const stLen = (typeof ST !== "undefined" && Array.isArray(ST)) ? ST.length : 0;
+    const cacheRoot = (typeof window !== "undefined")
+      ? (window._sectorConstituentsBaseCache ||= { len: stLen, map: new Map() })
+      : { len: stLen, map: new Map() };
+    if (cacheRoot.len !== stLen) {
+      cacheRoot.len = stLen;
+      cacheRoot.map.clear();
+    }
 
-    // 1. Extra explicit symbols for thematic indices
-    if (secDef && Array.isArray(secDef.extraSyms)) {
-      for (const sym of secDef.extraSyms) {
-        if (!seenSyms.has(sym)) {
-          const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
-          if (live) {
-            matchedStocks.push([sym, live.cap || "MC", live.sector || (secDef.broad || secDef.label), live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+    let matchedStocks = cacheRoot.map.get(sectorKey);
+    if (!matchedStocks) {
+      matchedStocks = [];
+      const seenSyms = new Set();
+
+      // 1. Extra explicit symbols for thematic indices
+      if (secDef && Array.isArray(secDef.extraSyms)) {
+        for (const sym of secDef.extraSyms) {
+          if (!seenSyms.has(sym)) {
+            const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
+            if (live) {
+              matchedStocks.push([sym, live.cap || "MC", live.sector || (secDef.broad || secDef.label), live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+              seenSyms.add(sym);
+            }
+          }
+        }
+      }
+
+      // 2. Nifty 50 benchmark constituents (strictly the official 50 bluechip giants)
+      if (secDef && (secDef.isNifty50 || sectorKey === "NIFTY 50" || norm === "NIFTY 50")) {
+        const n50List = (typeof NIFTY_50_SYMBOLS !== "undefined") ? NIFTY_50_SYMBOLS : (typeof window !== "undefined" && window.NIFTY_50_SYMBOLS ? window.NIFTY_50_SYMBOLS : []);
+        for (const sym of n50List) {
+          if (!seenSyms.has(sym)) {
+            const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
+            const stk = (typeof ST !== "undefined") ? ST.find(s => s[0] === sym) : null;
+            if (stk) {
+              matchedStocks.push(stk);
+              seenSyms.add(sym);
+            } else if (live) {
+              matchedStocks.push([sym, live.cap || "LC", live.sector || "LargeCap", live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+              seenSyms.add(sym);
+            }
+          }
+        }
+      }
+
+      // 2b. Nifty 100 benchmark constituents (strictly 100 Large-Cap companies)
+      if (secDef && (secDef.isNifty100 || sectorKey === "NIFTY 100" || norm === "NIFTY 100")) {
+        const n100List = (typeof NIFTY_100_SYMBOLS !== "undefined") ? NIFTY_100_SYMBOLS : (typeof window !== "undefined" && window.NIFTY_100_SYMBOLS ? window.NIFTY_100_SYMBOLS : []);
+        for (const sym of n100List) {
+          if (!seenSyms.has(sym)) {
+            const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
+            const stk = (typeof ST !== "undefined") ? ST.find(s => s[0] === sym) : null;
+            if (stk) {
+              matchedStocks.push(stk);
+              seenSyms.add(sym);
+            } else if (live) {
+              matchedStocks.push([sym, live.cap || "LC", live.sector || "LargeCap", live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+              seenSyms.add(sym);
+            }
+          }
+        }
+      }
+
+      // 3. Match from the full universe ST ONLY if no specific official constituents were defined
+      if (matchedStocks.length === 0 && typeof ST !== "undefined" && Array.isArray(ST)) {
+        for (const s of ST) {
+          const sym = s[0];
+          if (seenSyms.has(sym)) continue;
+          if (stockMatchesSector(s, sectorKey)) {
+            matchedStocks.push(s);
             seenSyms.add(sym);
           }
         }
       }
-    }
 
-    // 2. Nifty 50 benchmark constituents (strictly the official 50 bluechip giants)
-    if (secDef && (secDef.isNifty50 || sectorKey === "NIFTY 50" || norm === "NIFTY 50")) {
-      const n50List = (typeof NIFTY_50_SYMBOLS !== "undefined") ? NIFTY_50_SYMBOLS : (typeof window !== "undefined" && window.NIFTY_50_SYMBOLS ? window.NIFTY_50_SYMBOLS : []);
-      for (const sym of n50List) {
-        if (!seenSyms.has(sym)) {
-          const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
-          const stk = (typeof ST !== "undefined") ? ST.find(s => s[0] === sym) : null;
-          if (stk) {
-            matchedStocks.push(stk);
-            seenSyms.add(sym);
-          } else if (live) {
-            matchedStocks.push([sym, live.cap || "LC", live.sector || "LargeCap", live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
-            seenSyms.add(sym);
-          }
+      // Fallback if none matched
+      if (matchedStocks.length === 0 && typeof SECTOR_BASE_CONSTITUENTS !== "undefined" && SECTOR_BASE_CONSTITUENTS[sectorName]?.stocks) {
+        const fallbackList = SECTOR_BASE_CONSTITUENTS[sectorName].stocks || [];
+        for (const f of fallbackList) {
+          matchedStocks.push([f.symbol, "MC", sectorName, f.price, 0, "", "", 5, f]);
         }
       }
-    }
 
-    // 2b. Nifty 100 benchmark constituents (strictly 100 Large-Cap companies)
-    if (secDef && (secDef.isNifty100 || sectorKey === "NIFTY 100" || norm === "NIFTY 100")) {
-      const n100List = (typeof NIFTY_100_SYMBOLS !== "undefined") ? NIFTY_100_SYMBOLS : (typeof window !== "undefined" && window.NIFTY_100_SYMBOLS ? window.NIFTY_100_SYMBOLS : []);
-      for (const sym of n100List) {
-        if (!seenSyms.has(sym)) {
-          const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
-          const stk = (typeof ST !== "undefined") ? ST.find(s => s[0] === sym) : null;
-          if (stk) {
-            matchedStocks.push(stk);
-            seenSyms.add(sym);
-          } else if (live) {
-            matchedStocks.push([sym, live.cap || "LC", live.sector || "LargeCap", live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
-            seenSyms.add(sym);
-          }
-        }
-      }
-    }
-
-    // 3. Match from the full universe ST ONLY if no specific official constituents were defined
-    if (matchedStocks.length === 0 && typeof ST !== "undefined" && Array.isArray(ST)) {
-      for (const s of ST) {
-        const sym = s[0];
-        if (seenSyms.has(sym)) continue;
-        if (stockMatchesSector(s, sectorKey)) {
-          matchedStocks.push(s);
-          seenSyms.add(sym);
-        }
-      }
-    }
-
-    // Fallback if none matched
-    if (matchedStocks.length === 0 && typeof SECTOR_BASE_CONSTITUENTS !== "undefined" && SECTOR_BASE_CONSTITUENTS[sectorName]?.stocks) {
-      const fallbackList = SECTOR_BASE_CONSTITUENTS[sectorName].stocks || [];
-      for (const f of fallbackList) {
-        matchedStocks.push([f.symbol, "MC", sectorName, f.price, 0, "", "", 5, f]);
-      }
+      cacheRoot.map.set(sectorKey, matchedStocks);
     }
 
     const n = matchedStocks.length || 1;
@@ -37515,11 +37529,16 @@
         }
         State.view = view;
         window.location.hash = view;
-        renderActiveView();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        // Close mobile sidebar if open
+        // Immediate active pill feedback + mobile drawer close before heavy DOM render
+        $$(".nav-link").forEach(btn => {
+          const matchesView = btn.dataset.view === view;
+          const matchesTab = !btn.dataset.tab || btn.dataset.tab === State.ipoTab;
+          btn.classList.toggle("active", matchesView && matchesTab);
+        });
         const sidebar = $("#sidebar");
         if (sidebar) sidebar.classList.remove("mobile-open");
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => renderActiveView());
         return;
       }
 
@@ -40952,6 +40971,17 @@
 
     // Fetch IPO feed from backend
     IPOLiveService.fetchIPOData(false);
+
+    // Idle background prefetch so Sector Turnover & Market Valuation open instantly on click
+    const scheduleIdlePrefetch = window.requestIdleCallback || (fn => setTimeout(fn, 1400));
+    scheduleIdlePrefetch(() => {
+      if (!State.sectorTurnoverData && typeof fetchSectorTurnoverData === "function") {
+        fetchSectorTurnoverData();
+      }
+      if (!State.valuationData && typeof fetchMarketValuationData === "function") {
+        fetchMarketValuationData();
+      }
+    });
 
     // Refresh owner ideas cleanly when returning to Screener tab
     document.addEventListener("visibilitychange", () => {
