@@ -12478,19 +12478,28 @@
           batch.forEach(s => window._ema15mPending.delete(s));
           if (d && d.ok && d.map) {
             let any = false;
-            for (const [k, v] of Object.entries(d.map)) {
-              window._ema15mCache[k] = v;
-              any = true;
+            for (const s of batch) {
+              if (d.map[s]) {
+                window._ema15mCache[s] = d.map[s];
+                any = true;
+              } else {
+                window._ema15mCache[s] = { _na: true };
+              }
             }
-            if (any) {
+            if (any && State.view === 'screener') {
               _screenerFilterKey = null;
               _screenerFilteredCache = null;
               if (typeof renderActiveView === 'function') renderActiveView();
             }
+          } else {
+            batch.forEach(s => { window._ema15mCache[s] = { _na: true }; });
           }
         })
         .catch(() => {
-          batch.forEach(s => window._ema15mPending.delete(s));
+          batch.forEach(s => {
+            window._ema15mPending.delete(s);
+            window._ema15mCache[s] = { _na: true };
+          });
         });
     }, 20);
   }
@@ -12999,8 +13008,9 @@
       if (crossCell) {
         const sSym = row.dataset.symbol || (Array.isArray(s) ? s[0] : s.symbol);
         const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sSym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sSym]);
-        const rec15 = window._ema15mCache && window._ema15mCache[sSym];
-        if (!rec15) ensure15mEmasForSymbols([sSym]);
+        const rawRec15 = window._ema15mCache && window._ema15mCache[sSym];
+        const rec15 = (rawRec15 && !rawRec15._na) ? rawRec15 : null;
+        if (!rawRec15 && !(smRec && smRec.ema15mCrossDate)) ensure15mEmasForSymbols([sSym]);
         const e50 = rec15 ? rec15.ema50 : (smRec ? (smRec.ema15m50 ?? smRec.ema50) : null);
         const e200 = rec15 ? rec15.ema200 : (smRec ? (smRec.ema15m200 ?? smRec.ema200) : null);
         const candles = rec15 ? rec15.emaCrossCandles : (smRec ? (smRec.ema15mCrossCandles ?? smRec.emaCrossCandles) : null);
@@ -14327,8 +14337,9 @@
           ${State.screenerCols.cross !== false ? `
             <td style="text-align:center" class="stock-cross-cell">
               ${(() => {
-            const rec15 = window._ema15mCache && window._ema15mCache[s[0]];
-            if (!rec15) ensure15mEmasForSymbols([s[0]]);
+            const rawRec15 = window._ema15mCache && window._ema15mCache[s[0]];
+            const rec15 = (rawRec15 && !rawRec15._na) ? rawRec15 : null;
+            if (!rawRec15 && !(smRec && smRec.ema15mCrossDate)) ensure15mEmasForSymbols([s[0]]);
             const e50 = rec15 ? rec15.ema50 : (smRec ? (smRec.ema15m50 ?? smRec.ema50) : null);
             const e200 = rec15 ? rec15.ema200 : (smRec ? (smRec.ema15m200 ?? smRec.ema200) : null);
             const candles = rec15 ? rec15.emaCrossCandles : (smRec ? (smRec.ema15mCrossCandles ?? smRec.emaCrossCandles) : null);
@@ -18267,20 +18278,24 @@
     else if (tf === "month") visibleCount = 21;
 
     const hasRealHist = Boolean(typeof window !== "undefined" && window._adNetFlowHistory && Array.isArray(window._adNetFlowHistory.dates) && window._adNetFlowHistory.quotesByDate);
+    const nfComputeKey = hasRealHist ? `${window._adNetFlowHistory.dates[0]}_${visibleCount}` : `live_${visibleCount}`;
 
-    // Compute Session 0 (and all historical sessions 1..N when NSE Bhavcopy history is loaded)
-    FL.forEach(row => {
-      const sName = row[0];
-      if (!Array.isArray(row[1])) row[1] = [];
-      const maxSessions = hasRealHist ? Math.min(visibleCount, window._adNetFlowHistory.dates.length) : 1;
-      for (let sIdx = 0; sIdx < maxSessions; sIdx++) {
-        const sessData = getSectorConstituentsForSession(sName, 0, sIdx);
-        const advCount = sessData.advancing.length;
-        const decCount = sessData.declining.length;
-        const totalCount = advCount + decCount || 1;
-        row[1][sIdx] = Math.round(((advCount - decCount) / totalCount) * 100);
-      }
-    });
+    if (window._adNetFlowScoresKey !== nfComputeKey) {
+      window._adNetFlowScoresKey = nfComputeKey;
+      // Compute Session 0 (and all historical sessions 1..N when NSE Bhavcopy history is loaded)
+      FL.forEach(row => {
+        const sName = row[0];
+        if (!Array.isArray(row[1])) row[1] = [];
+        const maxSessions = hasRealHist ? Math.min(visibleCount, window._adNetFlowHistory.dates.length) : 1;
+        for (let sIdx = 0; sIdx < maxSessions; sIdx++) {
+          const sessData = getSectorConstituentsForSession(sName, 0, sIdx);
+          const advCount = sessData.advancing.length;
+          const decCount = sessData.declining.length;
+          const totalCount = advCount + decCount || 1;
+          row[1][sIdx] = Math.round(((advCount - decCount) / totalCount) * 100);
+        }
+      });
+    }
 
     const tradingDates = getNetFlowTradingDates(visibleCount);
     const dateLabels = tradingDates.map((d, idx) => (idx === 0 && visibleCount <= 10) ? d.label : d.shortLabel);

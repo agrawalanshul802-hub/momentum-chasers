@@ -5950,12 +5950,13 @@
         '₹', '%', '15M', 'EOD', 'BULL', 'BREAKOUT'
       ];
 
-      const cellW = 78;
-      const cellH = 28;
+      const cellW = 112;
+      const cellH = 42;
       let cols = 0, rows = 0, w = 0, h = 0;
       let grid = [];
       let tearWaves = [];
       let lastTime = 0;
+      let lastDraw = 0;
       let glitchAccum = 0;
 
       function hexToRgb(hex) {
@@ -5974,15 +5975,15 @@
       }
 
       function initGrid() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = 1;
         w = window.innerWidth;
         h = window.innerHeight;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        cols = Math.ceil(w / cellW) + 2;
-        rows = Math.ceil(h / cellH) + 2;
+        cols = Math.ceil(w / cellW) + 1;
+        rows = Math.ceil(h / cellH) + 1;
         grid = [];
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
@@ -6004,7 +6005,7 @@
 
       // clickEffect="tear": horizontal glitch-tear wave from click Y
       window.addEventListener('click', (e) => {
-        if (reducedMotion) return;
+        if (reducedMotion || document.body.classList.contains('auth-modal-active')) return;
         tearWaves.push({
           y: e.clientY,
           life: 1.0,
@@ -6015,7 +6016,7 @@
       function updateCells(dt) {
         const updateCount = Math.max(1, Math.floor(grid.length * 0.045 * glitchAmount));
         glitchAccum += dt * speed;
-        if (glitchAccum >= 0.07) {
+        if (glitchAccum >= 0.08) {
           glitchAccum = 0;
           for (let i = 0; i < updateCount; i++) {
             const idx = Math.floor(Math.random() * grid.length);
@@ -6046,7 +6047,18 @@
       }
 
       function draw(now) {
-        const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+        if (!reducedMotion && (document.hidden || document.body.classList.contains('auth-modal-active'))) {
+          lastTime = now;
+          requestAnimationFrame(draw);
+          return;
+        }
+        // Throttle canvas redraw to ~20 FPS so clicks & UI stay instant
+        if (!reducedMotion && tearWaves.length === 0 && lastDraw && (now - lastDraw) < 50) {
+          requestAnimationFrame(draw);
+          return;
+        }
+        lastDraw = now;
+        const dt = lastTime ? Math.min(0.08, (now - lastTime) / 1000) : 0.05;
         lastTime = now;
 
         if (!reducedMotion) updateCells(dt);
