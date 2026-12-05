@@ -29537,10 +29537,12 @@
             <!-- Mode Switcher: All Sectors vs Stocks Heatmap -->
             <div class="heatmap-mode-pills">
               <button class="heatmap-mode-pill ${isAllSectors ? 'active' : ''}" data-action="set-heatmap-mode" data-mode="sectors" title="View All 44 Sector Indices Heatmap">
-                <span>📊</span> <span>All Sectors</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>All Sectors</span>
               </button>
               <button class="heatmap-mode-pill ${!isAllSectors ? 'active' : ''}" data-action="set-heatmap-mode" data-mode="stocks" title="View Stocks Heatmap">
-                <span>📈</span> <span>Stocks</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span>Stocks</span>
               </button>
             </div>
 
@@ -29616,10 +29618,10 @@
             ` : ""}
 
             <button class="heatmap-tool-icon-btn ${activeGroup === 'sector' ? 'active' : ''}" id="heatmap-toggle-group-btn" title="Toggle Sector Clustering">
-              <span>⊞</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             </button>
             <button class="heatmap-tool-icon-btn" id="heatmap-fullscreen-btn" title="Toggle Fullscreen Heatmap">
-              <span>🚀</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </button>
           </div>
 
