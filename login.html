@@ -4920,7 +4920,15 @@
     .rb-pipe-edge-active {
       stroke: #10b981;
       stroke-width: 2.5;
+      stroke-dasharray: 8 6;
+      animation: rbEdgeFlow 1.2s linear infinite;
       filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.6));
+    }
+
+    @keyframes rbEdgeFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
     }
 
     .rb-pipe-flow-particle {
@@ -5002,7 +5010,7 @@
       <div class="rb-pipeline-container" id="rb-pipeline-box">
         <svg class="rb-pipeline-svg-layer" id="rb-pipeline-svg" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="edgeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
               <stop offset="0%" stop-color="#10b981" stop-opacity="0.8" />
               <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.9" />
               <stop offset="100%" stop-color="#10b981" stop-opacity="0.8" />
@@ -5173,6 +5181,7 @@
               progress: (idx * 0.22) % 1
             });
           });
+          if (pipeInView) kickParticles();
         }
 
         var pipeRaf = 0;
