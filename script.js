@@ -35955,14 +35955,15 @@
     showToast(`Welcome, ${userObj.name}! Terminal connected.`, "🚀");
   }
 
-  function logoutUser() {
+  async function logoutUser() {
     State.user = null;
     savedUser = null;
     try {
       localStorage.removeItem("momentum_user");
+      localStorage.removeItem("momentum_auth_user");
       localStorage.setItem("momentum_signed_out", "true");
       Object.keys(localStorage).forEach(key => {
-        if (key.startsWith("sb-") || key.includes("supabase")) {
+        if (key.startsWith("sb-") || key.includes("supabase") || key.startsWith("__clerk")) {
           localStorage.removeItem(key);
         }
       });
@@ -35970,24 +35971,27 @@
     } catch (e) {
       console.warn("Could not remove momentum_user from localStorage", e);
     }
-    // Sign out from Clerk if connected
-    if ((window.MOMENTUM_CLERK || window.MomentumAuth)) {
+    // Sign out from Clerk / MomentumAuth if connected (bounded 700ms wait so redirect never stalls)
+    const authProvider = window.MOMENTUM_CLERK || window.MomentumAuth;
+    if (authProvider && typeof authProvider.signOut === "function") {
       try {
-        (window.MOMENTUM_CLERK || window.MomentumAuth).signOut().catch(() => { });
+        await Promise.race([
+          authProvider.signOut().catch(() => { }),
+          new Promise(r => setTimeout(r, 700))
+        ]);
       } catch (e) { }
     }
-    // Close user profile modal
-    const modal = document.getElementById("user-profile-modal");
-    if (modal) {
-      modal.style.display = "none";
-      modal.classList.remove("show");
-    }
-    closeUserDropdown();
-    renderUserAuthUI();
-    showToast("Signed out successfully. Redirecting to login...", "👋");
-    setTimeout(() => {
-      window.location.href = "login.html";
-    }, 150);
+    try {
+      const modal = document.getElementById("user-profile-modal");
+      if (modal) {
+        modal.style.display = "none";
+        modal.classList.remove("show");
+      }
+      if (typeof closeUserDropdown === "function") closeUserDropdown();
+      if (typeof renderUserAuthUI === "function") renderUserAuthUI();
+    } catch (e) { }
+    if (typeof showToast === "function") showToast("Signed out successfully. Redirecting to login...", "👋");
+    window.location.replace("/login");
   }
 
   function escapeHtml(str) {
