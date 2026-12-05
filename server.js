@@ -4969,10 +4969,11 @@ async function fetchLiveIPOsData() {
       }
     };
 
-    // Enrich open IPOs + dated upcoming IPOs in parallel with issueSize, RHP PDF, and exact dates
+    // Enrich open IPOs + dated upcoming IPOs + recent closed IPOs in parallel with issueSize, RHP PDF, and exact dates
     const detailTargets = [
       ...openDataList,
-      ...upcomingDataList.filter(x => x.bidStartTimestamp || x.openingDate).slice(0, 10)
+      ...upcomingDataList.filter(x => x.bidStartTimestamp || x.openingDate).slice(0, 10),
+      ...closedDataList.slice(0, 12)
     ].map(x => x.searchId).filter(Boolean);
     const detailResults = await Promise.allSettled(detailTargets.map(fetchGrowwIpoDetail));
     const detailMap = new Map();
@@ -5026,20 +5027,25 @@ async function fetchLiveIPOsData() {
 
     const mapClosed = item => {
       const sym = (item.symbol || item.companyName || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      const issueP = Number(item.issuePrice) || 0;
+      const detail = detailMap.get(item.searchId) || {};
+      const issueP = Number(item.issuePrice || detail.issuePrice) || 0;
       const listP = Number(item.listingPrice) || issueP;
       const gain = Number(item.listingReturn) || (issueP ? Number((((listP - issueP) / issueP) * 100).toFixed(2)) : 0);
-      const listDate = item.closingDate || item.openingDate || "2026";
+      const listDate = item.closingDate || item.openingDate || detail.listingDate || detail.endDate || "2026";
       const dateObj = new Date(listDate);
       const dateStr = !isNaN(dateObj.getTime())
         ? dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
         : listDate;
-      const year = parseInt(listDate.slice(0, 4), 10) || 2026;
+      const year = parseInt(String(listDate).slice(0, 4), 10) || 2026;
+      const rawSize = item.issueSize ?? detail.issueSize;
+      const issueSizeCr = (typeof rawSize === 'number' && rawSize > 0)
+        ? (rawSize >= 1e5 ? Number((rawSize / 1e7).toFixed(2)) : Number(rawSize.toFixed(2)))
+        : null;
       return [
         item.companyName,
         dateStr,
         issueP,
-        item.issueSize || 450.00,
+        issueSizeCr,
         listP,
         gain,
         listP,
@@ -6484,7 +6490,7 @@ const server = http.createServer(async (req, res) => {
         current: liveData.current,
         upcoming: liveData.upcoming,
         issues: liveData.issues,
-        performance: IPO_PERFORMANCE_REGISTRY
+        performance: liveData.performance || IPO_PERFORMANCE_REGISTRY
       };
       const outStr = JSON.stringify(payload);
       CACHE.set(cacheKey, { time: Date.now(), data: outStr });

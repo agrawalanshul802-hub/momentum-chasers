@@ -11986,46 +11986,69 @@
       this._ipoQuoteSyncing = true;
       this._lastIpoQuoteSync = Date.now();
       try {
+        const bseSmeSet = new Set(["ANTALA", "VECTRAS", "MAXENGS", "JOHNSONCAB", "HGSINDIALT", "BCSSL"]);
         const pairs = IPO_PERF
           .filter(row => row[9])
-          .map(row => ({ row, yahoo: this.getYahooSymbol(row[9]).toUpperCase() }));
+          .map(row => {
+            const cleanSym = String(row[9]).trim().toUpperCase();
+            const yahoo = bseSmeSet.has(cleanSym) ? `${cleanSym}.BO` : this.getYahooSymbol(cleanSym).toUpperCase();
+            return { row, cleanSym, yahoo };
+          });
         const uniqueSymbols = [...new Set(pairs.map(pair => pair.yahoo))];
         const rowsByYahoo = new Map(pairs.map(pair => [pair.yahoo, pair.row]));
         const localBase = getApiBase();
         if (!localBase) return;
 
-        for (let i = 0; i < uniqueSymbols.length; i += 15) {
-          const symbols = uniqueSymbols.slice(i, i + 15);
-          try {
-            const response = await fetch(`${localBase}/api/quote?symbols=${encodeURIComponent(symbols.join(","))}`, { cache: "no-store" });
-            const cType = response.headers.get("content-type") || "";
-            if (!response.ok || !cType.includes("json")) continue;
-            const json = await response.json();
-            for (const quote of json?.quoteResponse?.result || []) {
-              const row = rowsByYahoo.get(String(quote.symbol || "").toUpperCase());
-              const price = Number(quote.regularMarketPrice);
-              if (!row || !Number.isFinite(price) || price <= 0) continue;
-              row[6] = Math.round(price * 100) / 100;
-              if (Number(row[2]) > 0) row[7] = Math.round(((row[6] - row[2]) / row[2]) * 10000) / 100;
-              row[10] = true;
+        const applyQuoteBatch = async (symBatch, lookupMap) => {
+          const response = await fetch(`${localBase}/api/quote?symbols=${encodeURIComponent(symBatch.join(","))}`, { cache: "no-store" });
+          const cType = response.headers.get("content-type") || "";
+          if (!response.ok || !cType.includes("json")) return;
+          const json = await response.json();
+          for (const quote of json?.quoteResponse?.result || []) {
+            const row = lookupMap.get(String(quote.symbol || "").toUpperCase());
+            const price = Number(quote.regularMarketPrice);
+            if (!row || !Number.isFinite(price) || price <= 0) continue;
+            row[6] = Math.round(price * 100) / 100;
+            if (Number(row[2]) > 0) row[7] = Math.round(((row[6] - row[2]) / row[2]) * 10000) / 100;
+            row[10] = true;
 
-              const rowEl = Array.from(document.querySelectorAll("[data-ipo-performance-symbol]"))
-                .find(el => el.dataset.ipoPerformanceSymbol === String(row[9]).toUpperCase());
-              if (!rowEl) continue;
-              const badgeSlot = rowEl.querySelector(".ipo-live-badge-slot") || rowEl.children[0]?.querySelector('div[style*="display:inline-flex"]');
-              if (badgeSlot && !badgeSlot.textContent.includes("Live Exchange Feed")) {
-                badgeSlot.insertAdjacentHTML("beforeend", '<span class="ipo-symbol-tag" style="background:rgba(0,230,118,0.15);color:var(--g);border:1px solid rgba(0,230,118,0.3)">● Live Exchange Feed</span>');
-              }
-              if (rowEl.children[6]) rowEl.children[6].textContent = `₹${formatNumber(row[6], 2)}`;
-              const plCell = rowEl.children[7];
-              if (plCell) {
-                plCell.classList.toggle("val-green", row[7] >= 0);
-                plCell.classList.toggle("val-red", row[7] < 0);
-                plCell.textContent = `${row[7] >= 0 ? "+" : ""}${formatNumber(row[7], 2)}%`;
-              }
+            const rowEl = Array.from(document.querySelectorAll("[data-ipo-performance-symbol]"))
+              .find(el => el.dataset.ipoPerformanceSymbol === String(row[9]).toUpperCase());
+            if (!rowEl) continue;
+            const badgeSlot = rowEl.querySelector(".ipo-live-badge-slot") || rowEl.children[0]?.querySelector('div[style*="display:inline-flex"]');
+            if (badgeSlot && !badgeSlot.textContent.includes("Live Exchange Feed")) {
+              badgeSlot.insertAdjacentHTML("beforeend", '<span class="ipo-symbol-tag" style="background:rgba(0,230,118,0.15);color:var(--g);border:1px solid rgba(0,230,118,0.3)">● Live Exchange Feed</span>');
             }
+            if (rowEl.children[6]) rowEl.children[6].textContent = `₹${formatNumber(row[6], 2)}`;
+            const plCell = rowEl.children[7];
+            if (plCell) {
+              plCell.classList.toggle("val-green", row[7] >= 0);
+              plCell.classList.toggle("val-red", row[7] < 0);
+              plCell.textContent = `${row[7] >= 0 ? "+" : ""}${formatNumber(row[7], 2)}%`;
+            }
+          }
+        };
+
+        for (let i = 0; i < uniqueSymbols.length; i += 15) {
+          try {
+            await applyQuoteBatch(uniqueSymbols.slice(i, i + 15), rowsByYahoo);
           } catch (err) {
             console.warn("IPO quote batch failed:", err.message);
+          }
+        }
+
+        // Fallback to .BO for recent unmatched rows (e.g. newly listed BSE/SME tickers)
+        const unmatchedBoPairs = pairs
+          .filter(p => !p.row[10] && p.yahoo.endsWith(".NS"))
+          .slice(0, 30)
+          .map(p => ({ row: p.row, bo: `${p.cleanSym}.BO` }));
+        const boMap = new Map(unmatchedBoPairs.map(p => [p.bo, p.row]));
+        const boSymbols = [...boMap.keys()];
+        for (let i = 0; i < boSymbols.length; i += 15) {
+          try {
+            await applyQuoteBatch(boSymbols.slice(i, i + 15), boMap);
+          } catch (err) {
+            console.warn("IPO .BO fallback batch failed:", err.message);
           }
         }
       } finally {
@@ -30989,7 +31012,7 @@
           </td>
           <td style="white-space:nowrap">${escapeHtml(r[1])}</td>
           <td class="font-mono" style="text-align:right">₹${formatNumber(r[2], 2)}</td>
-          <td class="font-mono" style="text-align:right">₹${formatNumber(r[3], 2)}</td>
+          <td class="font-mono" style="text-align:right">${r[3] != null && Number(r[3]) > 0 ? `₹${formatNumber(r[3], 2)}` : "—"}</td>
           <td class="font-mono" style="text-align:right">₹${formatNumber(r[4], 2)}</td>
           <td class="font-mono ${listGainCls}" style="text-align:right;font-weight:700">${listGainSign}${formatNumber(r[5], 2)}%</td>
           <td class="font-mono" style="text-align:right">₹${formatNumber(r[6], 2)}</td>
