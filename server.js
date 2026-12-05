@@ -3610,6 +3610,44 @@ const MomentumMarketEngine = {
       const entries = Object.entries(this.SECTOR_TICKER_MAP);
       let updatedCount = 0;
 
+      // 1. Official NSE ind_close_all.csv (covers all 46 NSE sector & benchmark indices)
+      try {
+        const csvText = await fetchCSVFromNSE('https://archives.nseindia.com/content/indices/ind_close_all.csv');
+        if (csvText) {
+          const nseMap = new Map();
+          for (const line of csvText.trim().split(/\r?\n/).slice(1)) {
+            const p = line.split(',');
+            if (p.length >= 8) {
+              nseMap.set(p[0].trim().toUpperCase(), {
+                date: p[1].trim(),
+                high: parseFloat(p[3]) || 0,
+                close: parseFloat(p[5]) || 0,
+                chgPct: parseFloat(p[7])
+              });
+            }
+          }
+          for (const target of sectors) {
+            const symKey = (target.symbol || target.displayName || '').toUpperCase();
+            const nseRow = nseMap.get(symKey) || nseMap.get(symKey.replace('CONSR DURBL', 'CONSUMER DURABLES').replace('IND DEFENCE', 'INDIA DEFENCE').replace('IND TOURISM', 'INDIA TOURISM').replace('CAPITAL MKT', 'CAPITAL MARKETS'));
+            if (nseRow && nseRow.close > 0) {
+              target.currentClose = nseRow.close;
+              if (Number.isFinite(nseRow.chgPct)) target.chg1d = nseRow.chgPct;
+              if (nseRow.high > 0) {
+                target.ath = Math.max(Number(target.ath) || 0, nseRow.high, nseRow.close);
+                target.w52High = Math.max(Number(target.w52High) || 0, nseRow.high, nseRow.close);
+              }
+              if (target.ema10) target.aboveEma10 = (nseRow.close >= target.ema10);
+              if (target.ema20) target.aboveEma20 = (nseRow.close >= target.ema20);
+              if (target.ema50) target.aboveEma50 = (nseRow.close >= target.ema50);
+              if (target.ema200) target.aboveEma200 = (nseRow.close >= target.ema200);
+              if (target.ema50 && target.ema200) target.emaCross = (target.ema50 >= target.ema200 ? 'bull' : 'bear');
+              updatedCount++;
+            }
+          }
+        }
+      } catch (_) { }
+
+      // 2. Live Yahoo Finance intraday overlay for mapped flagship indices
       for (const [secName, ticker] of entries) {
         try {
           const raw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`);
@@ -3624,6 +3662,11 @@ const MomentumMarketEngine = {
               target.currentClose = price;
               target.chg1d = chg;
               target.candleDate = new Date().toISOString().split('T')[0];
+              const hi = Math.max(Number(target.ath) || 0, Number(meta.regularMarketDayHigh) || 0, Number(meta.fiftyTwoWeekHigh) || 0, price);
+              if (hi > 0) {
+                target.ath = Number(hi.toFixed(2));
+                target.w52High = Math.max(Number(target.w52High) || 0, target.ath);
+              }
               if (target.ema10) target.aboveEma10 = (price >= target.ema10);
               if (target.ema20) target.aboveEma20 = (price >= target.ema20);
               if (target.ema50) target.aboveEma50 = (price >= target.ema50);
