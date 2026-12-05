@@ -2152,6 +2152,8 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.05);
     color: var(--mu);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* Sidebar Watchlist Widget */
