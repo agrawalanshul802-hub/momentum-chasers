@@ -4585,7 +4585,8 @@
           <a class="btn ghost" href="#features" id="hero-secondary-cta"
             style="display:inline-flex;align-items:center;gap:6px;">Explore Features &darr;</a>
         </div>
-        <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:12px;color:#94a3b8;font-weight:600;">
+        <div
+          style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:12px;color:#94a3b8;font-weight:600;">
           <span>No Broker Login Required</span>
           <span>&bull;</span>
           <span>2,600+ NSE &amp; BSE Stocks EOD</span>
@@ -4608,7 +4609,8 @@
           <div class="prog"><i></i></div>
         </div>
         <div class="fl f1 glass" id="hero-mmi-card" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
-          title="Click to open Market Mood"><small>Market Mood (MMI)</small><b id="hero-mmi-val">74.66</b><em id="hero-mmi-zone">EXTREME GREED</em></div>
+          title="Click to open Market Mood"><small>Market Mood (MMI)</small><b id="hero-mmi-val">74.66</b><em
+            id="hero-mmi-zone">EXTREME GREED</em></div>
         <div class="fl f2 glass" id="hero-nifty-card" style="cursor:pointer;" onclick="handleCtaClick(event, 'signup')"
           title="Click to open Market Snapshot"><small>Nifty 50 &middot; Market
             Snapshot</small><b id="hero-nifty-val">25,698.90</b><em id="hero-nifty-chg">+0.20%</em></div>
@@ -5259,212 +5261,344 @@
 
 
 
-  <!-- ================= SECTION: COMPREHENSIVE FEATURES DEEP DIVE ================= -->
-  <section class="sec" id="features" style="padding:64px 0 44px;border-top:1px solid rgba(255,255,255,0.06);">
-    <div class="wrap">
-      <div class="mc-sec-badge">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;">
-          <path d="M12 2L2 7l10 5 10-5-10-5z" />
-          <path d="M2 17l10 5 10-5" />
-          <path d="M2 12l10 5 10-5" />
-        </svg>
-        COMPREHENSIVE PLATFORM CAPABILITIES
-      </div>
-      <h2 class="mc-sec-title">
-        Everything You Need to Track the <span class="ser" style="color:#22c55e;">Indian Market</span>
-      </h2>
-      <p class="mc-sec-desc">
-        Momentum Chasers combines technical scans, derivatives flow, market breadth, and portfolio analytics into one
-        lightning-fast terminal.
-      </p>
+  <!-- ================= SECTION: HALO REEL STOCK SHOWCASE ================= -->
+  <section class="sec halo-reel-section" id="features" aria-label="Momentum Chasers Stock Universe"
+    style="padding:36px 0;border-top:1px solid rgba(255,255,255,0.06);overflow:hidden;">
+    <style>
+      .halo-stage {
+        position: relative;
+        height: 540px;
+        width: 100%;
+        touch-action: pan-y;
+        user-select: none;
+        overflow: hidden;
+        outline: none;
+        cursor: grab;
+        background: radial-gradient(ellipse 75% 60% at 30% 50%, rgba(34, 197, 94, 0.07), transparent 70%);
+      }
+      .halo-stage:active { cursor: grabbing; }
+      .halo-center-label {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+        text-align: center;
+      }
+      .halo-brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 26px;
+        border-radius: 20px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(14px);
+      }
+      .halo-brand-lockup img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+      .halo-brand-title {
+        font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        color: #ffffff;
+        line-height: 1.1;
+      }
+      .halo-brand-title b { color: #22c55e; font-weight: 800; }
+      .halo-brand-sub {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .halo-card {
+        position: absolute;
+        top: 50%;
+        overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(145deg, rgba(17, 25, 42, 0.96), rgba(9, 14, 26, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px;
+        will-change: transform;
+      }
+      .halo-card-logo-wrap {
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.96);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+      .halo-card-logo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        user-select: none;
+      }
+      .halo-card-sym {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: #f8fafc;
+      }
+      .halo-card-name {
+        font-size: 10px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      @media (max-width: 768px) {
+        .halo-stage { height: 420px; }
+        .halo-brand-lockup { padding: 10px 16px; gap: 10px; }
+        .halo-brand-lockup img { width: 30px; height: 30px; }
+      }
+    </style>
 
-      <div class="mc-feature-list">
-        <!-- Feature 1: Smart Screener -->
-        <div class="mc-feat-card"
-          onclick="promptToolAuth(event, 'Smart Screener', 'Scan 2,000+ stocks across EMAs, RSI & volume breakouts')">
-          <div class="mc-feat-head">
-            <div>
-              <h3 class="mc-feat-title" style="display:flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#22c55e" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                </svg>
-                <span>Smart Screener &amp; Filters</span>
-              </h3>
-              <p class="mc-feat-desc">Scan 2,000+ NSE/BSE equities with mathematical filtering.</p>
-            </div>
-            <span
-              style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.28);color:#22c55e;flex-shrink:0;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </span>
-          </div>
-          <ul class="mc-feat-bullets">
-            <li><span class="chk">✓</span> 10, 20, 50, and 200 EMA crossovers &amp; support scans</li>
-            <li><span class="chk">✓</span> 52-Week High &amp; Low proximity breakouts</li>
-            <li><span class="chk">✓</span> 3-Year Recent IPO listing universe (2024–2026 track record)</li>
-            <li><span class="chk">✓</span> Volume explosion alerts</li>
-          </ul>
-          <div class="mc-feat-action">
-            <span>Explore Smart Screener</span>
-            <span>&rarr;</span>
-          </div>
+    <div class="halo-stage" id="halo-reel-stage" role="region" aria-roledescription="carousel"
+      aria-label="NSE Stock Showcase" tabindex="0">
+      <div class="halo-center-label" id="halo-center-label">
+        <div class="halo-brand-lockup">
+          <img src="logo-icon.png?v=2" alt="Momentum Chasers Logo">
+          <span class="halo-brand-title">MOMENTUM <b>CHASERS</b></span>
         </div>
-
-        <!-- Feature 3: Market Breadth & MMI -->
-        <div class="mc-feat-card"
-          onclick="promptToolAuth(event, 'Market Breadth & A/D', 'Advance/Decline net momentum and 52W high/low ratio')">
-          <div class="mc-feat-head">
-            <div>
-              <h3 class="mc-feat-title" style="display:flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-                </svg>
-                <span>Market Breadth &amp; Sentiment</span>
-              </h3>
-              <p class="mc-feat-desc">Measure true market participation before committing risk capital.</p>
-            </div>
-            <span
-              style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.28);color:#38bdf8;flex-shrink:0;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="6" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>
-            </span>
-          </div>
-          <ul class="mc-feat-bullets">
-            <li><span class="chk">✓</span> % of constituent stocks above 10, 20, 50, and 200 EMA</li>
-            <li><span class="chk">✓</span> Individual health gauges for Nifty 50, Bank Nifty &amp; SmallCap</li>
-            <li><span class="chk">✓</span> Multi-factor Market Mood Index (MMI) from Fear to Greed</li>
-            <li><span class="chk">✓</span> Net Advance/Decline (A/D) momentum flow</li>
-          </ul>
-          <div class="mc-feat-action">
-            <span>Check Market Breadth</span>
-            <span>&rarr;</span>
-          </div>
-        </div>
-
-        <!-- Feature 4: Sector Heatmap -->
-        <div class="mc-feat-card"
-          onclick="promptToolAuth(event, 'Sector Turnover', 'Money flows & relative volume across 44 sectoral benchmarks')">
-          <div class="mc-feat-head">
-            <div>
-              <h3 class="mc-feat-title" style="display:flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                  <polyline points="17 6 23 6 23 12" />
-                </svg>
-                <span>Sector Rotation &amp; Turnover</span>
-              </h3>
-              <p class="mc-feat-desc">Spot which industry sectors are pulling institutional capital.</p>
-            </div>
-            <span
-              style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(56, 189, 248,0.12);border:1px solid rgba(56, 189, 248,0.28);color:#38bdf8;flex-shrink:0;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 3v18h18" />
-                <path d="M7 16v-5" />
-                <path d="M12 16V8" />
-                <path d="M17 16v-3" />
-              </svg>
-            </span>
-          </div>
-          <ul class="mc-feat-bullets">
-            <li><span class="chk">✓</span> 44 Sectoral and Thematic benchmarks tracked in real-time</li>
-            <li><span class="chk">✓</span> Relative turnover ranking (Auto, IT, Energy, Realty, Pharma)</li>
-            <li><span class="chk">✓</span> Color-coded visual heatmap with percent change and volume</li>
-            <li><span class="chk">✓</span> Identifies early rotation days ahead of broad market moves</li>
-            <li><span class="chk">✓</span> 1-Click filter to screener: drill down into sector leaders</li>
-          </ul>
-          <div class="mc-feat-action">
-            <span>Inspect Sector Heatmap</span>
-            <span>&rarr;</span>
-          </div>
-        </div>
-
-        <!-- Feature 5: Multi-Demat Portfolio Tracker -->
-        <div class="mc-feat-card"
-          onclick="promptToolAuth(event, 'Multi-Demat Tracker', 'Consolidate multiple broker statements with deep analytics')">
-          <div class="mc-feat-head">
-            <div>
-              <h3 class="mc-feat-title" style="display:flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a855f7" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="7" width="20" height="14" rx="2" />
-                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                  <path d="M2 12h20" />
-                </svg>
-                <span>Multi-Demat Portfolio Tracker</span>
-              </h3>
-              <p class="mc-feat-desc">Consolidate Zerodha, Groww, Angel One, and Dhan in one place.</p>
-            </div>
-            <span
-              style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.28);color:#a855f7;flex-shrink:0;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-              </svg>
-            </span>
-          </div>
-          <ul class="mc-feat-bullets">
-            <li><span class="chk">✓</span> Unified net worth, total P&amp;L, and unrealized gains calculation</li>
-            <li><span class="chk">✓</span> Sector exposure analysis &amp; portfolio risk concentration</li>
-            <li><span class="chk">✓</span> CMP updates against your average purchase price</li>
-          </ul>
-          <div class="mc-feat-action">
-            <span>Open Portfolio Tracker</span>
-            <span>&rarr;</span>
-          </div>
-        </div>
-
-        <!-- Feature 6: Financials & Results Engine -->
-        <div class="mc-feat-card"
-          onclick="promptToolAuth(event, 'Financial & Results Presets', 'Filter authentic profit growth, margin expansion & earnings surprise')">
-          <div class="mc-feat-head">
-            <div>
-              <h3 class="mc-feat-title" style="display:flex;align-items:center;gap:8px;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#eab308" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="16" y1="13" x2="8" y2="13" />
-                  <line x1="16" y1="17" x2="8" y2="17" />
-                </svg>
-                <span>Financial &amp; Results Presets</span>
-              </h3>
-              <p class="mc-feat-desc">Curated corporate fundamentals and authentic earnings growth.</p>
-            </div>
-            <span
-              style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.28);color:#eab308;flex-shrink:0;">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="6" />
-                <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-              </svg>
-            </span>
-          </div>
-          <ul class="mc-feat-bullets">
-            <li><span class="chk">✓</span> 8 Authentic Results Presets (Profit Growth, Revenue Growth)</li>
-            <li><span class="chk">✓</span> Margin Expansion &amp; Operational Turnaround screeners</li>
-            <li><span class="chk">✓</span> Authentic Earnings Surprise filter based on quarterly results</li>
-            <li><span class="chk">✓</span> Results + Breakout combination for explosive momentum</li>
-          </ul>
-          <div class="mc-feat-action">
-            <span>View Financial Presets</span>
-            <span>&rarr;</span>
-          </div>
-        </div>
+        <div class="halo-brand-sub">2,600+ NSE &amp; BSE Equities &middot; Momentum Terminal</div>
       </div>
     </div>
+
+    <script>
+      (function initHaloReel() {
+        const stage = document.getElementById("halo-reel-stage");
+        const centerLabel = document.getElementById("halo-center-label");
+        if (!stage) return;
+
+        const CARDS = [
+          { sym: "RELIANCE", name: "Reliance Industries", src: "https://s3-symbol-logo.tradingview.com/reliance--big.svg" },
+          { sym: "TCS", name: "Tata Consultancy", src: "https://s3-symbol-logo.tradingview.com/tata--big.svg" },
+          { sym: "HDFCBANK", name: "HDFC Bank", src: "https://s3-symbol-logo.tradingview.com/hdfc-bank--big.svg" },
+          { sym: "ICICIBANK", name: "ICICI Bank", src: "https://s3-symbol-logo.tradingview.com/icici-bank--big.svg" },
+          { sym: "INFY", name: "Infosys", src: "https://s3-symbol-logo.tradingview.com/infosys--big.svg" },
+          { sym: "BHARTIARTL", name: "Bharti Airtel", src: "https://s3-symbol-logo.tradingview.com/airtel--big.svg" },
+          { sym: "LT", name: "Larsen & Toubro", src: "https://s3-symbol-logo.tradingview.com/larsen-and-toubro--big.svg" },
+          { sym: "BAJFINANCE", name: "Bajaj Finance", src: "https://s3-symbol-logo.tradingview.com/bajaj-finance--big.svg" },
+          { sym: "ITC", name: "ITC Limited", src: "https://s3-symbol-logo.tradingview.com/itc--big.svg" },
+          { sym: "AXISBANK", name: "Axis Bank", src: "https://s3-symbol-logo.tradingview.com/axis-bank--big.svg" },
+          { sym: "HCLTECH", name: "HCL Technologies", src: "https://s3-symbol-logo.tradingview.com/hcl-technologies--big.svg" },
+          { sym: "ASIANPAINT", name: "Asian Paints", src: "https://s3-symbol-logo.tradingview.com/asian-paints--big.svg" },
+          { sym: "WIPRO", name: "Wipro", src: "https://s3-symbol-logo.tradingview.com/wipro--big.svg" }
+        ];
+
+        const TAU = Math.PI * 2;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const easeStep = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const easeSnap = t => 1 - Math.pow(1 - t, 3);
+
+        const cfg = {
+          cardWidth: 130,
+          cardHeight: 175,
+          minScale: 0.4,
+          radiusXRatio: 0.45,
+          centerXRatio: 0,
+          radiusYRatio: 0.36,
+          holdDuration: 1000,
+          stepDuration: 700,
+          spread: 1.2,
+          maxCards: 64,
+          dragSensitivity: 1
+        };
+
+        const count = CARDS.length;
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let size = { w: 0, h: 0 };
+        let radiusX = 0, radiusY = 0, slots = count, step = TAU / count, cardW = cfg.cardWidth, cardH = cfg.cardHeight;
+        let rotation = 0;
+        let cardEls = [];
+        let dragging = false;
+        let hovered = false;
+        let animState = null; // { from, to, start, duration, easeFn, onDone }
+        let holdTimer = 0;
+
+        function buildCards() {
+          cardEls.forEach(el => el.remove());
+          cardEls = [];
+          for (let i = 0; i < slots; i++) {
+            const item = CARDS[i % count];
+            const el = document.createElement("div");
+            el.className = "halo-card";
+            if (i >= count) el.setAttribute("aria-hidden", "true");
+            el.style.width = `${cardW}px`;
+            el.style.height = `${cardH}px`;
+            el.style.left = `${cfg.centerXRatio * 100}%`;
+            el.style.marginLeft = `${-cardW / 2}px`;
+            el.style.marginTop = `${-cardH / 2}px`;
+            el.innerHTML =
+              `<div class="halo-card-logo-wrap">` +
+              `<img src="${item.src}" alt="${i < count ? item.name : ""}" draggable="false" loading="lazy" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=\\'color:#0f172a;font-weight:800;font-size:15px\\'>${item.sym.slice(0, 3)}</span>';">` +
+              `</div>` +
+              `<div class="halo-card-sym">${item.sym}</div>` +
+              `<div class="halo-card-name">${item.name}</div>`;
+            el.addEventListener("pointerenter", () => { hovered = true; });
+            el.addEventListener("pointerleave", () => { hovered = false; });
+            stage.appendChild(el);
+            cardEls.push(el);
+          }
+        }
+
+        function updateLayout() {
+          size = { w: stage.offsetWidth, h: stage.offsetHeight };
+          radiusX = size.w * cfg.radiusXRatio;
+          radiusY = size.h * cfg.radiusYRatio;
+          slots = clamp(Math.ceil(TAU * Math.max(radiusX / (cfg.cardWidth * cfg.spread), radiusY / (cfg.cardHeight * cfg.spread))), count, Math.max(count, cfg.maxCards));
+          step = slots ? TAU / slots : 0;
+          const fit = size.w ? clamp(Math.min(size.w / (radiusX + cfg.cardWidth), size.h / (2 * radiusY + cfg.cardHeight)), 0.45, 1) : 1;
+          cardW = cfg.cardWidth * fit;
+          cardH = cfg.cardHeight * fit;
+          if (centerLabel) {
+            centerLabel.style.left = `${size.w * cfg.centerXRatio + radiusX + cardW / 2}px`;
+            centerLabel.style.right = "0px";
+          }
+          if (cardEls.length !== slots) {
+            buildCards();
+          } else {
+            cardEls.forEach(el => {
+              el.style.width = `${cardW}px`;
+              el.style.height = `${cardH}px`;
+              el.style.marginLeft = `${-cardW / 2}px`;
+              el.style.marginTop = `${-cardH / 2}px`;
+            });
+          }
+          renderPositions();
+        }
+
+        function renderPositions() {
+          for (let i = 0; i < cardEls.length; i++) {
+            const theta = i * step + rotation;
+            const cos = Math.cos(theta);
+            const sin = Math.sin(theta);
+            const x = cos * radiusX;
+            const y = sin * radiusY;
+            const scale = cfg.minScale + (1 - cfg.minScale) * ((cos + 1) / 2);
+            const el = cardEls[i];
+            el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            el.style.zIndex = String(Math.round(scale * 1000));
+          }
+        }
+
+        function scheduleNextTick() {
+          if (reduceMotion) return;
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            if (dragging || hovered || document.hidden) {
+              scheduleNextTick();
+              return;
+            }
+            animateRotation(rotation - step, cfg.stepDuration, easeStep, scheduleNextTick);
+          }, cfg.holdDuration);
+        }
+
+        function animateRotation(target, duration, easeFn, onDone) {
+          animState = { from: rotation, to: target, start: performance.now(), duration, easeFn, onDone };
+        }
+
+        function frame(now) {
+          if (animState) {
+            const elapsed = now - animState.start;
+            const t = clamp(elapsed / animState.duration, 0, 1);
+            rotation = animState.from + (animState.to - animState.from) * animState.easeFn(t);
+            renderPositions();
+            if (t >= 1) {
+              const done = animState.onDone;
+              animState = null;
+              if (done) done();
+            }
+          }
+          requestAnimationFrame(frame);
+        }
+
+        let dragMeta = { left: 0, top: 0, angle: 0 };
+        const pointerAngle = (e) => Math.atan2(
+          (e.clientY - dragMeta.top - size.h / 2) / (radiusY || 1),
+          (e.clientX - dragMeta.left - size.w * cfg.centerXRatio) / (radiusX || 1)
+        );
+
+        stage.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          animState = null;
+          clearTimeout(holdTimer);
+          const rect = stage.getBoundingClientRect();
+          dragMeta = { left: rect.left, top: rect.top, angle: 0 };
+          dragMeta.angle = pointerAngle(e);
+          dragging = true;
+          stage.setPointerCapture(e.pointerId);
+        });
+
+        stage.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const angle = pointerAngle(e);
+          const delta = ((angle - dragMeta.angle + Math.PI * 3) % TAU) - Math.PI;
+          dragMeta.angle = angle;
+          rotation += delta * cfg.dragSensitivity;
+          renderPositions();
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+          const snapped = Math.round(rotation / step) * step;
+          if (reduceMotion) {
+            rotation = snapped;
+            renderPositions();
+          } else {
+            animateRotation(snapped, 500, easeSnap, scheduleNextTick);
+          }
+        }
+        stage.addEventListener("pointerup", endDrag);
+        stage.addEventListener("pointercancel", endDrag);
+
+        stage.addEventListener("keydown", (e) => {
+          const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (!dir) return;
+          e.preventDefault();
+          const target = Math.round(rotation / step) * step - dir * step;
+          animateRotation(target, cfg.stepDuration, easeStep, scheduleNextTick);
+        });
+
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(updateLayout).observe(stage);
+        } else {
+          window.addEventListener("resize", updateLayout, { passive: true });
+        }
+
+        updateLayout();
+        requestAnimationFrame(frame);
+        scheduleNextTick();
+      })();
+    </script>
   </section>
 
   <section class="sec" id="hub" style="padding:42px 0 32px;">
@@ -6239,13 +6373,14 @@
         </a>
 
         <!-- Telegram -->
-        <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer" title="Telegram: t.me/Momentum_Chasers"
-          aria-label="Telegram"
+        <a href="https://t.me/Momentum_Chasers" target="_blank" rel="noopener noreferrer"
+          title="Telegram: t.me/Momentum_Chasers" aria-label="Telegram"
           style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;color:#38bdf8;text-decoration:none;margin:0;font-weight:600;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);border-radius:6px;transition:all 0.2s;"
           onmouseover="this.style.background='rgba(56,189,248,0.22)';this.style.transform='translateY(-1px)'"
           onmouseout="this.style.background='rgba(56,189,248,0.1)';this.style.transform='none'">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" />
+            <path
+              d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" />
           </svg>
         </a>
       </div>
@@ -7227,7 +7362,8 @@
         Screener</h2>
       <p id="access-modal-tool-desc" style="font-size:13.5px;color:#94a3b8;line-height:1.55;margin:0 0 24px;">Please
         <strong>Log In</strong> or <strong>Create a Free Account</strong> to view live data and get more info for
-        <strong>Smart Screener</strong>.</p>
+        <strong>Smart Screener</strong>.
+      </p>
 
       <div style="display:flex;flex-direction:column;gap:10px;">
         <button type="button" id="access-modal-signup-btn" onclick="openDirectAuth('signup')"
@@ -9105,7 +9241,7 @@
             chgEl.style.color = n50.chg1d >= 0 ? '#22c55e' : '#ef4444';
           }
         })
-        .catch(() => {});
+        .catch(() => { });
 
       fetch('/api/mmi')
         .then(r => r.ok ? r.json() : null)
@@ -9116,7 +9252,7 @@
           if (vEl) vEl.textContent = Number(m.current).toFixed(2);
           if (zEl && m.zone) zEl.textContent = String(m.zone).toUpperCase();
         })
-        .catch(() => {});
+        .catch(() => { });
     })();
   </script>
 
