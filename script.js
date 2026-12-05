@@ -6152,10 +6152,16 @@
       return "Above 20 EMA";
     };
 
-    // LIVE SESSION (Session 0 / Today): Compute from actual live quotes in ST / ST_MAP
+    // LIVE SESSION (Session 0 / Today): Prefer live-synced quotes, otherwise latest official NSE Bhavcopy (dates[0])
     if (sessionIdx === 0 || sessionIdx === "0") {
       const advancing = [];
       const declining = [];
+      const d0Iso = (typeof window !== "undefined" && window._adNetFlowHistory && Array.isArray(window._adNetFlowHistory.dates))
+        ? window._adNetFlowHistory.dates[0]
+        : null;
+      const d0Quotes = (d0Iso && window._adNetFlowHistory.quotesByDate)
+        ? window._adNetFlowHistory.quotesByDate[d0Iso]
+        : null;
 
       matchedStocks.forEach(stk => {
         let sym = stk[0] || stk.symbol;
@@ -6163,9 +6169,15 @@
         if (sym === "TATAMOTORS") sym = "TMPV";
 
         const liveStock = (typeof ST_MAP !== "undefined") ? (ST_MAP[sym] || ST_MAP[stk[0]]) : (stk[8] || {});
-        const stockPrice = (liveStock && Number.isFinite(liveStock.price)) ? liveStock.price : (Number(stk[3]) || stk.price || 0);
+        const qPair = d0Quotes ? (d0Quotes[sym] || d0Quotes[stk[0]]) : null;
+        const hasLiveQuote = Boolean(liveStock && liveStock._liveSynced);
+        const stockPrice = hasLiveQuote && Number.isFinite(liveStock.price)
+          ? liveStock.price
+          : (qPair ? Number(qPair[0]) : ((liveStock && Number.isFinite(liveStock.price)) ? liveStock.price : (Number(stk[3]) || stk.price || 0)));
         const stockName = (liveStock && liveStock.name) ? liveStock.name : (stk[8]?.name || stk.name || sym);
-        const chg = (liveStock && Number.isFinite(liveStock.chg)) ? Number(liveStock.chg) : (Number(stk[4]) || 0);
+        const chg = hasLiveQuote && Number.isFinite(liveStock.chg)
+          ? Number(liveStock.chg)
+          : (qPair ? Number(qPair[1]) : ((liveStock && Number.isFinite(liveStock.chg)) ? Number(liveStock.chg) : (Number(stk[4]) || 0)));
 
         let rsi = (liveStock && Number.isFinite(liveStock.rsi)) ? liveStock.rsi : null;
         if (rsi == null) {
@@ -11757,6 +11769,7 @@
               if (ST_MAP[stItem[0]]) {
                 ST_MAP[stItem[0]].price = stItem[3];
                 ST_MAP[stItem[0]].chg = stItem[4];
+                ST_MAP[stItem[0]]._liveSynced = true;
                 if (stItem[8]) {
                   ST_MAP[stItem[0]].high52 = stItem[8].high52;
                   ST_MAP[stItem[0]].low52 = stItem[8].low52;
