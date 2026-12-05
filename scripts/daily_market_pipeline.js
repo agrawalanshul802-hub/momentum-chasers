@@ -546,8 +546,10 @@ async function runEodMarketUpdate() {
         if (nseRow) {
           sec.currentClose = nseRow.close;
           if (nseRow.chgPct !== null) sec.chg1d = nseRow.chgPct;
-          if (sec.ath && nseRow.high > sec.ath) sec.ath = nseRow.high;
-          if (sec.w52High && nseRow.high > sec.w52High) sec.w52High = nseRow.high;
+          if (nseRow.high > 0) {
+            sec.ath = Math.max(Number(sec.ath) || 0, nseRow.high, nseRow.close || 0);
+            sec.w52High = Math.max(Number(sec.w52High) || 0, nseRow.high, nseRow.close || 0);
+          }
           count++;
         } else if (q && q.regularMarketPrice !== undefined) {
           sec.currentClose = q.regularMarketPrice;

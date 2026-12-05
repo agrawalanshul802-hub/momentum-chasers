@@ -2,7 +2,7 @@
   {
     "symbol": "NIFTY 100",
     "displayName": "NIFTY 100",
-    "currentClose": 26546.6,
+    "currentClose": 26590.95,
     "candleDate": "2026-12-03",
     "chg1d": -0.07,
     "chg1w": 2.22,
@@ -36,12 +36,14 @@
     "rsRankT15": 73,
     "rsRankT5": 65,
     "rsRankT0": 67,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 27340,
+    "w52High": 27340
   },
   {
     "symbol": "NIFTY 50",
     "displayName": "NIFTY 50",
-    "currentClose": 25648.5,
+    "currentClose": 25698.9,
     "candleDate": "2026-12-03",
     "chg1d": -0.08,
     "chg1w": 2.61,
@@ -75,12 +77,14 @@
     "rsRankT15": 80,
     "rsRankT5": 75,
     "rsRankT0": 77,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 26277.35,
+    "w52High": 26277.35
   },
   {
     "symbol": "NIFTY AUTO",
     "displayName": "NIFTY AUTO",
-    "currentClose": 28128.9,
+    "currentClose": 27954.1,
     "candleDate": "2026-12-03",
     "chg1d": -0.25,
     "chg1w": 3.07,
@@ -114,12 +118,14 @@
     "rsRankT15": 54,
     "rsRankT5": 80,
     "rsRankT0": 88,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 29888.4,
+    "w52High": 29888.4
   },
   {
     "symbol": "NIFTY BANK",
     "displayName": "NIFTY BANK",
-    "currentClose": 63275.7,
+    "currentClose": 64118.75,
     "candleDate": "2026-12-03",
     "chg1d": -0.8,
     "chg1w": 5.9,
@@ -153,12 +159,14 @@
     "rsRankT15": 60,
     "rsRankT5": 88,
     "rsRankT0": 97,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 65900.8,
+    "w52High": 65900.8
   },
   {
     "symbol": "NIFTY CAPITAL MKT",
     "displayName": "NIFTY CAPITAL MKT",
-    "currentClose": 6045,
+    "currentClose": 6099.5,
     "candleDate": "2026-12-03",
     "chg1d": 1.57,
     "chg1w": -1.96,
@@ -192,12 +200,14 @@
     "rsRankT15": 67,
     "rsRankT5": 99,
     "rsRankT0": 80,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 6106.45,
+    "w52High": 6106.45
   },
   {
     "symbol": "NIFTY CHEMICALS",
     "displayName": "NIFTY CHEMICALS",
-    "currentClose": 29332.3,
+    "currentClose": 29162.5,
     "candleDate": "2026-12-03",
     "chg1d": 0.38,
     "chg1w": 0.74,
@@ -231,12 +241,14 @@
     "rsRankT15": 4,
     "rsRankT5": 11,
     "rsRankT0": 28,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 29974.5,
+    "w52High": 29974.5
   },
   {
     "symbol": "NIFTY COMMODITIES",
     "displayName": "NIFTY COMMODITIES",
-    "currentClose": 9336.4,
+    "currentClose": 9272.35,
     "candleDate": "2026-12-03",
     "chg1d": -0.42,
     "chg1w": 0.6,
@@ -270,12 +282,14 @@
     "rsRankT15": 43,
     "rsRankT5": 37,
     "rsRankT0": 34,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 9780,
+    "w52High": 9780
   },
   {
     "symbol": "NIFTY CONSR DURBL",
     "displayName": "NIFTY CONSR DURBL",
-    "currentClose": 38180.55,
+    "currentClose": 37723.65,
     "candleDate": "2026-12-03",
     "chg1d": -0.06,
     "chg1w": 0.13,
@@ -309,12 +323,14 @@
     "rsRankT15": 2,
     "rsRankT5": 54,
     "rsRankT0": 52,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 43200,
+    "w52High": 43200
   },
   {
     "symbol": "NIFTY CONSUMPTION",
     "displayName": "NIFTY CONSUMPTION",
-    "currentClose": 12254.95,
+    "currentClose": 12227.35,
     "candleDate": "2026-12-03",
     "chg1d": 0.18,
     "chg1w": 3.1,
@@ -348,12 +364,14 @@
     "rsRankT15": 69,
     "rsRankT5": 60,
     "rsRankT0": 82,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 12806.4,
+    "w52High": 12806.4
   },
   {
     "symbol": "NIFTY CORE HOUSING",
     "displayName": "NIFTY CORE HOUSING",
-    "currentClose": 15406.75,
+    "currentClose": 15255.2,
     "candleDate": "2026-12-03",
     "chg1d": -0.71,
     "chg1w": 3.16,
@@ -387,12 +405,14 @@
     "rsRankT15": 24,
     "rsRankT5": 39,
     "rsRankT0": 73,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 16209.8,
+    "w52High": 16209.8
   },
   {
     "symbol": "NIFTY CPSE",
     "displayName": "NIFTY CPSE",
-    "currentClose": 6326.15,
+    "currentClose": 6261.4,
     "candleDate": "2026-12-03",
     "chg1d": 0.49,
     "chg1w": 0.28,
@@ -426,12 +446,14 @@
     "rsRankT15": 52,
     "rsRankT5": 9,
     "rsRankT0": 13,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 7450,
+    "w52High": 7450
   },
   {
     "symbol": "NIFTY ENERGY",
     "displayName": "NIFTY ENERGY",
-    "currentClose": 37256.95,
+    "currentClose": 37027.95,
     "candleDate": "2026-12-03",
     "chg1d": 0.33,
     "chg1w": -0.21,
@@ -465,12 +487,14 @@
     "rsRankT15": 22,
     "rsRankT5": 22,
     "rsRankT0": 24,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 44500,
+    "w52High": 44500
   },
   {
     "symbol": "NIFTY EV",
     "displayName": "NIFTY EV",
-    "currentClose": 3211.55,
+    "currentClose": 3210.45,
     "candleDate": "2026-12-03",
     "chg1d": 0,
     "chg1w": 2.11,
@@ -504,12 +528,14 @@
     "rsRankT15": 30,
     "rsRankT5": 47,
     "rsRankT0": 62,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 3422.5,
+    "w52High": 3422.5
   },
   {
     "symbol": "NIFTY FIN SERVICE",
     "displayName": "NIFTY FIN SERVICE",
-    "currentClose": 28613,
+    "currentClose": 28733.4,
     "candleDate": "2026-12-03",
     "chg1d": -0.08,
     "chg1w": 3.65,
@@ -543,12 +569,14 @@
     "rsRankT15": 62,
     "rsRankT5": 90,
     "rsRankT0": 93,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 29573.1,
+    "w52High": 29573.1
   },
   {
     "symbol": "NIFTY FMCG",
     "displayName": "NIFTY FMCG",
-    "currentClose": 48801.15,
+    "currentClose": 49210.1,
     "candleDate": "2026-12-03",
     "chg1d": -0.22,
     "chg1w": 3.63,
@@ -582,12 +610,14 @@
     "rsRankT15": 41,
     "rsRankT5": 28,
     "rsRankT0": 65,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 66438,
+    "w52High": 66438
   },
   {
     "symbol": "NIFTY HEALTHCARE",
     "displayName": "NIFTY HEALTHCARE",
-    "currentClose": 18314.75,
+    "currentClose": 18237.3,
     "candleDate": "2026-12-03",
     "chg1d": 1.7,
     "chg1w": 1.4,
@@ -621,12 +651,14 @@
     "rsRankT15": 84,
     "rsRankT5": 67,
     "rsRankT0": 50,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 18376.3,
+    "w52High": 18376.3
   },
   {
     "symbol": "NIFTY HOUSING",
     "displayName": "NIFTY HOUSING",
-    "currentClose": 12084.05,
+    "currentClose": 12039.35,
     "candleDate": "2026-12-03",
     "chg1d": -0.29,
     "chg1w": 2.49,
@@ -660,12 +692,14 @@
     "rsRankT15": 65,
     "rsRankT5": 62,
     "rsRankT0": 71,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 12793.6,
+    "w52High": 12793.6
   },
   {
     "symbol": "NIFTY IND DEFENCE",
     "displayName": "NIFTY IND DEFENCE",
-    "currentClose": 9756.3,
+    "currentClose": 9675.45,
     "candleDate": "2026-12-03",
     "chg1d": 1.13,
     "chg1w": -1.43,
@@ -699,12 +733,14 @@
     "rsRankT15": 19,
     "rsRankT5": 4,
     "rsRankT0": 9,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 9785.95,
+    "w52High": 9785.95
   },
   {
     "symbol": "NIFTY IND DIGITAL",
     "displayName": "NIFTY IND DIGITAL",
-    "currentClose": 8810.4,
+    "currentClose": 8870.5,
     "candleDate": "2026-12-03",
     "chg1d": -0.13,
     "chg1w": -1.9,
@@ -738,12 +774,14 @@
     "rsRankT15": 93,
     "rsRankT5": 15,
     "rsRankT0": 6,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 8880.1,
+    "w52High": 8880.1
   },
   {
     "symbol": "NIFTY IND TOURISM",
     "displayName": "NIFTY IND TOURISM",
-    "currentClose": 8471,
+    "currentClose": 8465.9,
     "candleDate": "2026-12-03",
     "chg1d": -0.13,
     "chg1w": 1.79,
@@ -777,12 +815,14 @@
     "rsRankT15": 75,
     "rsRankT5": 93,
     "rsRankT0": 86,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 8762,
+    "w52High": 8762
   },
   {
     "symbol": "NIFTY INFRA",
     "displayName": "NIFTY INFRA",
-    "currentClose": 9465.95,
+    "currentClose": 9424.15,
     "candleDate": "2026-12-03",
     "chg1d": 0.18,
     "chg1w": 2.21,
@@ -816,12 +856,14 @@
     "rsRankT15": 77,
     "rsRankT5": 69,
     "rsRankT0": 60,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 10063.6,
+    "w52High": 10063.6
   },
   {
     "symbol": "NIFTY INTERNET",
     "displayName": "NIFTY INTERNET",
-    "currentClose": 1464.75,
+    "currentClose": 1461.1,
     "candleDate": "2026-12-03",
     "chg1d": 0.61,
     "chg1w": -2.82,
@@ -855,12 +897,14 @@
     "rsRankT15": 37,
     "rsRankT5": 58,
     "rsRankT0": 26,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 1507.95,
+    "w52High": 1507.95
   },
   {
     "symbol": "NIFTY IPO",
     "displayName": "NIFTY IPO",
-    "currentClose": 2489.55,
+    "currentClose": 2505.7,
     "candleDate": "2026-12-03",
     "chg1d": 1.01,
     "chg1w": -1.34,
@@ -894,12 +938,14 @@
     "rsRankT15": 15,
     "rsRankT5": 41,
     "rsRankT0": 30,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 2507.25,
+    "w52High": 2507.25
   },
   {
     "symbol": "NIFTY IT",
     "displayName": "NIFTY IT",
-    "currentClose": 32296.95,
+    "currentClose": 32923.9,
     "candleDate": "2026-12-03",
     "chg1d": -0.77,
     "chg1w": -1.91,
@@ -933,12 +979,14 @@
     "rsRankT15": 99,
     "rsRankT5": 6,
     "rsRankT0": 2,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 39450,
+    "w52High": 39450
   },
   {
     "symbol": "NIFTY MEDIA",
     "displayName": "NIFTY MEDIA",
-    "currentClose": 1690.95,
+    "currentClose": 1692.7,
     "candleDate": "2026-12-03",
     "chg1d": 0.78,
     "chg1w": -0.11,
@@ -972,12 +1020,14 @@
     "rsRankT15": 95,
     "rsRankT5": 77,
     "rsRankT0": 37,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 2550,
+    "w52High": 2550
   },
   {
     "symbol": "NIFTY METAL",
     "displayName": "NIFTY METAL",
-    "currentClose": 11823.8,
+    "currentClose": 11801.2,
     "candleDate": "2026-12-03",
     "chg1d": -0.61,
     "chg1w": -2.98,
@@ -1011,12 +1061,14 @@
     "rsRankT15": 17,
     "rsRankT5": 30,
     "rsRankT0": 11,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 12854.5,
+    "w52High": 12854.5
   },
   {
     "symbol": "NIFTY MIDCAP 100",
     "displayName": "NIFTY MIDCAP 100",
-    "currentClose": 62048.8,
+    "currentClose": 62037.35,
     "candleDate": "2026-12-03",
     "chg1d": -0.04,
     "chg1w": 0.23,
@@ -1050,12 +1102,14 @@
     "rsRankT15": 34,
     "rsRankT5": 34,
     "rsRankT0": 39,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 64392.9,
+    "w52High": 64392.9
   },
   {
     "symbol": "NIFTY MIDCAP 150",
     "displayName": "NIFTY MIDCAP 150",
-    "currentClose": 22725.3,
+    "currentClose": 22706.25,
     "candleDate": "2026-12-03",
     "chg1d": 0.04,
     "chg1w": 0.31,
@@ -1089,12 +1143,14 @@
     "rsRankT15": 26,
     "rsRankT5": 32,
     "rsRankT0": 32,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 23629.9,
+    "w52High": 23629.9
   },
   {
     "symbol": "NIFTY MIDSML HLTH",
     "displayName": "NIFTY MIDSML HLTH",
-    "currentClose": 56839.75,
+    "currentClose": 56838.65,
     "candleDate": "2026-12-03",
     "chg1d": 1.28,
     "chg1w": 0.19,
@@ -1128,12 +1184,14 @@
     "rsRankT15": 86,
     "rsRankT5": 84,
     "rsRankT0": 47,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 57036.9,
+    "w52High": 57036.9
   },
   {
     "symbol": "NIFTY MNC",
     "displayName": "NIFTY MNC",
-    "currentClose": 31193.7,
+    "currentClose": 31203,
     "candleDate": "2026-12-03",
     "chg1d": 0,
     "chg1w": 0.69,
@@ -1167,12 +1225,14 @@
     "rsRankT15": 6,
     "rsRankT5": 24,
     "rsRankT0": 43,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 31317.3,
+    "w52High": 31317.3
   },
   {
     "symbol": "NIFTY MOBILITY",
     "displayName": "NIFTY MOBILITY",
-    "currentClose": 23558.65,
+    "currentClose": 23527.55,
     "candleDate": "2026-12-03",
     "chg1d": -0.16,
     "chg1w": 2.32,
@@ -1206,12 +1266,14 @@
     "rsRankT15": 58,
     "rsRankT5": 71,
     "rsRankT0": 69,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 24968.8,
+    "w52High": 24968.8
   },
   {
     "symbol": "NIFTY MS FIN SERV",
     "displayName": "NIFTY MS FIN SERV",
-    "currentClose": 22410.65,
+    "currentClose": 22553.45,
     "candleDate": "2026-12-03",
     "chg1d": -0.33,
     "chg1w": 0.54,
@@ -1245,12 +1307,14 @@
     "rsRankT15": 11,
     "rsRankT5": 50,
     "rsRankT0": 58,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 23207.4,
+    "w52High": 23207.4
   },
   {
     "symbol": "NIFTY MS IND CONS",
     "displayName": "NIFTY MS IND CONS",
-    "currentClose": 18702.45,
+    "currentClose": 18649.6,
     "candleDate": "2026-12-03",
     "chg1d": -0.15,
     "chg1w": 2.11,
@@ -1284,12 +1348,14 @@
     "rsRankT15": 39,
     "rsRankT5": 43,
     "rsRankT0": 54,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 19458.9,
+    "w52High": 19458.9
   },
   {
     "symbol": "NIFTY MS IT TELCM",
     "displayName": "NIFTY MS IT TELCM",
-    "currentClose": 10058.4,
+    "currentClose": 10096.35,
     "candleDate": "2026-12-03",
     "chg1d": 0,
     "chg1w": -0.13,
@@ -1323,12 +1389,14 @@
     "rsRankT15": 90,
     "rsRankT5": 2,
     "rsRankT0": 4,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 11400,
+    "w52High": 11400
   },
   {
     "symbol": "NIFTY OIL AND GAS",
     "displayName": "NIFTY OIL AND GAS",
-    "currentClose": 11258.45,
+    "currentClose": 11315.05,
     "candleDate": "2026-12-03",
     "chg1d": 0,
     "chg1w": 2.01,
@@ -1362,12 +1430,14 @@
     "rsRankT15": 32,
     "rsRankT5": 45,
     "rsRankT0": 56,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 13200,
+    "w52High": 13200
   },
   {
     "symbol": "NIFTY PHARMA",
     "displayName": "NIFTY PHARMA",
-    "currentClose": 29890.8,
+    "currentClose": 29840.55,
     "candleDate": "2026-12-03",
     "chg1d": 0.94,
     "chg1w": -0.52,
@@ -1401,12 +1471,14 @@
     "rsRankT15": 88,
     "rsRankT5": 86,
     "rsRankT0": 41,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 30042.9,
+    "w52High": 30042.9
   },
   {
     "symbol": "NIFTY PSE",
     "displayName": "NIFTY PSE",
-    "currentClose": 9597.1,
+    "currentClose": 9546.2,
     "candleDate": "2026-12-03",
     "chg1d": 0.27,
     "chg1w": 0.36,
@@ -1440,12 +1512,14 @@
     "rsRankT15": 45,
     "rsRankT5": 13,
     "rsRankT0": 15,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 11250,
+    "w52High": 11250
   },
   {
     "symbol": "NIFTY PSU BANK",
     "displayName": "NIFTY PSU BANK",
-    "currentClose": 9413.8,
+    "currentClose": 9596.7,
     "candleDate": "2026-12-03",
     "chg1d": -1.76,
     "chg1w": 6.72,
@@ -1479,12 +1553,14 @@
     "rsRankT15": 82,
     "rsRankT5": 97,
     "rsRankT0": 99,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 10199.9,
+    "w52High": 10199.9
   },
   {
     "symbol": "NIFTY PVT BANK",
     "displayName": "NIFTY PVT BANK",
-    "currentClose": 31393.3,
+    "currentClose": 31846.1,
     "candleDate": "2026-12-03",
     "chg1d": -0.39,
     "chg1w": 5.65,
@@ -1518,12 +1594,14 @@
     "rsRankT15": 71,
     "rsRankT5": 82,
     "rsRankT0": 95,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 32130.6,
+    "w52High": 32130.6
   },
   {
     "symbol": "NIFTY RAILWAYS PSU",
     "displayName": "NIFTY RAILWAYS PSU",
-    "currentClose": 2521.75,
+    "currentClose": 2524.25,
     "candleDate": "2026-12-03",
     "chg1d": -0.51,
     "chg1w": -1.18,
@@ -1557,12 +1635,14 @@
     "rsRankT15": 9,
     "rsRankT5": 17,
     "rsRankT0": 22,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 3380.75,
+    "w52High": 3380.75
   },
   {
     "symbol": "NIFTY REALTY",
     "displayName": "NIFTY REALTY",
-    "currentClose": 953.85,
+    "currentClose": 954.85,
     "candleDate": "2026-12-03",
     "chg1d": -0.51,
     "chg1w": 1.92,
@@ -1596,12 +1676,14 @@
     "rsRankT15": 47,
     "rsRankT5": 95,
     "rsRankT0": 90,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 1125,
+    "w52High": 1125
   },
   {
     "symbol": "NIFTY RURAL",
     "displayName": "NIFTY RURAL",
-    "currentClose": 15356.85,
+    "currentClose": 15308.95,
     "candleDate": "2026-12-03",
     "chg1d": -0.39,
     "chg1w": 3.1,
@@ -1635,12 +1717,14 @@
     "rsRankT15": 50,
     "rsRankT5": 56,
     "rsRankT0": 84,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 16414.7,
+    "w52High": 16414.7
   },
   {
     "symbol": "NIFTY SERV SECTOR",
     "displayName": "NIFTY SERV SECTOR",
-    "currentClose": 33188.6,
+    "currentClose": 33337.9,
     "candleDate": "2026-12-03",
     "chg1d": 0.11,
     "chg1w": 1.67,
@@ -1674,12 +1758,14 @@
     "rsRankT15": 97,
     "rsRankT5": 52,
     "rsRankT0": 45,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 33449.2,
+    "w52High": 33449.2
   },
   {
     "symbol": "NIFTY SMLCAP 100",
     "displayName": "NIFTY SMLCAP 100",
-    "currentClose": 19758,
+    "currentClose": 19718.6,
     "candleDate": "2026-12-03",
     "chg1d": 0.13,
     "chg1w": -1.08,
@@ -1713,12 +1799,14 @@
     "rsRankT15": 28,
     "rsRankT5": 26,
     "rsRankT0": 19,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 20336.8,
+    "w52High": 20336.8
   },
   {
     "symbol": "NIFTY SMLCAP 250",
     "displayName": "NIFTY SMLCAP 250",
-    "currentClose": 18051.1,
+    "currentClose": 18005.75,
     "candleDate": "2026-12-03",
     "chg1d": 0.2,
     "chg1w": -0.86,
@@ -1752,12 +1840,14 @@
     "rsRankT15": 13,
     "rsRankT5": 19,
     "rsRankT0": 17,
-    "rsRankTrend": "down"
+    "rsRankTrend": "down",
+    "ath": 18059.25,
+    "w52High": 18059.25
   },
   {
     "symbol": "NIFTY TRANS LOGIS",
     "displayName": "NIFTY TRANS LOGIS",
-    "currentClose": 26304.35,
+    "currentClose": 26217.9,
     "candleDate": "2026-12-03",
     "chg1d": -0.12,
     "chg1w": 2.33,
@@ -1791,6 +1881,8 @@
     "rsRankT15": 56,
     "rsRankT5": 73,
     "rsRankT0": 75,
-    "rsRankTrend": "up"
+    "rsRankTrend": "up",
+    "ath": 27786.1,
+    "w52High": 27786.1
   }
 ]
