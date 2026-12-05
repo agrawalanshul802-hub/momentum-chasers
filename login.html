@@ -6440,7 +6440,7 @@
     var menuEl = document.getElementById("menu");
     if (menuEl) {
       menuEl.innerHTML = '<h3 style="grid-column:1/-1;margin-bottom:8px;">Analytics &amp; Screening Suite</h3>' + ANALYTICS_MENU.map(function (m) {
-        return '<a class="mi" href="javascript:void(0)" onclick="promptToolAuth(event, \'' + m.t.replace(/'/g, "\\'") + '\', \'' + m.d.replace(/'/g, "\\'") + '\')"><span class="ico" style="background:rgba(255,255,255,0.06);padding:7px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;">' + m.i + '</span><span><strong>' + m.t + '</strong><small>' + m.d + '</small></span></a>';
+        return '<a class="mi" href="javascript:void(0)" onclick="promptToolAuth(event, \'' + m.t.replace(/'/g, "\\'") + '\', \'' + m.d.replace(/'/g, "\\'") + '\')"><span class="ico" style="background:transparent;border:none;padding:0;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;color:#22c55e;flex-shrink:0;">' + m.i + '</span><span><strong>' + m.t + '</strong><small>' + m.d + '</small></span></a>';
       }).join("");
     }
 
