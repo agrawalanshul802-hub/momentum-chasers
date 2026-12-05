@@ -13940,22 +13940,25 @@
         return Array.isArray(emas) && emas.length === 4 && emas[0] && emas[1] && emas[2] && emas[3];
       }
 
-      case "b": { // Breakout Stocks: Near 52W High / ATH resistance (< 5% distance) or active breakout
+      case "b": { // Breakout Stocks: Near 52W High (< 5% distance) with bullish trend & positive day, or active breakout
         if (sm) {
-          if (sm.w52HighDist !== undefined && sm.w52HighDist >= -5.0) return true;
-          if (Array.isArray(sm.breakoutCandles) && sm.breakoutCandles.length > 0) return true;
+          const above20 = isW ? sm.wAboveEma20 : sm.aboveEma20;
+          const dayUp = (typeof sm.chg1d === "number" ? sm.chg1d : chg) >= 0;
+          if (Array.isArray(sm.breakoutCandles) && sm.breakoutCandles.length > 0 && dayUp) return true;
+          if (sm.w52HighDist !== undefined && sm.w52HighDist >= -5.0 && above20 && dayUp) return true;
+          return false;
         }
-        return high52 > 0 && price >= high52 * 0.95;
+        return high52 > 0 && price >= high52 * 0.95 && chg >= 0;
       }
 
-      case "v": { // Volume Breakout: Authentic volume expansion vs recent average or breakout pattern
+      case "v": { // Volume Breakout: 1.5x+ volume expansion on a positive session
         if (sm) {
           const vRatio = isW ? (sm.wVolRatio || sm.volRatio) : (sm.volRatio || sm.volRatio1d9d);
-          if (vRatio !== undefined && vRatio >= 1.2) return true;
+          const dayUp = (typeof sm.chg1d === "number" ? sm.chg1d : chg) > 0;
+          if (vRatio !== undefined) return vRatio >= 1.5 && dayUp;
         }
-        if (stock[5] && stock[5].includes("v")) return true;
-        if (meta.volRatio && Number(meta.volRatio) >= 1.2) return true;
-        return false;
+        if (meta.volRatio && Number(meta.volRatio) >= 1.5 && chg > 0) return true;
+        return Boolean(stock[5] && stock[5].includes("v") && chg > 0);
       }
 
       case "r": { // RSI Above MA: RSI > 9-period SMA of RSI from ScreeningMantis
@@ -13966,22 +13969,21 @@
         return false;
       }
 
-      case "c": { // EMA Convergence: Tight EMA compression (spread <= 3.5%, |emaDistPct| <= 3.0% or consolidation <= 15%)
+      case "c": { // EMA Milan: Tight 10/20/50 EMA compression (spread <= 2.0%) holding above 50 EMA
         if (sm) {
           const e10 = isW ? sm.wEma10 : sm.ema10;
           const e20 = isW ? sm.wEma20 : sm.ema20;
           const e50 = isW ? sm.wEma50 : sm.ema50;
-          if (e10 && e20 && e50 && e10 > 0 && e20 > 0 && e50 > 0) {
+          const above50 = isW ? sm.wAboveEma50 : sm.aboveEma50;
+          if (e10 && e20 && e50 && e10 > 0 && e20 > 0 && e50 > 0 && above50) {
             const maxEma = Math.max(e10, e20, e50);
             const minEma = Math.min(e10, e20, e50);
             const spreadPct = ((maxEma - minEma) / minEma) * 100;
-            if (spreadPct <= 3.5) return true;
+            return spreadPct <= 2.0;
           }
-          if (sm.emaDistPct !== undefined && Math.abs(sm.emaDistPct) <= 3.0) return true;
-          if (sm.consolidationPct !== undefined && sm.consolidationPct <= 15.0) return true;
+          return false;
         }
-        if (stock[5] && stock[5].includes("c")) return true;
-        return false;
+        return Boolean(stock[5] && stock[5].includes("c"));
       }
 
       case "p": { // Crossed Pivot: Fresh bullish 10x20 crossover within last 5 candles or active breakout
@@ -14001,55 +14003,65 @@
 
       // --- Financial & Results Presets (EARNINGS GROWTH) ---
       case "1": { // Excellent Results: High composite growth (Profit >= 22% YoY AND Revenue >= 15% YoY)
-        if (tags.includes("1")) return true;
-        return isCurated && (!isNaN(profit) && profit >= 22 && !isNaN(rev) && rev >= 15);
+        if (Number.isFinite(profit) && Number.isFinite(rev)) {
+          return isCurated && profit >= 22 && rev >= 15;
+        }
+        return isCurated && tags.includes("1");
       }
 
       case "2": { // Profit Growth: Net profit up >= 20% YoY
-        if (tags.includes("2")) return true;
-        return isCurated && (!isNaN(profit) && profit >= 20);
+        if (Number.isFinite(profit)) {
+          return isCurated && profit >= 20;
+        }
+        return isCurated && tags.includes("2");
       }
 
       case "3": { // Revenue Growth: Sales revenue up >= 15% YoY
-        if (tags.includes("3")) return true;
-        return isCurated && (!isNaN(rev) && rev >= 15);
+        if (Number.isFinite(rev)) {
+          return isCurated && rev >= 15;
+        }
+        return isCurated && tags.includes("3");
       }
 
       case "4": { // Margin Expansion: Profit growing faster than revenue (Profit > Rev AND Profit >= 12%)
-        if (tags.includes("4")) return true;
-        return isCurated && (!isNaN(profit) && !isNaN(rev) && profit > rev && profit >= 12);
+        if (Number.isFinite(profit) && Number.isFinite(rev)) {
+          return isCurated && profit > rev && profit >= 12;
+        }
+        return isCurated && tags.includes("4");
       }
 
       case "5": { // Earnings Surprise: Positive market reaction on earnings day (>= +2.0%) or verified profit beat
-        if (tags.includes("5")) return true;
-        if (earnDayChg !== null && earnDayChg >= 2.0) return true;
-        if (!isNaN(reaction) && reaction >= 2.0) return true;
-        return false;
+        if (earnDayChg !== null) return earnDayChg >= 2.0;
+        if (Number.isFinite(reaction)) return reaction >= 2.0;
+        return isCurated && tags.includes("5");
       }
 
       case "6": { // Turnaround: High operational acceleration (profit >= 28% from cyclical base or loss-to-profit flip)
-        if (tags.includes("6")) return true;
-        if (isCurated) {
-          if (pe < 0 && profit > 0) return true;
-          if (profit >= 28 && rev <= profit * 0.7 && profit > 0) return true;
+        if (isCurated && Number.isFinite(profit)) {
+          if (Number.isFinite(pe) && pe < 0 && profit > 0) return true;
+          if (Number.isFinite(rev) && profit >= 28 && rev <= profit * 0.7 && profit > 0) return true;
+          return false;
         }
-        return false;
+        return isCurated && tags.includes("6");
       }
 
       case "7": { // Consistent Performers: Sustained YoY profit & sales growth at reasonable PE
-        if (tags.includes("7")) return true;
-        return isCurated && (!isNaN(profit) && profit >= 12 && !isNaN(rev) && rev >= 10 && !isNaN(pe) && pe > 0 && pe <= 60);
+        if (Number.isFinite(profit) && Number.isFinite(rev) && Number.isFinite(pe)) {
+          return isCurated && profit >= 12 && rev >= 10 && pe > 0 && pe <= 60;
+        }
+        return isCurated && tags.includes("7");
       }
 
-      case "8": { // Results + Breakout: Strong fundamentals (Profit >= 15% or Rev >= 15%) + Technical Breakout
-        if (tags.includes("8")) return true;
-        const goodResults = tags.includes("1") || tags.includes("2") || tags.includes("3") ||
-          (isCurated && ((!isNaN(profit) && profit >= 18) || (!isNaN(rev) && rev >= 15)));
-        let techBreakout = false;
-        if (sm && sm.w52HighDist !== undefined && sm.w52HighDist >= -6.0) techBreakout = true;
-        else if (high52 > 0 && price >= high52 * 0.94) techBreakout = true;
-        else if (chg >= 2.5) techBreakout = true;
-        return Boolean(goodResults && techBreakout);
+      case "8": { // Results + Breakout: Strong fundamentals (Profit >= 15% or Rev >= 15%) + Live Technical Breakout
+        const goodResults = (Number.isFinite(profit) && profit >= 18) || (Number.isFinite(rev) && rev >= 15) ||
+          (!Number.isFinite(profit) && !Number.isFinite(rev) && (tags.includes("1") || tags.includes("2") || tags.includes("3")));
+        if (!isCurated || !goodResults) return false;
+        if (sm) {
+          const above20 = isW ? sm.wAboveEma20 : sm.aboveEma20;
+          const dayUp = (typeof sm.chg1d === "number" ? sm.chg1d : chg) >= 0;
+          return Boolean(sm.w52HighDist !== undefined && sm.w52HighDist >= -6.0 && above20 && dayUp);
+        }
+        return (high52 > 0 && price >= high52 * 0.94 && chg >= 0) || chg >= 2.5;
       }
 
       default:
