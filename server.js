@@ -5956,7 +5956,7 @@ const server = http.createServer(async (req, res) => {
         }
       } catch (_) { }
       const todayIst = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
-      histMap[todayIst] = curVal;
+      if (!dailyPoints.length) histMap[todayIst] = curVal;
       for (const pt of dailyPoints) {
         if (pt.date && Number.isFinite(pt.score)) histMap[pt.date] = pt.score;
       }

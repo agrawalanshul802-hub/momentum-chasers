@@ -17640,7 +17640,7 @@
           <div class="mmi-card">
             <div class="mmi-card-header">
               <span class="mmi-card-title"><span>📅</span> Historical Trajectory</span>
-              <span class="mmi-card-tag">Last 7 Days</span>
+              <span class="mmi-card-tag">Last ${dailyList.length} Days</span>
             </div>
 
             <div class="mmi-history-list">
