@@ -16775,7 +16775,7 @@
         <div class="table-summary-bar sector-sort-toolbar">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span class="match-counter-text">
-              Tracking <strong>${list.length}</strong> Sectoral & Thematic Indices in <strong>${tfLabel}</strong>
+              Tracking <strong>${list.length}</strong> Sectoral & Thematic Indices
             </span>
             <span class="sort-badge-status" style="font-size:11px;padding:3px 9px;border-radius:4px;background:var(--sf2);color:var(--g);border:1px solid var(--ln);font-weight:600;display:inline-flex;align-items:center;gap:4px;">
               <span>⚡</span> Sorted: ${activeSortSummary}
