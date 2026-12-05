@@ -33892,7 +33892,7 @@
               <input
                 type="text"
                 id="deals-stock-search-input"
-                placeholder="Search stock name or symbol..."
+                placeholder="Search stock, symbol, client..."
                 value="${escapeHtml((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') ? State.dealsSelectedStock : (State.dealsSearch ? State.dealsSearch.trim() : ''))}"
                 autocomplete="off"
                 spellcheck="false"
@@ -33946,12 +33946,6 @@
               <option value="week" ${State.dealsDuration === 'week' ? 'selected' : ''}>Duration: Last 7 Days</option>
               <option value="month" ${State.dealsDuration === 'month' ? 'selected' : ''}>Duration: Last 30 Days</option>
             </select>
-
-            <!-- Client or Keyword Search Input -->
-            <div style="display:inline-flex;align-items:center;position:relative;">
-              <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;display:flex;align-items:center;" aria-hidden="true">🔍</span>
-              <input type="text" class="screener-input" id="deals-search-input" placeholder="Search client, insider, role..." value="${State.dealsSearch}" style="padding-left:28px;">
-            </div>
           </div>
         </div>
 
