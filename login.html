@@ -6375,26 +6375,9 @@
         setTimeout(function () { menu.style.display = ""; }, 500);
       }
 
-      // 2. Populate tool access prompt modal
-      var tam = document.getElementById("tool-access-modal");
-      var titleEl = document.getElementById("access-modal-tool-title");
-      var descEl = document.getElementById("access-modal-tool-desc");
-      if (titleEl) titleEl.textContent = name;
-      if (descEl) {
-        descEl.innerHTML = "Please <strong>Log In</strong> or <strong>Create a Free Account</strong> to view live data and get more info for <strong>" + name + "</strong> (" + desc + ").";
-      }
-
-      // 3. Highlight top navbar login/signup buttons
+      // 2. Highlight top navbar login/signup buttons & open Sign In / Create Account modal directly
       highlightNavAuthButtons(name);
-
-      // 4. Show the access modal
-      if (tam) {
-        tam.style.display = "flex";
-        tam.classList.add("active");
-        tam.setAttribute("aria-hidden", "false");
-      } else {
-        openDirectAuth("signup", name);
-      }
+      openDirectAuth("signup", name);
     }
     window.promptToolAuth = promptToolAuth;
 
