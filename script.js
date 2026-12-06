@@ -31141,12 +31141,11 @@
             <td class="font-mono" style="text-align:right">${lotText}</td>
             <td>${escapeHtml(ipo.exchange || "NSE / BSE")}</td>
             <td><span class="ipo-type-badge ${typeCls}">${escapeHtml(ipo.type || "Mainboard")}</span></td>
-            <td style="text-align:center">${renderIPOPdfBadgeHTML(ipo, true)}</td>
           </tr>`;
     }).join("");
 
     if (!all.length) {
-      rows = `<tr><td colspan="10" style="text-align:center;color:var(--mu);padding:32px">0 IPOs currently active in bidding. Showing upcoming issues below.</td></tr>`;
+      rows = `<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:32px">0 IPOs currently active in bidding. Showing upcoming issues below.</td></tr>`;
     }
 
     return `
@@ -31168,7 +31167,6 @@
                 <th style="text-align:right">Lot</th>
                 <th>Exchange</th>
                 <th>Type</th>
-                <th style="text-align:center">PDF</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
