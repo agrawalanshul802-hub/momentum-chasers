@@ -14097,7 +14097,118 @@
     }
   }
 
+  function ensureScreenerWatchlists() {
+    if (!Array.isArray(State.screenerWatchlists)) {
+      try {
+        const raw = localStorage.getItem("mc_screener_watchlists_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            State.screenerWatchlists = parsed.map(w => ({
+              id: String(w.id || ("wl_" + Math.random().toString(36).slice(2, 7))),
+              name: String(w.name || "Watchlist"),
+              symbols: Array.isArray(w.symbols) ? Array.from(new Set(w.symbols.map(s => String(s).toUpperCase()))) : []
+            }));
+          }
+        }
+      } catch (e) {}
+      if (!Array.isArray(State.screenerWatchlists) || State.screenerWatchlists.length === 0) {
+        const seeded = Array.isArray(State.watchlist) ? Array.from(new Set(State.watchlist.map(s => String(s).toUpperCase()))) : [];
+        State.screenerWatchlists = [
+          { id: "wl_a", name: "Watchlist A", symbols: seeded },
+          { id: "wl_b", name: "Watchlist B", symbols: [] },
+          { id: "wl_c", name: "Watchlist C", symbols: [] }
+        ];
+      }
+    }
+    if (!State.activeWatchlistId || !State.screenerWatchlists.some(w => w.id === State.activeWatchlistId)) {
+      State.activeWatchlistId = State.screenerWatchlists[0].id;
+    }
+    if (typeof State.watchlistFilterOn !== "boolean") {
+      State.watchlistFilterOn = false;
+    }
+    return State.screenerWatchlists;
+  }
+
+  function saveScreenerWatchlists() {
+    ensureScreenerWatchlists();
+    try {
+      localStorage.setItem("mc_screener_watchlists_v1", JSON.stringify(State.screenerWatchlists));
+    } catch (e) {}
+    const wlA = State.screenerWatchlists.find(w => w.id === "wl_a");
+    if (wlA) {
+      State.watchlist = [...wlA.symbols];
+      if (typeof saveTickerPreferences === "function") saveTickerPreferences();
+      if (typeof renderTicker === "function") renderTicker();
+      if (typeof renderSidebarWatchlist === "function") renderSidebarWatchlist();
+    }
+  }
+
+  function getActiveScreenerWatchlist() {
+    const lists = ensureScreenerWatchlists();
+    return lists.find(w => w.id === State.activeWatchlistId) || lists[0];
+  }
+
+  function renderScreenerWatchlistMenuHtml(visibleCount) {
+    const lists = ensureScreenerWatchlists();
+    const activeWl = getActiveScreenerWatchlist();
+    const isOn = Boolean(State.watchlistFilterOn);
+    const btnLabel = isOn ? `${escapeHtml(activeWl.name)} (${activeWl.symbols.length})` : "Watchlists";
+    return `
+      <div class="mc-wl-dropdown-wrap" id="mc-wl-dropdown-wrap">
+        <button type="button" class="clear-all-filters-btn mc-wl-trigger-btn ${isOn ? 'active' : ''}" id="screener-watchlists-btn" data-action="toggle-wl-menu" title="Filter or add stocks to your watchlists">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="${isOn ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>${btnLabel}</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="mc-wl-menu" id="screener-wl-menu" onclick="event.stopPropagation()">
+          <div class="mc-wl-menu-header">
+            <span>My watchlists</span>
+            <button type="button" class="mc-wl-new-btn" data-action="wl-create">+ New</button>
+          </div>
+          <div class="mc-wl-list">
+            ${lists.map(w => {
+              const selected = w.id === activeWl.id;
+              return `
+                <div class="mc-wl-row ${selected && isOn ? 'active' : ''}" data-action="select-wl" data-wl-id="${escapeHtml(w.id)}">
+                  <span style="width:14px;display:inline-flex;align-items:center;justify-content:center;color:${selected ? '#22c55e' : 'transparent'};">✓</span>
+                  <span class="mc-wl-row-name">${escapeHtml(w.name)}</span>
+                  <span class="mc-wl-row-count">${w.symbols.length}</span>
+                  <span class="mc-wl-row-icons">
+                    <button type="button" class="mc-wl-icon-btn" data-action="wl-rename" data-wl-id="${escapeHtml(w.id)}" title="Rename">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                    <button type="button" class="mc-wl-icon-btn danger" data-action="wl-delete" data-wl-id="${escapeHtml(w.id)}" title="Delete">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="mc-wl-divider"></div>
+          <div class="mc-wl-add-form">
+            <input type="text" id="mc-wl-add-input" class="mc-wl-add-input" placeholder="Add symbol (e.g. RELIANCE)..." autocomplete="off" />
+            <button type="button" class="mc-wl-add-submit" data-action="wl-add-symbol">Add</button>
+          </div>
+          <button type="button" class="mc-wl-action-btn" data-action="wl-add-visible">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add ${visibleCount} on screen to ${escapeHtml(activeWl.name)}</span>
+          </button>
+          ${isOn ? `
+          <button type="button" class="mc-wl-action-btn" data-action="wl-show-all" style="color:var(--mu);">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <span>Turn off watchlist filter (All stocks)</span>
+          </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
   function getFilteredScreenerStocks() {
+    const activeWl = getActiveScreenerWatchlist();
+    const wlKey = State.watchlistFilterOn ? `${activeWl.id}:${activeWl.symbols.join(",")}` : "";
     const key = [
       State.marketCap,
       State.sector,
@@ -14107,7 +14218,8 @@
       State.timeframe,
       State.screenerSortCol,
       State.screenerSortDir,
-      (State.watchlist || []).length
+      (State.watchlist || []).length,
+      wlKey
     ].join("|");
 
     if (_screenerFilteredCache && _screenerFilterKey === key) {
@@ -14158,6 +14270,11 @@
       if (State.selectedPresets && State.selectedPresets.length > 0) {
         const matchesAll = State.selectedPresets.every(k => stockMatchesPreset(stock, k));
         if (!matchesAll) return false;
+      }
+      // Watchlist Filter (when Watchlist mode is toggled ON)
+      if (State.watchlistFilterOn) {
+        const wlSet = new Set((activeWl.symbols || []).map(s => String(s).toUpperCase()));
+        if (!wlSet.has(String(stock[0] || "").toUpperCase())) return false;
       }
       return true;
     });
@@ -14317,8 +14434,10 @@
         </tr>
       `;
     }
+    const activeWl = getActiveScreenerWatchlist();
+    const wlSet = new Set((activeWl.symbols || []).map(s => String(s).toUpperCase()));
     return visibleStocks.map(s => {
-      const isStarred = State.watchlist.includes(s[0]);
+      const isStarred = wlSet.has(String(s[0] || "").toUpperCase()) || State.watchlist.includes(s[0]);
       const tagsStr = s[State.timeframe === "w" ? 6 : 5] || "";
       const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[s[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[s[0]]);
       const isGolden = (() => {
@@ -14836,8 +14955,9 @@
             </div>
           </div>
 
-          <!-- Clear All Filters & Chips Button -->
-          <div style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
+          <!-- Watchlists, Clear All Filters & Chips Button -->
+          <div style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${renderScreenerWatchlistMenuHtml(visibleStocks.length)}
             <button class="clear-all-filters-btn" id="screener-clear-all">Clear All Filters</button>
             <button class="clear-all-filters-btn star-border" id="screener-toggle-presets" data-action="toggle-screener-presets" style="display:inline-flex;align-items:center;gap:4px;" title="Toggle chip pill buttons view">
               <canvas class="star-border__light" aria-hidden="true"></canvas>
@@ -37784,20 +37904,134 @@
       }
       else if (action === "toggle-star") {
         e.stopPropagation();
-        const sym = target.dataset.symbol;
-        const idx = State.watchlist.indexOf(sym);
-        if (idx >= 0) {
-          State.watchlist.splice(idx, 1);
-          showToast(`Removed ${sym} from watchlist`, "☆");
+        const sym = String(target.dataset.symbol || "").toUpperCase();
+        const activeWl = getActiveScreenerWatchlist();
+        const wlIdx = activeWl.symbols.indexOf(sym);
+        if (wlIdx >= 0) {
+          activeWl.symbols.splice(wlIdx, 1);
+          const sIdx = State.watchlist.indexOf(sym);
+          if (sIdx >= 0) State.watchlist.splice(sIdx, 1);
+          showToast(`Removed ${sym} from ${activeWl.name}`, "☆");
         } else {
-          State.watchlist.push(sym);
-          showToast(`Added ${sym} to watchlist`, "★");
+          activeWl.symbols.push(sym);
+          if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
+          showToast(`Added ${sym} to ${activeWl.name}`, "★");
         }
+        saveScreenerWatchlists();
         saveTickerPreferences();
         renderTicker();
         renderSidebarWatchlist();
         renderTickerModal();
         renderActiveView();
+      }
+      else if (action === "toggle-wl-menu") {
+        e.stopPropagation();
+        const menu = document.getElementById("screener-wl-menu");
+        if (menu) menu.classList.toggle("open");
+      }
+      else if (action === "select-wl") {
+        e.stopPropagation();
+        const wlId = target.dataset.wlId;
+        if (State.activeWatchlistId === wlId && State.watchlistFilterOn) {
+          State.watchlistFilterOn = false;
+        } else {
+          State.activeWatchlistId = wlId;
+          State.watchlistFilterOn = true;
+        }
+        State.screenerPage = 1;
+        renderActiveView();
+      }
+      else if (action === "wl-show-all") {
+        e.stopPropagation();
+        State.watchlistFilterOn = false;
+        State.screenerPage = 1;
+        renderActiveView();
+      }
+      else if (action === "wl-create") {
+        e.stopPropagation();
+        const lists = ensureScreenerWatchlists();
+        const name = prompt("Enter new watchlist name:", `Watchlist ${lists.length + 1}`);
+        if (name && name.trim()) {
+          const newWl = { id: "wl_" + Date.now().toString(36), name: name.trim(), symbols: [] };
+          lists.push(newWl);
+          State.activeWatchlistId = newWl.id;
+          State.watchlistFilterOn = true;
+          State.screenerPage = 1;
+          saveScreenerWatchlists();
+          renderActiveView();
+          showToast(`Created ${newWl.name}`, "★");
+        }
+      }
+      else if (action === "wl-rename") {
+        e.stopPropagation();
+        const wl = ensureScreenerWatchlists().find(w => w.id === target.dataset.wlId);
+        if (wl) {
+          const nextName = prompt("Rename watchlist:", wl.name);
+          if (nextName && nextName.trim()) {
+            wl.name = nextName.trim();
+            saveScreenerWatchlists();
+            renderActiveView();
+          }
+        }
+      }
+      else if (action === "wl-delete") {
+        e.stopPropagation();
+        const lists = ensureScreenerWatchlists();
+        const wlId = target.dataset.wlId;
+        if (lists.length <= 1) {
+          lists[0].symbols = [];
+          State.watchlistFilterOn = false;
+          saveScreenerWatchlists();
+          renderActiveView();
+          showToast("Cleared watchlist", "🗑️");
+          return;
+        }
+        State.screenerWatchlists = lists.filter(w => w.id !== wlId);
+        if (State.activeWatchlistId === wlId) {
+          State.activeWatchlistId = State.screenerWatchlists[0].id;
+          State.watchlistFilterOn = false;
+        }
+        saveScreenerWatchlists();
+        renderActiveView();
+        showToast("Watchlist deleted", "🗑️");
+      }
+      else if (action === "wl-add-visible") {
+        e.stopPropagation();
+        const activeWl = getActiveScreenerWatchlist();
+        const allFiltered = getFilteredScreenerStocks();
+        const pageSize = State.screenerPageSize === "all" ? allFiltered.length : (Number(State.screenerPageSize) || 50);
+        const startIdx = ((State.screenerPage || 1) - 1) * pageSize;
+        const pageRows = allFiltered.slice(startIdx, startIdx + pageSize);
+        let added = 0;
+        pageRows.forEach(s => {
+          const sym = String(s[0] || "").toUpperCase();
+          if (sym && !activeWl.symbols.includes(sym)) {
+            activeWl.symbols.push(sym);
+            if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
+            added++;
+          }
+        });
+        saveScreenerWatchlists();
+        renderActiveView();
+        showToast(added > 0 ? `Added ${added} stocks to ${activeWl.name}` : `All visible stocks already in ${activeWl.name}`, "★");
+      }
+      else if (action === "wl-add-symbol") {
+        e.stopPropagation();
+        const inp = document.getElementById("mc-wl-add-input");
+        const raw = inp ? inp.value.trim().toUpperCase() : "";
+        if (!raw) return;
+        const match = (typeof ST_MAP !== "undefined" && ST_MAP[raw]) ? ST_MAP[raw] : ST.find(s => s[0].toUpperCase() === raw || s[0].toUpperCase().startsWith(raw));
+        if (!match) {
+          showToast(`Stock "${raw}" not found`, "⚠️");
+          return;
+        }
+        const sym = String(match[0]).toUpperCase();
+        const activeWl = getActiveScreenerWatchlist();
+        if (!activeWl.symbols.includes(sym)) activeWl.symbols.push(sym);
+        if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
+        saveScreenerWatchlists();
+        renderActiveView();
+        showToast(`Added ${sym} to ${activeWl.name}`, "★");
       }
       else if (action === "reorder-ticker-up") {
         const i = Number(target.dataset.idx);
@@ -38664,6 +38898,7 @@
         State.sector = "all";
         State.selectedPresets = [];
         State.activeOwnerIdeaId = null;
+        State.watchlistFilterOn = false;
         State.searchQuery = "";
         State.screenerSortCol = "default";
         State.screenerSortDir = "desc";
@@ -38761,6 +38996,19 @@
         if (!anyModalOpen && State.view === "stock") {
           navigateBack(e);
         }
+        const wlMenu = document.getElementById("screener-wl-menu");
+        if (wlMenu) wlMenu.classList.remove("open");
+      } else if (e.key === "Enter" && e.target && e.target.id === "mc-wl-add-input") {
+        e.preventDefault();
+        const addBtn = document.querySelector('[data-action="wl-add-symbol"]');
+        if (addBtn) addBtn.click();
+      }
+    });
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#mc-wl-dropdown-wrap")) {
+        const wlMenu = document.getElementById("screener-wl-menu");
+        if (wlMenu) wlMenu.classList.remove("open");
       }
     });
 
