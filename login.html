@@ -7661,16 +7661,6 @@
           text-decoration: underline;
         }
       </style>
-      <label class="auth-age-consent" id="auth-age-consent-box" for="auth-age-consent-checkbox">
-        <input type="checkbox" id="auth-age-consent-checkbox" />
-        <span>
-          <strong>I confirm I am 18+ years old</strong> and agree to the
-          <a href="/terms.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms &amp; Conditions</a>
-          &amp;
-          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a>.
-          I understand Momentum Chasers is <strong>not SEBI-registered</strong> and provides market analytics &amp; educational tools only &mdash; not investment advice.
-        </span>
-      </label>
 
       <!-- 1-Click Continue with Google -->
       <div id="clerk-captcha"></div>
@@ -7719,6 +7709,17 @@
             </button>
           </div>
         </div>
+
+        <label class="auth-age-consent" id="auth-age-consent-box" for="auth-age-consent-checkbox" style="margin-top:4px;margin-bottom:4px;">
+          <input type="checkbox" id="auth-age-consent-checkbox" />
+          <span>
+            <strong>I confirm I am 18+ years old</strong> and agree to the
+            <a href="/terms.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms &amp; Conditions</a>
+            &amp;
+            <a href="/privacy.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a>.
+            I understand Momentum Chasers is <strong>not SEBI-registered</strong> and provides market analytics &amp; educational tools only &mdash; not investment advice.
+          </span>
+        </label>
 
         <button class="auth-submit-btn" id="auth-submit-btn" type="submit">
           Sign in to Momentum Chasers &rarr;
