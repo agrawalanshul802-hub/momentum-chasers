@@ -18331,7 +18331,7 @@
         try {
           const refreshQuery = forceRefresh ? "?refresh=1" : "";
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 8000);
+          const tId = setTimeout(() => ctrl.abort(), 18000);
           const res = await fetch(`${localBase}/api/ipo${refreshQuery}`, { cache: "no-store", signal: ctrl.signal });
           clearTimeout(tId);
           const cType = res.headers.get("content-type") || "";

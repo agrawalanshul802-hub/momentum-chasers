@@ -6523,20 +6523,49 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const liveData = await fetchLiveIPOsData();
+      const ipoCacheFile = path.join(__dirname, 'data', 'ipo-live-cache.json');
+      let effectiveCurrent = liveData.current || [];
+      let effectiveUpcoming = liveData.upcoming || [];
+      let effectivePerf = liveData.performance || IPO_PERFORMANCE_REGISTRY;
+
+      const isFallbackOnly = effectiveCurrent.length === 0 && effectiveUpcoming.length > 0 && effectiveUpcoming[0] && effectiveUpcoming[0].id === 'ZEPTEMP';
+      if (!isFallbackOnly && (effectiveCurrent.length > 0 || effectiveUpcoming.length > 0)) {
+        try {
+          fs.writeFileSync(ipoCacheFile, JSON.stringify({
+            current: effectiveCurrent,
+            upcoming: effectiveUpcoming,
+            performance: effectivePerf,
+            savedAt: Date.now()
+          }), 'utf8');
+        } catch (_) { }
+      } else if (isFallbackOnly && fs.existsSync(ipoCacheFile)) {
+        try {
+          const disk = JSON.parse(fs.readFileSync(ipoCacheFile, 'utf8'));
+          if (disk && (Array.isArray(disk.current) && disk.current.length > 0)) {
+            effectiveCurrent = disk.current;
+            if (Array.isArray(disk.upcoming) && disk.upcoming.length > 0) effectiveUpcoming = disk.upcoming;
+            if (Array.isArray(disk.performance) && disk.performance.length > 0) effectivePerf = disk.performance;
+          }
+        } catch (_) { }
+      }
+
+      const effectiveIssues = [...effectiveCurrent, ...effectiveUpcoming];
       const payload = {
         success: true,
         timestamp: Date.now(),
         syncedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' }),
         source: 'Groww public IPO dashboard',
         sourceUrl: 'https://groww.in/ipo',
-        totalIssues: liveData.issues.length,
-        current: liveData.current,
-        upcoming: liveData.upcoming,
-        issues: liveData.issues,
-        performance: liveData.performance || IPO_PERFORMANCE_REGISTRY
+        totalIssues: effectiveIssues.length,
+        current: effectiveCurrent,
+        upcoming: effectiveUpcoming,
+        issues: effectiveIssues,
+        performance: effectivePerf
       };
       const outStr = JSON.stringify(payload);
-      CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+      if (!isFallbackOnly || effectiveCurrent.length > 0) {
+        CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+      }
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'MISS' });
       res.end(outStr);
     } catch (err) {
