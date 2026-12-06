@@ -1,0 +1,12 @@
+{
+  "monthlyPrice": 999,
+  "quarterlyPrice": 2499,
+  "yearlyPrice": 7999,
+  "tipPrice": 999,
+  "weeklyPrice": 2499,
+  "telegramBot": "MomentumChasers_bot",
+  "upiVpa": "8999119134@fam",
+  "customPaymentLink": "",
+  "hideVpa": true,
+  "gatewayBrand": "Momentum Chasers Gateway"
+}
