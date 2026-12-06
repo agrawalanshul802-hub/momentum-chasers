@@ -31148,7 +31148,42 @@
       rows = `<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:32px">0 IPOs currently active in bidding. Showing upcoming issues below.</td></tr>`;
     }
 
+    const ownerPdfs = (State.ipoPdfData && Array.isArray(State.ipoPdfData.items)) ? State.ipoPdfData.items : [];
+    const ownerPdfsSectionHtml = ownerPdfs.length > 0 ? `
+      <div class="table-card-container" style="margin-bottom:16px;">
+        <div class="table-summary-bar">
+          <span class="match-counter-text" style="display:inline-flex;align-items:center;gap:8px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 15h8M8 18h5"/></svg>
+            <span>IPO Research PDFs &amp; Notes (${ownerPdfs.length})</span>
+          </span>
+          <span style="font-size:11px;color:var(--mu)">Curated IPO Research · Uploaded via Owner Studio</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));gap:12px;padding:14px 16px;">
+          ${ownerPdfs.map(pdf => {
+            const locked = isIPOPdfLockedForUser(pdf);
+            const sizeKb = pdf.fileSize ? `${Math.round(pdf.fileSize / 1024)} KB` : '';
+            const metaLine = [pdf.label || 'IPO Research Note', sizeKb, pdf.uploadedAt ? String(pdf.uploadedAt).slice(0, 10) : ''].filter(Boolean).join(' · ');
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:var(--sf2);border:1px solid var(--ln);">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(pdf.company || pdf.symbol || 'IPO Note')}</strong>
+                    <span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:${locked ? 'rgba(245,158,11,0.14)' : 'rgba(34,197,94,0.14)'};color:${locked ? '#f59e0b' : '#22c55e'};">${locked ? 'VIP' : 'FREE'}</span>
+                  </div>
+                  <div style="font-size:11px;color:var(--mu);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(metaLine)}">${escapeHtml(metaLine)}</div>
+                </div>
+                <button type="button" class="ipo-pdf-pill-btn ${locked ? 'is-paid' : ''}" data-action="open-ipo-pdf" data-pdf-id="${escapeHtml(pdf.id)}" style="flex-shrink:0;">
+                  <span>${locked ? '🔒 Unlock' : 'Open PDF ↗'}</span>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
+
     return `
+      ${ownerPdfsSectionHtml}
       <div class="table-card-container">
         <div class="table-summary-bar">
           <span class="match-counter-text">IPO Timetable — ${IPO_CURRENT.length} Active, ${IPO_UPCOMING.length} Upcoming Issues</span>
