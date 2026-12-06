@@ -4,6 +4,6 @@
   "launchIso": "2027-01-01T09:15:00+05:30",
   "guestLoginEnabled": true,
   "announcementEnabled": true,
-  "announcementText": "",
-  "announcementTone": "info"
+  "announcementText": "hii",
+  "announcementTone": "warning"
 }
