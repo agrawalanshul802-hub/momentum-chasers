@@ -705,9 +705,7 @@
     "updatedAt": "2026-12-06T05:19:55.031Z"
   },
   "guest@momentumchasers.in": {
-    "watchlist": [
-      "SMSPHARMA"
-    ],
+    "watchlist": [],
     "alerts": [
       {
         "id": "alert_symb_1",
@@ -840,6 +838,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-06T13:28:46.507Z"
+    "updatedAt": "2026-12-06T13:28:47.466Z"
   }
 }
