@@ -5284,6 +5284,7 @@
         user-select: none;
         background: radial-gradient(ellipse 65% 55% at 50% 50%, rgba(34, 197, 94, 0.08), transparent 72%);
       }
+
       .orbit-path-svg {
         position: absolute;
         inset: 0;
@@ -5292,6 +5293,7 @@
         pointer-events: none;
         z-index: 100;
       }
+
       .orbit-center-content {
         position: relative;
         z-index: 650;
@@ -5309,12 +5311,14 @@
         -webkit-backdrop-filter: blur(16px);
         pointer-events: auto;
       }
+
       .orbit-center-content img {
         width: 64px;
         height: 64px;
         object-fit: contain;
         border-radius: 14px;
       }
+
       .orbit-item {
         position: absolute;
         left: 50%;
@@ -5331,9 +5335,11 @@
         transition: box-shadow 0.25s ease;
         cursor: pointer;
       }
+
       .orbit-item:hover {
         box-shadow: 0 22px 46px -8px rgba(0, 0, 0, 0.85), 0 0 28px rgba(34, 197, 94, 0.45);
       }
+
       .orbit-item img {
         width: 100%;
         height: 100%;
@@ -5342,10 +5348,22 @@
         user-select: none;
         border-radius: 12px;
       }
+
       @media (max-width: 768px) {
-        .orbit-stage { height: 300px; }
-        .orbit-center-content { width: 74px; height: 74px; padding: 12px; }
-        .orbit-center-content img { width: 48px; height: 48px; }
+        .orbit-stage {
+          height: 300px;
+        }
+
+        .orbit-center-content {
+          width: 74px;
+          height: 74px;
+          padding: 12px;
+        }
+
+        .orbit-center-content img {
+          width: 48px;
+          height: 48px;
+        }
       }
     </style>
 
@@ -5674,30 +5692,36 @@
   </section>
 
   <!-- ================= SECTION: FAQ ACCORDION (TEXT REVEAL) ================= -->
-  <section class="sec mc-faq-ruixen" id="faq" aria-label="Frequently Asked Questions" style="padding:72px 0 64px;background:transparent;">
+  <section class="sec mc-faq-ruixen" id="faq" aria-label="Frequently Asked Questions"
+    style="padding:72px 0 64px;background:transparent;">
     <style>
       .mc-faq-ruixen .mc-faq-container {
         max-width: 1024px;
         margin: 0 auto;
         padding: 0 24px;
       }
+
       .mc-faq-ruixen .mc-faq-grid {
         display: grid;
         grid-template-columns: 1fr;
         gap: 32px;
       }
+
       @media (min-width: 768px) {
         .mc-faq-ruixen .mc-faq-grid {
           grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 48px;
         }
+
         .mc-faq-ruixen .mc-faq-left {
           grid-column: span 2 / span 2;
         }
+
         .mc-faq-ruixen .mc-faq-right {
           grid-column: span 3 / span 3;
         }
       }
+
       .mc-faq-ruixen .mc-faq-heading {
         margin: 0;
         font-size: clamp(2rem, 3.2vw, 2.5rem);
@@ -5706,6 +5730,7 @@
         color: #f8fafc;
         line-height: 1.15;
       }
+
       .mc-faq-ruixen .mc-faq-sub {
         margin: 16px 0 0;
         font-size: 1.0625rem;
@@ -5713,41 +5738,51 @@
         color: #94a3b8;
         text-wrap: balance;
       }
+
       .mc-faq-ruixen .mc-faq-support {
         margin: 24px 0 0;
         font-size: 0.9375rem;
         line-height: 1.6;
         color: #94a3b8;
       }
+
       .mc-faq-ruixen .mc-faq-support-desktop {
         display: none;
       }
+
       .mc-faq-ruixen .mc-faq-support-mobile {
         display: block;
         margin-top: 8px;
       }
+
       @media (min-width: 768px) {
         .mc-faq-ruixen .mc-faq-support-desktop {
           display: block;
         }
+
         .mc-faq-ruixen .mc-faq-support-mobile {
           display: none;
         }
       }
+
       .mc-faq-ruixen .mc-faq-support a {
         color: #22c55e;
         font-weight: 500;
         text-decoration: none;
       }
+
       .mc-faq-ruixen .mc-faq-support a:hover {
         text-decoration: underline;
       }
+
       .mc-faq-ruixen .mc-acc-list {
         width: 100%;
       }
+
       .mc-faq-ruixen .mc-acc-item {
         border-bottom: 1px solid rgba(148, 163, 184, 0.22);
       }
+
       .mc-faq-ruixen .mc-acc-trigger {
         width: 100%;
         display: flex;
@@ -5766,9 +5801,11 @@
         cursor: pointer;
         transition: color 0.2s ease;
       }
+
       .mc-faq-ruixen .mc-acc-trigger:hover {
         color: #22c55e;
       }
+
       .mc-faq-ruixen .mc-acc-chevron {
         flex-shrink: 0;
         width: 18px;
@@ -5776,21 +5813,26 @@
         color: #94a3b8;
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
       }
+
       .mc-faq-ruixen .mc-acc-item.is-open .mc-acc-chevron {
         transform: rotate(180deg);
         color: #22c55e;
       }
+
       .mc-faq-ruixen .mc-acc-content {
         display: grid;
         grid-template-rows: 0fr;
         transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
       .mc-faq-ruixen .mc-acc-item.is-open .mc-acc-content {
         grid-template-rows: 1fr;
       }
+
       .mc-faq-ruixen .mc-acc-content-inner {
         overflow: hidden;
       }
+
       .mc-faq-ruixen .mc-acc-body {
         padding: 0 0 20px;
         font-size: 0.96875rem;
@@ -5799,32 +5841,39 @@
         word-break: break-word;
         white-space: normal;
       }
+
       .mc-faq-ruixen .mc-acc-body a {
         color: #22c55e;
         text-decoration: underline;
       }
+
       @keyframes mcFaqBlurReveal {
         0% {
           opacity: 0;
           filter: blur(10px);
         }
+
         100% {
           opacity: 1;
           filter: blur(0px);
         }
       }
+
       .mc-faq-ruixen .mc-blur-word {
         display: inline-block;
         white-space: nowrap;
       }
+
       .mc-faq-ruixen .mc-blur-char {
         display: inline-block;
         opacity: 0;
         filter: blur(10px);
       }
+
       .mc-faq-ruixen .mc-acc-item.is-open .mc-blur-char {
         animation: mcFaqBlurReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
+
       @media (prefers-reduced-motion: reduce) {
         .mc-faq-ruixen .mc-blur-char {
           opacity: 1;
@@ -5843,6 +5892,7 @@
           </p>
           <p class="mc-faq-support mc-faq-support-desktop">
             Can&rsquo;t find what you&rsquo;re looking for? Reach out to our
+            <a href="#telegram-logo-cloud">Momentum Chasers support team</a>
             <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support@momentumchasers.in&amp;su=Momentum%20Chasers%20Support" target="_blank" rel="noopener noreferrer">Momentum Chasers support team</a>
             for assistance.
           </p>
@@ -5854,6 +5904,7 @@
 
         <p class="mc-faq-support mc-faq-support-mobile">
           Can&rsquo;t find what you&rsquo;re looking for? Contact our
+          <a href="#telegram-logo-cloud">customer support team</a>.
           <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support@momentumchasers.in&amp;su=Momentum%20Chasers%20Support" target="_blank" rel="noopener noreferrer">customer support team</a>.
         </p>
       </div>
@@ -7560,6 +7611,65 @@
       <!-- Status / Error Banner -->
       <div class="auth-status-msg" id="auth-status-msg"></div>
 
+      <!-- Mandatory 18+ & Financial Disclaimer Checkbox -->
+      <style>
+        .auth-age-consent {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          padding: 10px 12px;
+          margin-bottom: 12px;
+          border-radius: 10px;
+          background: rgba(15, 23, 42, 0.72);
+          border: 1px solid rgba(148, 163, 184, 0.22);
+          font-size: 11.5px;
+          line-height: 1.48;
+          color: #cbd5e1;
+          cursor: pointer;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .auth-age-consent:hover {
+          border-color: rgba(34, 197, 94, 0.45);
+        }
+        .auth-age-consent.is-checked {
+          border-color: rgba(34, 197, 94, 0.45);
+          background: rgba(34, 197, 94, 0.06);
+        }
+        .auth-age-consent.is-error {
+          border-color: rgba(239, 68, 68, 0.85);
+          box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+          animation: authConsentShake 0.35s ease;
+        }
+        @keyframes authConsentShake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-4px); }
+          75% { transform: translateX(4px); }
+        }
+        .auth-age-consent input[type="checkbox"] {
+          width: 16px;
+          height: 16px;
+          margin-top: 2px;
+          accent-color: #22c55e;
+          cursor: pointer;
+          flex-shrink: 0;
+        }
+        .auth-age-consent a {
+          color: #22c55e;
+          font-weight: 600;
+          text-decoration: underline;
+        }
+      </style>
+      <label class="auth-age-consent" id="auth-age-consent-box" for="auth-age-consent-checkbox">
+        <input type="checkbox" id="auth-age-consent-checkbox" />
+        <span>
+          <strong>I confirm I am 18+ years old</strong> and agree to the
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms &amp; Conditions</a>
+          &amp;
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a>.
+          I understand Momentum Chasers is <strong>not SEBI-registered</strong> and provides market analytics &amp; educational tools only &mdash; not investment advice.
+        </span>
+      </label>
+
       <!-- 1-Click Continue with Google -->
       <div id="clerk-captcha"></div>
       <button class="google-btn" id="auth-google-btn" type="button">
@@ -8032,9 +8142,43 @@
         return null;
       }
 
+      function requireAgeAndTermsConsent() {
+        const cb = document.getElementById("auth-age-consent-checkbox");
+        const box = document.getElementById("auth-age-consent-box");
+        if (cb && cb.checked) {
+          if (box) {
+            box.classList.remove("is-error");
+            box.classList.add("is-checked");
+          }
+          try { localStorage.setItem("mc_age_terms_accepted", "1"); } catch (_) {}
+          return true;
+        }
+        if (box) {
+          box.classList.remove("is-error");
+          void box.offsetWidth;
+          box.classList.add("is-error");
+        }
+        if (cb) cb.focus();
+        showMsg("Please confirm you are 18+ years old and accept the Terms & Financial Disclaimer before signing in.", false, false, "warning");
+        return false;
+      }
+
+      const ageConsentCb = document.getElementById("auth-age-consent-checkbox");
+      const ageConsentBox = document.getElementById("auth-age-consent-box");
+      if (ageConsentCb && ageConsentBox) {
+        ageConsentCb.addEventListener("change", () => {
+          ageConsentBox.classList.toggle("is-checked", ageConsentCb.checked);
+          if (ageConsentCb.checked) {
+            ageConsentBox.classList.remove("is-error");
+            clearMsg();
+          }
+        });
+      }
+
       // Google OAuth
       googleBtn.addEventListener("click", async () => {
         clearMsg();
+        if (!requireAgeAndTermsConsent()) return;
         const auth = getAuth();
         if (!auth) {
           showMsg("Connecting to Clerk... Please check your internet connection or refresh.", false);
@@ -8051,6 +8195,7 @@
       emailForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearMsg();
+        if (currentMode !== "forgot" && !requireAgeAndTermsConsent()) return;
 
         if (AuthRateLimiter.isLocked()) {
           startLockoutTimer();
