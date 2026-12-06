@@ -706,7 +706,6 @@
   },
   "guest@momentumchasers.in": {
     "watchlist": [
-      "INDUSINDBK",
       "SMSPHARMA"
     ],
     "alerts": [
@@ -841,6 +840,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-06T13:28:25.393Z"
+    "updatedAt": "2026-12-06T13:28:29.896Z"
   }
 }
