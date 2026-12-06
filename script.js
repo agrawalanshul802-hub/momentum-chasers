@@ -5286,6 +5286,49 @@
     return [...MASTER_44_SECTORS].sort((a, b) => a.label.localeCompare(b.label));
   }
 
+  let _officialIndexSetsCache = null;
+  function getOfficialIndexSymbolList(indexKey) {
+    const k = String(indexKey || "").toUpperCase().trim();
+    if (k === "NIFTY 50" || k === "NIFTY 50 BENCHMARK (50 LARGECAP)") {
+      return (typeof NIFTY_50_SYMBOLS !== "undefined") ? NIFTY_50_SYMBOLS : [];
+    }
+    if (k === "NIFTY 100" || k === "NIFTY 100 BENCHMARK (TOP 100 LARGECAP)") {
+      return (typeof NIFTY_100_SYMBOLS !== "undefined") ? NIFTY_100_SYMBOLS : [];
+    }
+    if (k === "NIFTY MIDCAP 150" || k === "NIFTY MIDCAP 150 BENCHMARK (MIDCAP 150)" || k === "MIDCAP 150") {
+      return (typeof NIFTY_MIDCAP_150_DATA !== "undefined" && Array.isArray(NIFTY_MIDCAP_150_DATA))
+        ? NIFTY_MIDCAP_150_DATA.slice(0, 150).map(s => s.symbol)
+        : [];
+    }
+    if (k === "NIFTY MIDCAP 100" || k === "MIDCAP 100") {
+      return (typeof NIFTY_MIDCAP_150_DATA !== "undefined" && Array.isArray(NIFTY_MIDCAP_150_DATA))
+        ? NIFTY_MIDCAP_150_DATA.slice(0, 100).map(s => s.symbol)
+        : [];
+    }
+    if (k === "NIFTY SMLCAP 250" || k === "NIFTY SMALLCAP 250" || k === "NIFTY SMALLCAP 250 BENCHMARK (SMALLCAP 250)" || k === "SMALLCAP 250") {
+      return (typeof NIFTY_SMALLCAP_250_DATA !== "undefined" && Array.isArray(NIFTY_SMALLCAP_250_DATA))
+        ? NIFTY_SMALLCAP_250_DATA.slice(0, 250).map(s => s.symbol)
+        : [];
+    }
+    if (k === "NIFTY SMLCAP 100" || k === "NIFTY SMALLCAP 100" || k === "SMALLCAP 100") {
+      return (typeof NIFTY_SMALLCAP_250_DATA !== "undefined" && Array.isArray(NIFTY_SMALLCAP_250_DATA))
+        ? NIFTY_SMALLCAP_250_DATA.slice(0, 100).map(s => s.symbol)
+        : [];
+    }
+    return null;
+  }
+
+  function getOfficialIndexSet(indexKey) {
+    const k = String(indexKey || "").toUpperCase().trim();
+    if (!_officialIndexSetsCache) _officialIndexSetsCache = new Map();
+    if (_officialIndexSetsCache.has(k)) return _officialIndexSetsCache.get(k);
+    const list = getOfficialIndexSymbolList(k);
+    if (!list || list.length === 0) return null;
+    const set = new Set(list.map(s => String(s).toUpperCase()));
+    _officialIndexSetsCache.set(k, set);
+    return set;
+  }
+
   function stockMatchesSector(stock, selectedSector) {
     if (!selectedSector || selectedSector === "all" || selectedSector === "ALL SECTORS") return true;
 
@@ -5312,6 +5355,10 @@
     );
 
     if (secDef) {
+      const idxSet = getOfficialIndexSet(secDef.key) || getOfficialIndexSet(norm);
+      if (idxSet) {
+        return idxSet.has(String(stock[0] || "").toUpperCase());
+      }
       if (secDef.isNifty50 || norm === "NIFTY 50" || norm === "NIFTY 50 BENCHMARK (50 LARGECAP)") {
         return NIFTY_50_SYMBOLS_SET.has(stock[0]);
       }
@@ -6132,6 +6179,29 @@
               seenSyms.add(sym);
             } else if (live) {
               matchedStocks.push([sym, live.cap || "LC", live.sector || "LargeCap", live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+              seenSyms.add(sym);
+            }
+          }
+        }
+      }
+
+      // 2c. Official MidCap 150 / MidCap 100 / SmallCap 250 / SmallCap 100 benchmark constituents
+      const officialIdxSyms = getOfficialIndexSymbolList(sectorKey) || getOfficialIndexSymbolList(norm);
+      if (matchedStocks.length === 0 && officialIdxSyms && officialIdxSyms.length > 0) {
+        const capFallback = String(sectorKey || norm).includes("SMLCAP") || String(sectorKey || norm).includes("SMALLCAP") ? "SC" : "MC";
+        for (const sym of officialIdxSyms) {
+          if (!seenSyms.has(sym)) {
+            const live = (typeof ST_MAP !== "undefined") ? ST_MAP[sym] : null;
+            const stk = (typeof ST !== "undefined") ? ST.find(s => s[0] === sym) : null;
+            const hm = (typeof HM_STOCKS_MAP !== "undefined") ? HM_STOCKS_MAP[sym] : null;
+            if (stk) {
+              matchedStocks.push(stk);
+              seenSyms.add(sym);
+            } else if (live) {
+              matchedStocks.push([sym, live.cap || capFallback, live.sector || sectorLabel, live.price || 0, live.chg || 0, live.pat || "", live.tech || "", live.stars || 5, live]);
+              seenSyms.add(sym);
+            } else if (hm) {
+              matchedStocks.push([sym, capFallback, hm.sector || sectorLabel, hm.price || 0, hm.chg || 0, "", "", 5, { name: hm.name || sym, price: hm.price || 0, chg: hm.chg || 0 }]);
               seenSyms.add(sym);
             }
           }
