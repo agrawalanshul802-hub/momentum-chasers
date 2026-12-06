@@ -14945,10 +14945,10 @@
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;">
             <!-- Screener Stock Search Input (Left) -->
-            <div style="display:inline-flex;align-items:center;position:relative;" class="screener-search-wrap">
-              <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;display:flex;align-items:center;" aria-hidden="true">🔍</span>
-              <input type="text" id="screener-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:5px 26px 5px 28px;font-size:12px;color:var(--ink);width:230px;height:30px;outline:none;transition:border-color 0.2s, box-shadow 0.2s;" />
-              ${State.searchQuery ? `<button id="screener-clear-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;padding:0 2px;display:flex;align-items:center;" title="Clear search">✕</button>` : ''}
+            <div class="screener-search-wrap mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" id="screener-search-input" class="mc-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" />
+              ${State.searchQuery ? `<button id="screener-clear-search" class="mc-search-clear" title="Clear search">✕</button>` : ''}
             </div>
 
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
@@ -16668,7 +16668,10 @@
         <!-- Heatmap Grid Container -->
         <div class="turnover-heatmap-card">
           <div style="display:flex;align-items:center;justify-content:flex-start;padding:10px 14px 4px;">
-            <input type="text" id="turnover-search" class="turnover-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;width:240px;" />
+            <div class="mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" id="turnover-search" class="turnover-search-input mc-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" />
+            </div>
           </div>
           <!-- Color Legend Bar (Ratio Scale moved to top) -->
           <div class="turnover-legend-bar">
@@ -16802,7 +16805,10 @@
           </div>
 
           <div class="sector-sort-controls">
-            <input type="text" id="sector-indices-search" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" style="height:32px;padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf2, var(--sf));color:var(--ink);width:220px;" />
+            <div class="mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" id="sector-indices-search" class="mc-search-input" placeholder="Search 44 sectors..." value="${escapeHtml(State.sectorSearchQuery || '')}" autocomplete="off" />
+            </div>
             <!-- Column Select -->
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <label for="sector-sort-select" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
@@ -18632,10 +18638,10 @@
       <!-- Modern Interactive Net Flow Matrix Table -->
       <div class="netflow-table-card">
         <div class="netflow-interactive-hint" style="justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;">
-          <div style="display:flex;align-items:center;gap:8px;position:relative;flex:1;min-width:220px;max-width:340px;">
-            <input type="text" id="netflow-sector-search" placeholder="Search 44 sectors (Auto, Bank, IT, Defence...)" value="${escapeHtml(State.netflowSearch || '')}" style="width:100%;padding:7px 12px 7px 32px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;color:var(--ink);font-size:12px;">
-            <span style="position:absolute;left:10px;color:var(--mu);font-size:12px;pointer-events:none;">🔍</span>
-            ${State.netflowSearch ? `<button id="netflow-search-clear" data-action="clear-netflow-search" style="position:absolute;right:8px;background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;" title="Clear search">✕</button>` : ''}
+          <div class="mc-search-wrap">
+            <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" id="netflow-sector-search" class="mc-search-input" placeholder="Search 44 sectors (Auto, Bank, IT...)" value="${escapeHtml(State.netflowSearch || '')}" />
+            ${State.netflowSearch ? `<button id="netflow-search-clear" data-action="clear-netflow-search" class="mc-search-clear" title="Clear search">✕</button>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <div class="pill-segmented-control" role="group" aria-label="Sort Sectors" style="padding:2px;">
@@ -30038,7 +30044,10 @@
       <div class="table-card-container">
         <div class="table-summary-bar sector-sort-toolbar" style="display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="display:flex;align-items:center;gap:10px;">
-            <input type="text" id="valuation-search-input" class="styled-text-input" placeholder="Search index (e.g. Bank, IT, Midcap)..." value="${escapeHtml(State.valuationSearch || '')}" style="height:32px;padding:4px 12px;font-size:12px;width:240px;" autocomplete="off" />
+            <div class="mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" id="valuation-search-input" class="styled-text-input mc-search-input" placeholder="Search index (e.g. Bank, IT, Midcap)..." value="${escapeHtml(State.valuationSearch || '')}" autocomplete="off" />
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div class="pill-segmented-control" role="group" aria-label="Valuation Category">
@@ -31644,10 +31653,10 @@
 
         <!-- 5 Category Filter Pills (Exact matching Image 2) -->
         <div class="events-pills-bar" style="justify-content:flex-start;gap:12px;">
-          <div class="events-search-wrap">
-            <input type="text" class="global-search-input" id="events-search-box"
-              placeholder="Search ${State.eventsTab === 'all' ? 'all events' : State.eventsTab}..." value="${escapeHtml(State.eventsSearch)}"
-              style="width:220px;padding:6px 12px;font-size:12px" />
+          <div class="events-search-wrap mc-search-wrap">
+            <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" class="global-search-input mc-search-input" id="events-search-box"
+              placeholder="Search ${State.eventsTab === 'all' ? 'all events' : State.eventsTab}..." value="${escapeHtml(State.eventsSearch)}" />
           </div>
           <div class="events-pills-wrap">
             ${tabsHtml}
@@ -33906,19 +33915,19 @@
         <div class="deals-filter-toolbar">
           <div class="deals-filter-left">
             <!-- Stock Search Input -->
-            <div class="deals-search-input-wrap" style="margin:0;width:240px;min-width:200px;position:relative;">
-              <span style="color:var(--mu);font-size:13px;">🔍</span>
+            <div class="deals-search-input-wrap mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
               <input
                 type="text"
                 id="deals-stock-search-input"
+                class="mc-search-input"
                 placeholder="Search stock, symbol, client..."
                 value="${escapeHtml((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') ? State.dealsSelectedStock : (State.dealsSearch ? State.dealsSearch.trim() : ''))}"
                 autocomplete="off"
                 spellcheck="false"
-                style="font-size:12px;padding:4px 0;"
               >
               ${((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') || State.dealsSearch) ? `
-                <button id="deals-search-clear-icon" style="background:transparent;border:none;color:var(--mu);cursor:pointer;padding:2px 4px;font-size:12px;display:flex;align-items:center;" title="Clear search">✕</button>
+                <button id="deals-search-clear-icon" class="mc-search-clear" title="Clear search">✕</button>
               ` : ''}
               <div id="deals-stock-suggestions" class="deals-stock-suggestions" style="display:none;"></div>
             </div>
