@@ -1894,6 +1894,16 @@
           </select>
         </div>
         <button type="button" class="btn-submit" onclick="saveAnnouncementSettings()" style="width:100%;">Save Announcement Settings</button>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;color:#cbd5e1;">📜 Past Announcements History</span>
+            <span id="ctrl-ann-history-count" style="font-size:11px;color:#94a3b8;">0 saved</span>
+          </div>
+          <div id="ctrl-ann-history-list" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;">
+            <div style="font-size:12px;color:#64748b;padding:8px 0;">No past announcements yet.</div>
+          </div>
+        </div>
       </div>
 
       <!-- Guest Login & Launch Switch -->
@@ -4625,6 +4635,7 @@
             if (annCb) annCb.checked = !!data.announcementEnabled;
             if (annTxt) annTxt.value = data.announcementText || '';
             if (annTone && data.announcementTone) annTone.value = data.announcementTone;
+            renderAnnouncementHistory(data.announcementHistory || []);
           }
         })
         .catch(function () { });
@@ -4685,9 +4696,70 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data && data.success) {
+            renderAnnouncementHistory(data.announcementHistory || []);
             showToast(enabled ? '📢 Announcement banner saved & live!' : 'Announcement banner turned off', '📢');
           } else {
             showToast((data && data.error) || 'Failed to save announcement', '❌');
+          }
+        });
+    }
+
+    var _annHistoryCache = [];
+    function renderAnnouncementHistory(list) {
+      _annHistoryCache = Array.isArray(list) ? list : [];
+      var box = document.getElementById('ctrl-ann-history-list');
+      var cnt = document.getElementById('ctrl-ann-history-count');
+      if (cnt) cnt.textContent = _annHistoryCache.length + ' saved';
+      if (!box) return;
+      if (_annHistoryCache.length === 0) {
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 0;">No past announcements yet.</div>';
+        return;
+      }
+      var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      box.innerHTML = _annHistoryCache.map(function (h) {
+        var toneColor = h.tone === 'success' ? '#22c55e' : h.tone === 'warning' ? '#f59e0b' : '#38bdf8';
+        var toneLabel = h.tone === 'success' ? 'Green' : h.tone === 'warning' ? 'Amber' : 'Info';
+        var dt = h.createdAt ? new Date(h.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+        return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">' +
+              '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;color:' + toneColor + ';background:rgba(255,255,255,0.06);">' + toneLabel + '</span>' +
+              '<span style="font-size:10.5px;color:#94a3b8;">' + esc(dt) + '</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px;color:#e2e8f0;word-break:break-word;">' + esc(h.text) + '</div>' +
+          '</div>' +
+          '<div style="display:inline-flex;gap:4px;flex-shrink:0;">' +
+            '<button type="button" class="btn-outline" onclick="reuseAnnouncement(\'' + esc(h.id) + '\')" style="padding:3px 8px;font-size:11px;">Reuse</button>' +
+            '<button type="button" class="btn-outline btn-danger" onclick="deleteAnnouncementHistory(\'' + esc(h.id) + '\')" style="padding:3px 7px;font-size:11px;" title="Delete">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function reuseAnnouncement(id) {
+      var item = _annHistoryCache.find(function (h) { return h.id === id; });
+      if (!item) return;
+      var annCb = document.getElementById('ctrl-ann-enabled');
+      var annTxt = document.getElementById('ctrl-ann-text');
+      var annTone = document.getElementById('ctrl-ann-tone');
+      if (annCb) annCb.checked = true;
+      if (annTxt) { annTxt.value = item.text || ''; annTxt.focus(); }
+      if (annTone && item.tone) annTone.value = item.tone;
+      showToast('Loaded announcement into editor — click Save to publish', '📢');
+    }
+
+    function deleteAnnouncementHistory(id) {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/launch-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin, deleteAnnouncementId: id })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            renderAnnouncementHistory(data.announcementHistory || []);
+            showToast('Removed from announcement history', '🗑️');
           }
         });
     }

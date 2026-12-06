@@ -8684,7 +8684,8 @@ const server = http.createServer(async (req, res) => {
     guestLoginEnabled: true,
     announcementEnabled: false,
     announcementText: '',
-    announcementTone: 'info'
+    announcementTone: 'info',
+    announcementHistory: []
   };
   let _launchMemory = null;
   function getStoredLaunchSettings() {
@@ -8726,14 +8727,36 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const prev = getStoredLaunchSettings();
+      let history = Array.isArray(prev.announcementHistory) ? prev.announcementHistory.slice() : [];
+      if (body.deleteAnnouncementId) {
+        history = history.filter(h => h && h.id !== String(body.deleteAnnouncementId));
+      }
+      const nextText = body.announcementText !== undefined ? String(body.announcementText).trim() : String(prev.announcementText || '');
+      const nextTone = ['info', 'success', 'warning'].includes(body.announcementTone) ? body.announcementTone : (prev.announcementTone || 'info');
+      const nextEnabled = typeof body.announcementEnabled === 'boolean' ? body.announcementEnabled : Boolean(prev.announcementEnabled);
+
+      if (body.announcementText !== undefined && nextText && nextEnabled) {
+        const top = history[0];
+        if (!top || top.text !== nextText || top.tone !== nextTone) {
+          history.unshift({
+            id: 'ann_' + Date.now().toString(36),
+            text: nextText,
+            tone: nextTone,
+            createdAt: new Date().toISOString()
+          });
+          history = history.slice(0, 30);
+        }
+      }
+
       const updated = {
         locked: typeof body.locked === 'boolean' ? body.locked : prev.locked,
         launchDateLabel: (body.launchDateLabel || prev.launchDateLabel || '1st January 2027').toString().trim(),
         launchIso: (body.launchIso || prev.launchIso || '2027-01-01T09:15:00+05:30').toString().trim(),
         guestLoginEnabled: typeof body.guestLoginEnabled === 'boolean' ? body.guestLoginEnabled : (prev.guestLoginEnabled !== false),
-        announcementEnabled: typeof body.announcementEnabled === 'boolean' ? body.announcementEnabled : Boolean(prev.announcementEnabled),
-        announcementText: body.announcementText !== undefined ? String(body.announcementText).trim() : String(prev.announcementText || ''),
-        announcementTone: ['info', 'success', 'warning'].includes(body.announcementTone) ? body.announcementTone : (prev.announcementTone || 'info')
+        announcementEnabled: nextEnabled,
+        announcementText: nextText,
+        announcementTone: nextTone,
+        announcementHistory: history
       };
       saveStoredLaunchSettings(updated);
       res.writeHead(200, { 'Content-Type': 'application/json' });
