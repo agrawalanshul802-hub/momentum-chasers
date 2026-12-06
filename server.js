@@ -8651,7 +8651,11 @@ const server = http.createServer(async (req, res) => {
   const DEFAULT_LAUNCH_SETTINGS = {
     locked: true,
     launchDateLabel: '1st January 2027',
-    launchIso: '2027-01-01T09:15:00+05:30'
+    launchIso: '2027-01-01T09:15:00+05:30',
+    guestLoginEnabled: true,
+    announcementEnabled: false,
+    announcementText: '',
+    announcementTone: 'info'
   };
   let _launchMemory = null;
   function getStoredLaunchSettings() {
@@ -8694,9 +8698,13 @@ const server = http.createServer(async (req, res) => {
       }
       const prev = getStoredLaunchSettings();
       const updated = {
-        locked: typeof body.locked === 'boolean' ? body.locked : !prev.locked,
+        locked: typeof body.locked === 'boolean' ? body.locked : prev.locked,
         launchDateLabel: (body.launchDateLabel || prev.launchDateLabel || '1st January 2027').toString().trim(),
-        launchIso: (body.launchIso || prev.launchIso || '2027-01-01T09:15:00+05:30').toString().trim()
+        launchIso: (body.launchIso || prev.launchIso || '2027-01-01T09:15:00+05:30').toString().trim(),
+        guestLoginEnabled: typeof body.guestLoginEnabled === 'boolean' ? body.guestLoginEnabled : (prev.guestLoginEnabled !== false),
+        announcementEnabled: typeof body.announcementEnabled === 'boolean' ? body.announcementEnabled : Boolean(prev.announcementEnabled),
+        announcementText: body.announcementText !== undefined ? String(body.announcementText).trim() : String(prev.announcementText || ''),
+        announcementTone: ['info', 'success', 'warning'].includes(body.announcementTone) ? body.announcementTone : (prev.announcementTone || 'info')
       };
       saveStoredLaunchSettings(updated);
       res.writeHead(200, { 'Content-Type': 'application/json' });

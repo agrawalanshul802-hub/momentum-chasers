@@ -8200,9 +8200,17 @@
         }
       });
 
-      // Temporary 1-Click Guest Login for Backtesting
+      // Temporary 1-Click Guest Login for Backtesting (controlled by Owner Panel)
       const guestBtn = document.getElementById("auth-guest-btn");
       if (guestBtn) {
+        fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.success && d.guestLoginEnabled === false) {
+              guestBtn.style.display = "none";
+            }
+          })
+          .catch(() => { });
         guestBtn.addEventListener("click", () => {
           clearMsg();
           if (!requireAgeAndTermsConsent()) return;

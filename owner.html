@@ -1181,8 +1181,11 @@
       </div>
     </div>
     <div class="studio-header-actions">
-      <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()" title="Toggle Coming Soon Lock (1st Jan Launch)" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
-        <span>🔒 Launch Gate: Locked (1st Jan)</span>
+      <button type="button" id="btn-guest-login-toggle" class="btn-outline" onclick="toggleGuestLoginMode()" title="Enable or disable temporary Guest Login on login.html" style="border-color:rgba(34,197,94,0.45);color:#4ade80;">
+        <span>👤 Guest Login: ON</span>
+      </button>
+      <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()" title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
+        <span>🔒 Site Mode: Maintenance</span>
       </button>
       <a href="/?preview=mc264500" class="btn-outline" target="_blank" title="Open Live Screener in new tab (Owner Preview)">
         <span>📊 Live Screener ↗</span>
@@ -1227,6 +1230,9 @@
     </button>
     <button class="owner-tab-btn" id="btn-tab-users-db" onclick="switchOwnerTab('users-db')">
       <span>🗄️</span> <span>Users &amp; Cloud DB</span>
+    </button>
+    <button class="owner-tab-btn" id="btn-tab-site-controls" onclick="switchOwnerTab('site-controls')">
+      <span>📬</span> <span>Feedback &amp; Controls</span>
     </button>
   </nav>
 
@@ -1862,6 +1868,82 @@
   </div>
 
 
+  <!-- TAB 8: FEEDBACK & SITE CONTROLS -->
+  <div id="tab-site-controls" class="tab-panel" style="display:none;max-width:1100px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;margin-bottom:24px;">
+      <!-- Live Announcement Banner Controller -->
+      <div class="studio-card">
+        <div class="card-title"><span>📢</span> <span>Live Announcement Banner</span></div>
+        <div class="card-subtitle">Display a top notice banner across the Screener without pushing code (e.g., Market Holiday or Pro Offer).</div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="ctrl-ann-enabled" style="width:16px;height:16px;accent-color:#22c55e;">
+            <span>Show Announcement Banner on Live Site</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ctrl-ann-text">Banner Message</label>
+          <input type="text" id="ctrl-ann-text" class="form-input" placeholder="e.g. NSE Market Holiday today — EOD data reflects previous session.">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ctrl-ann-tone">Banner Style</label>
+          <select id="ctrl-ann-tone" class="form-input">
+            <option value="info">Info (Sky Blue)</option>
+            <option value="success">Bullish / Offer (Green)</option>
+            <option value="warning">Alert / Holiday (Amber)</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" onclick="saveAnnouncementSettings()" style="width:100%;">Save Announcement Settings</button>
+      </div>
+
+      <!-- Guest Login & Launch Switch -->
+      <div class="studio-card">
+        <div class="card-title"><span>🎛️</span> <span>Quick Launch &amp; Auth Switches</span></div>
+        <div class="card-subtitle">Control temporary testing features and public access in 1 click.</div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#f1f5f9;">Temporary Guest Login</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Shows "Continue as Guest" button on login.html for backtesting.</div>
+            </div>
+            <button type="button" id="ctrl-guest-btn" class="btn-outline" onclick="toggleGuestLoginMode()" style="border-color:rgba(34,197,94,0.5);color:#4ade80;min-width:92px;">ON</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#f1f5f9;">Public Site Access</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Switch between Maintenance Gate and Live Terminal.</div>
+            </div>
+            <button type="button" id="ctrl-launch-btn" class="btn-outline" onclick="toggleSiteLaunchLock()" style="min-width:92px;">Toggle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Feedback Inbox -->
+    <div class="studio-card">
+      <div class="card-title" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;"><span>📬</span> <span>User Feedback &amp; Bug Reports Inbox</span></div>
+        <button type="button" class="btn-outline" onclick="loadOwnerFeedbackInbox()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+      </div>
+      <div class="card-subtitle">Messages submitted via the in-app Feedback modal across Momentum Chasers.</div>
+      <div class="owner-table-wrap" style="margin-top:14px;">
+        <table class="owner-data-table">
+          <thead>
+            <tr>
+              <th>Date / Time</th>
+              <th>User Email</th>
+              <th>Category</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="owner-feedback-tbody">
+            <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Loading feedback...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 5: DAILY MARKET PIPELINE -->
   <div id="tab-pipeline" class="tab-panel" style="display:none;max-width:1100px;margin:0 auto;">
 
@@ -1882,24 +1964,24 @@
         limits, avoids NSE IP blocks, and provides 100% verified closing numbers for swing trading.
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;margin-top:18px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:14px;margin-top:18px;">
         <div
           style="background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;">
           <div style="color:#f5b544;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;">
-            <span>🕒</span> Stage 1: 3:45 PM – 3:50 PM IST
+            <span>🕒</span> Stage 1: 3:45 PM &amp; 6:15 PM IST
           </div>
           <div style="font-size:12.5px;color:#94a3b8;margin-top:6px;line-height:1.5;">
-            Closing prices for 2,000+ stocks, 44 Sector Indices, 50×200 EMAs, Market Breadth &amp; Heatmap.
+            Settled NSE + Yahoo EOD prices for 2,600+ stocks, 44 Sector Indices, Valuation (P/E, P/B), EMAs, Breadth &amp; Heatmap.
           </div>
         </div>
 
         <div
           style="background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;">
           <div style="color:#38bdf8;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;">
-            <span>🕒</span> Stage 2: 7:00 PM – 7:15 PM IST
+            <span>🕒</span> Stage 2: 7:10 PM IST
           </div>
           <div style="font-size:12.5px;color:#94a3b8;margin-top:6px;line-height:1.5;">
-            Official NSE/BSE institutional FII &amp; DII cash net purchases/sales and delivery sector turnover.
+            Official NSE/BSE institutional FII &amp; DII cash net purchases/sales, Bulk/Block/Insider deals, and sector turnover.
           </div>
         </div>
 
@@ -3069,7 +3151,7 @@
       activeTab = tabName;
       sessionStorage.setItem('mc_owner_active_tab', tabName);
 
-      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs', 'users-db'];
+      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs', 'users-db', 'site-controls'];
       tabs.forEach(function (t) {
         var btn = document.getElementById('btn-tab-' + t);
         var panel = document.getElementById('tab-' + t);
@@ -3089,6 +3171,7 @@
       else if (tabName === 'pipeline') { fetchPipelineStatus(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
+      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); }
     }
 
     var allOwnerUsers = [];
@@ -4479,20 +4562,45 @@
     }
 
     var _currentLaunchLocked = true;
+    var _currentGuestEnabled = true;
     function renderLaunchGateButton(isLocked) {
       _currentLaunchLocked = !!isLocked;
       var btn = document.getElementById('btn-launch-gate-toggle');
-      if (!btn) return;
-      if (_currentLaunchLocked) {
-        btn.style.borderColor = 'rgba(245,158,11,0.5)';
-        btn.style.color = '#fbbf24';
-        btn.style.background = 'rgba(245,158,11,0.08)';
-        btn.innerHTML = '<span>🔒 Launch Lock ON (1st Jan)</span>';
-      } else {
-        btn.style.borderColor = 'rgba(34,197,94,0.5)';
-        btn.style.color = '#4ade80';
-        btn.style.background = 'rgba(34,197,94,0.08)';
-        btn.innerHTML = '<span>🚀 Site LIVE (Lock Again)</span>';
+      var ctrlBtn = document.getElementById('ctrl-launch-btn');
+      if (btn) {
+        if (_currentLaunchLocked) {
+          btn.style.borderColor = 'rgba(245,158,11,0.5)';
+          btn.style.color = '#fbbf24';
+          btn.style.background = 'rgba(245,158,11,0.08)';
+          btn.innerHTML = '<span>🔒 Site Mode: Maintenance</span>';
+        } else {
+          btn.style.borderColor = 'rgba(34,197,94,0.5)';
+          btn.style.color = '#4ade80';
+          btn.style.background = 'rgba(34,197,94,0.08)';
+          btn.innerHTML = '<span>🚀 Site Mode: LIVE</span>';
+        }
+      }
+      if (ctrlBtn) {
+        ctrlBtn.textContent = _currentLaunchLocked ? 'Maintenance' : 'LIVE';
+        ctrlBtn.style.color = _currentLaunchLocked ? '#fbbf24' : '#4ade80';
+        ctrlBtn.style.borderColor = _currentLaunchLocked ? 'rgba(245,158,11,0.5)' : 'rgba(34,197,94,0.5)';
+      }
+    }
+
+    function renderGuestLoginButton(isEnabled) {
+      _currentGuestEnabled = isEnabled !== false;
+      var btn = document.getElementById('btn-guest-login-toggle');
+      var ctrlBtn = document.getElementById('ctrl-guest-btn');
+      if (btn) {
+        btn.style.borderColor = _currentGuestEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.35)';
+        btn.style.color = _currentGuestEnabled ? '#4ade80' : '#94a3b8';
+        btn.style.background = _currentGuestEnabled ? 'rgba(34,197,94,0.08)' : 'transparent';
+        btn.innerHTML = _currentGuestEnabled ? '<span>👤 Guest Login: ON</span>' : '<span>👤 Guest Login: OFF</span>';
+      }
+      if (ctrlBtn) {
+        ctrlBtn.textContent = _currentGuestEnabled ? 'ON' : 'OFF';
+        ctrlBtn.style.color = _currentGuestEnabled ? '#4ade80' : '#94a3b8';
+        ctrlBtn.style.borderColor = _currentGuestEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.35)';
       }
     }
 
@@ -4505,10 +4613,19 @@
           body: JSON.stringify({ pin: pin })
         }).catch(function () { });
       }
-      fetch('/api/owner/launch-settings')
+      fetch('/api/owner/launch-settings?_t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (data && data.success) renderLaunchGateButton(data.locked);
+          if (data && data.success) {
+            renderLaunchGateButton(data.locked);
+            renderGuestLoginButton(data.guestLoginEnabled !== false);
+            var annCb = document.getElementById('ctrl-ann-enabled');
+            var annTxt = document.getElementById('ctrl-ann-text');
+            var annTone = document.getElementById('ctrl-ann-tone');
+            if (annCb) annCb.checked = !!data.announcementEnabled;
+            if (annTxt) annTxt.value = data.announcementText || '';
+            if (annTone && data.announcementTone) annTone.value = data.announcementTone;
+          }
         })
         .catch(function () { });
     }
@@ -4516,8 +4633,8 @@
     function toggleSiteLaunchLock() {
       var nextLocked = !_currentLaunchLocked;
       var msg = nextLocked
-        ? 'Lock public website back to "Launching 1st January" Coming Soon page?'
-        : '🚀 Go LIVE publicly for all visitors on momentumchasers.in right now?';
+        ? 'Switch public website to Maintenance / Coming Soon mode?'
+        : '🚀 Make website LIVE publicly for all visitors right now?';
       if (!confirm(msg)) return;
       var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
       fetch('/api/owner/launch-settings', {
@@ -4529,10 +4646,81 @@
         .then(function (data) {
           if (data && data.success) {
             renderLaunchGateButton(data.locked);
-            showToast(data.locked ? '🔒 Coming Soon Lock enabled (1st Jan)' : '🚀 Website is now LIVE for everyone!', data.locked ? '🔒' : '🚀');
+            showToast(data.locked ? '🔒 Maintenance Mode enabled' : '🚀 Website is now LIVE!', data.locked ? '🔒' : '🚀');
           } else {
-            showToast((data && data.error) || 'Failed to update launch lock', '❌');
+            showToast((data && data.error) || 'Failed to update site mode', '❌');
           }
+        });
+    }
+
+    function toggleGuestLoginMode() {
+      var nextGuest = !_currentGuestEnabled;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/launch-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin, guestLoginEnabled: nextGuest })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            renderGuestLoginButton(data.guestLoginEnabled !== false);
+            showToast(data.guestLoginEnabled !== false ? '👤 Guest Login enabled on login.html' : '🔒 Guest Login disabled for launch', data.guestLoginEnabled !== false ? '👤' : '🔒');
+          } else {
+            showToast((data && data.error) || 'Failed to update guest login setting', '❌');
+          }
+        });
+    }
+
+    function saveAnnouncementSettings() {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      var enabled = Boolean(document.getElementById('ctrl-ann-enabled') && document.getElementById('ctrl-ann-enabled').checked);
+      var text = (document.getElementById('ctrl-ann-text') ? document.getElementById('ctrl-ann-text').value : '').trim();
+      var tone = (document.getElementById('ctrl-ann-tone') ? document.getElementById('ctrl-ann-tone').value : 'info');
+      fetch('/api/owner/launch-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin, announcementEnabled: enabled, announcementText: text, announcementTone: tone })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            showToast(enabled ? '📢 Announcement banner saved & live!' : 'Announcement banner turned off', '📢');
+          } else {
+            showToast((data && data.error) || 'Failed to save announcement', '❌');
+          }
+        });
+    }
+
+    function loadOwnerFeedbackInbox() {
+      var tbody = document.getElementById('owner-feedback-tbody');
+      if (!tbody) return;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/feedback?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': pin } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.success || !Array.isArray(data.feedback)) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#f87171;">Could not load feedback.</td></tr>';
+            return;
+          }
+          if (data.feedback.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">No feedback submissions yet.</td></tr>';
+            return;
+          }
+          var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+          tbody.innerHTML = data.feedback.slice().reverse().map(function (f) {
+            var dt = f.createdAt || f.timestamp || f.date || '';
+            var formattedDt = dt ? new Date(dt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+            return '<tr>' +
+              '<td style="white-space:nowrap;font-size:12px;color:#94a3b8;">' + esc(formattedDt) + '</td>' +
+              '<td style="font-size:12.5px;font-weight:600;color:#e2e8f0;">' + esc(f.email || f.user || 'Anonymous') + '</td>' +
+              '<td><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.14);color:#38bdf8;">' + esc(f.category || f.type || 'General') + '</span></td>' +
+              '<td style="font-size:13px;color:#cbd5e1;max-width:460px;white-space:pre-wrap;">' + esc(f.message || f.feedback || f.text || '') + '</td>' +
+            '</tr>';
+          }).join('');
+        })
+        .catch(function () {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#f87171;">Network error loading feedback.</td></tr>';
         });
     }
 

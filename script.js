@@ -41364,6 +41364,38 @@
       }
     } catch (e) { }
 
+    // Load Owner Panel Live Announcement Banner (if enabled)
+    try {
+      fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.json())
+        .then(d => {
+          if (!d || !d.success || !d.announcementEnabled || !d.announcementText) return;
+          const vc = document.getElementById("view-container");
+          if (!vc || document.getElementById("mc-owner-announcement-bar")) return;
+          const tone = d.announcementTone || "info";
+          const palette = tone === "success"
+            ? { bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.35)", color: "#22c55e" }
+            : tone === "warning"
+              ? { bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.4)", color: "#f59e0b" }
+              : { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.35)", color: "#38bdf8" };
+          const bar = document.createElement("div");
+          bar.id = "mc-owner-announcement-bar";
+          bar.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:${palette.bg};border:1px solid ${palette.border};color:var(--ink);font-size:12.5px;font-weight:600;`;
+          const msgSpan = document.createElement("span");
+          msgSpan.innerHTML = `<strong style="color:${palette.color};margin-right:6px;">Notice:</strong>${escapeHtml(d.announcementText)}`;
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.textContent = "✕";
+          closeBtn.title = "Dismiss";
+          closeBtn.style.cssText = "background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:2px 4px;";
+          closeBtn.onclick = () => bar.remove();
+          bar.appendChild(msgSpan);
+          bar.appendChild(closeBtn);
+          vc.parentNode.insertBefore(bar, vc);
+        })
+        .catch(() => { });
+    } catch (e) { }
+
     console.log("Momentum Chasers v2.5 initialized with Yahoo Finance Live Data Engine & BananaPatterns architecture.");
   }
 
