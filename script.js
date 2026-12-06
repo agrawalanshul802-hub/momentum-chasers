@@ -31125,7 +31125,14 @@
 
       return `
           <tr>
-            <td><strong>${escapeHtml(ipo.company)}</strong><br><span style="font-size:10px;color:var(--mu)">${escapeHtml(ipo.category || ipo.type || "Mainboard")}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <strong>${escapeHtml(ipo.company)}</strong><br><span style="font-size:10px;color:var(--mu)">${escapeHtml(ipo.category || ipo.type || "Mainboard")}</span>
+                </div>
+                ${renderIPOPdfBadgeHTML(ipo, false)}
+              </div>
+            </td>
             <td><span class="ipo-status-badge ${statusCls}">${statusLabel}</span></td>
             <td>${escapeHtml(ipo.opens || "TBA")}</td>
             <td>${escapeHtml(ipo.closes || "TBA")}</td>
