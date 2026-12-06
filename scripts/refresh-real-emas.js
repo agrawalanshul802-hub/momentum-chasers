@@ -181,6 +181,8 @@ async function main() {
   const outStr = JSON.stringify(map);
   fs.writeFileSync(mPath, outStr, 'utf8');
   if (fs.existsSync(sPath)) fs.writeFileSync(sPath, outStr, 'utf8');
+  const jsPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.js');
+  fs.writeFileSync(jsPath, `window._screeningMantisEmaMap = ${outStr};\n`, 'utf8');
   console.log(`Done! Updated ${updated}/${syms.length} stocks.`);
 }
 

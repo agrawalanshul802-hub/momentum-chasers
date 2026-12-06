@@ -13992,12 +13992,12 @@
     const chg = Number(stock[4]) || 0;
     const meta = stock[8] || {};
     const high52 = Number(meta.high52) || 0;
-    const profit = Number(meta.profit);
-    const rev = Number(meta.rev);
-    const pe = Number(meta.pe);
-    const reaction = Number(meta.earningsReaction);
+    const profit = (meta.profit !== null && meta.profit !== undefined && meta.profit !== "") ? Number(meta.profit) : NaN;
+    const rev = (meta.rev !== null && meta.rev !== undefined && meta.rev !== "") ? Number(meta.rev) : NaN;
+    const pe = (meta.pe !== null && meta.pe !== undefined && meta.pe !== "") ? Number(meta.pe) : NaN;
+    const reaction = (meta.earningsReaction !== null && meta.earningsReaction !== undefined && meta.earningsReaction !== "") ? Number(meta.earningsReaction) : NaN;
     const tags = stock[5] || "";
-    const isCurated = stock._origIdx !== undefined ? stock._origIdx < 511 : true;
+    const isCurated = true;
 
     // Look up authentic live ScreeningMantis record
     const sm = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sym]) ||
