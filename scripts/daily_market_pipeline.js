@@ -381,6 +381,7 @@ async function runEodMarketUpdate() {
               regularMarketChange: Number(Number(q.regularMarketChange || 0).toFixed(2)),
               regularMarketChangePercent: Number(Number(q.regularMarketChangePercent || 0).toFixed(2)),
               regularMarketVolume: Number(q.regularMarketVolume || 0),
+              averageDailyVolume: Number(q.averageDailyVolume10Day || q.averageDailyVolume3Month || 0),
               fiftyTwoWeekHigh: q.fiftyTwoWeekHigh ? Number(Number(q.fiftyTwoWeekHigh).toFixed(2)) : null,
               fiftyTwoWeekLow: q.fiftyTwoWeekLow ? Number(Number(q.fiftyTwoWeekLow).toFixed(2)) : null
             };
@@ -409,6 +410,7 @@ async function runEodMarketUpdate() {
               regularMarketChange: Number(Number(q.regularMarketChange || 0).toFixed(2)),
               regularMarketChangePercent: Number(Number(q.regularMarketChangePercent || 0).toFixed(2)),
               regularMarketVolume: Number(q.regularMarketVolume || 0),
+              averageDailyVolume: Number(q.averageDailyVolume10Day || q.averageDailyVolume3Month || 0),
               fiftyTwoWeekHigh: q.fiftyTwoWeekHigh ? Number(Number(q.fiftyTwoWeekHigh).toFixed(2)) : null,
               fiftyTwoWeekLow: q.fiftyTwoWeekLow ? Number(Number(q.fiftyTwoWeekLow).toFixed(2)) : null
             };
@@ -505,17 +507,56 @@ async function runEodMarketUpdate() {
         const lowVal = parseFloat(cols[4]);
         const ptsVal = parseFloat(cols[6]);
         const chgPct = parseFloat(cols[7]);
+        const peVal = parseFloat(cols[8]);
+        const pbVal = parseFloat(cols[9]);
+        const divVal = parseFloat(cols[10]);
         if (idxName && Number.isFinite(closeVal) && closeVal > 0) {
           nseIndexMap[idxName] = {
             close: Number(closeVal.toFixed(2)),
             high: Number.isFinite(highVal) ? Number(highVal.toFixed(2)) : closeVal,
             low: Number.isFinite(lowVal) ? Number(lowVal.toFixed(2)) : closeVal,
             pts: Number.isFinite(ptsVal) ? Number(ptsVal.toFixed(2)) : 0,
-            chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : null
+            chgPct: Number.isFinite(chgPct) ? Number(chgPct.toFixed(2)) : null,
+            pe: Number.isFinite(peVal) && peVal > 0 ? Number(peVal.toFixed(2)) : null,
+            pb: Number.isFinite(pbVal) && pbVal > 0 ? Number(pbVal.toFixed(2)) : null,
+            divYield: Number.isFinite(divVal) && divVal >= 0 ? Number(divVal.toFixed(2)) : null
           };
         }
       }
       console.log(`✓ Fetched official NSE ind_close_all (${Object.keys(nseIndexMap).length} indices for ${dateStr}).`);
+
+      // Sync market-valuation.json directly from official NSE ind_close_all PE/PB/DivYield
+      const valPath = path.join(__dirname, '..', 'data', 'market-valuation.json');
+      if (Object.keys(nseIndexMap).length > 20 && fs.existsSync(valPath)) {
+        try {
+          const valObj = JSON.parse(fs.readFileSync(valPath, 'utf8'));
+          if (valObj && Array.isArray(valObj.data)) {
+            const ddmmyyyy = `${dd}-${mm}-${yyyy}`;
+            let valUpdated = 0;
+            for (const item of valObj.data) {
+              const k = String(item.name || '').trim().toLowerCase();
+              const row = nseIndexMap[k];
+              if (row) {
+                item.date = ddmmyyyy;
+                item.close = row.close;
+                if (row.chgPct !== null) item.chg = row.chgPct;
+                if (row.pe !== null) item.pe = row.pe;
+                if (row.pb !== null) item.pb = row.pb;
+                if (row.divYield !== null) item.divYield = row.divYield;
+                valUpdated++;
+              }
+            }
+            if (valUpdated > 0) {
+              valObj.asOfDate = ddmmyyyy;
+              valObj.updatedAt = new Date().toISOString();
+              fs.writeFileSync(valPath, JSON.stringify(valObj, null, 2) + '\n', 'utf8');
+              console.log(`✓ Synced market-valuation.json (${valUpdated} indices -> ${ddmmyyyy}) from NSE.`);
+            }
+          }
+        } catch (vErr) {
+          console.warn('⚠️ market-valuation.json sync skipped:', vErr.message);
+        }
+      }
     }
   } catch (indErr) {
     console.warn(`⚠️ NSE ind_close_all fetch skipped (${indErr.message}), using Yahoo fallback.`);
@@ -774,7 +815,7 @@ async function runEodMarketUpdate() {
         let emaCount = 0;
         for (const [sym, rec] of Object.entries(emaMap)) {
           if (!rec || typeof rec !== 'object') continue;
-          const q = quoteMap[sym + '.NS'];
+          const q = quoteMap[sym + '.NS'] || quoteMap[sym + '.BO'];
           if (q && q.regularMarketPrice > 0) {
             const p = q.regularMarketPrice;
             const prevClose = rec.currentClose;
@@ -815,6 +856,10 @@ async function runEodMarketUpdate() {
             if (rec.wEma200) rec.wAboveEma200 = p >= rec.wEma200;
             if (rec.wEma50 && rec.wEma200) rec.wEmaCross = rec.wEma50 >= rec.wEma200 ? 'bull' : 'bear';
             if (rec.ema20) rec.emaDistPct = Number((((p - rec.ema20) / rec.ema20) * 100).toFixed(2));
+            if (q.fiftyTwoWeekHigh > 0) rec.w52HighDist = Number((((p - q.fiftyTwoWeekHigh) / q.fiftyTwoWeekHigh) * 100).toFixed(2));
+            if (q.regularMarketVolume > 0 && q.averageDailyVolume > 0) {
+              rec.volRatio = Number((q.regularMarketVolume / q.averageDailyVolume).toFixed(2));
+            }
             emaCount++;
           }
         }
