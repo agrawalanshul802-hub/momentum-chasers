@@ -438,16 +438,17 @@
         <h2><span class="num">03</span> Data Sources &amp; Third-Party Providers</h2>
         <p>The Platform aggregates market data from the following publicly available and third-party data sources. We make no representations as to the accuracy, completeness, or timeliness of data obtained from these sources:</p>
         <ul>
-          <li><strong>Yahoo Finance API</strong> (<code>query1.finance.yahoo.com</code>) — Live stock prices, 52-Week High/Low, Day Change%, Volume, All-Time High data, and historical OHLC data for NSE (<code>.NS</code>) and BSE (<code>.BO</code>) listed equities.</li>
-          <li><strong>NSE India (National Stock Exchange)</strong> — Stock universe, FII/DII institutional activity data, sector indices, and market breadth statistics sourced via NSE's official public disclosures.</li>
-          <li><strong>BSE India (Bombay Stock Exchange)</strong> — Supplementary equity data for BSE-listed stocks accessed via Yahoo Finance's <code>.BO</code> symbol suffix.</li>
+          <li><strong>Yahoo Finance API</strong> (<code>query1.finance.yahoo.com</code>) — Live 15-minute delayed &amp; EOD stock prices, 52-Week High/Low, Day Change%, Volume, historical OHLC candles, and EMA/technical calculations for NSE (<code>.NS</code>) and BSE (<code>.BO</code>) listed equities.</li>
+          <li><strong>NSE India (National Stock Exchange)</strong> — Official EOD index closes (<code>ind_close_all</code>), market valuation (P/E, P/B, Dividend Yield), Bulk/Block &amp; Insider deals, sector indices, and market breadth disclosures.</li>
+          <li><strong>BSE India (Bombay Stock Exchange)</strong> — Supplementary equity data for BSE-listed &amp; SME stocks accessed via Yahoo Finance's <code>.BO</code> symbol suffix.</li>
           <li><strong>TradingView (Embedded Widget)</strong> — Interactive live charts embedded on the Stock Deep Dive pages via TradingView's publicly available charting widget.</li>
-          <li><strong>Clerk</strong> (<code>jxrvdlduhhcfbwjfqvog.Clerk.co</code>) — Secure cloud database and authentication infrastructure for user accounts, portfolio data, watchlists, and feedback storage.</li>
-          <li><strong>Google Identity Services (OAuth 2.0)</strong> — Facilitates "Sign in with Google" authentication; Google profile name and email are accessed with your explicit consent.</li>
-          <li><strong>Formspree</strong> (<code>formspree.io</code>) — Processes email notification/waitlist signup forms on the platform's Coming Soon page.</li>
+          <li><strong>Groww &amp; Market Mood Index (Tickertape MMI)</strong> — Official FII/DII institutional cash flow data, IPO tracker feeds, and derived Market Mood Index (MMI) sentiment readings.</li>
+          <li><strong>Clerk &amp; Google Identity Services (OAuth 2.0)</strong> — Secure user authentication and "Sign in with Google" sign-in flow; profile name and email are accessed only with your consent.</li>
+          <li><strong>Supabase</strong> — Cloud database storage for user preferences, watchlists, stock price alerts, and platform configuration.</li>
+          <li><strong>FormSubmit</strong> (<code>formsubmit.co</code>) — Processes in-app feedback and support messages sent to <code>support@momentumchasers.in</code>.</li>
+          <li><strong>Razorpay</strong> — Payment gateway used for processing Pro / subscription plan checkouts (Momentum Chasers does not store card or UPI credentials).</li>
           <li><strong>Google Fonts</strong> — Typography resources (Inter, JetBrains Mono, Manrope) loaded from Google's CDN for UI rendering.</li>
-          <li><strong>Market Mood Index (MMI) Provider</strong> — Sentiment data sourced from public market analytics providers; this is a derived/computed indicator and not a guaranteed real-time feed.</li>
-          <li><strong>Internal Curated Data Files</strong> — The platform maintains proprietary JSON datasets including: stock universe (~2,709 symbols), Nifty 500 screener data, FII/DII historical records, sector EMA data, market valuation metrics, heatmap cache, and IPO PDF registry. These are updated via automated server-side data pipelines.</li>
+          <li><strong>Internal Curated Data Files</strong> — The platform maintains proprietary JSON datasets including: stock universe (2,600+ symbols), Nifty 500 screener data, FII/DII historical records, EMA &amp; 50×200 crossover cache, sector turnover, A/D net flow, market valuation metrics, heatmap cache, and IPO registry, updated via automated daily EOD pipelines.</li>
         </ul>
         <p>Momentum Chasers operates independently of NSE, BSE, SEBI, Yahoo Finance, TradingView, or any other data provider. We are not affiliated with or endorsed by any exchange or regulator.</p>
       </section>
