@@ -18172,7 +18172,12 @@
       State.mmi.isLoading = false;
       const pill = document.getElementById("mmi-nav-pill");
       if (pill) {
-        pill.textContent = `${State.mmi.zone} ${Math.round(State.mmi.current)}`;
+        const shortZone = State.mmi.zone === "Extreme Greed" ? "Ext. Greed"
+          : State.mmi.zone === "Extreme Fear" ? "Ext. Fear"
+          : State.mmi.zone;
+        const mmiScore = Math.round(State.mmi.current);
+        pill.textContent = `${shortZone} ${mmiScore}`;
+        pill.title = `${State.mmi.zone} (${mmiScore})`;
         pill.style.background = getZoneBadgeBg(State.mmi.current);
         pill.style.color = getZoneColor(State.mmi.current);
       }
