@@ -7724,6 +7724,12 @@
           Sign in to Momentum Chasers &rarr;
         </button>
 
+        <button type="button" id="auth-guest-btn"
+          style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(34,197,94,0.45);background:rgba(34,197,94,0.08);color:#4ade80;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Continue as Guest (Temporary Testing)</span>
+        </button>
+
         <button class="auth-back-btn" id="auth-back-btn" type="button">
           &larr; Back to Sign In
         </button>
@@ -8192,6 +8198,32 @@
           showMsg(res.error || "Google sign-in could not be initiated.", false);
         }
       });
+
+      // Temporary 1-Click Guest Login for Backtesting
+      const guestBtn = document.getElementById("auth-guest-btn");
+      if (guestBtn) {
+        guestBtn.addEventListener("click", () => {
+          clearMsg();
+          if (!requireAgeAndTermsConsent()) return;
+          const guestUser = {
+            id: "guest_backtest_trader",
+            email: "guest@momentumchasers.in",
+            name: "Guest Trader",
+            plan: "PRO Terminal",
+            avatar: "G",
+            broker: "Guest Session",
+            provider: "guest",
+            isGuest: true
+          };
+          try {
+            localStorage.removeItem("momentum_signed_out");
+            localStorage.setItem("momentum_user", JSON.stringify(guestUser));
+            localStorage.setItem("momentum_auth_user", JSON.stringify(guestUser));
+          } catch (_) { }
+          showMsg("Entering Guest Testing Session...", true);
+          window.location.href = "index.html#screener";
+        });
+      }
 
       // Email & Password Submit with Rate Limiting and Security Hardening
       emailForm.addEventListener("submit", async (e) => {
