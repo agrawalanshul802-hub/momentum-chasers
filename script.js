@@ -14280,6 +14280,7 @@
       State.timeframe,
       State.screenerSortCol,
       State.screenerSortDir,
+      (State.screenerSorts || []).map(s => `${s.col}:${s.dir}`).join(","),
       (State.watchlist || []).length,
       wlKey
     ].join("|");
@@ -14349,69 +14350,77 @@
   }
 
   /** Sort a screener-format stock tuple array using active column and direction. */
+  function compareScreenerCol(a, b, activeSortCol, activeSortDir) {
+    let diff = 0;
+    if (activeSortCol === "star") {
+      const starA = State.watchlist.includes(a[0]) ? 1 : 0;
+      const starB = State.watchlist.includes(b[0]) ? 1 : 0;
+      diff = starA - starB;
+    } else if (activeSortCol === "cap") {
+      const capWeight = { "LC": 3, "MC": 2, "SC": 1 };
+      diff = (capWeight[a[1]] || 0) - (capWeight[b[1]] || 0);
+    } else if (activeSortCol === "ticker") {
+      diff = String(a[0] || "").localeCompare(String(b[0] || ""));
+    } else if (activeSortCol === "sector") {
+      diff = String(a[2] || "").localeCompare(String(b[2] || ""));
+    } else if (activeSortCol === "price") {
+      diff = Number(a[3]) - Number(b[3]);
+    } else if (activeSortCol === "chg") {
+      diff = Number(a[4]) - Number(b[4]);
+    } else if (activeSortCol === "ema") {
+      const stA = getStockEmaStatus(a);
+      const stB = getStockEmaStatus(b);
+      const cntA = stA.filter(Boolean).length;
+      const cntB = stB.filter(Boolean).length;
+      const wA = (stA[0] ? 8 : 0) + (stA[1] ? 4 : 0) + (stA[2] ? 2 : 0) + (stA[3] ? 1 : 0);
+      const wB = (stB[0] ? 8 : 0) + (stB[1] ? 4 : 0) + (stB[2] ? 2 : 0) + (stB[3] ? 1 : 0);
+      diff = (cntA * 100 + wA) - (cntB * 100 + wB);
+    } else if (activeSortCol === "cross") {
+      const smA = (window._ema15mCache && window._ema15mCache[a[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]));
+      const smB = (window._ema15mCache && window._ema15mCache[b[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]));
+      const e50A = smA ? (smA.ema15m50 ?? smA.ema50) : null;
+      const e200A = smA ? (smA.ema15m200 ?? smA.ema200) : null;
+      const e50B = smB ? (smB.ema15m50 ?? smB.ema50) : null;
+      const e200B = smB ? (smB.ema15m200 ?? smB.ema200) : null;
+      const isGoldA = (e50A != null && e200A != null) ? (Number(e50A) >= Number(e200A)) : (smA ? (smA.ema15mCross || smA.emaCross) === "bull" : (a[7] >= 3));
+      const isGoldB = (e50B != null && e200B != null) ? (Number(e50B) >= Number(e200B)) : (smB ? (smB.ema15mCross || smB.emaCross) === "bull" : (b[7] >= 3));
+      diff = (isGoldA ? 2 : 0) - (isGoldB ? 2 : 0);
+      if (diff === 0) {
+        const rawDateA = smA ? (smA.ema15mCrossDate || smA.emaCrossDate) : null;
+        const rawDateB = smB ? (smB.ema15mCrossDate || smB.emaCrossDate) : null;
+        const tsA = rawDateA && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateA)) ? new Date(String(rawDateA).slice(0, 10) + "T00:00:00").getTime() : 0;
+        const tsB = rawDateB && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateB)) ? new Date(String(rawDateB).slice(0, 10) + "T00:00:00").getTime() : 0;
+        diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
+      }
+    } else if (activeSortCol === "athDist") {
+      diff = getStockAthDistance(a).dist - getStockAthDistance(b).dist;
+    } else if (activeSortCol === "earnings") {
+      const earnA = getStockEarningsDates(a);
+      const earnB = getStockEarningsDates(b);
+      const rawA = earnA.prevRaw || earnA.nextRaw || "";
+      const rawB = earnB.prevRaw || earnB.nextRaw || "";
+      const tsA = /^\d{4}-\d{2}-\d{2}/.test(rawA) ? new Date(rawA.slice(0, 10) + "T00:00:00").getTime() : 0;
+      const tsB = /^\d{4}-\d{2}-\d{2}/.test(rawB) ? new Date(rawB.slice(0, 10) + "T00:00:00").getTime() : 0;
+      diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
+    } else {
+      diff = (a._origIdx || 0) - (b._origIdx || 0);
+      return activeSortDir === "desc" ? diff : -diff;
+    }
+    if (diff === 0) return 0;
+    return activeSortDir === "desc" ? -diff : diff;
+  }
+
   function sortScreenerStockArray(arr, activeSortCol, activeSortDir) {
     if (!Array.isArray(arr)) return [];
+    const chain = (Array.isArray(State.screenerSorts) && State.screenerSorts.length > 0)
+      ? State.screenerSorts
+      : [{ col: activeSortCol, dir: activeSortDir }];
     return arr.sort((a, b) => {
-      let diff = 0;
-      if (activeSortCol === "star") {
-        const starA = State.watchlist.includes(a[0]) ? 1 : 0;
-        const starB = State.watchlist.includes(b[0]) ? 1 : 0;
-        diff = starA - starB;
-      } else if (activeSortCol === "cap") {
-        const capWeight = { "LC": 3, "MC": 2, "SC": 1 };
-        diff = (capWeight[a[1]] || 0) - (capWeight[b[1]] || 0);
-      } else if (activeSortCol === "ticker") {
-        diff = String(a[0] || "").localeCompare(String(b[0] || ""));
-      } else if (activeSortCol === "sector") {
-        diff = String(a[2] || "").localeCompare(String(b[2] || ""));
-      } else if (activeSortCol === "price") {
-        diff = Number(a[3]) - Number(b[3]);
-      } else if (activeSortCol === "chg") {
-        diff = Number(a[4]) - Number(b[4]);
-      } else if (activeSortCol === "ema") {
-        const stA = getStockEmaStatus(a);
-        const stB = getStockEmaStatus(b);
-        const cntA = stA.filter(Boolean).length;
-        const cntB = stB.filter(Boolean).length;
-        const wA = (stA[0] ? 8 : 0) + (stA[1] ? 4 : 0) + (stA[2] ? 2 : 0) + (stA[3] ? 1 : 0);
-        const wB = (stB[0] ? 8 : 0) + (stB[1] ? 4 : 0) + (stB[2] ? 2 : 0) + (stB[3] ? 1 : 0);
-        diff = (cntA * 100 + wA) - (cntB * 100 + wB);
-      } else if (activeSortCol === "cross") {
-        const smA = (window._ema15mCache && window._ema15mCache[a[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[a[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[a[0]]));
-        const smB = (window._ema15mCache && window._ema15mCache[b[0]]) || ((typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[b[0]]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[b[0]]));
-        const e50A = smA ? (smA.ema15m50 ?? smA.ema50) : null;
-        const e200A = smA ? (smA.ema15m200 ?? smA.ema200) : null;
-        const e50B = smB ? (smB.ema15m50 ?? smB.ema50) : null;
-        const e200B = smB ? (smB.ema15m200 ?? smB.ema200) : null;
-        const isGoldA = (e50A != null && e200A != null) ? (Number(e50A) >= Number(e200A)) : (smA ? (smA.ema15mCross || smA.emaCross) === "bull" : (a[7] >= 3));
-        const isGoldB = (e50B != null && e200B != null) ? (Number(e50B) >= Number(e200B)) : (smB ? (smB.ema15mCross || smB.emaCross) === "bull" : (b[7] >= 3));
-        diff = (isGoldA ? 2 : 0) - (isGoldB ? 2 : 0);
-        if (diff === 0) {
-          const rawDateA = smA ? (smA.ema15mCrossDate || smA.emaCrossDate) : null;
-          const rawDateB = smB ? (smB.ema15mCrossDate || smB.emaCrossDate) : null;
-          const tsA = rawDateA && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateA)) ? new Date(String(rawDateA).slice(0, 10) + "T00:00:00").getTime() : 0;
-          const tsB = rawDateB && /^\d{4}-\d{2}-\d{2}/.test(String(rawDateB)) ? new Date(String(rawDateB).slice(0, 10) + "T00:00:00").getTime() : 0;
-          diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
-        }
-      } else if (activeSortCol === "athDist") {
-        diff = getStockAthDistance(a).dist - getStockAthDistance(b).dist;
-      } else if (activeSortCol === "earnings") {
-        const earnA = getStockEarningsDates(a);
-        const earnB = getStockEarningsDates(b);
-        const rawA = earnA.prevRaw || earnA.nextRaw || "";
-        const rawB = earnB.prevRaw || earnB.nextRaw || "";
-        const tsA = /^\d{4}-\d{2}-\d{2}/.test(rawA) ? new Date(rawA.slice(0, 10) + "T00:00:00").getTime() : 0;
-        const tsB = /^\d{4}-\d{2}-\d{2}/.test(rawB) ? new Date(rawB.slice(0, 10) + "T00:00:00").getTime() : 0;
-        diff = (isNaN(tsA) ? 0 : tsA) - (isNaN(tsB) ? 0 : tsB);
-      } else {
-        diff = (a._origIdx || 0) - (b._origIdx || 0);
-        return activeSortDir === "desc" ? diff : -diff;
+      for (let i = 0; i < chain.length; i++) {
+        const res = compareScreenerCol(a, b, chain[i].col, chain[i].dir);
+        if (res !== 0) return res;
       }
-
-      if (diff === 0) {
-        return (a._origIdx || 0) - (b._origIdx || 0);
-      }
-      return activeSortDir === "desc" ? -diff : diff;
+      return (a._origIdx || 0) - (b._origIdx || 0);
     });
   }
 
@@ -14934,9 +14943,12 @@
     const endIdx = pageSize === "all" ? totalMatching : Math.min(startIdx + (Number(pageSize) || 50), totalMatching);
     const visibleStocks = pageSize === "all" ? filteredStocks : filteredStocks.slice(startIdx, endIdx);
 
-    // Descriptive sort label
+    // Descriptive sort label (supports multi-column sorts)
     let activeSortSummary = "Momentum Strength (Default)";
-    if (activeSortCol === "price") {
+    if (Array.isArray(State.screenerSorts) && State.screenerSorts.length > 1) {
+      const shortNames = { star: "Star", cap: "Cap", ticker: "Ticker", sector: "Sector", price: "Price", chg: "Day Chg", ema: "EMA", cross: "EMA Cross", athDist: "% From ATH", earnings: "Earnings" };
+      activeSortSummary = State.screenerSorts.map((s, idx) => `${idx + 1}. ${shortNames[s.col] || s.col} ${s.dir === "desc" ? "▼" : "▲"}`).join(" → ");
+    } else if (activeSortCol === "price") {
       activeSortSummary = `Price (${activeSortDir === "desc" ? "High → Low ▼" : "Low → High ▲"})`;
     } else if (activeSortCol === "chg") {
       activeSortSummary = `Day % Change (${activeSortDir === "desc" ? "Top Gainers First ▼" : "Top Losers First ▲"})`;
@@ -17196,59 +17208,69 @@
 
   /** Render shared Smart Screener table header row used by both Screener and Sector Constituents views. */
   function renderScreenerTableHeaderHTML(activeSortCol, activeSortDir) {
-    const isCol = (c) => activeSortCol === c;
+    const activeChain = (Array.isArray(State.screenerSorts) && State.screenerSorts.length > 0)
+      ? State.screenerSorts
+      : (activeSortCol && activeSortCol !== "default" ? [{ col: activeSortCol, dir: activeSortDir }] : []);
+    const getSortMeta = (c) => {
+      const idx = activeChain.findIndex(s => s.col === c);
+      return idx >= 0 ? { rank: idx + 1, dir: activeChain[idx].dir } : null;
+    };
     const getThClass = (c) => {
-      if (isCol(c)) {
-        return activeSortDir === "desc" ? "sortable-col sort-desc" : "sortable-col sort-asc";
-      }
+      const m = getSortMeta(c);
+      if (m) return m.dir === "desc" ? "sortable-col sort-desc" : "sortable-col sort-asc";
       return "sortable-col";
+    };
+    const rankBadge = (c) => {
+      const m = getSortMeta(c);
+      if (!m || activeChain.length <= 1) return "";
+      return `<span class="mc-sort-rank" title="Sort priority #${m.rank}" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;min-width:14px;height:14px;padding:0 3px;border-radius:999px;background:rgba(34,197,94,0.2);color:var(--g);margin-left:3px;">${m.rank}</span>`;
     };
     return `
       <thead>
         <tr>
-          <th class="${getThClass('star')}" style="width:34px;text-align:center" data-action="sort-screener" data-col="star" title="Sort by Watchlist Star (Starred first / Unstarred first)">★</th>
-          ${State.screenerCols.cap !== false ? `<th class="${getThClass('cap')}" style="width:52px;text-align:center" data-action="sort-screener" data-col="cap" title="Sort by Market Cap (Large Cap / Mid Cap / Small Cap)">
-            <span>Cap</span>
+          <th class="${getThClass('star')}" style="width:34px;text-align:center" data-action="sort-screener" data-col="star" title="Sort by Watchlist Star (Click to combine multiple sorts)">★${rankBadge('star')}</th>
+          ${State.screenerCols.cap !== false ? `<th class="${getThClass('cap')}" style="width:52px;text-align:center" data-action="sort-screener" data-col="cap" title="Sort by Market Cap (Click to combine multiple sorts)">
+            <span>Cap${rankBadge('cap')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cap" title="Remove Cap column" onclick="hideScreenerCol(event, 'cap')">✕</button>
           </th>` : ''}
-          <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (A-Z / Z-A)">
+          <th class="${getThClass('ticker')}" style="text-align:left" data-action="sort-screener" data-col="ticker" title="Sort Alphabetically by Ticker (Click to combine multiple sorts)">
             <span style="display:inline-flex;align-items:center;gap:6px;position:relative;">
-              <span>Ticker &amp; Name</span>
+              <span>Ticker &amp; Name${rankBadge('ticker')}</span>
               <button type="button" class="tv-copy-header-btn" onclick="copyScreenerTickersForTV('page', event)" title="Copy current page tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:5px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
                 <span>📋 Copy</span>
               </button>
             </span>
           </th>
-          ${State.screenerCols.sector !== false ? `<th class="${getThClass('sector')}" style="text-align:left" data-action="sort-screener" data-col="sector" title="Sort Alphabetically by Sector (A-Z / Z-A)">
-            <span>Sector</span>
+          ${State.screenerCols.sector !== false ? `<th class="${getThClass('sector')}" style="text-align:left" data-action="sort-screener" data-col="sector" title="Sort Alphabetically by Sector (Click to combine multiple sorts)">
+            <span>Sector${rankBadge('sector')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="sector" title="Remove Sector column" onclick="hideScreenerCol(event, 'sector')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.price !== false ? `<th class="${getThClass('price')}" style="text-align:right" data-action="sort-screener" data-col="price" title="Sort by Price (High to Low / Low to High)">
-            <span>Price (₹)</span>
+          ${State.screenerCols.price !== false ? `<th class="${getThClass('price')}" style="text-align:right" data-action="sort-screener" data-col="price" title="Sort by Price (Click to combine multiple sorts)">
+            <span>Price (₹)${rankBadge('price')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="price" title="Remove Price column" onclick="hideScreenerCol(event, 'price')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.chg !== false ? `<th class="${getThClass('chg')}" style="text-align:right" data-action="sort-screener" data-col="chg" title="Sort by Day % Change (Top Gainers / Top Losers)">
-            <span>Day Chg</span>
+          ${State.screenerCols.chg !== false ? `<th class="${getThClass('chg')}" style="text-align:right" data-action="sort-screener" data-col="chg" title="Sort by Day % Change (Click to combine multiple sorts)">
+            <span>Day Chg${rankBadge('chg')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="chg" title="Remove Day Chg column" onclick="hideScreenerCol(event, 'chg')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.athDist !== false ? `<th class="${getThClass('athDist')}" style="text-align:right" data-action="sort-screener" data-col="athDist" title="Sort by Distance from ATH (% from 52W High)">
-            <span>% From ATH 📈</span>
+          ${State.screenerCols.athDist !== false ? `<th class="${getThClass('athDist')}" style="text-align:right" data-action="sort-screener" data-col="athDist" title="Sort by Distance from ATH (Click to combine multiple sorts)">
+            <span>% From ATH 📈${rankBadge('athDist')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="athDist" title="Remove % From ATH column" onclick="hideScreenerCol(event, 'athDist')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.earnings !== false ? `<th class="${getThClass('earnings')}" style="text-align:center" data-action="sort-screener" data-col="earnings" title="Sort by Upcoming Earnings Date">
-            <span>Earnings 📅</span>
+          ${State.screenerCols.earnings !== false ? `<th class="${getThClass('earnings')}" style="text-align:center" data-action="sort-screener" data-col="earnings" title="Sort by Upcoming Earnings Date (Click to combine multiple sorts)">
+            <span>Earnings 📅${rankBadge('earnings')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="earnings" title="Remove Earnings column" onclick="hideScreenerCol(event, 'earnings')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by EMA Alignment (Above EMAs first / Below EMAs first)">
+          ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by EMA Alignment (Click to combine multiple sorts)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
-              <span>EMA</span>
+              <span>EMA${rankBadge('ema')}</span>
               <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === "w" ? "Weekly" : "Daily"} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="ema" title="Remove EMA column" onclick="hideScreenerCol(event, 'ema')">✕</button>
           </th>` : ''}
-          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by 15m EMA Crossover (Golden Cross 50>200 first / Death Cross 50<200 first)">
+          ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by 15m EMA Crossover (Click to combine multiple sorts)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
-              <span>EMA Cross (50×200)</span>
+              <span>EMA Cross (50×200)${rankBadge('cross')}</span>
               <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in 15 Min time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
@@ -38631,6 +38653,9 @@
       else if (action === "set-screener-sort-dir") {
         const dir = target.dataset.dir || (target.closest("[data-dir]")?.dataset.dir) || "desc";
         State.screenerSortDir = dir;
+        if (Array.isArray(State.screenerSorts) && State.screenerSorts.length > 0) {
+          State.screenerSorts[0].dir = dir;
+        }
         renderActiveView();
         showToast(`Sorting screener: ${dir === "asc" ? "Low to High ▲" : "High to Low ▼"}`, "🔃");
         return;
@@ -38638,6 +38663,7 @@
       else if (action === "reset-screener-sort") {
         State.screenerSortCol = "default";
         State.screenerSortDir = "desc";
+        State.screenerSorts = [];
         renderActiveView();
         showToast("Reset screener to default momentum ranking", "↺");
         return;
@@ -38670,12 +38696,22 @@
       }
       else if (action === "sort-screener") {
         const col = target.dataset.col;
-        if (State.screenerSortCol === col) {
-          State.screenerSortDir = State.screenerSortDir === "desc" ? "asc" : "desc";
+        if (!Array.isArray(State.screenerSorts)) State.screenerSorts = [];
+        const defaultDir = (col === "ticker" || col === "sector") ? "asc" : "desc";
+        const idx = State.screenerSorts.findIndex(s => s.col === col);
+        if (idx >= 0) {
+          const cur = State.screenerSorts[idx];
+          if (cur.dir === defaultDir) {
+            cur.dir = defaultDir === "desc" ? "asc" : "desc";
+          } else {
+            State.screenerSorts.splice(idx, 1);
+          }
         } else {
-          State.screenerSortCol = col;
-          State.screenerSortDir = (col === "ticker" || col === "sector") ? "asc" : "desc";
+          if (State.screenerSorts.length >= 4) State.screenerSorts.pop();
+          State.screenerSorts.push({ col, dir: defaultDir });
         }
+        State.screenerSortCol = State.screenerSorts[0] ? State.screenerSorts[0].col : "default";
+        State.screenerSortDir = State.screenerSorts[0] ? State.screenerSorts[0].dir : "desc";
         renderActiveView();
       }
       else if (action === "toggle-login-tab") {
@@ -38801,6 +38837,7 @@
         } else {
           State.screenerSortDir = "desc";
         }
+        State.screenerSorts = newCol === "default" ? [] : [{ col: newCol, dir: State.screenerSortDir }];
         renderActiveView();
         const colLabels = {
           "star": "Watchlist",
@@ -39013,6 +39050,7 @@
         State.searchQuery = "";
         State.screenerSortCol = "default";
         State.screenerSortDir = "desc";
+        State.screenerSorts = [];
         State.screenerPage = 1;
         showToast("All filters & sorts reset", "🔄");
         renderActiveView();
