@@ -14975,6 +14975,37 @@
     const activePresetObjs = [...PR, ...RS].filter(p => State.selectedPresets.includes(p[0]));
     const firstActivePattern = activePresetObjs.find(p => ["c", "b", "a", "v", "p", "r", "i"].includes(p[0]));
 
+    const initialSlice = visibleStocks.length > 100 ? visibleStocks.slice(0, 100) : visibleStocks;
+    const remainingSlice = visibleStocks.length > 100 ? visibleStocks.slice(100) : [];
+    if (typeof window !== "undefined") {
+      if (window._screenerChunkRaf) {
+        cancelAnimationFrame(window._screenerChunkRaf);
+        window._screenerChunkRaf = null;
+      }
+      window._screenerRenderToken = (window._screenerRenderToken || 0) + 1;
+      const myToken = window._screenerRenderToken;
+      if (remainingSlice.length > 0) {
+        let offset = 0;
+        const CHUNK = 120;
+        const pump = () => {
+          if (window._screenerRenderToken !== myToken || State.view !== "screener") return;
+          const tbody = document.querySelector(".screener-table tbody");
+          if (!tbody) return;
+          const batch = remainingSlice.slice(offset, offset + CHUNK);
+          if (batch.length > 0) {
+            tbody.insertAdjacentHTML("beforeend", renderScreenerRows(batch));
+            offset += batch.length;
+          }
+          if (offset < remainingSlice.length) {
+            window._screenerChunkRaf = requestAnimationFrame(pump);
+          } else {
+            window._screenerChunkRaf = null;
+          }
+        };
+        window._screenerChunkRaf = requestAnimationFrame(pump);
+      }
+    }
+
     return `
       <div class="view-title-bar">
         <div class="view-title-left">
@@ -15259,7 +15290,7 @@
           <table class="data-table-main screener-table">
             ${renderScreenerTableHeaderHTML(activeSortCol, activeSortDir)}
             <tbody>
-              ${renderScreenerRows(visibleStocks)}
+              ${renderScreenerRows(initialSlice)}
             </tbody>
           </table>
           </div>
@@ -15279,6 +15310,7 @@
                 <option value="25" ${pageSize == 25 ? 'selected' : ''}>25</option>
                 <option value="50" ${pageSize == 50 ? 'selected' : ''}>50</option>
                 <option value="100" ${pageSize == 100 ? 'selected' : ''}>100</option>
+                <option value="250" ${pageSize == 250 ? 'selected' : ''}>250</option>
                 <option value="all" ${pageSize === 'all' ? 'selected' : ''}>All (${totalMatching})</option>
               </select>
             </div>

@@ -18998,3 +18998,9 @@ body.theme-white .mc-wl-action-btn {
 .mc-wl-action-btn:hover {
     background: var(--sf2);
 }
+
+/* Smooth 60fps scrolling when 250 or All (2697) rows are rendered */
+.screener-table tbody tr {
+    content-visibility: auto;
+    contain-intrinsic-size: 56px;
+}
