@@ -158,6 +158,43 @@ function fetchBulkV7Quotes(symbols, session) {
   });
 }
 
+function fetchYahooMaxHighLow(symbol) {
+  return new Promise((resolve) => {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=max&interval=1wk`;
+    const req = https.get(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      timeout: 8000
+    }, (res) => {
+      let body = '';
+      res.on('data', c => body += c);
+      res.on('end', () => {
+        try {
+          const j = JSON.parse(body);
+          const quote = j?.chart?.result?.[0]?.indicators?.quote?.[0];
+          if (!quote) return resolve(null);
+          let maxH = 0;
+          let minL = Infinity;
+          for (const h of (quote.high || [])) {
+            if (typeof h === 'number' && isFinite(h) && h > maxH) maxH = h;
+          }
+          for (const l of (quote.low || [])) {
+            if (typeof l === 'number' && isFinite(l) && l > 0 && l < minL) minL = l;
+          }
+          if (maxH <= 0 && !isFinite(minL)) return resolve(null);
+          resolve({
+            ath: maxH > 0 ? Number(maxH.toFixed(2)) : null,
+            atl: isFinite(minL) && minL > 0 ? Number(minL.toFixed(2)) : null
+          });
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', function () { this.destroy(); resolve(null); });
+  });
+}
+
 /**
  * Fetch 5-day daily candles and return ONLY the most recent COMPLETED session close
  * whose IST date <= maxCompletedIsoDate.
@@ -562,6 +599,14 @@ async function runEodMarketUpdate() {
     console.warn(`⚠️ NSE ind_close_all fetch skipped (${indErr.message}), using Yahoo fallback.`);
   }
 
+  // Fetch real historical ATH/ATL from Yahoo Finance for sectors missing ath/atl
+  const sectorExtremesMap = {};
+  const uniqueSectorTickers = Array.from(new Set(Object.values(SECTOR_TICKER_MAP).filter(Boolean)));
+  const extResults = await poolAll(uniqueSectorTickers, async (t) => ({ ticker: t, ext: await fetchYahooMaxHighLow(t) }), 10);
+  for (const r of extResults) {
+    if (r && r.ext) sectorExtremesMap[r.ticker] = r.ext;
+  }
+
   const sectorFiles = [
     path.join(__dirname, '..', 'data', 'market-sectors.json'),
     path.join(__dirname, '..', 'data', 'screeningmantis-sectors.json')
@@ -591,6 +636,9 @@ async function runEodMarketUpdate() {
             sec.ath = Math.max(Number(sec.ath) || 0, nseRow.high, nseRow.close || 0);
             sec.w52High = Math.max(Number(sec.w52High) || 0, nseRow.high, nseRow.close || 0);
           }
+          if (nseRow.low > 0) {
+            sec.atl = (Number(sec.atl) > 0) ? Math.min(Number(sec.atl), nseRow.low) : nseRow.low;
+          }
           count++;
         } else if (q && q.regularMarketPrice !== undefined) {
           sec.currentClose = q.regularMarketPrice;
@@ -598,6 +646,12 @@ async function runEodMarketUpdate() {
             sec.chg1d = q.regularMarketChangePercent;
           }
           count++;
+        }
+
+        const ext = ticker ? sectorExtremesMap[ticker] : null;
+        if (ext) {
+          if (ext.ath && ext.ath > 0) sec.ath = Math.max(Number(sec.ath) || 0, ext.ath, sec.currentClose || 0);
+          if (ext.atl && ext.atl > 0) sec.atl = (Number(sec.atl) > 0) ? Math.min(Number(sec.atl), ext.atl) : ext.atl;
         }
 
         const closeP = sec.currentClose || 0;
