@@ -1,38 +1,38 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-04T19:18:24.862Z",
+    "lastRun": "2026-12-06T13:45:00.887Z",
     "status": "success",
-    "date": "2026-12-03",
-    "dateLabel": "3 Dec 2026 (3:30 pm Closing)",
-    "shortEodLabel": "3 Dec EOD",
+    "date": "2026-12-04",
+    "dateLabel": "4 Dec 2026 (3:30 pm Closing)",
+    "shortEodLabel": "4 Dec EOD",
     "quoteMatches": 2703,
     "updatedSectors": 46,
-    "updatedHeatmapStocks": 956,
+    "updatedHeatmapStocks": 982,
     "updatedUniverseStocks": 2660,
-    "updatedEmasCount": 2603,
+    "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 1173,
-      "declines": 1448,
-      "unchanged": 76,
-      "netAD": -275,
-      "adRatio": 0.81
+      "advances": 1076,
+      "declines": 1538,
+      "unchanged": 83,
+      "netAD": -462,
+      "adRatio": 0.7
     },
     "nifty50": {
-      "price": "25,648.50",
-      "chg": "-21.50",
-      "pct": "-0.08",
-      "isUp": false
+      "price": "25,698.90",
+      "chg": "50.40",
+      "pct": "0.20",
+      "isUp": true
     },
     "bankNifty": {
-      "price": "63,275.70",
-      "chg": "-509.85",
-      "pct": "-0.80",
-      "isUp": false
+      "price": "64,118.75",
+      "chg": "843.05",
+      "pct": "1.33",
+      "isUp": true
     },
     "errors": []
   },
   "fiiDii": {
-    "lastRun": "2026-12-04T22:16:04.126Z",
+    "lastRun": "2026-12-06T13:45:10.689Z",
     "status": "success",
     "date": "2026-12-04",
     "source": "Groww + ScreeningMantis Official Feeds",
