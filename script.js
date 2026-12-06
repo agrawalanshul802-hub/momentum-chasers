@@ -14161,7 +14161,7 @@
           <span>${btnLabel}</span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="mc-wl-menu" id="screener-wl-menu" onclick="event.stopPropagation()">
+        <div class="mc-wl-menu" id="screener-wl-menu">
           <div class="mc-wl-menu-header">
             <span>My watchlists</span>
             <button type="button" class="mc-wl-new-btn" data-action="wl-create">+ New</button>
