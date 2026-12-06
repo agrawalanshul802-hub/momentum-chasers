@@ -15073,7 +15073,7 @@
 
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
             <span style="font-size:11px;color:var(--mu);font-weight:600;">Sort By:</span>
-            <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 8px;font-size:11px;">
+            <select id="screener-sort-select" class="styled-select-input" data-action="select-screener-sort-col" style="height:30px;padding:2px 28px 2px 10px;font-size:11px;">
               <option value="default" ${activeSortCol === "default" ? "selected" : ""}>Default Momentum</option>
               <option value="price" ${activeSortCol === "price" ? "selected" : ""}>Price (₹)</option>
               <option value="chg" ${activeSortCol === "chg" ? "selected" : ""}>Day % Change</option>
@@ -15202,7 +15202,7 @@
             ` : ''}
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:11px;color:var(--mu);">Per page:</span>
-              <select id="screener-page-size-select" class="styled-select-input" data-action="select-screener-page-size" style="height:28px;padding:2px 8px;font-size:11px;">
+              <select id="screener-page-size-select" class="styled-select-input" data-action="select-screener-page-size" style="height:28px;padding:2px 26px 2px 8px;font-size:11px;">
                 <option value="25" ${pageSize == 25 ? 'selected' : ''}>25</option>
                 <option value="50" ${pageSize == 50 ? 'selected' : ''}>50</option>
                 <option value="100" ${pageSize == 100 ? 'selected' : ''}>100</option>
@@ -16932,7 +16932,7 @@
             <!-- Column Select -->
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <label for="sector-sort-select" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
-              <select id="sector-sort-select" class="styled-select-input" data-action="select-sector-sort-col" style="height:32px;padding:4px 8px;font-size:12px;">
+              <select id="sector-sort-select" class="styled-select-input" data-action="select-sector-sort-col" style="height:32px;padding:4px 28px 4px 10px;font-size:12px;">
                 <option value="ath" ${isCol("ath") ? "selected" : ""}>${isLowMode ? "All Time Low (% from ATL)" : "All Time High (% from ATH)"}</option>
                 <option value="chg" ${isCol("chg") ? "selected" : ""}>% Change (${tf === "w" ? "Week" : "Day"})</option>
                 <option value="ema" ${isCol("ema") ? "selected" : ""}>EMA Status (10/20/50/200)</option>
