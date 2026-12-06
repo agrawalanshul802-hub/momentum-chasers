@@ -41406,12 +41406,18 @@
 
     // Load Owner Panel Live Announcement Banner (if enabled)
     try {
-      fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
+      const apiBase = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+      fetch(apiBase + "/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
         .then(r => r.json())
         .then(d => {
-          if (!d || !d.success || !d.announcementEnabled || !d.announcementText) return;
+          const existingBar = document.getElementById("mc-owner-announcement-bar");
+          if (!d || !d.success || !d.announcementEnabled || !d.announcementText) {
+            if (existingBar) existingBar.remove();
+            return;
+          }
           const vc = document.getElementById("view-container");
-          if (!vc || document.getElementById("mc-owner-announcement-bar")) return;
+          if (!vc) return;
+          if (existingBar) existingBar.remove();
           const tone = d.announcementTone || "info";
           const palette = tone === "success"
             ? { bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.35)", color: "#22c55e" }
@@ -41420,7 +41426,7 @@
               : { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.35)", color: "#38bdf8" };
           const bar = document.createElement("div");
           bar.id = "mc-owner-announcement-bar";
-          bar.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:${palette.bg};border:1px solid ${palette.border};color:var(--ink);font-size:12.5px;font-weight:600;`;
+          bar.style.cssText = `position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:${palette.bg};border:1px solid ${palette.border};color:var(--ink);font-size:12.5px;font-weight:600;`;
           const msgSpan = document.createElement("span");
           msgSpan.innerHTML = `<strong style="color:${palette.color};margin-right:6px;">Notice:</strong>${escapeHtml(d.announcementText)}`;
           const closeBtn = document.createElement("button");
