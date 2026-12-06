@@ -13821,18 +13821,46 @@
     if (endPage - startPage < maxButtons - 1) {
       startPage = Math.max(1, endPage - maxButtons + 1);
     }
+    const ellipsisHtml = `<li class="mc-pagination-item" data-slot="pagination-item"><span aria-hidden="true" data-slot="pagination-ellipsis" class="mc-pagination-ellipsis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></li>`;
+
     if (startPage > 1) {
-      pills.push(`<button class="pagination-btn" data-action="set-screener-page" data-page="1">1</button>`);
-      if (startPage > 2) pills.push(`<span style="color:var(--mu);padding:0 2px">…</span>`);
+      pills.push(`<li class="mc-pagination-item" data-slot="pagination-item"><button type="button" class="mc-pagination-link is-icon" data-slot="pagination-link" data-action="set-screener-page" data-page="1">1</button></li>`);
+      if (startPage > 2) pills.push(ellipsisHtml);
     }
     for (let p = startPage; p <= endPage; p++) {
-      pills.push(`<button class="pagination-btn ${p === curPage ? 'active' : ''}" data-action="set-screener-page" data-page="${p}">${p}</button>`);
+      const isActive = p === curPage;
+      pills.push(`<li class="mc-pagination-item" data-slot="pagination-item"><button type="button" class="mc-pagination-link is-icon ${isActive ? 'active' : ''}" data-slot="pagination-link" ${isActive ? 'aria-current="page" data-active="true"' : ''} data-action="set-screener-page" data-page="${p}">${p}</button></li>`);
     }
     if (endPage < totalPages) {
-      if (endPage < totalPages - 1) pills.push(`<span style="color:var(--mu);padding:0 2px">…</span>`);
-      pills.push(`<button class="pagination-btn" data-action="set-screener-page" data-page="${totalPages}">${totalPages}</button>`);
+      if (endPage < totalPages - 1) pills.push(ellipsisHtml);
+      pills.push(`<li class="mc-pagination-item" data-slot="pagination-item"><button type="button" class="mc-pagination-link is-icon" data-slot="pagination-link" data-action="set-screener-page" data-page="${totalPages}">${totalPages}</button></li>`);
     }
     return pills.join('');
+  }
+
+  function buildScreenerPaginationNav(curPage, totalPages) {
+    if (totalPages <= 1) return '';
+    const prevDisabled = curPage <= 1;
+    const nextDisabled = curPage >= totalPages;
+    return `
+      <nav role="navigation" aria-label="pagination" data-slot="pagination" class="mc-pagination">
+        <ul data-slot="pagination-content" class="mc-pagination-content">
+          <li class="mc-pagination-item" data-slot="pagination-item">
+            <button type="button" aria-label="Go to previous page" data-slot="pagination-link" class="mc-pagination-link is-prev ${prevDisabled ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage - 1}" ${prevDisabled ? 'disabled' : ''}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span class="mc-pagination-label">Previous</span>
+            </button>
+          </li>
+          ${buildPaginationPills(curPage, totalPages)}
+          <li class="mc-pagination-item" data-slot="pagination-item">
+            <button type="button" aria-label="Go to next page" data-slot="pagination-link" class="mc-pagination-link is-next ${nextDisabled ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage + 1}" ${nextDisabled ? 'disabled' : ''}>
+              <span class="mc-pagination-label">Next</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    `;
   }
 
   // Master 44 Nifty Sectoral & Thematic Indices Definition (Declared above SC for early initialization)
@@ -14527,11 +14555,7 @@
 
     const pagControls = document.querySelector(".screener-pagination-controls");
     if (pagControls) {
-      pagControls.innerHTML = `
-        <button class="pagination-btn ${curPage <= 1 ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''}>« Prev</button>
-        ${buildPaginationPills(curPage, totalPages)}
-        <button class="pagination-btn ${curPage >= totalPages ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage + 1}" ${curPage >= totalPages ? 'disabled' : ''}>Next »</button>
-      `;
+      pagControls.innerHTML = buildScreenerPaginationNav(curPage, totalPages);
     }
 
     // 5. Scroll table back to top
@@ -15052,10 +15076,8 @@
               Page ${curPage} of ${totalPages} (${totalMatching} stocks)
             </div>
             ${totalPages > 1 ? `
-            <div class="screener-pagination-controls" style="display:flex;align-items:center;gap:4px;">
-              <button class="pagination-btn ${curPage <= 1 ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''}>« Prev</button>
-              ${buildPaginationPills(curPage, totalPages)}
-              <button class="pagination-btn ${curPage >= totalPages ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage + 1}" ${curPage >= totalPages ? 'disabled' : ''}>Next »</button>
+            <div class="screener-pagination-controls">
+              ${buildScreenerPaginationNav(curPage, totalPages)}
             </div>
             ` : ''}
             <div style="display:flex;align-items:center;gap:6px;">
