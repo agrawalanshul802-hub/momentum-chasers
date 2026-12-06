@@ -11829,10 +11829,6 @@
               const ipoRow = Array.from(document.querySelectorAll("[data-ipo-performance-symbol]"))
                 .find(row => row.dataset.ipoPerformanceSymbol === cleanSym);
               if (ipoRow) {
-                const badgeSlot = ipoRow.querySelector(".ipo-live-badge-slot") || ipoRow.children[0]?.querySelector('div[style*="display:inline-flex"]');
-                if (badgeSlot && !badgeSlot.textContent.includes("Live Exchange Feed")) {
-                  badgeSlot.innerHTML = '<span class="ipo-symbol-tag" style="background:rgba(0,230,118,0.15);color:var(--g);border:1px solid rgba(0,230,118,0.3)">● Live Exchange Feed</span>';
-                }
                 const priceCell = ipoRow.children[6];
                 if (priceCell) priceCell.textContent = `₹${formatNumber(ipoPerf[6], 2)}`;
                 const plCell = ipoRow.children[7];
@@ -12068,10 +12064,6 @@
             const rowEl = Array.from(document.querySelectorAll("[data-ipo-performance-symbol]"))
               .find(el => el.dataset.ipoPerformanceSymbol === String(row[9]).toUpperCase());
             if (!rowEl) continue;
-            const badgeSlot = rowEl.querySelector(".ipo-live-badge-slot") || rowEl.children[0]?.querySelector('div[style*="display:inline-flex"]');
-            if (badgeSlot && !badgeSlot.textContent.includes("Live Exchange Feed")) {
-              badgeSlot.insertAdjacentHTML("beforeend", '<span class="ipo-symbol-tag" style="background:rgba(0,230,118,0.15);color:var(--g);border:1px solid rgba(0,230,118,0.3)">● Live Exchange Feed</span>');
-            }
             if (rowEl.children[6]) rowEl.children[6].textContent = `₹${formatNumber(row[6], 2)}`;
             const plCell = rowEl.children[7];
             if (plCell) {
@@ -31268,7 +31260,6 @@
             <div style="font-weight:700;font-size:12px;color:var(--t)">${escapeHtml(r[0])}</div>
             <div style="display:inline-flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap">
               ${r[9] ? `<span class="ipo-symbol-tag">${exLabel}: ${escapeHtml(r[9])}</span>` : ""}
-              ${isLive ? `<span class="ipo-symbol-tag" style="background:rgba(0,230,118,0.15);color:var(--g);border:1px solid rgba(0,230,118,0.3)">● Live Exchange Feed</span>` : ""}
             </div>
           </td>
           <td style="white-space:nowrap">${escapeHtml(r[1])}</td>
