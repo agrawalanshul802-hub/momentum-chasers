@@ -710,7 +710,6 @@
       "BAJAJ-AUTO",
       "BSE",
       "SMSPHARMA",
-      "ADANIENT",
       "ADANIPORTS"
     ],
     "alerts": [
@@ -845,6 +844,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-06T13:28:10.362Z"
+    "updatedAt": "2026-12-06T13:28:11.892Z"
   }
 }
