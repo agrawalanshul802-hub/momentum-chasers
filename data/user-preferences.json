@@ -708,7 +708,6 @@
     "watchlist": [
       "INDUSINDBK",
       "BAJAJ-AUTO",
-      "BSE",
       "SMSPHARMA"
     ],
     "alerts": [
@@ -843,6 +842,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-06T13:28:13.590Z"
+    "updatedAt": "2026-12-06T13:28:18.617Z"
   }
 }
