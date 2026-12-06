@@ -18612,8 +18612,16 @@
         const chgCls = s.chg >= 0 ? "val-green" : "val-red";
         const sign = s.chg >= 0 ? "+" : "";
         const arrow = s.chg >= 0 ? "▲" : "▼";
-        const rsiColor = s.rsi >= 60 ? "var(--g)" : s.rsi <= 42 ? "var(--r)" : "var(--am)";
         const isAbove = (s.ema || "").includes("Above");
+        const cat = (typeof ST_MAP !== "undefined" && ST_MAP[s.symbol]) ? ST_MAP[s.symbol] : null;
+        const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[s.symbol]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[s.symbol]);
+        const emas = (cat && typeof getStockEmaStatus === "function") ? getStockEmaStatus(cat) : null;
+        const livePrice = (typeof s.price === "number" && s.price > 0) ? s.price : (cat ? cat[4] : 0);
+        const above10 = (smRec && smRec.ema10 != null && livePrice > 0) ? (livePrice >= smRec.ema10) : (smRec && smRec.aboveEma10 !== undefined ? Boolean(smRec.aboveEma10) : (emas ? emas[0] : s.chg >= 0));
+        const above20 = (smRec && smRec.ema20 != null && livePrice > 0) ? (livePrice >= smRec.ema20) : (smRec && smRec.aboveEma20 !== undefined ? Boolean(smRec.aboveEma20) : (emas ? emas[1] : isAbove));
+        const above50 = (smRec && smRec.ema50 != null && livePrice > 0) ? (livePrice >= smRec.ema50) : (smRec && smRec.aboveEma50 !== undefined ? Boolean(smRec.aboveEma50) : (emas ? emas[2] : (s.ema || "").includes("50")));
+        const above200 = (smRec && smRec.ema200 != null && livePrice > 0) ? (livePrice >= smRec.ema200) : (smRec && smRec.aboveEma200 !== undefined ? Boolean(smRec.aboveEma200) : (emas ? emas[3] : isAbove));
+        const emaPill = (p, ok, val) => `<span class="ema-status-pill ${ok ? 'above' : 'below'}" title="${p} EMA${val != null ? ': ₹' + formatNumber(val) : ''} · ${ok ? 'Price Above' : 'Price Below'} ${p} EMA">${p}</span>`;
         return `
                   <div class="netflow-stock-card ${isAdv ? 'stock-card-adv' : 'stock-card-dec'}">
                     <div class="netflow-stock-left">
@@ -18621,8 +18629,11 @@
                         <span class="netflow-stock-badge ${isAdv ? 'badge-adv' : 'badge-dec'}">${s.symbol}</span>
                         <span class="netflow-stock-name">${s.name}</span>
                       </div>
-                      <div class="netflow-stock-subline">
-                        <span class="netflow-chip ${isAbove ? 'chip-green' : 'chip-red'}">${s.ema}</span>
+                      <div class="netflow-stock-subline" style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                        ${emaPill(10, above10, smRec ? smRec.ema10 : null)}
+                        ${emaPill(20, above20, smRec ? smRec.ema20 : null)}
+                        ${emaPill(50, above50, smRec ? smRec.ema50 : null)}
+                        ${emaPill(200, above200, smRec ? smRec.ema200 : null)}
                       </div>
                     </div>
                     <div class="netflow-stock-right">
