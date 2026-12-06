@@ -14271,9 +14271,12 @@
         const matchesAll = State.selectedPresets.every(k => stockMatchesPreset(stock, k));
         if (!matchesAll) return false;
       }
-      // Watchlist Filter (when Watchlist mode is toggled ON)
-      if (State.watchlistFilterOn) {
-        const wlSet = new Set((activeWl.symbols || []).map(s => String(s).toUpperCase()));
+      // Watchlist Filter (when Watchlist mode is toggled ON or Sort By = Watchlist Star)
+      if (State.watchlistFilterOn || activeSortCol === "star") {
+        const wlSymbols = State.watchlistFilterOn
+          ? (activeWl.symbols || [])
+          : Array.from(new Set([...(State.watchlist || []), ...(activeWl.symbols || [])]));
+        const wlSet = new Set(wlSymbols.map(s => String(s).toUpperCase()));
         if (!wlSet.has(String(stock[0] || "").toUpperCase())) return false;
       }
       return true;
