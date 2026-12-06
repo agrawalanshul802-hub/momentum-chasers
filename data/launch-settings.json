@@ -5,5 +5,5 @@
   "guestLoginEnabled": true,
   "announcementEnabled": true,
   "announcementText": "hello",
-  "announcementTone": "success"
+  "announcementTone": "info"
 }
