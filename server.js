@@ -8423,6 +8423,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Lightweight 1ms keep-alive endpoint (for 10-min cron-job.org ping with zero disk I/O)
+  if (pathname === '/api/ping' && (req.method === 'GET' || req.method === 'HEAD')) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(req.method === 'HEAD' ? '' : JSON.stringify({ ok: true, ts: Date.now() }));
+    return;
+  }
+
   // External Cron Endpoint (for cron-job.org exact 3:45 PM & 7:10 PM IST automation)
   if (pathname === '/api/pipeline/cron' && (req.method === 'GET' || req.method === 'POST')) {
     const cronSecret = process.env.CRON_SECRET || 'mc_cron_9f3a7b2e1c8d4056';
