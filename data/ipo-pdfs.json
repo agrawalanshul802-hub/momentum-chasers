@@ -1,16 +1,4 @@
 {
   "globalPaidLock": false,
-  "items": [
-    {
-      "id": "ipopdf_1796543723048",
-      "company": "Shreyas Fabtech",
-      "symbol": "SFABTECH",
-      "title": "IPO Research Note",
-      "fileName": "Momentum-Chasers-Data-Sources-Guide.pdf",
-      "sizeLabel": "200 KB",
-      "pdfUrl": "/uploads/ipo-pdfs/sfabtech-1796543722849.pdf",
-      "isPaid": false,
-      "uploadedAt": "2026-12-06"
-    }
-  ]
+  "items": []
 }
