@@ -16895,13 +16895,7 @@
 
         <!-- Heatmap Grid Container -->
         <div class="turnover-heatmap-card">
-          <div style="display:flex;align-items:center;justify-content:flex-start;padding:10px 14px 4px;">
-            <div class="mc-search-wrap">
-              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-              <input type="text" id="turnover-search" class="turnover-search-input mc-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" />
-            </div>
-          </div>
-          <!-- Color Legend Bar (Ratio Scale moved to top) -->
+          <!-- Color Legend Bar -->
           <div class="turnover-legend-bar">
             <div class="legend-items-list">
               <span style="font-weight:700;color:var(--ink);margin-right:4px;">Ratio Scale:</span>
@@ -16914,6 +16908,13 @@
             </div>
             <div style="font-size:11px;color:var(--mu);display:inline-flex;align-items:center;gap:6px;">
               <span>Source: Official NSE Bhavcopy &amp; Index Trade Summary Archives</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:flex-start;padding:10px 14px 10px;">
+            <div class="mc-search-wrap">
+              <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="text" id="turnover-search" class="turnover-search-input mc-search-input" placeholder="Search sector..." value="${escapeHtml(State.sectorTurnoverSearch || '')}" autocomplete="off" />
             </div>
           </div>
 
