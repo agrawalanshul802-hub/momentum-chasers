@@ -20368,9 +20368,10 @@
                   <span class="tv-stat-lbl">ATH Distance</span>
                   <span class="tv-stat-val ${dist52w != null && parseFloat(dist52w) < 15 ? "val-green" : "val-amber"}">${dist52w != null ? `-${dist52w}%` : "N/A"}</span>
                 </div>
-                <div class="tv-stat-box">
+                <div class="tv-stat-box" title="${e50 != null && e200 != null ? `Daily 50 EMA: ₹${formatNumber(e50)} vs 200 EMA: ₹${formatNumber(e200)}` : ''}">
                   <span class="tv-stat-lbl">50×200 Cross</span>
                   <span class="tv-stat-val ${e50 != null && e200 != null ? (e50 >= e200 ? "val-green" : "val-red") : "val-amber"}">${e50 != null && e200 != null ? (e50 >= e200 ? "Golden Cross" : "Death Cross") : "N/A"}</span>
+                  ${e50 != null && e200 != null ? `<span style="display:block;font-size:10px;color:var(--mu);margin-top:2px">Daily ${e50 >= e200 ? "50>200" : "50<200"}${smRec && smRec.ema15mCross ? ` · 15m ${smRec.ema15mCross === "bull" ? "Golden" : "Death"}` : ""}</span>` : ""}
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">10 EMA Spread</span>
