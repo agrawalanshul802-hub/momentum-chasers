@@ -4354,6 +4354,234 @@ function formatIPOFeedDate(value) {
   });
 }
 
+const IPOGURU_CACHE_TTL_MS = Math.max(5 * 60 * 1000, Number(process.env.IPOGURU_CACHE_TTL_MS) || 15 * 60 * 1000);
+const IPOGURU_REFRESH_COOLDOWN_MS = 2 * 60 * 1000;
+const IPOGURU_DAILY_LIMIT = 250;
+const IPOGURU_DAILY_SOFT_CAP = 230;
+const IPOGURU_MINUTE_CAP = 8;
+
+function getTodayIST() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
+
+const ipoGuruUsage = {
+  dateIST: getTodayIST(),
+  callsToday: 0,
+  minuteWindowStart: Date.now(),
+  callsThisMinute: 0,
+  lastCallAt: 0,
+  blockedUntil: 0
+};
+
+let ipoFetchInFlight = null;
+
+function syncIpoGuruUsageDate() {
+  const today = getTodayIST();
+  if (ipoGuruUsage.dateIST !== today) {
+    ipoGuruUsage.dateIST = today;
+    ipoGuruUsage.callsToday = 0;
+    ipoGuruUsage.blockedUntil = 0;
+  }
+  const now = Date.now();
+  if (now - ipoGuruUsage.minuteWindowStart >= 60 * 1000) {
+    ipoGuruUsage.minuteWindowStart = now;
+    ipoGuruUsage.callsThisMinute = 0;
+  }
+}
+
+function canCallIpoGuru() {
+  const key = (process.env.IPOGURU_API_KEY || '').trim();
+  if (!key) return false;
+  syncIpoGuruUsageDate();
+  const now = Date.now();
+  if (now < ipoGuruUsage.blockedUntil) return false;
+  if (ipoGuruUsage.callsToday >= IPOGURU_DAILY_SOFT_CAP) return false;
+  if (ipoGuruUsage.callsThisMinute >= IPOGURU_MINUTE_CAP) return false;
+  return true;
+}
+
+function recordIpoGuruCall() {
+  syncIpoGuruUsageDate();
+  ipoGuruUsage.callsToday += 1;
+  ipoGuruUsage.callsThisMinute += 1;
+  ipoGuruUsage.lastCallAt = Date.now();
+}
+
+async function fetchIpoGuruData(cleanFallback, cleanPerf) {
+  const apiKey = (process.env.IPOGURU_API_KEY || '').trim();
+  if (!apiKey || !canCallIpoGuru()) return null;
+
+  recordIpoGuruCall();
+  try {
+    const raw = await new Promise((resolve, reject) => {
+      const req = https.get('https://www.ipoguru.in/api/v2/ipos?limit=200', {
+        headers: {
+          'X-API-KEY': apiKey,
+          'Accept': 'application/json',
+          'User-Agent': 'MomentumChasers/1.0'
+        },
+        timeout: 8000
+      }, res => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', chunk => body += chunk);
+        res.on('end', () => resolve({ statusCode: res.statusCode, body }));
+      });
+      req.on('error', reject);
+      req.on('timeout', () => { req.destroy(); reject(new Error('IPO Guru timeout')); });
+    });
+
+    if (raw.statusCode === 429 || raw.statusCode === 402 || raw.statusCode === 401 || raw.statusCode === 403) {
+      ipoGuruUsage.blockedUntil = Date.now() + (raw.statusCode === 429 ? 5 * 60 * 1000 : 30 * 60 * 1000);
+      console.warn(`IPO Guru HTTP ${raw.statusCode} — pausing upstream calls temporarily and falling back`);
+      return null;
+    }
+    if (raw.statusCode !== 200) {
+      throw new Error(`IPO Guru HTTP ${raw.statusCode}`);
+    }
+
+    const parsed = JSON.parse(raw.body);
+    if (!parsed || parsed.success !== true || !Array.isArray(parsed.data)) {
+      throw new Error('IPO Guru invalid JSON payload');
+    }
+
+    const formatIpoDate = (rawDate, fallback = 'TBA') => {
+      if (!rawDate || rawDate === 'TBA') return fallback;
+      const d = new Date(String(rawDate));
+      if (isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    };
+
+    const formatIpoIssueSize = (rawSize) => {
+      if (rawSize == null || rawSize === '' || rawSize === 'TBA') return 'TBA';
+      const n = Number(rawSize);
+      if (Number.isFinite(n) && n > 0) {
+        return `₹${Math.round(n).toLocaleString('en-IN')} Cr`;
+      }
+      return String(rawSize);
+    };
+
+    const fallbackDocMap = new Map();
+    for (const fb of cleanFallback || []) {
+      if (fb && fb.company && fb.documentUrl) {
+        fallbackDocMap.set(fb.company.toLowerCase().replace(/[^a-z0-9]/g, ''), fb.documentUrl);
+      }
+    }
+
+    const makeSym = (item) => {
+      const base = (item.slug || item.name || '').replace(/-?(ipo|sme)$/i, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      return base.slice(0, 14) || 'IPO';
+    };
+
+    const mapGuruIssue = (item, isUpcoming) => {
+      const sym = makeSym(item);
+      const company = item.display_name || item.name || sym;
+      const priceMin = item.price_min != null ? Number(item.price_min) : null;
+      const priceMax = item.price_max != null ? Number(item.price_max) : null;
+      const rawIssuePrice = item.issue_price != null ? Number(item.issue_price) : null;
+      const issuePrice = (priceMin && priceMax)
+        ? (priceMin === priceMax ? priceMin : null)
+        : (Number.isFinite(rawIssuePrice) && rawIssuePrice > 0 ? rawIssuePrice : 'TBA');
+      const gmpVal = item.gmp && item.gmp.price != null ? Number(item.gmp.price) : null;
+      const gmpPctVal = item.gmp && item.gmp.percentage != null ? Number(item.gmp.percentage) : null;
+      const subVal = item.subscription_total != null && item.subscription_total !== '' ? Number(item.subscription_total) : null;
+      const isSme = /sme/i.test(item.type || '') || /sme/i.test(item.sub_type || '');
+      const cleanNameKey = company.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      return {
+        id: sym,
+        company,
+        symbol: sym,
+        status: isUpcoming ? 'UPCOMING' : 'OPEN',
+        opens: formatIpoDate(item.open_date, isUpcoming ? 'TBA' : 'Open Now'),
+        closes: formatIpoDate(item.close_date, 'TBA'),
+        listing: formatIpoDate(item.listing_date, 'TBA'),
+        allotment: formatIpoDate(item.allotment_date, 'TBA'),
+        priceMin,
+        priceMax,
+        issuePrice,
+        lot: item.lot_size != null ? Number(item.lot_size) : 'TBA',
+        size: formatIpoIssueSize(item.issue_size),
+        gmp: Number.isFinite(gmpVal) ? gmpVal : null,
+        gmpPct: Number.isFinite(gmpPctVal) ? gmpPctVal : null,
+        gmpSources: Number.isFinite(gmpVal) ? 1 : 0,
+        exchange: isSme && item.sub_type ? item.sub_type : 'NSE / BSE',
+        type: isSme ? 'SME' : 'Mainboard',
+        subscribed: Number.isFinite(subVal)
+          ? `${subVal}x`
+          : (isUpcoming ? (item.dates_tba ? 'Draft Filed' : 'Upcoming') : 'Open for bidding'),
+        category: isSme ? 'SME' : 'Mainboard',
+        documentUrl: fallbackDocMap.get(cleanNameKey) || null,
+        logoUrl: item.logo || null,
+        webUrl: item.web_url || null
+      };
+    };
+
+    const current = [];
+    const upcoming = [];
+    const closedMapped = [];
+
+    for (const item of parsed.data) {
+      const st = String(item.status || '').toLowerCase();
+      if (st === 'open') {
+        current.push(mapGuruIssue(item, false));
+      } else if (st === 'upcoming') {
+        upcoming.push(mapGuruIssue(item, true));
+      } else if (st === 'closed' && item.is_listed && Number(item.issue_price) > 0 && Number(item.listing_price) > 0) {
+        const issueP = Number(item.issue_price);
+        const listP = Number(item.listing_price);
+        const listGain = item.listing_gain_percent != null
+          ? Number(item.listing_gain_percent)
+          : Number((((listP - issueP) / issueP) * 100).toFixed(2));
+        const cmpP = item.cmp != null && Number(item.cmp) > 0 ? Number(item.cmp) : listP;
+        const cmpGain = item.current_gain_percent != null
+          ? Number(item.current_gain_percent)
+          : Number((((cmpP - issueP) / issueP) * 100).toFixed(2));
+        const rawSize = Number(item.issue_size);
+        const issueSizeCr = Number.isFinite(rawSize) && rawSize > 0 ? Number(rawSize.toFixed(2)) : null;
+        const listDate = item.listing_date || item.close_date || item.open_date || '2026';
+        const dateStr = formatIpoDate(listDate, String(listDate));
+        const year = parseInt(String(listDate).slice(0, 4), 10) || 2026;
+        closedMapped.push([
+          item.display_name || item.name,
+          dateStr,
+          issueP,
+          issueSizeCr,
+          listP,
+          listGain,
+          cmpP,
+          cmpGain,
+          year,
+          makeSym(item)
+        ]);
+      }
+    }
+
+    const seen = new Set();
+    const performance = [];
+    for (const r of [...closedMapped, ...(cleanPerf || [])]) {
+      const k = String(r[9] || r[0] || '').toUpperCase();
+      if (k && !seen.has(k)) {
+        seen.add(k);
+        performance.push(r);
+      }
+    }
+
+    const effectiveUpcoming = upcoming.length ? upcoming : cleanFallback;
+    return {
+      current,
+      upcoming: effectiveUpcoming,
+      issues: [...current, ...effectiveUpcoming],
+      performance,
+      source: 'IPO Guru API v2',
+      sourceUrl: 'https://www.ipoguru.in'
+    };
+  } catch (err) {
+    console.warn('IPO Guru API fallback triggered:', err.message);
+    return null;
+  }
+}
+
 async function fetchLiveIPOsData() {
   const cleanFallback = [
     {
@@ -4933,6 +5161,11 @@ async function fetchLiveIPOsData() {
     }
   ];
   const cleanPerf = IPO_PERFORMANCE_REGISTRY;
+
+  const guruData = await fetchIpoGuruData(cleanFallback, cleanPerf);
+  if (guruData && (guruData.current.length > 0 || guruData.upcoming.length > 0)) {
+    return guruData;
+  }
 
   try {
     const page = await new Promise((resolve, reject) => {
@@ -6510,32 +6743,111 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 6c. Live IPO Intelligence Endpoint: /api/ipo (Groww public IPO dashboard)
+  // 6c. Live IPO Intelligence Endpoint: /api/ipo (IPO Guru API v2 + quota-safe cache + Groww fallback)
   if (pathname === '/api/ipo') {
     const cacheKey = 'ipo_live_data';
+    const ipoCacheFile = path.join(__dirname, 'data', 'ipo-live-cache.json');
+    const forceRefresh = parsedUrl.query.refresh === '1';
     const cached = CACHE.get(cacheKey);
-    // Cache Groww's public dashboard response for one minute.
-    if (cached && (Date.now() - cached.time < 60 * 1000)) {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'HIT' });
-      res.end(cached.data);
-      return;
+    const now = Date.now();
+
+    const buildQuotaMeta = () => {
+      syncIpoGuruUsageDate();
+      return {
+        provider: (process.env.IPOGURU_API_KEY || '').trim() ? 'ipoguru' : 'groww',
+        callsToday: ipoGuruUsage.callsToday,
+        dailyLimit: IPOGURU_DAILY_LIMIT,
+        remainingToday: Math.max(0, IPOGURU_DAILY_LIMIT - ipoGuruUsage.callsToday),
+        cacheTtlMinutes: Math.round(IPOGURU_CACHE_TTL_MS / 60000)
+      };
+    };
+
+    // Restore persisted usage + warm cache from disk on cold start so restarts don't waste quota
+    if (!cached && fs.existsSync(ipoCacheFile)) {
+      try {
+        const disk = JSON.parse(fs.readFileSync(ipoCacheFile, 'utf8'));
+        if (disk && disk.usage && disk.usage.dateIST === getTodayIST() && Number.isFinite(disk.usage.callsToday)) {
+          ipoGuruUsage.dateIST = disk.usage.dateIST;
+          ipoGuruUsage.callsToday = Math.max(ipoGuruUsage.callsToday, disk.usage.callsToday);
+          if (Number.isFinite(disk.usage.lastCallAt)) {
+            ipoGuruUsage.lastCallAt = Math.max(ipoGuruUsage.lastCallAt, disk.usage.lastCallAt);
+          }
+        }
+        const diskFresh = disk && Number.isFinite(disk.savedAt) && (now - disk.savedAt < IPOGURU_CACHE_TTL_MS);
+        const diskHasData = disk && ((Array.isArray(disk.current) && disk.current.length > 0) || (Array.isArray(disk.upcoming) && disk.upcoming.length > 0));
+        if (diskFresh && diskHasData) {
+          const effCurrent = disk.current || [];
+          const effUpcoming = disk.upcoming || [];
+          const effIssues = [...effCurrent, ...effUpcoming];
+          const warmPayload = JSON.stringify({
+            success: true,
+            timestamp: disk.savedAt,
+            syncedAt: disk.syncedAt || new Date(disk.savedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' }),
+            source: disk.source || 'IPO Guru API v2',
+            sourceUrl: disk.sourceUrl || 'https://www.ipoguru.in',
+            totalIssues: effIssues.length,
+            current: effCurrent,
+            upcoming: effUpcoming,
+            issues: effIssues,
+            performance: disk.performance || IPO_PERFORMANCE_REGISTRY,
+            quota: buildQuotaMeta()
+          });
+          CACHE.set(cacheKey, { time: disk.savedAt, data: warmPayload });
+          if (!forceRefresh || (now - ipoGuruUsage.lastCallAt < IPOGURU_REFRESH_COOLDOWN_MS)) {
+            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'DISK-HIT' });
+            res.end(warmPayload);
+            return;
+          }
+        }
+      } catch (_) { }
+    }
+
+    const memCached = CACHE.get(cacheKey);
+    if (memCached) {
+      const withinTtl = (now - memCached.time < IPOGURU_CACHE_TTL_MS);
+      const withinCooldown = forceRefresh && (now - ipoGuruUsage.lastCallAt < IPOGURU_REFRESH_COOLDOWN_MS);
+      if (withinTtl && (!forceRefresh || withinCooldown)) {
+        res.writeHead(200, {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          'X-Cache': withinCooldown ? 'COOLDOWN' : 'HIT'
+        });
+        res.end(memCached.data);
+        return;
+      }
     }
 
     try {
-      const liveData = await fetchLiveIPOsData();
-      const ipoCacheFile = path.join(__dirname, 'data', 'ipo-live-cache.json');
+      if (!ipoFetchInFlight) {
+        ipoFetchInFlight = fetchLiveIPOsData().finally(() => {
+          ipoFetchInFlight = null;
+        });
+      }
+      const liveData = await ipoFetchInFlight;
       let effectiveCurrent = liveData.current || [];
       let effectiveUpcoming = liveData.upcoming || [];
       let effectivePerf = liveData.performance || IPO_PERFORMANCE_REGISTRY;
+      const effectiveSource = liveData.source || 'Groww public IPO dashboard';
+      const effectiveSourceUrl = liveData.sourceUrl || 'https://groww.in/ipo';
 
       const isFallbackOnly = effectiveCurrent.length === 0 && effectiveUpcoming.length > 0 && effectiveUpcoming[0] && effectiveUpcoming[0].id === 'ZEPTEMP';
+      const syncedAt = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' });
+
       if (!isFallbackOnly && (effectiveCurrent.length > 0 || effectiveUpcoming.length > 0)) {
         try {
           fs.writeFileSync(ipoCacheFile, JSON.stringify({
             current: effectiveCurrent,
             upcoming: effectiveUpcoming,
             performance: effectivePerf,
-            savedAt: Date.now()
+            source: effectiveSource,
+            sourceUrl: effectiveSourceUrl,
+            syncedAt,
+            savedAt: Date.now(),
+            usage: {
+              dateIST: ipoGuruUsage.dateIST,
+              callsToday: ipoGuruUsage.callsToday,
+              lastCallAt: ipoGuruUsage.lastCallAt
+            }
           }), 'utf8');
         } catch (_) { }
       } else if (isFallbackOnly && fs.existsSync(ipoCacheFile)) {
@@ -6553,14 +6865,15 @@ const server = http.createServer(async (req, res) => {
       const payload = {
         success: true,
         timestamp: Date.now(),
-        syncedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' }),
-        source: 'Groww public IPO dashboard',
-        sourceUrl: 'https://groww.in/ipo',
+        syncedAt,
+        source: effectiveSource,
+        sourceUrl: effectiveSourceUrl,
         totalIssues: effectiveIssues.length,
         current: effectiveCurrent,
         upcoming: effectiveUpcoming,
         issues: effectiveIssues,
-        performance: effectivePerf
+        performance: effectivePerf,
+        quota: buildQuotaMeta()
       };
       const outStr = JSON.stringify(payload);
       if (!isFallbackOnly || effectiveCurrent.length > 0) {
@@ -6569,14 +6882,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'MISS' });
       res.end(outStr);
     } catch (err) {
-      const ipoError = err.message || err.code || 'Groww request failed without an error message';
+      const ipoError = err.message || err.code || 'IPO feed request failed without an error message';
       console.warn('Live IPO fetch error:', ipoError);
       res.writeHead(502, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         success: false,
         error: ipoError,
-        source: 'Groww public IPO dashboard',
-        sourceUrl: 'https://groww.in/ipo'
+        source: 'IPO Guru API v2',
+        sourceUrl: 'https://www.ipoguru.in'
       }));
     }
     return;
