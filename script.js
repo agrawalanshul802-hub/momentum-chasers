@@ -16931,11 +16931,9 @@
     const activeCol = colMap[rawCol] || rawCol || "ath";
     const activeDir = State.sectorSortDir || (activeCol === "name" || activeCol === "default" ? "asc" : "desc");
 
-    // When in All-Time mode:
-    // activeDir === "desc" -> ALL TIME HIGH
-    // activeDir === "asc"  -> ALL TIME LOW
+    // Explicit All-Time High vs All-Time Low mode (decoupled from sort direction)
     const isAllTimeCol = activeCol === "ath";
-    const isLowMode = activeDir === "asc";
+    const isLowMode = (State.sectorAllTimeMode === "low");
     const allTimeColHeader = (isAllTimeCol && isLowMode) ? "All Time Low" : "All Time High";
 
     const isCol = (c) => activeCol === c;
@@ -16963,12 +16961,11 @@
       let diff = 0;
       if (activeCol === "ath" || activeCol === "atl" || activeCol === "dist") {
         if (isLowMode) {
-          // Low: lowest sectors (closest to All-Time Low) first
-          return (a.atlDist ?? a.athDist) - (b.atlDist ?? b.athDist);
+          diff = (a.atlDist ?? a.athDist) - (b.atlDist ?? b.athDist);
         } else {
-          // High: closest to All-Time High first (-0.78% before -24.69%)
-          return b.athDist - a.athDist;
+          diff = a.athDist - b.athDist;
         }
+        return activeDir === "desc" ? -diff : diff;
       }
       if (activeCol === "chg") diff = a.chg - b.chg;
       else if (activeCol === "ema") diff = (a.emas || []).filter(Boolean).length - (b.emas || []).filter(Boolean).length;
@@ -38776,7 +38773,8 @@
         }
       }
       else if (action === "set-all-time") {
-        const mode = target.dataset.mode;
+        const mode = target.dataset.mode === "low" ? "low" : "high";
+        State.sectorAllTimeMode = mode;
         State.sectorSortCol = "ath";
         State.sectorSortDir = mode === "low" ? "asc" : "desc";
         showToast(`Switched to All Time ${mode === "low" ? "Low (ATL)" : "High (ATH)"}`, "⚡");
