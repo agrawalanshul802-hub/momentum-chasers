@@ -215,7 +215,7 @@
     "rsRankTrend": "down",
     "ath": 6127,
     "w52High": 6106.45,
-    "atl": 5997.65
+    "atl": 5990.2
   },
   {
     "symbol": "NIFTY CHEMICALS",
@@ -257,7 +257,7 @@
     "rsRankTrend": "up",
     "ath": 29974.5,
     "w52High": 29974.5,
-    "atl": 29196.9
+    "atl": 29026.5
   },
   {
     "symbol": "NIFTY COMMODITIES",
@@ -340,7 +340,7 @@
     "rsRankTrend": "up",
     "ath": 43200,
     "w52High": 43200,
-    "atl": 37654.95
+    "atl": 37555
   },
   {
     "symbol": "NIFTY CONSUMPTION",
@@ -464,7 +464,7 @@
     "rsRankTrend": "down",
     "ath": 7450,
     "w52High": 7450,
-    "atl": 6257.05
+    "atl": 6255.15
   },
   {
     "symbol": "NIFTY ENERGY",
@@ -550,7 +550,7 @@
     "rsRankTrend": "up",
     "ath": 3422.5,
     "w52High": 3422.5,
-    "atl": 3200.9
+    "atl": 3185.2
   },
   {
     "symbol": "NIFTY FIN SERVICE",
@@ -680,7 +680,7 @@
     "rsRankTrend": "down",
     "ath": 18479.65,
     "w52High": 18376.3,
-    "atl": 18243.75
+    "atl": 18152.85
   },
   {
     "symbol": "NIFTY HOUSING",
@@ -722,7 +722,7 @@
     "rsRankTrend": "up",
     "ath": 12793.6,
     "w52High": 12793.6,
-    "atl": 11992.1
+    "atl": 11934.05
   },
   {
     "symbol": "NIFTY IND DEFENCE",
@@ -806,7 +806,7 @@
     "rsRankTrend": "down",
     "ath": 9102.8,
     "w52High": 8880.1,
-    "atl": 8892.4
+    "atl": 8796.05
   },
   {
     "symbol": "NIFTY IND TOURISM",
@@ -934,7 +934,7 @@
     "rsRankTrend": "down",
     "ath": 1507.95,
     "w52High": 1507.95,
-    "atl": 1454.25
+    "atl": 1441.6
   },
   {
     "symbol": "NIFTY IPO",
@@ -976,7 +976,7 @@
     "rsRankTrend": "down",
     "ath": 2509.85,
     "w52High": 2507.25,
-    "atl": 2495.75
+    "atl": 2476.85
   },
   {
     "symbol": "NIFTY IT",
@@ -1062,7 +1062,7 @@
     "rsRankTrend": "down",
     "ath": 2550,
     "w52High": 2550,
-    "atl": 1685.7
+    "atl": 1673.95
   },
   {
     "symbol": "NIFTY METAL",
@@ -1148,7 +1148,7 @@
     "rsRankTrend": "up",
     "ath": 64392.9,
     "w52High": 64392.9,
-    "atl": 61960.45
+    "atl": 61312.15
   },
   {
     "symbol": "NIFTY MIDCAP 150",
@@ -1234,7 +1234,7 @@
     "rsRankTrend": "down",
     "ath": 57887.4,
     "w52High": 57036.9,
-    "atl": 56940.45
+    "atl": 56427.2
   },
   {
     "symbol": "NIFTY MNC",
@@ -1320,7 +1320,7 @@
     "rsRankTrend": "up",
     "ath": 24968.8,
     "w52High": 24968.8,
-    "atl": 23464.7
+    "atl": 23334.25
   },
   {
     "symbol": "NIFTY MS FIN SERV",
@@ -1362,7 +1362,7 @@
     "rsRankTrend": "up",
     "ath": 23207.4,
     "w52High": 23207.4,
-    "atl": 22326.1
+    "atl": 22123
   },
   {
     "symbol": "NIFTY MS IND CONS",
@@ -1404,7 +1404,7 @@
     "rsRankTrend": "up",
     "ath": 19458.9,
     "w52High": 19458.9,
-    "atl": 18591.15
+    "atl": 18434.9
   },
   {
     "symbol": "NIFTY MS IT TELCM",
@@ -1446,7 +1446,7 @@
     "rsRankTrend": "down",
     "ath": 11400,
     "w52High": 11400,
-    "atl": 10122.75
+    "atl": 10010.9
   },
   {
     "symbol": "NIFTY OIL AND GAS",
@@ -1488,7 +1488,7 @@
     "rsRankTrend": "up",
     "ath": 13200,
     "w52High": 13200,
-    "atl": 11231.9
+    "atl": 11205.7
   },
   {
     "symbol": "NIFTY PHARMA",
@@ -1662,7 +1662,7 @@
     "rsRankTrend": "up",
     "ath": 32130.6,
     "w52High": 32130.6,
-    "atl": 31529.3
+    "atl": 31127.9
   },
   {
     "symbol": "NIFTY RAILWAYS PSU",
@@ -1789,7 +1789,7 @@
     "rsRankTrend": "up",
     "ath": 16414.7,
     "w52High": 16414.7,
-    "atl": 15258.5
+    "atl": 15200.95
   },
   {
     "symbol": "NIFTY SERV SECTOR",
@@ -1831,7 +1831,7 @@
     "rsRankTrend": "down",
     "ath": 33882.45,
     "w52High": 33449.2,
-    "atl": 33416.75
+    "atl": 33088.3
   },
   {
     "symbol": "NIFTY SMLCAP 100",
@@ -1873,7 +1873,7 @@
     "rsRankTrend": "down",
     "ath": 20336.8,
     "w52High": 20336.8,
-    "atl": 19722.35
+    "atl": 19543.05
   },
   {
     "symbol": "NIFTY SMLCAP 250",
@@ -1959,6 +1959,6 @@
     "rsRankTrend": "up",
     "ath": 27786.1,
     "w52High": 27786.1,
-    "atl": 26147.05
+    "atl": 26033.6
   }
 ]
