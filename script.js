@@ -20092,12 +20092,6 @@
         negatives.push(`Trading below Listing Day Close (₹${formatNumber(listClose)})`);
       }
 
-      if (rsiVal >= 50) {
-        positives.push(`Post-listing RSI(14) momentum positive at ${rsiVal}`);
-      } else {
-        negatives.push(`Post-listing RSI(14) in cautious zone at ${rsiVal}`);
-      }
-
       positives.push(`Authentic post-listing trading history (${sessions} sessions tracked)`);
       if (sessions < 50) {
         positives.push(`Newly listed IPO: 50 & 200 EMAs calibrate after 50/200 trading sessions`);
@@ -20124,14 +20118,6 @@
           positives.push("50 EMA > 200 EMA Golden Cross confirmed with expanding bullish trend");
         } else {
           negatives.push("50 EMA < 200 EMA Death Cross or bearish trend");
-        }
-      }
-
-      if (rsiVal != null) {
-        if (rsiVal >= 50) {
-          positives.push(`RSI(14) in strong bullish zone at ${rsiVal} and rising`);
-        } else {
-          negatives.push(`RSI(14) in cautious/bearish zone at ${rsiVal}`);
         }
       }
 
@@ -20304,12 +20290,6 @@
                 </span>
               </div>
               <div style="display:flex;align-items:center;gap:12px">
-                <span style="font-size:12px;font-weight:600">RSI (14) MOMENTUM:</span>
-                <span class="font-mono" style="font-size:15px;font-weight:800;color:${rsiVal >= 55 ? 'var(--g)' : rsiVal <= 45 ? 'var(--r)' : '#f59e0b'}">
-                  ${rsiVal} · ${rsiVal >= 60 ? 'Strong Bullish' : rsiVal >= 45 ? 'Neutral' : 'Weak'}
-                </span>
-              </div>
-              <div style="display:flex;align-items:center;gap:12px">
                 <span style="font-size:12px;font-weight:600">ATH DISTANCE:</span>
                 <span class="font-mono" style="font-size:14px;font-weight:700;color:${parseFloat(dist52w) < 15 ? 'var(--g)' : 'var(--mu)'}">
                   -${dist52w}% (₹${formatNumber(meta.high52)})
@@ -20385,8 +20365,8 @@
               <!-- Key Technical Stats Grid -->
               <div class="tv-key-stats-grid">
                 <div class="tv-stat-box">
-                  <span class="tv-stat-lbl">RSI (14)</span>
-                  <span class="tv-stat-val ${rsiVal == null ? "val-amber" : rsiVal >= 55 ? "val-green" : rsiVal <= 45 ? "val-red" : "val-amber"}">${rsiVal != null ? rsiVal : "NA"}</span>
+                  <span class="tv-stat-lbl">ATH Distance</span>
+                  <span class="tv-stat-val ${dist52w != null && parseFloat(dist52w) < 15 ? "val-green" : "val-amber"}">${dist52w != null ? `-${dist52w}%` : "N/A"}</span>
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">50×200 Cross</span>
@@ -20447,7 +20427,7 @@
               </span>
             </h3>
             <p style="font-size:12px;color:var(--ink-secondary);margin-top:4px">
-              Synthesized from verified Daily EOD EMAs (10/20/50/200), RSI(14), and 52-Week High indicators.
+              Synthesized from verified Daily EOD EMAs (10/20/50/200) and 52-Week High indicators.
             </p>
           </div>
           <div style="font-family:var(--font-mono);font-size:13px;color:var(--ink)">
