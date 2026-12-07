@@ -636,8 +636,8 @@ async function runEodMarketUpdate() {
             sec.ath = Math.max(Number(sec.ath) || 0, nseRow.high, nseRow.close || 0);
             sec.w52High = Math.max(Number(sec.w52High) || 0, nseRow.high, nseRow.close || 0);
           }
-          if (nseRow.low > 0) {
-            sec.atl = (Number(sec.atl) > 0) ? Math.min(Number(sec.atl), nseRow.low) : nseRow.low;
+          if (nseRow.low > 0 && Number(sec.atl) > 0) {
+            sec.atl = Math.min(Number(sec.atl), nseRow.low);
           }
           count++;
         } else if (q && q.regularMarketPrice !== undefined) {
