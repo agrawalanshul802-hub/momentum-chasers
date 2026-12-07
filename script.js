@@ -31618,7 +31618,7 @@
                 <th>IPO</th>
                 <th style="text-align:center">Our Opinion</th>
                 <th style="text-align:right">Price Band</th>
-                <th style="text-align:right">GMP</th>
+                <th style="text-align:right">Rumors</th>
                 <th style="text-align:center">Subscription</th>
                 <th style="text-align:right">Status</th>
               </tr>
