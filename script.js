@@ -31021,7 +31021,7 @@
     }
     const tabMeta = {
       timetable: { title: "IPO Timetable", sub: "Official schedule of bidding windows, basis of allotment, refund credits, and listing dates." },
-      tracker: { title: "IPO Performance Tracker", sub: "Historical issue prices, listing gains, and stored return snapshots. Open and upcoming issue statuses are live." }
+      tracker: { title: "IPO Performance Tracker", sub: "" }
     };
 
     const currentMeta = tabMeta[State.ipoTab] || tabMeta.timetable;
@@ -31035,7 +31035,7 @@
           </button>
           <div>
             <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg> ${currentMeta.title}</h2>
-            <p class="view-subheading" style="margin-top:6px">${currentMeta.sub}</p>
+            ${currentMeta.sub ? `<p class="view-subheading" style="margin-top:6px">${currentMeta.sub}</p>` : ""}
           </div>
         </div>
       </div>
@@ -31753,14 +31753,6 @@
 
     return `
       <div class="ipo-tracker-toolbar">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span class="match-counter-text">🗄️ Total Records: <strong>${filtered.length}</strong></span>
-          <span style="font-size:11px;color:var(--mu)">
-            Avg Listing Gain: <span class="${avgListingGain >= 0 ? "val-green" : "val-red"}">${avgListingGain >= 0 ? "+" : ""}${formatNumber(avgListingGain, 1)}%</span>
-            &nbsp;|&nbsp; Winners: <span class="val-green">${winners}/${filtered.length}</span>
-          </span>
-          <span class="ipo-live-status-pill">Historical listing performance</span>
-        </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <div class="mc-search-wrap">
             <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
