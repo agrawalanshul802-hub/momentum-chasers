@@ -12618,7 +12618,7 @@
                 window._ema15mCache[s] = { _na: true };
               }
             }
-            if (any && State.view === 'screener') {
+            if (any && (State.view === 'screener' || State.view === 'stock')) {
               _screenerFilterKey = null;
               _screenerFilteredCache = null;
               if (typeof renderActiveView === 'function') renderActiveView();
@@ -20035,11 +20035,18 @@
 
     const smRec = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[s[0]]) ||
       (window._screeningMantisEmaMap && window._screeningMantisEmaMap[s[0]]);
+    const rec15 = (window._ema15mCache && window._ema15mCache[s[0]] && !window._ema15mCache[s[0]]._na) ? window._ema15mCache[s[0]] : null;
+    if (!rec15 && !(smRec && smRec.ema15mCross) && typeof ensure15mEmasForSymbols === "function") {
+      ensure15mEmasForSymbols([s[0]]);
+    }
     const hasLiveChart = Boolean(chart && chart.isLive);
-    const e10 = (smRec && smRec.ema10 != null) ? smRec.ema10 : ((hasLiveChart && chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : null);
-    const e20 = (smRec && smRec.ema20 != null) ? smRec.ema20 : ((hasLiveChart && chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : null);
-    const e50 = (smRec && smRec.ema50 != null) ? smRec.ema50 : ((hasLiveChart && chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : null);
-    const e200 = (smRec && smRec.ema200 != null) ? smRec.ema200 : ((hasLiveChart && chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : null);
+    const e10 = (rec15 && rec15.ema10 != null) ? rec15.ema10 : ((smRec && smRec.ema10 != null) ? smRec.ema10 : ((hasLiveChart && chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : null));
+    const e20 = (rec15 && rec15.ema20 != null) ? rec15.ema20 : ((smRec && smRec.ema20 != null) ? smRec.ema20 : ((hasLiveChart && chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : null));
+    const e50_15m = (rec15 && rec15.ema50 != null) ? rec15.ema50 : (smRec && smRec.ema15m50 != null ? smRec.ema15m50 : null);
+    const e200_15m = (rec15 && rec15.ema200 != null) ? rec15.ema200 : (smRec && smRec.ema15m200 != null ? smRec.ema15m200 : null);
+    const cross15m = (rec15 && rec15.emaCross) ? rec15.emaCross : (smRec && smRec.ema15mCross ? smRec.ema15mCross : (e50_15m != null && e200_15m != null ? (e50_15m >= e200_15m ? "bull" : "bear") : null));
+    const e50 = e50_15m != null ? e50_15m : ((smRec && smRec.ema50 != null) ? smRec.ema50 : ((hasLiveChart && chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : null));
+    const e200 = e200_15m != null ? e200_15m : ((smRec && smRec.ema200 != null) ? smRec.ema200 : ((hasLiveChart && chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : null));
     const rsiVal = (smRec && smRec.rsi != null) ? Number(smRec.rsi) : ((hasLiveChart && chart.rsi != null) ? Number(chart.rsi) : null);
 
     const dist10 = e10 != null ? ((s[3] - e10) / e10 * 100).toFixed(1) : null;
@@ -20122,11 +20129,11 @@
         }
       }
 
-      if (e50 != null && e200 != null) {
-        if (e50 >= e200) {
-          positives.push("50 EMA > 200 EMA Golden Cross confirmed with expanding bullish trend");
+      if (cross15m != null) {
+        if (cross15m === "bull") {
+          positives.push("15m 50 EMA > 200 EMA Golden Cross confirmed with bullish intraday trend");
         } else {
-          negatives.push("50 EMA < 200 EMA Death Cross or bearish trend");
+          negatives.push("15m 50 EMA < 200 EMA Death Cross warning");
         }
       }
 
@@ -20293,9 +20300,9 @@
             <!-- Technical Momentum Bar -->
             <div class="tv-technical-momentum-bar">
               <div style="display:flex;align-items:center;gap:12px">
-                <span style="font-size:12px;font-weight:600">50×200 CROSS:</span>
-                <span class="nav-badge-pill" style="background:${e50 != null && e200 != null ? (e50 >= e200 ? 'var(--gs)' : 'var(--rs)') : 'rgba(255,255,255,0.06)'};color:${e50 != null && e200 != null ? (e50 >= e200 ? 'var(--g)' : 'var(--r)') : 'var(--mu)'};font-weight:700">
-                  ${e50 != null && e200 != null ? (e50 >= e200 ? '🟢 Golden Cross Confirmed' : '🔴 Death Cross Warning') : 'NA'}
+                <span style="font-size:12px;font-weight:600">50×200 CROSS (15M):</span>
+                <span class="nav-badge-pill" style="background:${cross15m != null ? (cross15m === 'bull' ? 'var(--gs)' : 'var(--rs)') : 'rgba(255,255,255,0.06)'};color:${cross15m != null ? (cross15m === 'bull' ? 'var(--g)' : 'var(--r)') : 'var(--mu)'};font-weight:700">
+                  ${cross15m != null ? (cross15m === 'bull' ? '🟢 Golden Cross Confirmed' : '🔴 Death Cross Warning') : 'NA'}
                 </span>
               </div>
               <div style="display:flex;align-items:center;gap:12px">
@@ -20377,10 +20384,10 @@
                   <span class="tv-stat-lbl">ATH Distance</span>
                   <span class="tv-stat-val ${dist52w != null && parseFloat(dist52w) < 15 ? "val-green" : "val-amber"}">${dist52w != null ? `-${dist52w}%` : "N/A"}</span>
                 </div>
-                <div class="tv-stat-box" title="${e50 != null && e200 != null ? `Daily 50 EMA: ₹${formatNumber(e50)} vs 200 EMA: ₹${formatNumber(e200)}` : ''}">
-                  <span class="tv-stat-lbl">50×200 Cross</span>
-                  <span class="tv-stat-val ${e50 != null && e200 != null ? (e50 >= e200 ? "val-green" : "val-red") : "val-amber"}">${e50 != null && e200 != null ? (e50 >= e200 ? "Golden Cross" : "Death Cross") : "N/A"}</span>
-                  ${e50 != null && e200 != null ? `<span style="display:block;font-size:10px;color:var(--mu);margin-top:2px">Daily ${e50 >= e200 ? "50>200" : "50<200"}${smRec && smRec.ema15mCross ? ` · 15m ${smRec.ema15mCross === "bull" ? "Golden" : "Death"}` : ""}</span>` : ""}
+                <div class="tv-stat-box" title="${e50_15m != null && e200_15m != null ? `15m 50 EMA: ₹${formatNumber(e50_15m)} vs 200 EMA: ₹${formatNumber(e200_15m)}` : ''}">
+                  <span class="tv-stat-lbl">50×200 Cross (15m)</span>
+                  <span class="tv-stat-val ${cross15m != null ? (cross15m === "bull" ? "val-green" : "val-red") : "val-amber"}">${cross15m != null ? (cross15m === "bull" ? "Golden Cross" : "Death Cross") : "N/A"}</span>
+                  ${e50_15m != null && e200_15m != null ? `<span style="display:block;font-size:10px;color:var(--mu);margin-top:2px">15m ${e50_15m >= e200_15m ? "50>200" : "50<200"}</span>` : ""}
                 </div>
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">10 EMA Spread</span>
