@@ -15175,7 +15175,7 @@
             <!-- Screener Stock Search Input (Left) -->
             <div class="screener-search-wrap mc-search-wrap">
               <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-              <input type="text" id="screener-search-input" class="mc-search-input" placeholder="Search 2,000+ stocks..." value="${escapeHtml(State.searchQuery || '')}" />
+              <input type="text" id="screener-search-input" class="mc-search-input" placeholder="Search 2,600+ stocks..." value="${escapeHtml(State.searchQuery || '')}" />
               ${State.searchQuery ? `<button id="screener-clear-search" class="mc-search-clear" title="Clear search">✕</button>` : ''}
             </div>
 

@@ -6677,7 +6677,7 @@
         try { e.preventDefault(); e.stopPropagation(); } catch (err) { }
       }
       var name = toolName || "Analytics Suite";
-      var desc = toolDesc || "Scan 2,000+ stocks across EMAs, RSI & volume breakouts";
+      var desc = toolDesc || "Scan 2,600+ stocks across EMAs, RSI & volume breakouts";
 
       // 1. Close dropdown menu immediately
       var menu = document.getElementById("menu");
@@ -6735,13 +6735,13 @@
       if (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (err) { }
       }
-      promptToolAuth(e, "Market Analytics Suite", "Scan 2,000+ stocks across EMAs, RSI & volume breakouts");
+      promptToolAuth(e, "Market Analytics Suite", "Scan 2,600+ stocks across EMAs, RSI & volume breakouts");
     }
     window.handleCtaClick = handleCtaClick;
     window.openNavAuth = window.openNavAuth || openNavAuth;
 
     var ANALYTICS_MENU = [
-      { t: "Smart Screener", d: "Scan 2,000+ stocks across EMAs, RSI & volume breakouts", i: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>' },
+      { t: "Smart Screener", d: "Scan 2,600+ stocks across EMAs, RSI & volume breakouts", i: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>' },
       { t: "F&O Order Flow", d: "Live institutional volume, delta & option imbalances", i: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>' },
       { t: "Market Breadth & A/D", d: "Advance/Decline net momentum and 52W high/low ratio", i: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>' },
       { t: "Sector Turnover", d: "Money flows & relative volume across 44 sectoral benchmarks", i: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>' },
@@ -8559,7 +8559,7 @@
         try { e.preventDefault(); e.stopPropagation(); } catch (err) { }
       }
       if (typeof window.promptToolAuth === 'function') {
-        window.promptToolAuth(e, "Market Analytics Suite", "Scan 2,000+ stocks across EMAs, RSI & volume breakouts");
+        window.promptToolAuth(e, "Market Analytics Suite", "Scan 2,600+ stocks across EMAs, RSI & volume breakouts");
       } else {
         openDirectAuth(defaultMode || 'signup', "Market Analytics Suite");
       }
