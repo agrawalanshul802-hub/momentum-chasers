@@ -2,7 +2,7 @@
   {
     "symbol": "NIFTY 100",
     "displayName": "NIFTY 100",
-    "currentClose": 26798.45,
+    "currentClose": 26590.95,
     "candleDate": "2026-12-04",
     "chg1d": 0.17,
     "chg1w": 2.22,
@@ -40,13 +40,13 @@
     "ath": 27340,
     "w52High": 27340,
     "emaCrossDate": "2026-11-25",
-    "atl": 15336.05,
+    "atl": 2145.05,
     "wEmaCrossDate": "2026-12-07"
   },
   {
     "symbol": "NIFTY 50",
     "displayName": "NIFTY 50",
-    "currentClose": 25921.2,
+    "currentClose": 25698.9,
     "candleDate": "2026-12-04",
     "chg1d": 0.2,
     "chg1w": 2.61,
@@ -57,7 +57,7 @@
     "ema20": 25332.92,
     "ema50": 24550.72,
     "ema200": 24207.54,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": true,
@@ -84,13 +84,13 @@
     "ath": 26373.2,
     "w52High": 26277.35,
     "emaCrossDate": "2026-11-25",
-    "atl": 15183.4,
+    "atl": 2252.75,
     "wEmaCrossDate": "2026-12-07"
   },
   {
     "symbol": "NIFTY AUTO",
     "displayName": "NIFTY AUTO",
-    "currentClose": 28119.35,
+    "currentClose": 27954.1,
     "candleDate": "2026-12-04",
     "chg1d": -0.62,
     "chg1w": 3.07,
@@ -128,13 +128,13 @@
     "ath": 29888.4,
     "w52High": 29888.4,
     "emaCrossDate": "2026-11-18",
-    "atl": 9226.95,
+    "atl": 3292.7,
     "wEmaCrossDate": "2021-03-08"
   },
   {
     "symbol": "NIFTY BANK",
     "displayName": "NIFTY BANK",
-    "currentClose": 64265.6,
+    "currentClose": 64118.75,
     "candleDate": "2026-12-04",
     "chg1d": 1.33,
     "chg1w": 5.9,
@@ -172,7 +172,7 @@
     "ath": 65900.8,
     "w52High": 65900.8,
     "emaCrossDate": "2026-11-13",
-    "atl": 32155.35,
+    "atl": 3314.55,
     "wEmaCrossDate": "2020-12-07"
   },
   {
@@ -213,8 +213,9 @@
     "rsRankT5": 99,
     "rsRankT0": 80,
     "rsRankTrend": "down",
-    "ath": 6106.45,
-    "w52High": 6106.45
+    "ath": 6127,
+    "w52High": 6106.45,
+    "atl": 5997.65
   },
   {
     "symbol": "NIFTY CHEMICALS",
@@ -255,7 +256,8 @@
     "rsRankT0": 28,
     "rsRankTrend": "up",
     "ath": 29974.5,
-    "w52High": 29974.5
+    "w52High": 29974.5,
+    "atl": 29196.9
   },
   {
     "symbol": "NIFTY COMMODITIES",
@@ -337,7 +339,8 @@
     "rsRankT0": 52,
     "rsRankTrend": "up",
     "ath": 43200,
-    "w52High": 43200
+    "w52High": 43200,
+    "atl": 37654.95
   },
   {
     "symbol": "NIFTY CONSUMPTION",
@@ -460,12 +463,13 @@
     "rsRankT0": 13,
     "rsRankTrend": "down",
     "ath": 7450,
-    "w52High": 7450
+    "w52High": 7450,
+    "atl": 6257.05
   },
   {
     "symbol": "NIFTY ENERGY",
     "displayName": "NIFTY ENERGY",
-    "currentClose": 37127.95,
+    "currentClose": 37027.95,
     "candleDate": "2026-12-04",
     "chg1d": -0.61,
     "chg1w": -0.21,
@@ -476,7 +480,7 @@
     "ema20": 36999.19,
     "ema50": 36956.82,
     "ema200": 37365.03,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": false,
@@ -503,7 +507,7 @@
     "ath": 45022.15,
     "w52High": 44500,
     "emaCrossDate": "2026-10-09",
-    "atl": 21631.1,
+    "atl": 6816.35,
     "wEmaCrossDate": "2026-12-07"
   },
   {
@@ -545,12 +549,13 @@
     "rsRankT0": 62,
     "rsRankTrend": "up",
     "ath": 3422.5,
-    "w52High": 3422.5
+    "w52High": 3422.5,
+    "atl": 3200.9
   },
   {
     "symbol": "NIFTY FIN SERVICE",
     "displayName": "NIFTY FIN SERVICE",
-    "currentClose": 28805.4,
+    "currentClose": 28733.4,
     "candleDate": "2026-12-04",
     "chg1d": 0.42,
     "chg1w": 3.65,
@@ -585,7 +590,7 @@
     "rsRankT5": 90,
     "rsRankT0": 93,
     "rsRankTrend": "up",
-    "ath": 29573.1,
+    "ath": 30610.7,
     "w52High": 29573.1,
     "emaCrossDate": "2026-11-19",
     "atl": 14857.3,
@@ -594,7 +599,7 @@
   {
     "symbol": "NIFTY FMCG",
     "displayName": "NIFTY FMCG",
-    "currentClose": 49623.45,
+    "currentClose": 49210.1,
     "candleDate": "2026-12-04",
     "chg1d": 0.84,
     "chg1w": 3.63,
@@ -632,7 +637,7 @@
     "ath": 66438.7,
     "w52High": 66438,
     "emaCrossDate": "2025-09-26",
-    "atl": 33407.55,
+    "atl": 8104.65,
     "wEmaCrossDate": "2026-09-07"
   },
   {
@@ -673,8 +678,9 @@
     "rsRankT5": 67,
     "rsRankT0": 50,
     "rsRankTrend": "down",
-    "ath": 18376.3,
-    "w52High": 18376.3
+    "ath": 18479.65,
+    "w52High": 18376.3,
+    "atl": 18243.75
   },
   {
     "symbol": "NIFTY HOUSING",
@@ -715,7 +721,8 @@
     "rsRankT0": 71,
     "rsRankTrend": "up",
     "ath": 12793.6,
-    "w52High": 12793.6
+    "w52High": 12793.6,
+    "atl": 11992.1
   },
   {
     "symbol": "NIFTY IND DEFENCE",
@@ -756,7 +763,8 @@
     "rsRankT0": 9,
     "rsRankTrend": "down",
     "ath": 9785.95,
-    "w52High": 9785.95
+    "w52High": 9785.95,
+    "atl": 9611.8
   },
   {
     "symbol": "NIFTY IND DIGITAL",
@@ -796,8 +804,9 @@
     "rsRankT5": 15,
     "rsRankT0": 6,
     "rsRankTrend": "down",
-    "ath": 8880.1,
-    "w52High": 8880.1
+    "ath": 9102.8,
+    "w52High": 8880.1,
+    "atl": 8892.4
   },
   {
     "symbol": "NIFTY IND TOURISM",
@@ -838,12 +847,13 @@
     "rsRankT0": 86,
     "rsRankTrend": "up",
     "ath": 8762,
-    "w52High": 8762
+    "w52High": 8762,
+    "atl": 8382.3
   },
   {
     "symbol": "NIFTY INFRA",
     "displayName": "NIFTY INFRA",
-    "currentClose": 9475.85,
+    "currentClose": 9424.15,
     "candleDate": "2026-12-04",
     "chg1d": -0.44,
     "chg1w": 2.21,
@@ -855,7 +865,7 @@
     "ema50": 9267.23,
     "ema200": 9208.05,
     "aboveEma10": false,
-    "aboveEma20": true,
+    "aboveEma20": false,
     "aboveEma50": true,
     "aboveEma200": true,
     "wEma10": 9173.85,
@@ -881,7 +891,7 @@
     "ath": 10063.6,
     "w52High": 10063.6,
     "emaCrossDate": "2026-11-26",
-    "atl": 4405.55,
+    "atl": 1829.8,
     "wEmaCrossDate": "2020-11-09"
   },
   {
@@ -923,7 +933,8 @@
     "rsRankT0": 26,
     "rsRankTrend": "down",
     "ath": 1507.95,
-    "w52High": 1507.95
+    "w52High": 1507.95,
+    "atl": 1454.25
   },
   {
     "symbol": "NIFTY IPO",
@@ -963,13 +974,14 @@
     "rsRankT5": 41,
     "rsRankT0": 30,
     "rsRankTrend": "down",
-    "ath": 2507.25,
-    "w52High": 2507.25
+    "ath": 2509.85,
+    "w52High": 2507.25,
+    "atl": 2495.75
   },
   {
     "symbol": "NIFTY IT",
     "displayName": "NIFTY IT",
-    "currentClose": 34443.95,
+    "currentClose": 32923.9,
     "candleDate": "2026-12-04",
     "chg1d": 1.94,
     "chg1w": -1.91,
@@ -980,7 +992,7 @@
     "ema20": 32511.88,
     "ema50": 31613.49,
     "ema200": 31333.16,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": true,
@@ -1007,7 +1019,7 @@
     "ath": 46088.9,
     "w52High": 39450,
     "emaCrossDate": "2026-11-30",
-    "atl": 25699.1,
+    "atl": 1040,
     "wEmaCrossDate": "2026-06-01"
   },
   {
@@ -1049,12 +1061,13 @@
     "rsRankT0": 37,
     "rsRankTrend": "down",
     "ath": 2550,
-    "w52High": 2550
+    "w52High": 2550,
+    "atl": 1685.7
   },
   {
     "symbol": "NIFTY METAL",
     "displayName": "NIFTY METAL",
-    "currentClose": 11977.4,
+    "currentClose": 11801.2,
     "candleDate": "2026-12-04",
     "chg1d": -0.19,
     "chg1w": -2.98,
@@ -1065,7 +1078,7 @@
     "ema20": 12041.58,
     "ema50": 12249.95,
     "ema200": 12221.59,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": false,
     "aboveEma50": false,
     "aboveEma200": false,
@@ -1092,7 +1105,7 @@
     "ath": 13931.35,
     "w52High": 12854.5,
     "emaCrossDate": "2025-05-26",
-    "atl": 4437.3,
+    "atl": 1450.4,
     "wEmaCrossDate": "2021-03-08"
   },
   {
@@ -1134,12 +1147,13 @@
     "rsRankT0": 39,
     "rsRankTrend": "up",
     "ath": 64392.9,
-    "w52High": 64392.9
+    "w52High": 64392.9,
+    "atl": 61960.45
   },
   {
     "symbol": "NIFTY MIDCAP 150",
     "displayName": "NIFTY MIDCAP 150",
-    "currentClose": 22811.05,
+    "currentClose": 22706.25,
     "candleDate": "2026-12-04",
     "chg1d": -0.08,
     "chg1w": 0.31,
@@ -1150,7 +1164,7 @@
     "ema20": 22553.78,
     "ema50": 22366.83,
     "ema200": 22252.52,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": true,
@@ -1177,7 +1191,7 @@
     "ath": 23647.5,
     "w52High": 23629.9,
     "emaCrossDate": "2026-11-25",
-    "atl": 9496.6,
+    "atl": 4088.05,
     "wEmaCrossDate": "2026-12-07"
   },
   {
@@ -1218,13 +1232,14 @@
     "rsRankT5": 84,
     "rsRankT0": 47,
     "rsRankTrend": "down",
-    "ath": 57036.9,
-    "w52High": 57036.9
+    "ath": 57887.4,
+    "w52High": 57036.9,
+    "atl": 56940.45
   },
   {
     "symbol": "NIFTY MNC",
     "displayName": "NIFTY MNC",
-    "currentClose": 31425.3,
+    "currentClose": 31203,
     "candleDate": "2026-12-04",
     "chg1d": 0.03,
     "chg1w": 0.69,
@@ -1262,7 +1277,7 @@
     "ath": 34028,
     "w52High": 31317.3,
     "emaCrossDate": "2026-10-15",
-    "atl": 16805.3,
+    "atl": 4374.2,
     "wEmaCrossDate": "2026-12-07"
   },
   {
@@ -1304,7 +1319,8 @@
     "rsRankT0": 69,
     "rsRankTrend": "up",
     "ath": 24968.8,
-    "w52High": 24968.8
+    "w52High": 24968.8,
+    "atl": 23464.7
   },
   {
     "symbol": "NIFTY MS FIN SERV",
@@ -1345,7 +1361,8 @@
     "rsRankT0": 58,
     "rsRankTrend": "up",
     "ath": 23207.4,
-    "w52High": 23207.4
+    "w52High": 23207.4,
+    "atl": 22326.1
   },
   {
     "symbol": "NIFTY MS IND CONS",
@@ -1386,7 +1403,8 @@
     "rsRankT0": 54,
     "rsRankTrend": "up",
     "ath": 19458.9,
-    "w52High": 19458.9
+    "w52High": 19458.9,
+    "atl": 18591.15
   },
   {
     "symbol": "NIFTY MS IT TELCM",
@@ -1427,7 +1445,8 @@
     "rsRankT0": 4,
     "rsRankTrend": "down",
     "ath": 11400,
-    "w52High": 11400
+    "w52High": 11400,
+    "atl": 10122.75
   },
   {
     "symbol": "NIFTY OIL AND GAS",
@@ -1468,12 +1487,13 @@
     "rsRankT0": 56,
     "rsRankTrend": "up",
     "ath": 13200,
-    "w52High": 13200
+    "w52High": 13200,
+    "atl": 11231.9
   },
   {
     "symbol": "NIFTY PHARMA",
     "displayName": "NIFTY PHARMA",
-    "currentClose": 30338.6,
+    "currentClose": 29840.55,
     "candleDate": "2026-12-04",
     "chg1d": -0.17,
     "chg1w": -0.52,
@@ -1511,13 +1531,13 @@
     "ath": 30338.6,
     "w52High": 30042.9,
     "emaCrossDate": "2025-04-29",
-    "atl": 11542.45,
+    "atl": 4274.25,
     "wEmaCrossDate": "2026-12-07"
   },
   {
     "symbol": "NIFTY PSE",
     "displayName": "NIFTY PSE",
-    "currentClose": 9630.4,
+    "currentClose": 9546.2,
     "candleDate": "2026-12-04",
     "chg1d": -0.53,
     "chg1w": 0.36,
@@ -1528,7 +1548,7 @@
     "ema20": 9507.22,
     "ema50": 9470.25,
     "ema200": 9718.93,
-    "aboveEma10": true,
+    "aboveEma10": false,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": false,
@@ -1555,13 +1575,13 @@
     "ath": 11814.6,
     "w52High": 11250,
     "emaCrossDate": "2026-08-06",
-    "atl": 3602.2,
+    "atl": 1952.2,
     "wEmaCrossDate": "2021-08-30"
   },
   {
     "symbol": "NIFTY PSU BANK",
     "displayName": "NIFTY PSU BANK",
-    "currentClose": 9701.05,
+    "currentClose": 9596.7,
     "candleDate": "2026-12-04",
     "chg1d": 1.94,
     "chg1w": 6.72,
@@ -1599,7 +1619,7 @@
     "ath": 10199.9,
     "w52High": 10199.9,
     "emaCrossDate": "2026-11-11",
-    "atl": 2283.85,
+    "atl": 1078.45,
     "wEmaCrossDate": "2022-01-17"
   },
   {
@@ -1641,7 +1661,8 @@
     "rsRankT0": 95,
     "rsRankTrend": "up",
     "ath": 32130.6,
-    "w52High": 32130.6
+    "w52High": 32130.6,
+    "atl": 31529.3
   },
   {
     "symbol": "NIFTY RAILWAYS PSU",
@@ -1687,7 +1708,7 @@
   {
     "symbol": "NIFTY REALTY",
     "displayName": "NIFTY REALTY",
-    "currentClose": 935,
+    "currentClose": 954.85,
     "candleDate": "2026-12-04",
     "chg1d": 0.1,
     "chg1w": 1.92,
@@ -1698,7 +1719,7 @@
     "ema20": 930.77,
     "ema50": 896.26,
     "ema200": 863.3,
-    "aboveEma10": false,
+    "aboveEma10": true,
     "aboveEma20": true,
     "aboveEma50": true,
     "aboveEma200": true,
@@ -1725,7 +1746,7 @@
     "ath": 1157.35,
     "w52High": 1125,
     "emaCrossDate": "2026-11-12",
-    "atl": 365.75,
+    "atl": 124.75,
     "wEmaCrossDate": "2020-12-28"
   },
   {
@@ -1767,7 +1788,8 @@
     "rsRankT0": 84,
     "rsRankTrend": "up",
     "ath": 16414.7,
-    "w52High": 16414.7
+    "w52High": 16414.7,
+    "atl": 15258.5
   },
   {
     "symbol": "NIFTY SERV SECTOR",
@@ -1807,8 +1829,9 @@
     "rsRankT5": 52,
     "rsRankT0": 45,
     "rsRankTrend": "down",
-    "ath": 33449.2,
-    "w52High": 33449.2
+    "ath": 33882.45,
+    "w52High": 33449.2,
+    "atl": 33416.75
   },
   {
     "symbol": "NIFTY SMLCAP 100",
@@ -1849,12 +1872,13 @@
     "rsRankT0": 19,
     "rsRankTrend": "down",
     "ath": 20336.8,
-    "w52High": 20336.8
+    "w52High": 20336.8,
+    "atl": 19722.35
   },
   {
     "symbol": "NIFTY SMLCAP 250",
     "displayName": "NIFTY SMLCAP 250",
-    "currentClose": 18134.5,
+    "currentClose": 18005.75,
     "candleDate": "2026-12-04",
     "chg1d": -0.25,
     "chg1w": -0.86,
@@ -1892,7 +1916,7 @@
     "ath": 18688.3,
     "w52High": 18059.25,
     "emaCrossDate": "2026-05-22",
-    "atl": 7598.05,
+    "atl": 970.03,
     "wEmaCrossDate": "2021-01-25"
   },
   {
@@ -1934,6 +1958,7 @@
     "rsRankT0": 75,
     "rsRankTrend": "up",
     "ath": 27786.1,
-    "w52High": 27786.1
+    "w52High": 27786.1,
+    "atl": 26147.05
   }
 ]
