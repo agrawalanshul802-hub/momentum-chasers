@@ -30121,7 +30121,7 @@
               <span class="tooltip-stat-label">Technical EMA Trend:</span>
               <span class="tooltip-stat-val" style="color:#22c55e">Bullish Momentum</span>
             </div>
-            <div class="tooltip-hint">Click tile to open live Candlestick Terminal →</div>
+            <div class="tooltip-hint">Click tile to view ${tile.dataset.action === "open-sector-stocks" ? "sector stocks" : "stock analysis"} →</div>
           `;
           tooltip.style.display = "block";
         }
