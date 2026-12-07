@@ -19,3 +19,6 @@ scratch/
 # Python caches
 __pycache__/
 *.pyc
+
+# Runtime IPO cache
+data/ipo-live-cache.json
