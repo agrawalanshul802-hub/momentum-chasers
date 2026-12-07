@@ -6562,7 +6562,7 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
             res.end(outStr);
             if (Date.now() - stat.mtimeMs > 30 * 60 * 1000) {
-              fetchLiveDealsData().catch(() => { });
+              fetchLiveDealsData().then(() => CACHE.delete(cacheKey)).catch(() => { });
             }
             return;
           }
@@ -8789,6 +8789,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (mode === 'fii' || mode === 'all') {
           result.fii = await pipelineModule.runFiiDiiUpdate();
+          await fetchLiveDealsData().catch(() => { });
         }
         CACHE.clear();
         if (typeof MomentumMarketEngine !== 'undefined') {
