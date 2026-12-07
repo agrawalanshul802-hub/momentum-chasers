@@ -37853,18 +37853,11 @@
     }
     _lastNavigateBackTime = now;
 
-    // Pop the previous view from history stack if available
-    let targetView = "home";
-    while (Array.isArray(viewHistoryStack) && viewHistoryStack.length > 0) {
-      const prev = viewHistoryStack.pop();
-      if (prev && prev !== "stock" && prev !== "login" && prev !== State.view) {
-        targetView = prev;
-        break;
-      }
+    // Always navigate directly to the main Dashboard (home) page
+    if (Array.isArray(viewHistoryStack)) {
+      viewHistoryStack.length = 0;
     }
-    if (targetView === "home" && State.previousView && State.previousView !== "stock" && State.previousView !== "login" && State.previousView !== State.view) {
-      targetView = State.previousView;
-    }
+    const targetView = "home";
 
     State.previousView = State.view;
     State.view = targetView;
