@@ -4533,20 +4533,17 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
         current.push(mapGuruIssue(item, false));
       } else if (st === 'upcoming') {
         upcoming.push(mapGuruIssue(item, true));
-      } else if (st === 'closed' && !item.is_listed) {
-        const mapped = mapGuruIssue(item, false);
-        mapped.status = 'AWAITING_LISTING';
-        awaitingListing.push(mapped);
-      } else if (st === 'closed' && item.is_listed && Number(item.issue_price) > 0 && Number(item.listing_price) > 0) {
+      } else if (st === 'closed' && item.is_listed && Number(item.issue_price) > 0) {
         const issueP = Number(item.issue_price);
-        const listP = Number(item.listing_price);
+        const rawListP = item.listing_price != null && Number(item.listing_price) > 0 ? Number(item.listing_price) : null;
+        const cmpP = item.cmp != null && Number(item.cmp) > 0 ? Number(item.cmp) : rawListP;
+        const listP = rawListP != null ? rawListP : cmpP;
         const listGain = item.listing_gain_percent != null
           ? Number(item.listing_gain_percent)
-          : Number((((listP - issueP) / issueP) * 100).toFixed(2));
-        const cmpP = item.cmp != null && Number(item.cmp) > 0 ? Number(item.cmp) : listP;
+          : (listP != null ? Number((((listP - issueP) / issueP) * 100).toFixed(2)) : null);
         const cmpGain = item.current_gain_percent != null
           ? Number(item.current_gain_percent)
-          : Number((((cmpP - issueP) / issueP) * 100).toFixed(2));
+          : (cmpP != null ? Number((((cmpP - issueP) / issueP) * 100).toFixed(2)) : null);
         const rawSize = Number(item.issue_size);
         const issueSizeCr = Number.isFinite(rawSize) && rawSize > 0 ? Number(rawSize.toFixed(2)) : null;
         const listDate = item.listing_date || item.close_date || item.open_date || '2026';
@@ -4564,6 +4561,10 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
           year,
           makeSym(item)
         ]);
+      } else if (st === 'closed' && !item.is_listed) {
+        const mapped = mapGuruIssue(item, false);
+        mapped.status = 'AWAITING_LISTING';
+        awaitingListing.push(mapped);
       }
     }
 

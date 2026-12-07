@@ -31667,8 +31667,9 @@
   }
 
   function renderIPOTrackerRow(r) {
-    const listGainCls = r[5] >= 0 ? "val-green" : "val-red";
-    const listGainSign = r[5] >= 0 ? "+" : "";
+    const hasGain = r[5] != null && Number.isFinite(Number(r[5]));
+    const listGainCls = hasGain ? (Number(r[5]) >= 0 ? "val-green" : "val-red") : "";
+    const listGainSign = hasGain && Number(r[5]) >= 0 ? "+" : "";
     const isLive = !!r[10];
     const bseSmeSymbols = new Set(["ANTALA", "VECTRAS", "MAXENGS", "JOHNSONCAB", "HGSINDIALT", "BCSSL"]);
     const symUpper = (r[9] || "").toUpperCase();
@@ -31681,12 +31682,12 @@
               ${r[9] ? `<span class="ipo-symbol-tag">${exLabel}: ${escapeHtml(r[9])}</span>` : ""}
             </div>
           </td>
-          <td style="white-space:nowrap">${escapeHtml(r[1])}</td>
+          <td style="white-space:nowrap">${escapeHtml(formatDateDDMMYY(r[1]))}</td>
           <td class="font-mono" style="text-align:right">₹${formatNumber(r[2], 2)}</td>
           <td class="font-mono" style="text-align:right">${r[3] != null && Number(r[3]) > 0 ? `₹${formatNumber(r[3], 2)}` : "—"}</td>
-          <td class="font-mono" style="text-align:right">₹${formatNumber(r[4], 2)}</td>
-          <td class="font-mono ${listGainCls}" style="text-align:right;font-weight:700">${listGainSign}${formatNumber(r[5], 2)}%</td>
-          <td class="font-mono" style="text-align:right">₹${formatNumber(r[6], 2)}</td>
+          <td class="font-mono" style="text-align:right">${r[4] != null && Number(r[4]) > 0 ? `₹${formatNumber(r[4], 2)}` : "—"}</td>
+          <td class="font-mono ${listGainCls}" style="text-align:right;font-weight:700">${hasGain ? `${listGainSign}${formatNumber(r[5], 2)}%` : "—"}</td>
+          <td class="font-mono" style="text-align:right">${r[6] != null && Number(r[6]) > 0 ? `₹${formatNumber(r[6], 2)}` : "—"}</td>
         </tr>`;
   }
 
