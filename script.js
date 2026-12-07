@@ -31762,14 +31762,16 @@
           <span class="ipo-live-status-pill">Historical listing performance</span>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="mc-search-wrap">
+            <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" class="mc-search-input" id="ipo-search-box"
+              placeholder="Search IPO company / ticker..." value="${escapeHtml(State.ipoSearch)}" autocomplete="off" />
+          </div>
           <div class="pill-segmented-control">${yearBtns}</div>
           <button class="row-action-btn" data-action="ipo-export"
             style="padding:6px 14px;background:var(--sf2);border:1px solid var(--g);color:var(--g);font-weight:700;font-size:12px;cursor:pointer;border-radius:var(--radius-sm)">
             📥 Export
           </button>
-          <input type="text" class="global-search-input" id="ipo-search-box"
-            placeholder="Search IPO company / ticker..." value="${escapeHtml(State.ipoSearch)}"
-            style="width:220px;height:32px;padding:4px 12px;font-size:12px" />
         </div>
       </div>
 
