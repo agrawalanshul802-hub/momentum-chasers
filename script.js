@@ -14217,6 +14217,11 @@
           <span>${btnLabel}</span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
+        ${isOn ? `
+        <button type="button" class="clear-all-filters-btn" data-action="wl-share-link" title="Copy shareable Momentum Chasers link for ${escapeHtml(activeWl.name)}" style="display:inline-flex;align-items:center;gap:5px;margin-left:6px">
+          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Share</span>
+        </button>` : ""}
         <div class="mc-wl-menu" id="screener-wl-menu">
           <div class="mc-wl-menu-header">
             <span>My watchlists</span>
@@ -14250,6 +14255,10 @@
           <button type="button" class="mc-wl-action-btn" data-action="wl-add-visible">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Add ${visibleCount} on screen to ${escapeHtml(activeWl.name)}</span>
+          </button>
+          <button type="button" class="mc-wl-action-btn" data-action="wl-share-link">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Share ${escapeHtml(activeWl.name)} link</span>
           </button>
           ${isOn ? `
           <button type="button" class="mc-wl-action-btn" data-action="wl-show-all" style="color:var(--mu);">
@@ -38416,6 +38425,19 @@
             renderActiveView();
           }
         }
+      }
+      else if (action === "wl-share-link") {
+        e.stopPropagation();
+        const wl = getActiveScreenerWatchlist();
+        const syms = (wl && Array.isArray(wl.symbols)) ? wl.symbols : [];
+        if (!syms.length) {
+          showToast(`${wl ? wl.name : "Watchlist"} is empty — add stocks first`, "⚠️");
+          return;
+        }
+        const encoded = encodeMomentumWatchlist(syms);
+        const shareUrl = `${window.location.origin}/?wl=${encodeURIComponent(encoded)}`;
+        copyWatchlistText(shareUrl, `Copied ${wl.name} link (${syms.length} stocks)`);
+        return;
       }
       else if (action === "wl-delete") {
         e.stopPropagation();
