@@ -6872,6 +6872,7 @@
 
   // Populated from the live IPO API; no dated fallback rows are shown as current.
   const IPO_CURRENT = [];
+  const IPO_AWAITING = [];
 
   // Upcoming IPOs (25 verified issues from official exchange registry)
   const IPO_UPCOMING = [
@@ -18459,6 +18460,9 @@
               this.status = "live";
               if (Array.isArray(json.current)) {
                 IPO_CURRENT.splice(0, IPO_CURRENT.length, ...json.current);
+              }
+              if (Array.isArray(json.awaitingListing)) {
+                IPO_AWAITING.splice(0, IPO_AWAITING.length, ...json.awaitingListing);
               }
               if (Array.isArray(json.upcoming) && json.upcoming.length) {
                 IPO_UPCOMING.splice(0, IPO_UPCOMING.length, ...json.upcoming);
@@ -31412,14 +31416,46 @@
   function renderIPOTimetable() {
     const openList = IPO_CURRENT.map(i => ({ ...i, status: "open" }));
     const upcomingList = IPO_UPCOMING.map(i => ({ ...i, status: "upcoming" }));
-    const all = [...openList, ...upcomingList];
+    const awaitingList = IPO_AWAITING.map(i => ({ ...i, status: "awaiting" }));
+    const all = [...openList, ...upcomingList, ...awaitingList];
 
-    const statusFilter = State.ipoFilterStatus || "all";
+    const statusFilter = State.ipoFilterStatus || "open";
     const typeFilter = State.ipoFilterType || "all";
     const searchQ = (State.ipoSearchQuery || "").trim().toLowerCase();
 
-    const filtered = all.filter(ipo => {
-      if (statusFilter !== "all" && ipo.status !== statusFilter) return false;
+    const getDaysLeftInfo = (ipo) => {
+      if (ipo.status === "upcoming") {
+        return { pill: "◷ Upcoming", cls: "upcoming", sub: ipo.opens && ipo.opens !== "TBA" ? `Opens ${ipo.opens}` : "Dates TBA" };
+      }
+      if (ipo.status === "awaiting") {
+        return { pill: "◷ Awaiting Listing", cls: "upcoming", sub: ipo.listing && ipo.listing !== "TBA" ? `Lists ${ipo.listing}` : (ipo.allotment && ipo.allotment !== "TBA" ? `Allot ${ipo.allotment}` : "Bidding closed") };
+      }
+      const closeIso = ipo.closeDateISO;
+      if (closeIso) {
+        const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+        const diffDays = Math.round((new Date(closeIso + "T00:00:00Z") - new Date(todayIST + "T00:00:00Z")) / 86400000);
+        const closeShort = ipo.closes && ipo.closes !== "TBA" ? `Closes ${ipo.closes.replace(/\s+\d{4}$/, "")}` : "";
+        if (diffDays <= 0) return { pill: "● Closes today", cls: "open", sub: closeShort || "Closes today" };
+        if (diffDays === 1) return { pill: "● 1 day left", cls: "open", sub: closeShort };
+        return { pill: `● ${diffDays} days left`, cls: "open", sub: closeShort };
+      }
+      return { pill: "● Open", cls: "open", sub: ipo.closes && ipo.closes !== "TBA" ? `Closes ${ipo.closes}` : "Live" };
+    };
+
+    const getSubNum = (ipo) => {
+      const m = String(ipo.subscribed || "").match(/([\d.]+)\s*x/i);
+      return m ? parseFloat(m[1]) : -1;
+    };
+
+    const basePool = statusFilter === "open"
+      ? openList
+      : statusFilter === "upcoming"
+        ? upcomingList
+        : statusFilter === "awaiting"
+          ? awaitingList
+          : all;
+
+    const filtered = basePool.filter(ipo => {
       const isSme = String(ipo.type || ipo.category || "").toUpperCase() === "SME";
       if (typeFilter === "mainboard" && isSme) return false;
       if (typeFilter === "sme" && !isSme) return false;
@@ -31428,6 +31464,14 @@
         if (!hay.includes(searchQ)) return false;
       }
       return true;
+    }).sort((a, b) => {
+      if (statusFilter === "open" || (a.status === "open" && b.status === "open")) {
+        const da = a.closeDateISO || "9999-12-31";
+        const db = b.closeDateISO || "9999-12-31";
+        if (da !== db) return da.localeCompare(db);
+        return getSubNum(b) - getSubNum(a);
+      }
+      return 0;
     });
 
     const withGmp = all.filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
@@ -31443,9 +31487,9 @@
           <div class="ipo-kpi-sub">${openList.filter(i => String(i.type).toUpperCase() !== "SME").length} Mainboard · ${openList.filter(i => String(i.type).toUpperCase() === "SME").length} SME</div>
         </div>
         <div class="ipo-kpi-card">
-          <div class="ipo-kpi-label">Upcoming Pipeline</div>
-          <div class="ipo-kpi-val">${upcomingList.length} Issues</div>
-          <div class="ipo-kpi-sub">Scheduled &amp; DRHP Filed</div>
+          <div class="ipo-kpi-label">Upcoming &amp; Awaiting</div>
+          <div class="ipo-kpi-val">${upcomingList.length} + ${awaitingList.length}</div>
+          <div class="ipo-kpi-sub">${upcomingList.length} Upcoming · ${awaitingList.length} Awaiting Listing</div>
         </div>
         <div class="ipo-kpi-card">
           <div class="ipo-kpi-label">Top Grey Market (GMP)</div>
@@ -31463,12 +31507,13 @@
       <div class="ipoguru-toolbar">
         <div class="ipoguru-filter-groups">
           <div class="ipoguru-pill-group" role="group" aria-label="IPO Status Filter">
+            <button type="button" class="ipoguru-pill ${statusFilter === "open" ? "active" : ""}" data-action="ipo-filter-status" data-status="open">Open (${openList.length})</button>
+            <button type="button" class="ipoguru-pill ${statusFilter === "upcoming" ? "active" : ""}" data-action="ipo-filter-status" data-status="upcoming">Upcoming (${upcomingList.length})</button>
+            <button type="button" class="ipoguru-pill ${statusFilter === "awaiting" ? "active" : ""}" data-action="ipo-filter-status" data-status="awaiting">Awaiting Listing (${awaitingList.length})</button>
             <button type="button" class="ipoguru-pill ${statusFilter === "all" ? "active" : ""}" data-action="ipo-filter-status" data-status="all">All (${all.length})</button>
-            <button type="button" class="ipoguru-pill ${statusFilter === "open" ? "active" : ""}" data-action="ipo-filter-status" data-status="open">● Open (${openList.length})</button>
-            <button type="button" class="ipoguru-pill ${statusFilter === "upcoming" ? "active" : ""}" data-action="ipo-filter-status" data-status="upcoming">◷ Upcoming (${upcomingList.length})</button>
           </div>
           <div class="ipoguru-pill-group" role="group" aria-label="IPO Category Filter">
-            <button type="button" class="ipoguru-pill ${typeFilter === "all" ? "active" : ""}" data-action="ipo-filter-type" data-type="all">All Types</button>
+            <button type="button" class="ipoguru-pill ${typeFilter === "all" ? "active" : ""}" data-action="ipo-filter-type" data-type="all">All</button>
             <button type="button" class="ipoguru-pill ${typeFilter === "mainboard" ? "active" : ""}" data-action="ipo-filter-type" data-type="mainboard">Mainboard</button>
             <button type="button" class="ipoguru-pill ${typeFilter === "sme" ? "active" : ""}" data-action="ipo-filter-type" data-type="sme">SME</button>
           </div>
@@ -31482,13 +31527,11 @@
     let rows = filtered.map(ipo => {
       const isSme = String(ipo.type || ipo.category || "").toUpperCase() === "SME";
       const typeCls = isSme ? "ipo-badge-sme" : "ipo-badge-main";
-      const statusCls = ipo.status === "open" ? "open" : "upcoming";
-      const statusLabel = ipo.status === "open" ? "● Open" : "◷ Upcoming";
       const priceText = formatIPOPriceDisplay(ipo);
       const sizeText = formatIPOResourceSize(ipo.size);
       const lotNum = ipo.lot && ipo.lot !== "TBA" ? Number(ipo.lot) : null;
       const capPrice = Number(ipo.priceMax) || Number(ipo.issuePrice) || Number(ipo.priceMin) || null;
-      const minInv = (lotNum && capPrice) ? `Min ₹${formatNumber(lotNum * capPrice, 0)}` : (lotNum ? `Lot: ${lotNum}` : "Lot: TBA");
+      const lotSub = lotNum ? `Lot ${formatNumber(lotNum, 0)} shares` : "Lot TBA";
 
       const gmpVal = ipo.gmp != null && Number.isFinite(Number(ipo.gmp)) ? Number(ipo.gmp) : null;
       const gmpPct = ipo.gmpPct != null && Number.isFinite(Number(ipo.gmpPct))
@@ -31501,8 +31544,8 @@
         const estPrice = capPrice ? capPrice + gmpVal : null;
         gmpHtml = `
           <div>
-            <span class="ipoguru-gmp-badge ${gmpBadgeCls}">${sign}₹${formatNumber(Math.abs(gmpVal), gmpVal % 1 === 0 ? 0 : 2)}${gmpPct != null ? ` (${gmpVal >= 0 ? "+" : ""}${formatNumber(gmpPct, 1)}%)` : ""}</span>
-            ${estPrice ? `<div class="ipoguru-est-sub">Est. ₹${formatNumber(estPrice, 0)}</div>` : ""}
+            <span class="ipoguru-gmp-badge ${gmpBadgeCls}">${sign}₹${formatNumber(Math.abs(gmpVal), gmpVal % 1 === 0 ? 0 : 2)}${gmpVal !== 0 && gmpPct != null ? ` (${gmpVal >= 0 ? "+" : ""}${formatNumber(gmpPct, 1)}%)` : ""}</span>
+            <div class="ipoguru-est-sub">${gmpVal === 0 ? "No premium" : (estPrice ? `Est. ₹${formatNumber(estPrice, 0)}` : "GMP active")}</div>
           </div>`;
       }
 
@@ -31510,16 +31553,20 @@
       const subMatch = subStr.match(/([\d.]+)\s*x/i);
       const subNum = subMatch ? parseFloat(subMatch[1]) : null;
       const subCls = subNum != null ? (subNum >= 5 ? "is-hot" : "is-live") : "is-tba";
-      const subHtml = `<span class="ipoguru-sub-pill ${subCls}">${escapeHtml(subStr || (ipo.status === "open" ? "Open" : "Upcoming"))}</span>`;
+      const barPct = subNum != null ? Math.min(100, Math.max(6, Math.round(Math.log10(subNum + 1) * 48))) : 0;
+      const subHtml = subNum != null
+        ? `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+             <span class="ipoguru-sub-pill ${subCls}">${escapeHtml(subStr)}</span>
+             <div style="width:76px;height:4px;border-radius:999px;background:var(--sf2);overflow:hidden"><div style="width:${barPct}%;height:100%;background:${subNum >= 5 ? "#10b981" : "#3b82f6"};border-radius:999px"></div></div>
+           </div>`
+        : `<span class="ipoguru-sub-pill is-tba">${escapeHtml(subStr || "Upcoming")}</span>`;
 
       const initials = String(ipo.company || "IP").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "IP";
       const logoHtml = ipo.logoUrl
         ? `<div class="ipoguru-logo-box"><img src="${escapeHtml(ipo.logoUrl)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${escapeHtml(initials)}'" /></div>`
         : `<div class="ipoguru-logo-box">${escapeHtml(initials)}</div>`;
 
-      const dateSub = (ipo.listing && ipo.listing !== "TBA")
-        ? `List: ${escapeHtml(ipo.listing)}`
-        : (ipo.allotment && ipo.allotment !== "TBA" ? `Allot: ${escapeHtml(ipo.allotment)}` : escapeHtml(ipo.exchange || "NSE / BSE"));
+      const statusMeta = getDaysLeftInfo(ipo);
 
       return `
           <tr>
@@ -31529,31 +31576,31 @@
                 <div style="min-width:0">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                     <strong style="color:var(--ink)">${escapeHtml(ipo.company)}</strong>
-                    <span class="ipo-type-badge ${typeCls}" style="font-size:9.5px;padding:1px 6px">${escapeHtml(ipo.type || "Mainboard")}</span>
                     ${renderIPOPdfBadgeHTML(ipo, false, "rhp")}
                   </div>
-                  <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${escapeHtml(ipo.exchange || "NSE / BSE")}</div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap">
+                    <span class="ipo-type-badge ${typeCls}" style="font-size:9.5px;padding:1px 6px">${escapeHtml(ipo.type || "Mainboard")}</span>
+                    <span style="font-size:11px;color:var(--mu);font-weight:600">${escapeHtml(sizeText)}</span>
+                  </div>
                 </div>
               </div>
             </td>
             <td style="text-align:center">${renderIPOPdfBadgeHTML(ipo, true, "opinion")}</td>
-            <td><span class="ipo-status-badge ${statusCls}">${statusLabel}</span></td>
-            <td>
-              <div style="font-size:12px;font-weight:600;white-space:nowrap">${escapeHtml(ipo.opens || "TBA")} → ${escapeHtml(ipo.closes || "TBA")}</div>
-              <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${dateSub}</div>
-            </td>
             <td class="font-mono" style="text-align:right">
-              <div style="font-weight:600">${priceText}</div>
-              <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${minInv}</div>
+              <div style="font-weight:700">${priceText}</div>
+              <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${lotSub}</div>
             </td>
-            <td class="font-mono" style="text-align:right;font-weight:600">${sizeText}</td>
             <td style="text-align:right">${gmpHtml}</td>
             <td style="text-align:center">${subHtml}</td>
+            <td style="text-align:right">
+              <div><span class="ipo-status-badge ${statusMeta.cls}">${statusMeta.pill}</span></div>
+              <div style="font-size:10.5px;color:var(--mu);margin-top:3px;white-space:nowrap">${escapeHtml(statusMeta.sub)}</div>
+            </td>
           </tr>`;
     }).join("");
 
     if (!filtered.length) {
-      rows = `<tr><td colspan="8" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
+      rows = `<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
     }
 
     return `
@@ -31561,21 +31608,19 @@
       ${toolbar}
       <div class="table-card-container">
         <div class="table-summary-bar">
-          <span class="match-counter-text">Showing ${filtered.length} of ${all.length} Issues · ${openList.length} Active, ${upcomingList.length} Upcoming</span>
-          <span style="font-size:11px;color:var(--mu)">Live GMP, Subscription &amp; Exchange Dates · NSE &amp; BSE Mainboard + SME</span>
+          <span class="match-counter-text">Showing ${filtered.length} Issues · ${openList.length} Open, ${upcomingList.length} Upcoming, ${awaitingList.length} Awaiting Listing</span>
+          <span style="font-size:11px;color:var(--mu)">Sorted by Closing Soonest · NSE &amp; BSE Mainboard + SME</span>
         </div>
         <div class="table-scroll-wrapper">
           <table class="data-table-main">
             <thead>
               <tr>
-                <th>Company</th>
+                <th>IPO</th>
                 <th style="text-align:center">Our Opinion</th>
-                <th>Status</th>
-                <th>Bidding Window</th>
-                <th style="text-align:right">Price / Min Inv.</th>
-                <th style="text-align:right">Issue Size</th>
-                <th style="text-align:right">GMP (Est. Listing)</th>
+                <th style="text-align:right">Price Band</th>
+                <th style="text-align:right">GMP</th>
                 <th style="text-align:center">Subscription</th>
+                <th style="text-align:right">Status</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>

@@ -4456,7 +4456,8 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
       if (rawSize == null || rawSize === '' || rawSize === 'TBA') return 'TBA';
       const n = Number(rawSize);
       if (Number.isFinite(n) && n > 0) {
-        return `₹${Math.round(n).toLocaleString('en-IN')} Cr`;
+        const hasFrac = Math.abs(n - Math.round(n)) >= 0.01;
+        return `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: hasFrac ? 2 : 0 })} Cr`;
       }
       return String(rawSize);
     };
@@ -4497,6 +4498,10 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
         closes: formatIpoDate(item.close_date, 'TBA'),
         listing: formatIpoDate(item.listing_date, 'TBA'),
         allotment: formatIpoDate(item.allotment_date, 'TBA'),
+        openDateISO: item.open_date || null,
+        closeDateISO: item.close_date || null,
+        listingDateISO: item.listing_date || null,
+        allotmentDateISO: item.allotment_date || null,
         priceMin,
         priceMax,
         issuePrice,
@@ -4519,6 +4524,7 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
 
     const current = [];
     const upcoming = [];
+    const awaitingListing = [];
     const closedMapped = [];
 
     for (const item of parsed.data) {
@@ -4527,6 +4533,10 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
         current.push(mapGuruIssue(item, false));
       } else if (st === 'upcoming') {
         upcoming.push(mapGuruIssue(item, true));
+      } else if (st === 'closed' && !item.is_listed) {
+        const mapped = mapGuruIssue(item, false);
+        mapped.status = 'AWAITING_LISTING';
+        awaitingListing.push(mapped);
       } else if (st === 'closed' && item.is_listed && Number(item.issue_price) > 0 && Number(item.listing_price) > 0) {
         const issueP = Number(item.issue_price);
         const listP = Number(item.listing_price);
@@ -4571,6 +4581,7 @@ async function fetchIpoGuruData(cleanFallback, cleanPerf) {
     return {
       current,
       upcoming: effectiveUpcoming,
+      awaitingListing,
       issues: [...current, ...effectiveUpcoming],
       performance,
       source: 'IPO Guru API v2',
@@ -6778,6 +6789,7 @@ const server = http.createServer(async (req, res) => {
         if (diskFresh && diskHasData) {
           const effCurrent = disk.current || [];
           const effUpcoming = disk.upcoming || [];
+          const effAwaiting = disk.awaitingListing || [];
           const effIssues = [...effCurrent, ...effUpcoming];
           const warmPayload = JSON.stringify({
             success: true,
@@ -6788,6 +6800,7 @@ const server = http.createServer(async (req, res) => {
             totalIssues: effIssues.length,
             current: effCurrent,
             upcoming: effUpcoming,
+            awaitingListing: effAwaiting,
             issues: effIssues,
             performance: disk.performance || IPO_PERFORMANCE_REGISTRY,
             quota: buildQuotaMeta()
@@ -6826,6 +6839,7 @@ const server = http.createServer(async (req, res) => {
       const liveData = await ipoFetchInFlight;
       let effectiveCurrent = liveData.current || [];
       let effectiveUpcoming = liveData.upcoming || [];
+      let effectiveAwaiting = liveData.awaitingListing || [];
       let effectivePerf = liveData.performance || IPO_PERFORMANCE_REGISTRY;
       const effectiveSource = liveData.source || 'Groww public IPO dashboard';
       const effectiveSourceUrl = liveData.sourceUrl || 'https://groww.in/ipo';
@@ -6838,6 +6852,7 @@ const server = http.createServer(async (req, res) => {
           fs.writeFileSync(ipoCacheFile, JSON.stringify({
             current: effectiveCurrent,
             upcoming: effectiveUpcoming,
+            awaitingListing: effectiveAwaiting,
             performance: effectivePerf,
             source: effectiveSource,
             sourceUrl: effectiveSourceUrl,
@@ -6871,6 +6886,7 @@ const server = http.createServer(async (req, res) => {
         totalIssues: effectiveIssues.length,
         current: effectiveCurrent,
         upcoming: effectiveUpcoming,
+        awaitingListing: effectiveAwaiting,
         issues: effectiveIssues,
         performance: effectivePerf,
         quota: buildQuotaMeta()
