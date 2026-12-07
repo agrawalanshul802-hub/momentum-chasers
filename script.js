@@ -38913,6 +38913,14 @@
         renderActiveView();
         return;
       }
+      else if (action === "home-chip-search") {
+        const sym = (target.dataset.symbol || "").trim().toUpperCase();
+        if (!sym) return;
+        const heroInput = document.getElementById("home-hero-search");
+        if (heroInput) heroInput.value = sym;
+        YahooFinanceLiveService.searchAndAddStock(sym);
+        return;
+      }
       else if (action === "set-heatmap-mode") {
         const mode = target.dataset.mode;
         if (mode === "sectors") {
