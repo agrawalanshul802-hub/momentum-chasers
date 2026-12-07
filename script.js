@@ -30831,6 +30831,176 @@
         </div>
       </div>
 
+      <!-- Portfolio Analytics (Sector Allocation, Cap Mix, Broker Split & Risk Insights) -->
+      ${scopeHoldings.length > 0 ? (() => {
+        const sectorTotals = {};
+        const capTotals = { LC: 0, MC: 0, SC: 0, Other: 0 };
+        const brokerTotals = {};
+        let winners = 0;
+        let above20Count = 0;
+        let above200Count = 0;
+        let maxStock = null;
+
+        scopeHoldings.forEach(h => {
+          const sym = String(h.symbol || "").toUpperCase();
+          const curVal = Math.max(0, (Number(h.qty) || 0) * (Number(h.cmp) || 0));
+          const buyVal = Math.max(0, (Number(h.qty) || 0) * (Number(h.buyPrice) || 0));
+          if (curVal >= buyVal && curVal > 0) winners++;
+          if (!maxStock || curVal > maxStock.curVal) maxStock = { sym, curVal };
+
+          const cat = (typeof ST_MAP !== "undefined" && ST_MAP[sym]) ? ST_MAP[sym] : null;
+          const hm = (typeof HM_STOCKS_MAP !== "undefined" && HM_STOCKS_MAP[sym]) ? HM_STOCKS_MAP[sym] : null;
+          const secName = (cat && cat.sector) ? cat.sector : (hm && hm.sector ? hm.sector : "Other Equities");
+          if (!sectorTotals[secName]) sectorTotals[secName] = { curVal: 0, buyVal: 0, count: 0 };
+          sectorTotals[secName].curVal += curVal;
+          sectorTotals[secName].buyVal += buyVal;
+          sectorTotals[secName].count += 1;
+
+          const capKey = (cat && (cat.cap === "LC" || cat.cap === "MC" || cat.cap === "SC")) ? cat.cap : "Other";
+          capTotals[capKey] += curVal;
+
+          const brk = h.broker || "Other";
+          brokerTotals[brk] = (brokerTotals[brk] || 0) + curVal;
+
+          const sm = (typeof ScreeningMantisClient !== "undefined" && ScreeningMantisClient.cachedEmaMap && ScreeningMantisClient.cachedEmaMap[sym]) || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sym]);
+          if (sm) {
+            if (sm.aboveEma20) above20Count++;
+            if (sm.aboveEma200) above200Count++;
+          } else if (cat && typeof getStockEmaStatus === "function") {
+            const stTuple = (typeof ST !== "undefined") ? ST.find(x => x[0] === sym) : null;
+            if (stTuple) {
+              const emas = getStockEmaStatus(stTuple);
+              if (emas[1]) above20Count++;
+              if (emas[3]) above200Count++;
+            }
+          }
+        });
+
+        const denom = totalCurrent > 0 ? totalCurrent : 1;
+        const secColors = ["#22c55e", "#38bdf8", "#a855f7", "#f59e0b", "#ec4899", "#14b8a6", "#6366f1", "#94a3b8"];
+        const secEntries = Object.entries(sectorTotals)
+          .map(([name, d], idx) => ({
+            name,
+            curVal: d.curVal,
+            buyVal: d.buyVal,
+            count: d.count,
+            pct: (d.curVal / denom) * 100,
+            pnlPct: d.buyVal > 0 ? ((d.curVal - d.buyVal) / d.buyVal) * 100 : 0,
+            color: secColors[idx % secColors.length]
+          }))
+          .sort((a, b) => b.curVal - a.curVal);
+
+        let conicAcc = 0;
+        const conicStops = secEntries.map(s => {
+          const start = conicAcc;
+          conicAcc += s.pct;
+          return `${s.color} ${start.toFixed(1)}% ${conicAcc.toFixed(1)}%`;
+        }).join(", ");
+
+        const topSec = secEntries[0];
+        const maxStockPct = maxStock ? (maxStock.curVal / denom) * 100 : 0;
+        const winRate = Math.round((winners / scopeHoldings.length) * 100);
+        const capList = [
+          { label: "Large Cap", val: capTotals.LC, color: "#38bdf8" },
+          { label: "Mid Cap", val: capTotals.MC, color: "#a855f7" },
+          { label: "Small Cap", val: capTotals.SC, color: "#f59e0b" },
+          { label: "Other", val: capTotals.Other, color: "#64748b" }
+        ].filter(c => c.val > 0);
+        const brokerList = Object.entries(brokerTotals).sort((a, b) => b[1] - a[1]);
+
+        return `
+          <div style="margin-top:20px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--radius-md);padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                <h3 style="margin:0;font-size:15px;font-weight:700;color:var(--ink);">Portfolio Analytics &amp; Sector Breakdown</h3>
+              </div>
+              <span style="font-size:11px;color:var(--mu);">Allocation across ${secEntries.length} sector${secEntries.length > 1 ? 's' : ''} &middot; ${scopeHoldings.length} positions</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:16px;">
+              <!-- 1. Sector Allocation Card -->
+              <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:14px;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:12px;">Sector Allocation (Where Your Money Is)</div>
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                  <div style="width:92px;height:92px;border-radius:50%;flex-shrink:0;background:conic-gradient(${conicStops || '#334155 0% 100%'});position:relative;display:flex;align-items:center;justify-content:center;">
+                    <div style="width:58px;height:58px;border-radius:50%;background:var(--sf2);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                      <strong style="font-size:13px;color:var(--ink);">${secEntries.length}</strong>
+                      <span style="font-size:9px;color:var(--mu);">Sectors</span>
+                    </div>
+                  </div>
+                  <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px;">
+                    ${secEntries.slice(0, 6).map(s => `
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+                          <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:5px;">
+                            <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+                            ${escapeHtml(s.name)}
+                          </span>
+                          <span class="font-mono" style="color:var(--mu);">${s.pct.toFixed(1)}% · ${formatMoney(s.curVal, 0)}</span>
+                        </div>
+                        <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;">
+                          <div style="height:100%;width:${Math.min(100, s.pct).toFixed(1)}%;background:${s.color};border-radius:999px;"></div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Market Cap & Demat Broker Split -->
+              <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;">Market Cap Allocation</div>
+                  <div style="display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,0.16);margin-bottom:8px;">
+                    ${capList.map(c => `<div style="width:${((c.val / denom) * 100).toFixed(1)}%;background:${c.color};" title="${c.label}: ${((c.val / denom) * 100).toFixed(1)}%"></div>`).join('')}
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;">
+                    ${capList.map(c => `<span style="color:var(--mu);display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:${c.color};"></span><strong style="color:var(--ink);">${c.label}</strong> ${((c.val / denom) * 100).toFixed(1)}%</span>`).join('')}
+                  </div>
+                </div>
+                <div style="border-top:1px solid var(--ln);padding-top:12px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;">Demat Broker Split</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    ${brokerList.map(([brk, val]) => `
+                      <div style="display:flex;justify-content:space-between;font-size:11.5px;">
+                        <span style="color:var(--ink);font-weight:600;">${escapeHtml(brk)}</span>
+                        <span class="font-mono" style="color:var(--mu);">${((val / denom) * 100).toFixed(1)}% · ${formatMoney(val, 0)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Portfolio Health & Risk Insights -->
+              <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:14px;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:10px;">Portfolio Health &amp; Risk Signals</div>
+                <div style="display:flex;flex-direction:column;gap:9px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:var(--sf);border:1px solid var(--ln);">
+                    <span style="color:var(--mu);">Win Rate (In Profit)</span>
+                    <strong style="color:${winRate >= 50 ? 'var(--g)' : 'var(--r)'};">${winners}/${scopeHoldings.length} (${winRate}%)</strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:var(--sf);border:1px solid var(--ln);">
+                    <span style="color:var(--mu);">Trend Strength (Above 20 / 200 EMA)</span>
+                    <strong style="color:var(--ink);">${above20Count}/${scopeHoldings.length} &middot; ${above200Count}/${scopeHoldings.length}</strong>
+                  </div>
+                  <div style="padding:8px 10px;border-radius:7px;background:${maxStockPct > 25 ? 'rgba(245,158,11,0.1)' : 'rgba(34,197,94,0.08)'};border:1px solid ${maxStockPct > 25 ? 'rgba(245,158,11,0.3)' : 'rgba(34,197,94,0.25)'};font-size:11.5px;color:var(--ink);">
+                    ${maxStockPct > 25
+                      ? `<strong>Concentration Alert:</strong> ${escapeHtml(maxStock.sym)} is <strong>${maxStockPct.toFixed(1)}%</strong> of your portfolio (above 25% single-stock threshold).`
+                      : `<strong>Well Diversified:</strong> Largest position (${escapeHtml(maxStock ? maxStock.sym : '')}) is ${maxStockPct.toFixed(1)}% of portfolio.`}
+                  </div>
+                  ${topSec && topSec.pct > 40 ? `
+                    <div style="padding:8px 10px;border-radius:7px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);font-size:11.5px;color:var(--ink);">
+                      <strong>Sector Tilt:</strong> ${escapeHtml(topSec.name)} holds <strong>${topSec.pct.toFixed(1)}%</strong> of total capital.
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      })() : ''}
+
       <!-- Security Callout & Screenshot OCR Importer -->
       <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;background:var(--sf2);border:1px solid var(--bdr);border-radius:var(--radius-md)">
         <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mu)">
