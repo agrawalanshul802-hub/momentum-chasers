@@ -31413,21 +31413,21 @@
 
     const getDaysLeftInfo = (ipo) => {
       if (ipo.status === "upcoming") {
-        return { pill: "◷ Upcoming", cls: "upcoming", sub: ipo.opens && ipo.opens !== "TBA" ? `Opens ${ipo.opens}` : "Dates TBA" };
+        return { pill: "◷ Upcoming", cls: "upcoming", sub: ipo.opens && ipo.opens !== "TBA" ? `Opens ${formatDateDDMMYY(ipo.opens)}` : "Dates TBA" };
       }
       if (ipo.status === "awaiting") {
-        return { pill: "◷ Awaiting Listing", cls: "upcoming", sub: ipo.listing && ipo.listing !== "TBA" ? `Lists ${ipo.listing}` : (ipo.allotment && ipo.allotment !== "TBA" ? `Allot ${ipo.allotment}` : "Bidding closed") };
+        return { pill: "◷ Awaiting Listing", cls: "upcoming", sub: ipo.listing && ipo.listing !== "TBA" ? `Lists ${formatDateDDMMYY(ipo.listing)}` : (ipo.allotment && ipo.allotment !== "TBA" ? `Allot ${formatDateDDMMYY(ipo.allotment)}` : "Bidding closed") };
       }
       const closeIso = ipo.closeDateISO;
       if (closeIso) {
         const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
         const diffDays = Math.round((new Date(closeIso + "T00:00:00Z") - new Date(todayIST + "T00:00:00Z")) / 86400000);
-        const closeShort = ipo.closes && ipo.closes !== "TBA" ? `Closes ${ipo.closes.replace(/\s+\d{4}$/, "")}` : "";
+        const closeShort = ipo.closes && ipo.closes !== "TBA" ? `Closes ${formatDateDDMMYY(ipo.closes)}` : "";
         if (diffDays <= 0) return { pill: "● Closes today", cls: "open", sub: closeShort || "Closes today" };
         if (diffDays === 1) return { pill: "● 1 day left", cls: "open", sub: closeShort };
         return { pill: `● ${diffDays} days left`, cls: "open", sub: closeShort };
       }
-      return { pill: "● Open", cls: "open", sub: ipo.closes && ipo.closes !== "TBA" ? `Closes ${ipo.closes}` : "Live" };
+      return { pill: "● Open", cls: "open", sub: ipo.closes && ipo.closes !== "TBA" ? `Closes ${formatDateDDMMYY(ipo.closes)}` : "Live" };
     };
 
     const getSubNum = (ipo) => {
@@ -32143,6 +32143,21 @@
     return null;
   }
 
+  function formatDateDDMMYY(raw) {
+    if (raw == null) return "—";
+    const s = String(raw).trim();
+    if (!s || s === "TBA" || s === "—" || s === "Open Now") return s || "—";
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return `${iso[3]}/${iso[2]}/${iso[1].slice(-2)}`;
+    const m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$/);
+    if (m) {
+      const months = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
+      const mm = months[m[2].slice(0, 3).toLowerCase()];
+      if (mm) return `${m[1].padStart(2, "0")}/${mm}/${m[3].slice(-2)}`;
+    }
+    return s;
+  }
+
   function renderEventsView() {
     const monthLabel = `${EVENTS_MONTH_NAMES[State.eventsMonth].slice(0, 3)} ${State.eventsYear}`;
     const fullMonthLabel = `${EVENTS_MONTH_NAMES[State.eventsMonth]} ${State.eventsYear}`;
@@ -32288,7 +32303,7 @@
           <tr>
             <td><strong>${item.country}</strong></td>
             <td><strong style="color:var(--ink)">${item.event}</strong></td>
-            <td style="white-space:nowrap">${item.date} <span style="font-size:11px;color:var(--mu)">${item.time}</span></td>
+            <td style="white-space:nowrap">${formatDateDDMMYY(item.date)} <span style="font-size:11px;color:var(--mu)">${item.time}</span></td>
             <td>${item.period}</td>
             <td class="font-mono" style="text-align:right;font-weight:700;${isReleased ? 'color:var(--g)' : ''}">${item.actual}</td>
             <td class="font-mono" style="text-align:right">${item.forecast}</td>
@@ -32671,7 +32686,7 @@
                 ${chgSign}${chg.toFixed(2)}%
               </span>
             </td>
-            <td style="white-space:nowrap;font-weight:600;">${item.date}</td>
+            <td style="white-space:nowrap;font-weight:600;">${formatDateDDMMYY(item.date)}</td>
             <td><span class="pill-segment-btn" style="padding:2px 8px;font-size:11px">${itemQuarter}</span></td>
             <td class="font-mono" style="text-align:right">${itemEps}</td>
             <td class="font-mono" style="text-align:right">${itemRev}</td>
@@ -32845,7 +32860,7 @@
               </span>
             </td>
             <td style="white-space:nowrap">
-              <strong style="color:var(--ink)">${item.date}</strong>
+              <strong style="color:var(--ink)">${formatDateDDMMYY(item.date)}</strong>
               <div style="font-size:11px;color:var(--mu)">${item.time}</div>
             </td>
             <td>
@@ -33013,8 +33028,8 @@
                 ${chgSign}${chg.toFixed(2)}%
               </span>
             </td>
-            <td style="white-space:nowrap;font-weight:700">${item.exDate}</td>
-            <td style="white-space:nowrap;color:var(--mu)">${item.recordDate}</td>
+            <td style="white-space:nowrap;font-weight:700">${formatDateDDMMYY(item.exDate)}</td>
+            <td style="white-space:nowrap;color:var(--mu)">${formatDateDDMMYY(item.recordDate)}</td>
             <td><strong style="color:var(--ink)">${item.details}</strong></td>
             <td class="font-mono" style="text-align:right;color:var(--g);font-weight:700">${item.yield}</td>
             <td>
@@ -33080,7 +33095,7 @@
 
       return `
           <tr>
-            <td style="white-space:nowrap;font-weight:700">${item.date}</td>
+            <td style="white-space:nowrap;font-weight:700">${formatDateDDMMYY(item.date)}</td>
             <td>${item.day}</td>
             <td><strong style="color:var(--ink)">${item.holiday}</strong></td>
             <td>${item.segments}</td>
@@ -33771,7 +33786,7 @@
                     ${escapeHtml(a.details)} ${a.yield ? `• Yield: <strong>${escapeHtml(a.yield)}</strong>` : ""}
                   </div>
                   <div style="font-size:10px;color:var(--mu);margin-top:2px">
-                    ${isEx ? `⚠️ Ex-Date today (${a.exDate})` : `Record Date: ${a.recordDate}`}
+                    ${isEx ? `⚠️ Ex-Date today (${formatDateDDMMYY(a.exDate)})` : `Record Date: ${formatDateDDMMYY(a.recordDate)}`}
                   </div>
                 </div>
                 <div class="events-day-card-right">
