@@ -30121,7 +30121,7 @@
               <span class="tooltip-stat-label">Technical EMA Trend:</span>
               <span class="tooltip-stat-val" style="color:#22c55e">Bullish Momentum</span>
             </div>
-            <div class="tooltip-hint">Click tile to view ${tile.dataset.action === "open-sector-stocks" ? "sector stocks" : "stock analysis"} →</div>
+            <div class="tooltip-hint">Click tile to view ${tile.dataset.action === "heatmap-select-sector" ? "sector stocks" : "stock analysis"} →</div>
           `;
           tooltip.style.display = "block";
         }
@@ -38933,6 +38933,16 @@
           return;
         }
         renderActiveView();
+      }
+      else if (action === "heatmap-select-sector") {
+        const sym = (target.dataset.symbol || "").trim();
+        if (!sym) return;
+        State.heatmapIndex = sym;
+        renderActiveView();
+        if (typeof HeatmapLiveService !== "undefined") {
+          HeatmapLiveService.sync(sym, false).catch(() => { });
+        }
+        return;
       }
       else if (action === "set-heatmap-group") {
         State.heatmapGrouping = target.dataset.val;
