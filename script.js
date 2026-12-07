@@ -16872,7 +16872,7 @@
 
           <div class="turnover-toolbar">
             <div style="display:inline-flex;align-items:center;gap:6px;">
-              <select id="turnover-baseline-select" class="styled-select-input" style="height:32px;padding:4px 8px;font-size:12px;">
+              <select id="turnover-baseline-select" class="styled-select-input" style="height:32px;padding:4px 30px 4px 10px;font-size:12px;">
                 <option value="8" ${State.sectorTurnoverBaseline === 8 ? "selected" : ""}>Trailing 8 Sessions (Default)</option>
                 <option value="5" ${State.sectorTurnoverBaseline === 5 ? "selected" : ""}>Trailing 5 Sessions</option>
                 <option value="10" ${State.sectorTurnoverBaseline === 10 ? "selected" : ""}>Trailing 10 Sessions</option>
@@ -16881,7 +16881,7 @@
             </div>
 
             <div style="display:inline-flex;align-items:center;gap:6px;">
-              <select id="turnover-mode-select" class="styled-select-input" style="height:32px;padding:4px 8px;font-size:12px;">
+              <select id="turnover-mode-select" class="styled-select-input" style="height:32px;padding:4px 30px 4px 10px;font-size:12px;">
                 <option value="ratio" ${State.sectorTurnoverDisplayMode !== "value" ? "selected" : ""}>Show Ratio (e.g. 1.15x)</option>
                 <option value="value" ${State.sectorTurnoverDisplayMode === "value" ? "selected" : ""}>Show Turnover (₹ Cr)</option>
               </select>
