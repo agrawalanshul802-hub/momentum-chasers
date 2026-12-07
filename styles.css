@@ -4021,8 +4021,8 @@ body.view-sectors .table-scroll-wrapper {
     padding: 0 !important;
     overflow-x: auto !important;
     overflow-y: auto !important;
-    max-height: calc(100vh - 280px) !important;
-    min-height: 0 !important;
+    max-height: calc(100vh - 135px) !important;
+    min-height: 560px !important;
     position: relative !important;
     overscroll-behavior: contain !important;
     -webkit-overflow-scrolling: touch !important;
@@ -4031,7 +4031,8 @@ body.view-sectors .table-scroll-wrapper {
 
 @media (max-width: 768px) {
     body.view-sectors .table-scroll-wrapper {
-        max-height: calc(100vh - 240px) !important;
+        max-height: calc(100vh - 180px) !important;
+        min-height: 420px !important;
     }
 }
 
