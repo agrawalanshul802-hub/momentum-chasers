@@ -12302,12 +12302,12 @@ body.theme-white .global-search-input:focus {
 body.theme-white .home-hero-search-input,
 body.theme-white .home-hero-search-input:focus,
 body.theme-white .home-hero-search-input:focus-visible,
-body.theme-white .deals-search-input-wrap input,
-body.theme-white .deals-search-input-wrap input:focus,
-body.theme-white .deals-search-input-wrap input:focus-visible,
-body.theme-white .portfolio-search-box input,
-body.theme-white .portfolio-search-box input:focus,
-body.theme-white .portfolio-search-box input:focus-visible {
+body.theme-white .deals-search-input-wrap input:not(.mc-search-input),
+body.theme-white .deals-search-input-wrap input:not(.mc-search-input):focus,
+body.theme-white .deals-search-input-wrap input:not(.mc-search-input):focus-visible,
+body.theme-white .portfolio-search-box input:not(.mc-search-input),
+body.theme-white .portfolio-search-box input:not(.mc-search-input):focus,
+body.theme-white .portfolio-search-box input:not(.mc-search-input):focus-visible {
     border: none !important;
     box-shadow: none !important;
     outline: none !important;
