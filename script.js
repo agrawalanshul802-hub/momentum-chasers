@@ -12574,16 +12574,9 @@
   };
 
   function formatEmaCrossDateLabel(crossDate, candles, tf) {
-    let dt = null;
-    if (crossDate && /^\d{4}-\d{2}-\d{2}/.test(String(crossDate))) {
-      dt = new Date(String(crossDate).slice(0, 10) + "T00:00:00");
-    } else if (typeof candles === "number" && candles > 0) {
-      const approxDays = tf === "15m"
-        ? Math.max(0, Math.round((candles / 25) * 1.4))
-        : (tf === "w" ? Math.round(candles * 7) : Math.round(candles * 1.4));
-      dt = new Date(Date.now() - approxDays * 86400000);
-    }
-    if (!dt || isNaN(dt.getTime())) return "";
+    if (!crossDate || !/^\d{4}-\d{2}-\d{2}/.test(String(crossDate))) return "";
+    const dt = new Date(String(crossDate).slice(0, 10) + "T00:00:00");
+    if (isNaN(dt.getTime())) return "";
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const d = dt.getDate();
     const m = months[dt.getMonth()];
