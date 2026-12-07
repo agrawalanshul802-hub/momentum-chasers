@@ -31228,10 +31228,10 @@
     return true;
   }
 
-  function renderIPOPdfBadgeHTML(ipo, compact = false) {
-    const pdf = findIPOPdfForIssue(ipo);
+  function renderIPOPdfBadgeHTML(ipo, compact = false, mode = "all") {
+    const pdf = mode === "rhp" ? null : findIPOPdfForIssue(ipo);
     if (!pdf) {
-      if (ipo && ipo.documentUrl && /^https?:\/\//i.test(ipo.documentUrl)) {
+      if (mode !== "opinion" && ipo && ipo.documentUrl && /^https?:\/\//i.test(ipo.documentUrl)) {
         return `
           <a href="${escapeHtml(ipo.documentUrl)}"
              target="_blank"
@@ -31418,9 +31418,10 @@
                 <div>
                   <strong>${escapeHtml(ipo.company)}</strong><br><span style="font-size:10px;color:var(--mu)">${escapeHtml(ipo.category || ipo.type || "Mainboard")}</span>
                 </div>
-                ${renderIPOPdfBadgeHTML(ipo, false)}
+                ${renderIPOPdfBadgeHTML(ipo, false, "rhp")}
               </div>
             </td>
+            <td style="text-align:center">${renderIPOPdfBadgeHTML(ipo, true, "opinion")}</td>
             <td><span class="ipo-status-badge ${statusCls}">${statusLabel}</span></td>
             <td>${escapeHtml(ipo.opens || "TBA")}</td>
             <td>${escapeHtml(ipo.closes || "TBA")}</td>
@@ -31433,7 +31434,7 @@
     }).join("");
 
     if (!all.length) {
-      rows = `<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:32px">0 IPOs currently active in bidding. Showing upcoming issues below.</td></tr>`;
+      rows = `<tr><td colspan="10" style="text-align:center;color:var(--mu);padding:32px">0 IPOs currently active in bidding. Showing upcoming issues below.</td></tr>`;
     }
 
     return `
@@ -31447,6 +31448,7 @@
             <thead>
               <tr>
                 <th>Company</th>
+                <th style="text-align:center">Our Opinion</th>
                 <th>Status</th>
                 <th>Open Date</th>
                 <th>Close Date</th>
