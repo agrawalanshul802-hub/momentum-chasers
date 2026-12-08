@@ -5154,6 +5154,23 @@
     "postHoldingPct": "0.00%"
   },
   {
+    "id": "insider_pit_5032_0",
+    "stock": "Tainwala Chemicals And Plastics (india) Limited",
+    "symbol": "TAINWALCHM",
+    "type": "Insider",
+    "date": "04-DEC-2026",
+    "client": "Periwinkle Fashions Private Limited",
+    "clientCategory": "Promoter",
+    "insiderRole": "Promoter Group",
+    "mode": "Market Purchase",
+    "action": "Buy",
+    "qty": 3000,
+    "avgPrice": 206.8,
+    "valueCr": 0.06,
+    "avatar": "T",
+    "postHoldingPct": "0.79%"
+  },
+  {
     "id": "insider_pit_5019_3",
     "stock": "Trejhara Solutions Limited",
     "symbol": "TREJHARA",
@@ -8624,22 +8641,5 @@
     "valueCr": 0,
     "avatar": "T",
     "postHoldingPct": "14.01%"
-  },
-  {
-    "id": "insider_pit_4943_0",
-    "stock": "Skyways Air Services Limited",
-    "symbol": "SKYWAYS",
-    "type": "Insider",
-    "date": "03-DEC-2026",
-    "client": "Himanshu Chhabra",
-    "clientCategory": "Director / KMP",
-    "insiderRole": "Director",
-    "mode": "Market Purchase",
-    "action": "Buy",
-    "qty": 32,
-    "avgPrice": 115.72,
-    "valueCr": 0,
-    "avatar": "S",
-    "postHoldingPct": "1.52%"
   }
 ]

@@ -140,7 +140,7 @@
     "nextChange": -2
   },
   "MAXHEALTH": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0,
     "dayChange": 1,
@@ -245,7 +245,7 @@
     "nextChange": 0.3
   },
   "PNB": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-16",
     "priorChange": -2.9,
     "dayChange": 1.1,
@@ -273,7 +273,7 @@
     "nextChange": -2.9
   },
   "UNOMINDA": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 6.4,
     "dayChange": 11.5,
@@ -336,14 +336,14 @@
     "nextChange": -6
   },
   "LICHSGFIN": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0.8,
     "dayChange": -3.9,
     "nextChange": 0.3
   },
   "M&M": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-05",
     "priorChange": 1.9,
     "dayChange": 5.6,
@@ -357,7 +357,7 @@
     "nextChange": 5.1
   },
   "MARUTI": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-27",
     "priorChange": -0.1,
     "dayChange": 2,
@@ -434,7 +434,7 @@
     "nextChange": -2.1
   },
   "GODREJPROP": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-23",
     "priorChange": 0,
     "dayChange": -4.4,
@@ -462,7 +462,7 @@
     "nextChange": 8
   },
   "MSUMI": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 2.6,
     "dayChange": -1.7,
@@ -483,7 +483,7 @@
     "nextChange": 14.5
   },
   "SBIN": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-03",
     "priorChange": 2.6,
     "dayChange": -1.7,
@@ -511,7 +511,7 @@
     "nextChange": 1
   },
   "VOLTAS": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-11-06",
     "priorChange": 4.8,
     "dayChange": -1.5,
@@ -546,7 +546,7 @@
     "nextChange": 14.5
   },
   "BANKBARODA": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-30",
     "priorChange": 4.1,
     "dayChange": -1.1,
@@ -567,14 +567,14 @@
     "nextChange": 9.8
   },
   "GMRAIRPORT": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": -0.4,
     "dayChange": 0.3,
     "nextChange": -2.7
   },
   "HDFCBANK": {
-    "date": null,
+    "date": "2027-01-16",
     "pastDate": "2026-10-17",
     "priorChange": 0.3,
     "dayChange": null,
@@ -630,28 +630,28 @@
     "nextChange": -0.9
   },
   "360ONE": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-15",
     "priorChange": -1.3,
     "dayChange": 0.9,
     "nextChange": 0.2
   },
   "AXISBANK": {
-    "date": null,
+    "date": "2027-01-25",
     "pastDate": "2026-10-17",
     "priorChange": 0.2,
     "dayChange": null,
     "nextChange": -4.2
   },
   "BAJFINANCE": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-19",
     "priorChange": 1.7,
     "dayChange": -2.5,
     "nextChange": -3.3
   },
   "CHOLAFIN": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-28",
     "priorChange": 1.5,
     "dayChange": 5.2,
@@ -665,14 +665,14 @@
     "nextChange": 2.8
   },
   "IDFCFIRSTB": {
-    "date": null,
+    "date": "2027-01-23",
     "pastDate": "2026-10-24",
     "priorChange": -3.5,
     "dayChange": null,
     "nextChange": -0.8
   },
   "INDUSINDBK": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-23",
     "priorChange": 0.1,
     "dayChange": -1.8,
@@ -693,7 +693,7 @@
     "nextChange": -0.9
   },
   "NAVINFLUOR": {
-    "date": null,
+    "date": "2027-02-08",
     "pastDate": "2026-10-30",
     "priorChange": -2.8,
     "dayChange": 5.1,
@@ -728,7 +728,7 @@
     "nextChange": 13.5
   },
   "UNIONBANK": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-19",
     "priorChange": -0.6,
     "dayChange": 5.3,
@@ -777,7 +777,7 @@
     "nextChange": 7.8
   },
   "DELHIVERY": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 3.2,
     "dayChange": -2.8,
@@ -791,7 +791,7 @@
     "nextChange": 1.8
   },
   "EXIDEIND": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-04",
     "priorChange": 2.4,
     "dayChange": 6.4,
@@ -833,7 +833,7 @@
     "nextChange": 8.7
   },
   "PHOENIXLTD": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 3.7,
     "dayChange": -0.6,
@@ -854,7 +854,7 @@
     "nextChange": 8.1
   },
   "ULTRACEMCO": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-19",
     "priorChange": 0.4,
     "dayChange": -2.4,
@@ -889,7 +889,7 @@
     "nextChange": -7.3
   },
   "ICICIBANK": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-17",
     "priorChange": 0.5,
     "dayChange": null,
@@ -903,7 +903,7 @@
     "nextChange": 3.6
   },
   "LODHA": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 3.8,
     "dayChange": -0.8,
@@ -987,14 +987,14 @@
     "nextChange": -2.3
   },
   "APOLLOHOSP": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-04",
     "priorChange": -0.2,
     "dayChange": 1.9,
     "nextChange": -2.7
   },
   "CANBK": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-14",
     "priorChange": 1.7,
     "dayChange": 3.6,
@@ -1008,14 +1008,14 @@
     "nextChange": 0.3
   },
   "DIVISLAB": {
-    "date": null,
+    "date": "2027-02-06",
     "pastDate": "2026-11-07",
     "priorChange": 1.8,
     "dayChange": null,
     "nextChange": 7.5
   },
   "GLENMARK": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-11-05",
     "priorChange": 4,
     "dayChange": -0.9,
@@ -1036,7 +1036,7 @@
     "nextChange": 13.1
   },
   "INDIGO": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-29",
     "priorChange": 2,
     "dayChange": -0.3,
@@ -1050,14 +1050,14 @@
     "nextChange": -2.8
   },
   "KIMS": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-04",
     "priorChange": 1.3,
     "dayChange": 1.4,
     "nextChange": -1.3
   },
   "MFSL": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-10-27",
     "priorChange": 2.4,
     "dayChange": -0.7,
@@ -1078,7 +1078,7 @@
     "nextChange": -1.9
   },
   "TATACONSUM": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-26",
     "priorChange": 0.4,
     "dayChange": -2.8,
@@ -1106,7 +1106,7 @@
     "nextChange": -3.7
   },
   "INDHOTEL": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-21",
     "priorChange": -1.6,
     "dayChange": -0.9,
@@ -1120,7 +1120,7 @@
     "nextChange": 13.7
   },
   "LEMONTREE": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 1.1,
     "dayChange": 1.7,
@@ -1148,7 +1148,7 @@
     "nextChange": -5.1
   },
   "POONAWALLA": {
-    "date": null,
+    "date": "2027-01-15",
     "pastDate": "2026-10-09",
     "priorChange": -2.5,
     "dayChange": 2.1,
@@ -1225,14 +1225,14 @@
     "nextChange": 4
   },
   "BLUESTARCO": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-29",
     "priorChange": 4.7,
     "dayChange": 4.7,
     "nextChange": -2.7
   },
   "DLF": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-16",
     "priorChange": 0.5,
     "dayChange": 0.7,
@@ -1246,21 +1246,21 @@
     "nextChange": 4.8
   },
   "HAVELLS": {
-    "date": null,
+    "date": "2027-01-26",
     "pastDate": "2026-10-22",
     "priorChange": -2.8,
     "dayChange": 0.1,
     "nextChange": -3.9
   },
   "HDFCAMC": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-15",
     "priorChange": -1.4,
     "dayChange": 5.1,
     "nextChange": -0.7
   },
   "IOC": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-30",
     "priorChange": 0.2,
     "dayChange": -0.2,
@@ -1281,7 +1281,7 @@
     "nextChange": 11.5
   },
   "MARICO": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-11-02",
     "priorChange": -0.4,
     "dayChange": -0.2,
@@ -1295,7 +1295,7 @@
     "nextChange": 0.4
   },
   "RELIANCE": {
-    "date": null,
+    "date": "2027-01-15",
     "pastDate": "2026-10-30",
     "priorChange": 0.8,
     "dayChange": -0.2,
@@ -1330,7 +1330,7 @@
     "nextChange": 0.7
   },
   "DIXON": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0.8,
     "dayChange": -4.2,
@@ -1344,14 +1344,14 @@
     "nextChange": 0.1
   },
   "GODREJIND": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-13",
     "priorChange": 11.9,
     "dayChange": 3,
     "nextChange": -2.3
   },
   "HINDPETRO": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-22",
     "priorChange": -0.3,
     "dayChange": -1.9,
@@ -1372,7 +1372,7 @@
     "nextChange": 15.1
   },
   "KOTAKBANK": {
-    "date": null,
+    "date": "2027-01-23",
     "pastDate": "2026-10-24",
     "priorChange": -1.5,
     "dayChange": null,
@@ -1386,7 +1386,7 @@
     "nextChange": 7.2
   },
   "PRESTIGE": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-05",
     "priorChange": 2.8,
     "dayChange": 4,
@@ -1442,7 +1442,7 @@
     "nextChange": 5.2
   },
   "ABCAPITAL": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-10-30",
     "priorChange": 0.7,
     "dayChange": 3.1,
@@ -1456,7 +1456,7 @@
     "nextChange": -3.3
   },
   "BALKRISIND": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-11-04",
     "priorChange": 3.3,
     "dayChange": 2.4,
@@ -1470,7 +1470,7 @@
     "nextChange": 15
   },
   "FLUOROCHEM": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-03",
     "priorChange": 1.8,
     "dayChange": 3.2,
@@ -1526,7 +1526,7 @@
     "nextChange": -0.2
   },
   "PETRONET": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-02",
     "priorChange": 0.1,
     "dayChange": 4,
@@ -1568,21 +1568,21 @@
     "nextChange": -5.4
   },
   "COROMANDEL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-06",
     "priorChange": 3.4,
     "dayChange": -4,
     "nextChange": 0.2
   },
   "CROMPTON": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-16",
     "priorChange": -0.2,
     "dayChange": 0,
     "nextChange": -3.3
   },
   "EMAMILTD": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": -0.2,
     "dayChange": 1.8,
@@ -1687,21 +1687,21 @@
     "nextChange": 2.7
   },
   "EICHERMOT": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-13",
     "priorChange": -0.6,
     "dayChange": 1.3,
     "nextChange": -0.7
   },
   "GAIL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0.2,
     "dayChange": 1.7,
     "nextChange": 5.4
   },
   "ITC": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-02",
     "priorChange": 0.2,
     "dayChange": 0.3,
@@ -1771,7 +1771,7 @@
     "nextChange": 7.2
   },
   "YESBANK": {
-    "date": null,
+    "date": "2027-01-16",
     "pastDate": "2026-10-17",
     "priorChange": -3.4,
     "dayChange": null,
@@ -1785,7 +1785,7 @@
     "nextChange": 0
   },
   "AMBUJACEM": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-29",
     "priorChange": 0.7,
     "dayChange": 1,
@@ -1799,7 +1799,7 @@
     "nextChange": 5
   },
   "CUB": {
-    "date": null,
+    "date": "2027-02-01",
     "pastDate": "2026-10-28",
     "priorChange": 2.5,
     "dayChange": 0.9,
@@ -1820,7 +1820,7 @@
     "nextChange": 3.7
   },
   "LINDEINDIA": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-03",
     "priorChange": 1.9,
     "dayChange": 1.6,
@@ -1855,14 +1855,14 @@
     "nextChange": -2.8
   },
   "PPLPHARMA": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-27",
     "priorChange": 2.1,
     "dayChange": 1.8,
     "nextChange": 17.1
   },
   "PVRINOX": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-28",
     "priorChange": 4.2,
     "dayChange": -1.3,
@@ -1897,7 +1897,7 @@
     "nextChange": 0
   },
   "ADANIPOWER": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-23",
     "priorChange": -1,
     "dayChange": -1.7,
@@ -1981,7 +1981,7 @@
     "nextChange": -2.4
   },
   "SHREECEM": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-23",
     "priorChange": 0.1,
     "dayChange": 1.8,
@@ -2009,14 +2009,14 @@
     "nextChange": 0.7
   },
   "ASIANPAINT": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-29",
     "priorChange": 0.3,
     "dayChange": 0.8,
     "nextChange": 0.8
   },
   "BAJAJFINSV": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-03",
     "priorChange": 1.4,
     "dayChange": 1.6,
@@ -2030,7 +2030,7 @@
     "nextChange": 9.6
   },
   "FORTIS": {
-    "date": null,
+    "date": "2027-02-12",
     "pastDate": "2026-11-05",
     "priorChange": 0.6,
     "dayChange": 3.7,
@@ -2086,7 +2086,7 @@
     "nextChange": 2.7
   },
   "RBLBANK": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-12",
     "priorChange": 4.3,
     "dayChange": -0.1,
@@ -2100,7 +2100,7 @@
     "nextChange": -2.7
   },
   "SHRIRAMFIN": {
-    "date": null,
+    "date": "2027-01-22",
     "pastDate": "2026-10-23",
     "priorChange": -0.4,
     "dayChange": -4,
@@ -2121,14 +2121,14 @@
     "nextChange": 1.8
   },
   "ADANIENSOL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-22",
     "priorChange": -3,
     "dayChange": -2.2,
     "nextChange": -5.8
   },
   "ADANIGREEN": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-21",
     "priorChange": -0.5,
     "dayChange": -2.8,
@@ -2149,7 +2149,7 @@
     "nextChange": -2.3
   },
   "BHARTIARTL": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-05",
     "priorChange": 0.1,
     "dayChange": -0.5,
@@ -2170,7 +2170,7 @@
     "nextChange": -1.1
   },
   "JKCEMENT": {
-    "date": null,
+    "date": "2027-01-16",
     "pastDate": "2026-10-24",
     "priorChange": -0.1,
     "dayChange": null,
@@ -2184,7 +2184,7 @@
     "nextChange": -1.9
   },
   "LT": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-27",
     "priorChange": 0.9,
     "dayChange": -0.4,
@@ -2212,14 +2212,14 @@
     "nextChange": 3.2
   },
   "TRENT": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-29",
     "priorChange": 3.3,
     "dayChange": -1.8,
     "nextChange": 5.4
   },
   "TVSMOTOR": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": 2.3,
     "dayChange": 3.7,
@@ -2233,7 +2233,7 @@
     "nextChange": -3.2
   },
   "ACC": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-27",
     "priorChange": 0.6,
     "dayChange": -1.6,
@@ -2268,7 +2268,7 @@
     "nextChange": -7.6
   },
   "IGL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0.7,
     "dayChange": -1.7,
@@ -2282,7 +2282,7 @@
     "nextChange": 0.1
   },
   "KPRMILL": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-10-28",
     "priorChange": 2.9,
     "dayChange": 5,
@@ -2296,14 +2296,14 @@
     "nextChange": -1.5
   },
   "MANKIND": {
-    "date": null,
+    "date": "2027-01-26",
     "pastDate": "2026-10-26",
     "priorChange": -2.8,
     "dayChange": 4.5,
     "nextChange": 8.2
   },
   "MCX": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-11-03",
     "priorChange": 1.9,
     "dayChange": 7.4,
@@ -2317,7 +2317,7 @@
     "nextChange": 2
   },
   "OBEROIRLTY": {
-    "date": null,
+    "date": "2027-01-18",
     "pastDate": "2026-10-16",
     "priorChange": 0.1,
     "dayChange": -0.3,
@@ -2345,7 +2345,7 @@
     "nextChange": -1.1
   },
   "UNITDSPR": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-28",
     "priorChange": 2.5,
     "dayChange": -3.4,
@@ -2366,14 +2366,14 @@
     "nextChange": -4.6
   },
   "ASHOKLEY": {
-    "date": null,
+    "date": "2027-02-18",
     "pastDate": "2026-11-14",
     "priorChange": -2.7,
     "dayChange": null,
     "nextChange": -1
   },
   "BANDHANBNK": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-28",
     "priorChange": 0.7,
     "dayChange": 2.3,
@@ -2415,14 +2415,14 @@
     "nextChange": -2.5
   },
   "IRFC": {
-    "date": null,
+    "date": "2027-01-18",
     "pastDate": "2026-10-15",
     "priorChange": 0.2,
     "dayChange": -1.1,
     "nextChange": 1.7
   },
   "NESTLEIND": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-15",
     "priorChange": 3.7,
     "dayChange": -7.8,
@@ -2436,7 +2436,7 @@
     "nextChange": -0.8
   },
   "PATANJALI": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-14",
     "priorChange": -2.3,
     "dayChange": null,
@@ -2450,7 +2450,7 @@
     "nextChange": 0.6
   },
   "UPL": {
-    "date": null,
+    "date": "2027-02-01",
     "pastDate": "2026-11-02",
     "priorChange": -5.3,
     "dayChange": 0.5,
@@ -2471,7 +2471,7 @@
     "nextChange": 0.2
   },
   "BAJAJHLDNG": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-03",
     "priorChange": 1.4,
     "dayChange": 0,
@@ -2492,14 +2492,14 @@
     "nextChange": 4
   },
   "GODREJCP": {
-    "date": null,
+    "date": "2027-01-22",
     "pastDate": "2026-10-29",
     "priorChange": -0.8,
     "dayChange": 1.8,
     "nextChange": -2.3
   },
   "HINDUNILVR": {
-    "date": null,
+    "date": "2027-02-18",
     "pastDate": "2026-10-28",
     "priorChange": 0,
     "dayChange": -0.1,
@@ -2527,14 +2527,14 @@
     "nextChange": -2.1
   },
   "PIDILITIND": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-10-28",
     "priorChange": -1.9,
     "dayChange": -4.2,
     "nextChange": 2.3
   },
   "RADICO": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-27",
     "priorChange": 1,
     "dayChange": 2.1,
@@ -2583,7 +2583,7 @@
     "nextChange": 9.1
   },
   "BPCL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-23",
     "priorChange": -0.4,
     "dayChange": -1.7,
@@ -2597,7 +2597,7 @@
     "nextChange": -0.9
   },
   "GLAND": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-11-06",
     "priorChange": -0.4,
     "dayChange": 0.8,
@@ -2611,7 +2611,7 @@
     "nextChange": -1
   },
   "INDIANB": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-15",
     "priorChange": 0.9,
     "dayChange": -1.7,
@@ -2632,21 +2632,21 @@
     "nextChange": -1.7
   },
   "LTF": {
-    "date": null,
+    "date": "2027-01-15",
     "pastDate": "2026-10-15",
     "priorChange": -3.3,
     "dayChange": 1.2,
     "nextChange": -3.1
   },
   "MRF": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-10",
     "priorChange": -1.3,
     "dayChange": null,
     "nextChange": 1.6
   },
   "NCC": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 3.5,
     "dayChange": 0.9,
@@ -2695,7 +2695,7 @@
     "nextChange": 3.4
   },
   "AUROPHARMA": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-04",
     "priorChange": 0.6,
     "dayChange": 0.6,
@@ -2737,14 +2737,14 @@
     "nextChange": -1.7
   },
   "HDFCLIFE": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-15",
     "priorChange": -2.8,
     "dayChange": 1.2,
     "nextChange": 0.4
   },
   "IEX": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-29",
     "priorChange": -0.8,
     "dayChange": 2.6,
@@ -2793,7 +2793,7 @@
     "nextChange": -1.9
   },
   "SBILIFE": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-27",
     "priorChange": 0.2,
     "dayChange": -0.7,
@@ -2828,7 +2828,7 @@
     "nextChange": -1.8
   },
   "FEDERALBNK": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-16",
     "priorChange": 1.5,
     "dayChange": 0.9,
@@ -2856,7 +2856,7 @@
     "nextChange": -0.4
   },
   "IIFL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-15",
     "priorChange": -3.1,
     "dayChange": 0.5,
@@ -3073,7 +3073,7 @@
     "nextChange": 0
   },
   "DALBHARAT": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-26",
     "priorChange": -1.8,
     "dayChange": 2.2,
@@ -3150,7 +3150,7 @@
     "nextChange": 3.3
   },
   "AUBANK": {
-    "date": null,
+    "date": "2027-01-23",
     "pastDate": "2026-10-24",
     "priorChange": -2.2,
     "dayChange": null,
@@ -3234,7 +3234,7 @@
     "nextChange": 8.9
   },
   "SRF": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-21",
     "priorChange": -1.6,
     "dayChange": -5.2,
@@ -3269,21 +3269,21 @@
     "nextChange": 7.9
   },
   "BEL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 1.8,
     "dayChange": 0,
     "nextChange": 1.8
   },
   "BHEL": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-14",
     "priorChange": 0.6,
     "dayChange": 4.9,
     "nextChange": -6.4
   },
   "CAMS": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-29",
     "priorChange": 0,
     "dayChange": 2.9,
@@ -3402,7 +3402,7 @@
     "nextChange": 0.3
   },
   "DMART": {
-    "date": null,
+    "date": "2027-01-07",
     "pastDate": "2026-10-10",
     "priorChange": -1.9,
     "dayChange": null,
@@ -3423,7 +3423,7 @@
     "nextChange": -3.5
   },
   "ICICIGI": {
-    "date": null,
+    "date": "2027-01-12",
     "pastDate": "2026-10-14",
     "priorChange": 1.1,
     "dayChange": 1.3,
@@ -3507,7 +3507,7 @@
     "nextChange": 1.3
   },
   "BOSCHLTD": {
-    "date": null,
+    "date": "2027-02-05",
     "pastDate": "2026-11-06",
     "priorChange": 3,
     "dayChange": -3.4,
@@ -3535,14 +3535,14 @@
     "nextChange": -1.9
   },
   "JINDALSTEL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-23",
     "priorChange": 0.9,
     "dayChange": -2,
     "nextChange": 2.4
   },
   "JSWSTEEL": {
-    "date": null,
+    "date": "2027-01-22",
     "pastDate": "2026-10-23",
     "priorChange": -0.2,
     "dayChange": -2.8,
@@ -3626,7 +3626,7 @@
     "nextChange": -0.1
   },
   "DRREDDY": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-23",
     "priorChange": -0.4,
     "dayChange": -0.8,
@@ -3640,7 +3640,7 @@
     "nextChange": 9.2
   },
   "HEROMOTOCO": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": 0.4,
     "dayChange": 2,
@@ -3759,7 +3759,7 @@
     "nextChange": 7.2
   },
   "LALPATHLAB": {
-    "date": null,
+    "date": "2027-02-05",
     "pastDate": "2026-11-04",
     "priorChange": 2,
     "dayChange": 5.4,
@@ -3780,7 +3780,7 @@
     "nextChange": 4.1
   },
   "NYKAA": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-04",
     "priorChange": 0.1,
     "dayChange": 0.5,
@@ -3836,7 +3836,7 @@
     "nextChange": -5.4
   },
   "ADANIPORTS": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": 0.1,
     "dayChange": 0.4,
@@ -3906,7 +3906,7 @@
     "nextChange": 4.1
   },
   "SBICARD": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-23",
     "priorChange": 1.5,
     "dayChange": -3.7,
@@ -3920,14 +3920,14 @@
     "nextChange": 1.9
   },
   "SUNDARMFIN": {
-    "date": null,
+    "date": "2027-02-01",
     "pastDate": "2026-11-04",
     "priorChange": 2.1,
     "dayChange": -1.3,
     "nextChange": 5.5
   },
   "SUNPHARMA": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 0.2,
     "dayChange": 0.9,
@@ -3990,7 +3990,7 @@
     "nextChange": 3.1
   },
   "BRIGADE": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-29",
     "priorChange": -2.5,
     "dayChange": -1.2,
@@ -4011,14 +4011,14 @@
     "nextChange": 0.6
   },
   "COLPAL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-22",
     "priorChange": -1.2,
     "dayChange": -2,
     "nextChange": -4.7
   },
   "ELGIEQUIP": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-06",
     "priorChange": -2.7,
     "dayChange": 1.8,
@@ -4067,7 +4067,7 @@
     "nextChange": 3.8
   },
   "ABB": {
-    "date": null,
+    "date": "2027-02-18",
     "pastDate": "2026-11-13",
     "priorChange": -0.6,
     "dayChange": 1.9,
@@ -4081,7 +4081,7 @@
     "nextChange": -0.8
   },
   "BIOCON": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-04",
     "priorChange": -3.3,
     "dayChange": 0.4,
@@ -4102,7 +4102,7 @@
     "nextChange": 3.1
   },
   "GRASIM": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-13",
     "priorChange": -1.3,
     "dayChange": -2.6,
@@ -4123,7 +4123,7 @@
     "nextChange": 3
   },
   "LICI": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 3.2,
     "dayChange": 0,
@@ -4165,7 +4165,7 @@
     "nextChange": 0.5
   },
   "VBL": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-10-30",
     "priorChange": 2.5,
     "dayChange": -5.5,
@@ -4207,7 +4207,7 @@
     "nextChange": -12.9
   },
   "DABUR": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-04",
     "priorChange": 2.1,
     "dayChange": 3.5,
@@ -4242,7 +4242,7 @@
     "nextChange": -2.1
   },
   "MOTHERSON": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-05",
     "priorChange": -0.3,
     "dayChange": 5.3,
@@ -4270,7 +4270,7 @@
     "nextChange": -7.4
   },
   "SIEMENS": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-06",
     "priorChange": -2.2,
     "dayChange": 3.7,
@@ -4312,14 +4312,14 @@
     "nextChange": 0
   },
   "BRITANNIA": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-05",
     "priorChange": 0.3,
     "dayChange": 0.7,
     "nextChange": -3.9
   },
   "CIPLA": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-27",
     "priorChange": 1.3,
     "dayChange": -0.4,
@@ -4375,7 +4375,7 @@
     "nextChange": 1.8
   },
   "POWERGRID": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-01",
     "priorChange": 1.9,
     "dayChange": null,
@@ -4403,7 +4403,7 @@
     "nextChange": 0.4
   },
   "UBL": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-10-27",
     "priorChange": -0.6,
     "dayChange": 0.7,
@@ -4417,7 +4417,7 @@
     "nextChange": 2.2
   },
   "APOLLOTYRE": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-04",
     "priorChange": 1.6,
     "dayChange": 1.5,
@@ -4438,7 +4438,7 @@
     "nextChange": -1.9
   },
   "COFORGE": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-23",
     "priorChange": -2.2,
     "dayChange": -0.4,
@@ -4480,14 +4480,14 @@
     "nextChange": 2.1
   },
   "JSWENERGY": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-28",
     "priorChange": 4.4,
     "dayChange": 2.8,
     "nextChange": 5.6
   },
   "MGL": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-03",
     "priorChange": -1,
     "dayChange": 1.7,
@@ -4529,7 +4529,7 @@
     "nextChange": -5.8
   },
   "BAJAJ-AUTO": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-27",
     "priorChange": 0,
     "dayChange": 3.2,
@@ -4592,7 +4592,7 @@
     "nextChange": -1.8
   },
   "JSL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-22",
     "priorChange": -0.2,
     "dayChange": -3.3,
@@ -4704,14 +4704,14 @@
     "nextChange": 3.8
   },
   "KARURVYSYA": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-15",
     "priorChange": -2.1,
     "dayChange": 1.3,
     "nextChange": 2.9
   },
   "LAURUSLABS": {
-    "date": null,
+    "date": "2027-01-22",
     "pastDate": "2026-10-29",
     "priorChange": 1.9,
     "dayChange": 2.8,
@@ -4753,7 +4753,7 @@
     "nextChange": 4
   },
   "ADANIENT": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": -0.7,
     "dayChange": -0.4,
@@ -4851,7 +4851,7 @@
     "nextChange": -0.2
   },
   "TIINDIA": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 2.8,
     "dayChange": 2.2,
@@ -4928,7 +4928,7 @@
     "nextChange": 4.8
   },
   "NTPC": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-31",
     "priorChange": 1.9,
     "dayChange": null,
@@ -5026,7 +5026,7 @@
     "nextChange": -2.2
   },
   "HINDALCO": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-06",
     "priorChange": 0.2,
     "dayChange": 2.2,
@@ -5040,7 +5040,7 @@
     "nextChange": -0.4
   },
   "KAJARIACER": {
-    "date": null,
+    "date": "2027-01-23",
     "pastDate": "2026-10-24",
     "priorChange": -2,
     "dayChange": null,
@@ -5068,7 +5068,7 @@
     "nextChange": -10.1
   },
   "PAYTM": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-26",
     "priorChange": -2.7,
     "dayChange": 2.4,
@@ -5082,7 +5082,7 @@
     "nextChange": 4.3
   },
   "TORNTPOWER": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-04",
     "priorChange": -1.3,
     "dayChange": 2.6,
@@ -5103,14 +5103,14 @@
     "nextChange": -3.9
   },
   "CHOLAHLDNG": {
-    "date": null,
+    "date": "2027-02-15",
     "pastDate": "2026-11-06",
     "priorChange": 2.8,
     "dayChange": 3,
     "nextChange": 1.5
   },
   "CONCOR": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-02",
     "priorChange": -1.7,
     "dayChange": 1,
@@ -5173,7 +5173,7 @@
     "nextChange": -3.6
   },
   "NATCOPHARM": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-13",
     "priorChange": 0,
     "dayChange": 0.2,
@@ -5187,7 +5187,7 @@
     "nextChange": 2.7
   },
   "TATASTEEL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-27",
     "priorChange": 1.4,
     "dayChange": 0.9,
@@ -5201,7 +5201,7 @@
     "nextChange": 0.7
   },
   "TITAN": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-05",
     "priorChange": 4.2,
     "dayChange": 1.7,
@@ -5215,7 +5215,7 @@
     "nextChange": 2.7
   },
   "ABBOTINDIA": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-05",
     "priorChange": 5.1,
     "dayChange": -1.9,
@@ -5292,14 +5292,14 @@
     "nextChange": 3.3
   },
   "PERSISTENT": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-15",
     "priorChange": -1.5,
     "dayChange": -1,
     "nextChange": -1.7
   },
   "PFC": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-04",
     "priorChange": -0.2,
     "dayChange": 1.4,
@@ -5320,7 +5320,7 @@
     "nextChange": 1.7
   },
   "TATACOMM": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-15",
     "priorChange": -0.8,
     "dayChange": 6.3,
@@ -5376,7 +5376,7 @@
     "nextChange": 2
   },
   "M&MFIN": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-21",
     "priorChange": -2.1,
     "dayChange": -2.4,
@@ -5495,7 +5495,7 @@
     "nextChange": -5.5
   },
   "MUTHOOTFIN": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-31",
     "priorChange": -3.5,
     "dayChange": null,
@@ -5516,7 +5516,7 @@
     "nextChange": -2.9
   },
   "SAMMAANCAP": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-14",
     "priorChange": 0,
     "dayChange": null,
@@ -5551,21 +5551,21 @@
     "nextChange": -4.3
   },
   "ZYDUSLIFE": {
-    "date": null,
+    "date": "2027-02-08",
     "pastDate": "2026-11-04",
     "priorChange": 0,
     "dayChange": -4.2,
     "nextChange": 0.4
   },
   "ALKEM": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-12",
     "priorChange": 0.9,
     "dayChange": -2.7,
     "nextChange": -3.5
   },
   "ATGL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-22",
     "priorChange": -2.5,
     "dayChange": -1.2,
@@ -5614,7 +5614,7 @@
     "nextChange": -0.3
   },
   "IDEA": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-11-12",
     "priorChange": 1.7,
     "dayChange": 0.7,
@@ -5628,7 +5628,7 @@
     "nextChange": -5.7
   },
   "NHPC": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-04",
     "priorChange": 0.8,
     "dayChange": -1.1,
@@ -5740,7 +5740,7 @@
     "nextChange": -1.2
   },
   "TORNTPHARM": {
-    "date": null,
+    "date": "2027-02-12",
     "pastDate": "2026-10-23",
     "priorChange": 1.4,
     "dayChange": -2,
@@ -5824,7 +5824,7 @@
     "nextChange": -0.2
   },
   "JUBLFOOD": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-11-06",
     "priorChange": 5,
     "dayChange": 0.2,
@@ -5852,7 +5852,7 @@
     "nextChange": -5.1
   },
   "ONGC": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-05",
     "priorChange": 1.2,
     "dayChange": -2.1,
@@ -5950,7 +5950,7 @@
     "nextChange": -0.6
   },
   "LUPIN": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-03",
     "priorChange": -0.7,
     "dayChange": 1,
@@ -6027,7 +6027,7 @@
     "nextChange": -3.6
   },
   "DEVYANI": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-02",
     "priorChange": -1,
     "dayChange": -3.1,
@@ -6153,7 +6153,7 @@
     "nextChange": 1.7
   },
   "CYIENT": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-22",
     "priorChange": -0.2,
     "dayChange": -2.2,
@@ -6181,7 +6181,7 @@
     "nextChange": -6.9
   },
   "INDUSTOWER": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-10-27",
     "priorChange": 2.4,
     "dayChange": -1,
@@ -6265,7 +6265,7 @@
     "nextChange": 0.8
   },
   "FINCABLES": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-07",
     "priorChange": -7.1,
     "dayChange": null,
@@ -6321,7 +6321,7 @@
     "nextChange": -9.4
   },
   "SCHAEFFLER": {
-    "date": null,
+    "date": "2027-02-24",
     "pastDate": "2026-10-27",
     "priorChange": 1.2,
     "dayChange": 4.4,
@@ -6363,7 +6363,7 @@
     "nextChange": -9.9
   },
   "BDL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-12",
     "priorChange": -0.9,
     "dayChange": -4.1,
@@ -6538,7 +6538,7 @@
     "nextChange": -4.1
   },
   "RECLTD": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-26",
     "priorChange": -2.4,
     "dayChange": 1.4,
@@ -6706,7 +6706,7 @@
     "nextChange": 3.6
   },
   "BATAINDIA": {
-    "date": null,
+    "date": "2027-02-08",
     "pastDate": "2026-11-03",
     "priorChange": 1.5,
     "dayChange": 1.9,
@@ -6727,7 +6727,7 @@
     "nextChange": -7.1
   },
   "DEEPAKNTR": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-29",
     "priorChange": 4,
     "dayChange": -0.8,
@@ -6748,7 +6748,7 @@
     "nextChange": -3.4
   },
   "IRCTC": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-12",
     "priorChange": 2.6,
     "dayChange": -0.2,
@@ -6776,7 +6776,7 @@
     "nextChange": -0.5
   },
   "POLICYBZR": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-10-30",
     "priorChange": 3.1,
     "dayChange": -1.8,
@@ -6804,7 +6804,7 @@
     "nextChange": 4.4
   },
   "SUZLON": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-29",
     "priorChange": 1,
     "dayChange": -1.4,
@@ -6832,7 +6832,7 @@
     "nextChange": -4.8
   },
   "CHAMBLFERT": {
-    "date": null,
+    "date": "2027-02-16",
     "pastDate": "2026-11-03",
     "priorChange": 4.1,
     "dayChange": 3.7,
@@ -6881,14 +6881,14 @@
     "nextChange": -0.4
   },
   "KPIL": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-05",
     "priorChange": 3.4,
     "dayChange": 0.4,
     "nextChange": 0
   },
   "NMDC": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-12",
     "priorChange": 0.3,
     "dayChange": -0.9,
@@ -6951,7 +6951,7 @@
     "nextChange": -2.7
   },
   "BHARATFORG": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-05",
     "priorChange": 2,
     "dayChange": -3.3,
@@ -6972,14 +6972,14 @@
     "nextChange": -3
   },
   "HINDZINC": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-19",
     "priorChange": 1.7,
     "dayChange": -0.3,
     "nextChange": -2.5
   },
   "HONAUT": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-10-27",
     "priorChange": -0.7,
     "dayChange": 0.9,
@@ -7070,7 +7070,7 @@
     "nextChange": -3
   },
   "COALINDIA": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-10-29",
     "priorChange": -1.5,
     "dayChange": 0.3,
@@ -7175,7 +7175,7 @@
     "nextChange": 0.4
   },
   "APLAPOLLO": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-26",
     "priorChange": -0.9,
     "dayChange": 2.2,
@@ -7280,7 +7280,7 @@
     "nextChange": -3.2
   },
   "CESC": {
-    "date": null,
+    "date": "2027-01-07",
     "pastDate": "2026-11-05",
     "priorChange": 1.9,
     "dayChange": -0.5,
@@ -7392,7 +7392,7 @@
     "nextChange": -1
   },
   "CASTROLIND": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-10-24",
     "priorChange": -1.4,
     "dayChange": null,
@@ -7420,7 +7420,7 @@
     "nextChange": 1.8
   },
   "HAL": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-12",
     "priorChange": -1,
     "dayChange": -2.1,
@@ -7504,7 +7504,7 @@
     "nextChange": 6.1
   },
   "AIAENG": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-11-03",
     "priorChange": 0.3,
     "dayChange": -6,
@@ -7553,7 +7553,7 @@
     "nextChange": 2.2
   },
   "INDIAMART": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-27",
     "priorChange": -0.7,
     "dayChange": 4.2,
@@ -7602,7 +7602,7 @@
     "nextChange": 3
   },
   "VEDL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": -0.8,
     "dayChange": 3.3,
@@ -7616,7 +7616,7 @@
     "nextChange": -1
   },
   "AARTIIND": {
-    "date": null,
+    "date": "2027-02-01",
     "pastDate": "2026-10-30",
     "priorChange": 1.1,
     "dayChange": -1.4,
@@ -7665,7 +7665,7 @@
     "nextChange": -2.6
   },
   "LTTS": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-19",
     "priorChange": 0.8,
     "dayChange": -2.8,
@@ -7728,7 +7728,7 @@
     "nextChange": -7
   },
   "AAVAS": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-26",
     "priorChange": -4.1,
     "dayChange": 1.1,
@@ -7847,7 +7847,7 @@
     "nextChange": -5.9
   },
   "BERGEPAINT": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 1.1,
     "dayChange": 4.1,
@@ -8050,7 +8050,7 @@
     "nextChange": -3.2
   },
   "SAIL": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-27",
     "priorChange": 3.3,
     "dayChange": 0.8,
@@ -8169,7 +8169,7 @@
     "nextChange": -4.5
   },
   "SOLARINDS": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-03",
     "priorChange": 3.4,
     "dayChange": 1.1,
@@ -8358,7 +8358,7 @@
     "nextChange": -1
   },
   "LTM": {
-    "date": null,
+    "date": "2027-01-18",
     "pastDate": "2026-10-16",
     "priorChange": 0.2,
     "dayChange": 3.7,
@@ -8400,7 +8400,7 @@
     "nextChange": 1.7
   },
   "TMPV": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-13",
     "priorChange": -0.7,
     "dayChange": -3.3,
@@ -8484,7 +8484,7 @@
     "nextChange": 1.6
   },
   "NAUKRI": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": 1.6,
     "dayChange": -2.2,
@@ -8512,7 +8512,7 @@
     "nextChange": 3
   },
   "TATAPOWER": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-11",
     "priorChange": 1.9,
     "dayChange": 0,
@@ -8561,7 +8561,7 @@
     "nextChange": 0.7
   },
   "CGPOWER": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-23",
     "priorChange": -0.5,
     "dayChange": -0.5,
@@ -8617,7 +8617,7 @@
     "nextChange": -0.7
   },
   "POLYCAB": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-15",
     "priorChange": 0.5,
     "dayChange": -1.5,
@@ -8701,7 +8701,7 @@
     "nextChange": 4.3
   },
   "OFSS": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-23",
     "priorChange": -4.1,
     "dayChange": -1.7,
@@ -8750,7 +8750,7 @@
     "nextChange": -6.1
   },
   "TECHM": {
-    "date": null,
+    "date": "2027-01-14",
     "pastDate": "2026-10-15",
     "priorChange": 2.1,
     "dayChange": 4.7,
@@ -9044,7 +9044,7 @@
     "nextChange": -6.3
   },
   "IPCALAB": {
-    "date": null,
+    "date": "2027-02-12",
     "pastDate": "2026-11-05",
     "priorChange": 1.1,
     "dayChange": -1.1,
@@ -9100,7 +9100,7 @@
     "nextChange": 1.7
   },
   "WIPRO": {
-    "date": null,
+    "date": "2027-01-15",
     "pastDate": "2026-10-15",
     "priorChange": 1.1,
     "dayChange": 1.8,
@@ -9135,7 +9135,7 @@
     "nextChange": 4.4
   },
   "KPITTECH": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-28",
     "priorChange": -0.9,
     "dayChange": 3.9,
@@ -9170,7 +9170,7 @@
     "nextChange": -2.8
   },
   "NATIONALUM": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-02",
     "priorChange": -2.8,
     "dayChange": 4.3,
@@ -9247,7 +9247,7 @@
     "nextChange": -4.5
   },
   "INFY": {
-    "date": null,
+    "date": "2027-01-13",
     "pastDate": "2026-10-23",
     "priorChange": -1.3,
     "dayChange": 0,
@@ -9289,7 +9289,7 @@
     "nextChange": -8.6
   },
   "OIL": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-12",
     "priorChange": 1.5,
     "dayChange": -1.3,
@@ -9303,14 +9303,14 @@
     "nextChange": -5
   },
   "REDINGTON": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-04",
     "priorChange": 1.5,
     "dayChange": 9.4,
     "nextChange": -2.8
   },
   "SUPREMEIND": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-26",
     "priorChange": -2.9,
     "dayChange": -4.1,
@@ -9373,7 +9373,7 @@
     "nextChange": -3.8
   },
   "KEI": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-21",
     "priorChange": -0.9,
     "dayChange": -4.8,
@@ -9394,7 +9394,7 @@
     "nextChange": 5.6
   },
   "MPHASIS": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-05",
     "priorChange": -2.6,
     "dayChange": 1.7,
@@ -9450,7 +9450,7 @@
     "nextChange": -0.3
   },
   "CARBORUNIV": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-02",
     "priorChange": -5.1,
     "dayChange": 4.8,
@@ -9471,7 +9471,7 @@
     "nextChange": -7.6
   },
   "ESCORTS": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-02",
     "priorChange": -1.7,
     "dayChange": -5.9,
@@ -9534,7 +9534,7 @@
     "nextChange": 0.6
   },
   "TCS": {
-    "date": null,
+    "date": "2027-01-11",
     "pastDate": "2026-10-08",
     "priorChange": -0.9,
     "dayChange": -0.2,
@@ -9569,7 +9569,7 @@
     "nextChange": -6.5
   },
   "BSOFT": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-28",
     "priorChange": 1.7,
     "dayChange": -1.8,
@@ -9604,7 +9604,7 @@
     "nextChange": -9.5
   },
   "HCLTECH": {
-    "date": null,
+    "date": "2027-01-11",
     "pastDate": "2026-10-12",
     "priorChange": 3.4,
     "dayChange": 0.5,
@@ -9688,7 +9688,7 @@
     "nextChange": -4
   },
   "CLEAN": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-31",
     "priorChange": -3.3,
     "dayChange": null,
@@ -9856,7 +9856,7 @@
     "nextChange": 1.1
   },
   "MANAPPURAM": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-12",
     "priorChange": -1.2,
     "dayChange": 0,
@@ -10157,14 +10157,14 @@
     "nextChange": -6.5
   },
   "ASTRAL": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 2.6,
     "dayChange": -2.5,
     "nextChange": -9.7
   },
   "ATUL": {
-    "date": null,
+    "date": "2027-01-22",
     "pastDate": "2026-10-23",
     "priorChange": -0.4,
     "dayChange": -7.1,
@@ -10262,7 +10262,7 @@
     "nextChange": -5
   },
   "CUMMINSIND": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-04",
     "priorChange": 2.6,
     "dayChange": 1.6,
@@ -10444,7 +10444,7 @@
     "nextChange": -10
   },
   "PAGEIND": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-12",
     "priorChange": 0.5,
     "dayChange": -12.9,
@@ -10906,7 +10906,7 @@
     "nextChange": -3.1
   },
   "THERMAX": {
-    "date": null,
+    "date": "2027-02-02",
     "pastDate": "2026-11-05",
     "priorChange": 4.2,
     "dayChange": 1.1,
@@ -11242,7 +11242,7 @@
     "nextChange": -10
   },
   "PIIND": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-04",
     "priorChange": 0.9,
     "dayChange": 0.1,
@@ -11331,5 +11331,12 @@
     "priorChange": 0.2,
     "dayChange": -11.2,
     "nextChange": 2.7
+  },
+  "ICICILIFE": {
+    "date": "2027-01-12",
+    "pastDate": null,
+    "priorChange": null,
+    "dayChange": null,
+    "nextChange": null
   }
 }
