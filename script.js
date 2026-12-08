@@ -18612,17 +18612,18 @@
   }
 
   function loadAdNetFlowHistory() {
-    if (typeof window === "undefined" || window._adNetFlowHistory || window._adNetFlowHistoryLoading) return;
+    if (typeof window === "undefined" || window._adNetFlowHistoryLoading) return;
+    if (window._adNetFlowHistory && Date.now() - (window._adNetFlowHistoryTime || 0) < 5 * 60 * 1000) return;
     window._adNetFlowHistoryLoading = true;
-    fetch("/api/netflow-history")
+    fetch("/api/netflow-history", { cache: "no-store" })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         window._adNetFlowHistoryLoading = false;
         if (data && Array.isArray(data.dates) && data.dates.length > 0 && data.quotesByDate) {
           window._adNetFlowHistory = data;
-          if (State.view === "netflow" && typeof renderNetFlowView === "function") {
-            const c = document.getElementById("main-content");
-            if (c) c.innerHTML = renderNetFlowView();
+          window._adNetFlowHistoryTime = Date.now();
+          if (State.view === "netflow" && typeof renderActiveView === "function") {
+            renderActiveView();
           }
         }
       })

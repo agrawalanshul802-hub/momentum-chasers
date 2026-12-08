@@ -7171,6 +7171,15 @@ const server = http.createServer(async (req, res) => {
         ? fs.readFileSync(nfPath, 'utf8')
         : JSON.stringify({ dates: [], quotesByDate: {} });
       CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+      if (!isForce && fs.existsSync(nfPath)) {
+        try {
+          const stat = fs.statSync(nfPath);
+          if (Date.now() - stat.mtimeMs > 60 * 60 * 1000) {
+            const { runAdNetFlowUpdate } = require('./scripts/update-ad-netflow');
+            runAdNetFlowUpdate(21).then(() => CACHE.delete(cacheKey)).catch(() => { });
+          }
+        } catch (_) { }
+      }
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'MISS' });
       res.end(outStr);
       return;
