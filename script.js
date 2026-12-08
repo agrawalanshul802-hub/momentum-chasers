@@ -31008,17 +31008,6 @@
           </div>
         `;
       })() : ''}
-
-      <!-- Security Callout & Screenshot OCR Importer -->
-      <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;background:var(--sf2);border:1px solid var(--bdr);border-radius:var(--radius-md)">
-        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mu)">
-          <span style="font-size:18px">🛡️</span>
-          <span><strong>100% Private &amp; Secure:</strong> Holdings data is saved securely in your browser. Zero broker password or OTP exposure.</span>
-        </div>
-        <button class="upload-statement-btn" id="open-upload-modal-btn">
-          <span>📷</span> <span>Import via Statement Screenshot</span>
-        </button>
-      </div>
     `;
   }
   // ==========================================================================
