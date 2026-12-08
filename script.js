@@ -33958,6 +33958,28 @@
     return Number(num).toLocaleString("en-IN");
   }
 
+  function getSortedUniqueDealDates() {
+    const dates = [...new Set(liveDealsData.map(d => d.date).filter(Boolean))];
+    return dates.sort((a, b) => {
+      const da = parseDealDate(a);
+      const db = parseDealDate(b);
+      return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+    });
+  }
+
+  function renderDealsDurationOptionsHtml() {
+    const uniqueDates = getSortedUniqueDealDates();
+    const latestDateStr = uniqueDates[0] || "Today";
+    const prevDateStr = uniqueDates.length > 1 ? uniqueDates[1] : "";
+    return `
+      <option value="all" ${State.dealsDuration === 'all' ? 'selected' : ''}>Duration: All Dates (${uniqueDates.length} Days)</option>
+      <option value="today" ${State.dealsDuration === 'today' ? 'selected' : ''}>Duration: Latest (${escapeHtml(latestDateStr)})</option>
+      ${prevDateStr ? `<option value="yesterday" ${State.dealsDuration === 'yesterday' ? 'selected' : ''}>Duration: Previous (${escapeHtml(prevDateStr)})</option>` : ''}
+      <option value="week" ${State.dealsDuration === 'week' ? 'selected' : ''}>Duration: Last 7 Days</option>
+      <option value="month" ${State.dealsDuration === 'month' ? 'selected' : ''}>Duration: Last 30 Days</option>
+    `;
+  }
+
   function parseDealDate(str) {
     if (!str) return null;
     const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -34090,7 +34112,7 @@
 
     // Duration filter (all, today, yesterday, week, month)
     if (State.dealsDuration && State.dealsDuration !== "all") {
-      const uniqueDates = [...new Set(liveDealsData.map(d => d.date))];
+      const uniqueDates = getSortedUniqueDealDates();
       const latestDateStr = uniqueDates[0] || "";
       const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -34382,6 +34404,12 @@
       stockSelect.innerHTML = renderDealsStockSelectOptionsHtml();
     }
 
+    // Update Duration Select Dropdown
+    const durationSelect = document.getElementById("deals-duration-select");
+    if (durationSelect) {
+      durationSelect.innerHTML = renderDealsDurationOptionsHtml();
+    }
+
     // Update Companies Count in Header
     const compCount = document.getElementById("deals-companies-count");
     if (compCount) {
@@ -34548,11 +34576,7 @@
           <div class="deals-filter-right">
             <!-- Duration Selector supporting All Dates, Latest Session, Prev Session, Last 7 Days, Last 30 Days -->
             <select class="screener-select deals-duration-select" id="deals-duration-select" style="min-width:190px;">
-              <option value="all" ${State.dealsDuration === 'all' ? 'selected' : ''}>Duration: All Dates (${uniqueDates.length} Days)</option>
-              <option value="today" ${State.dealsDuration === 'today' ? 'selected' : ''}>Duration: Latest (${latestDateStr})</option>
-              ${prevDateStr ? `<option value="yesterday" ${State.dealsDuration === 'yesterday' ? 'selected' : ''}>Duration: Previous (${prevDateStr})</option>` : ''}
-              <option value="week" ${State.dealsDuration === 'week' ? 'selected' : ''}>Duration: Last 7 Days</option>
-              <option value="month" ${State.dealsDuration === 'month' ? 'selected' : ''}>Duration: Last 30 Days</option>
+              ${renderDealsDurationOptionsHtml()}
             </select>
           </div>
         </div>
