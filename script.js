@@ -20183,6 +20183,11 @@
               size: "sm"
             })}
 
+            <!-- Ask Stock Doubt Button -->
+            <button type="button" class="tv-view-toggle-btn" data-action="open-stock-doubt-modal" data-stock="${s[0]}" data-price="${s[3]}" title="Ask a Stock Doubt (Usually replies within 24 hours)">
+              <span>💬 Stock Doubt</span>
+            </button>
+
             <!-- Full Width / Split View Toggle -->
             <button class="tv-view-toggle-btn" data-action="toggle-chart-width" title="${State.chartFullWidth ? 'Restore Watchlist & Stats Panel' : 'Expand to Full Width'}">
               <span>${State.chartFullWidth ? '◫ Split View' : '⛶ Full Width'}</span>
@@ -35745,6 +35750,218 @@
 
   // Stock Alerts & Live Price Tracker Modal Manager
   // Stock Alerts & Live Price Tracker Modal Manager (Matching Trading Terminal Spec)
+  // ==========================================================================
+  // STOCK DOUBT TICKETS & OWNER REPLY MODAL
+  // ==========================================================================
+  function getStockDoubtClientId() {
+    try {
+      let cid = localStorage.getItem("mc_stock_doubt_cid");
+      if (!cid) {
+        cid = "cid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem("mc_stock_doubt_cid", cid);
+      }
+      return cid;
+    } catch (_) {
+      return "cid_guest";
+    }
+  }
+
+  function getSavedStockDoubtIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("mc_stock_doubt_ids_v1") || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveStockDoubtId(id) {
+    if (!id) return;
+    try {
+      const list = getSavedStockDoubtIds();
+      if (!list.includes(id)) {
+        list.unshift(id);
+        localStorage.setItem("mc_stock_doubt_ids_v1", JSON.stringify(list.slice(0, 100)));
+      }
+    } catch (_) { }
+  }
+
+  window.openStockDoubtModal = function (prefillStock = "", prefillPrice = "") {
+    const existing = document.getElementById("mc-stock-doubt-modal");
+    if (existing) existing.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "mc-stock-doubt-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(4,8,18,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `
+      <div style="background:var(--sf);border:1px solid var(--bdr);border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);color:var(--ink);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">💬 Stock Doubt Ticket</h3>
+            <div style="font-size:11.5px;color:var(--g);font-weight:600;margin-top:2px;">Usually replies within 24 hours · Reply appears inside your ticket</div>
+          </div>
+          <button type="button" id="sd-close-btn" style="background:none;border:none;color:var(--mu);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+        </div>
+
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;color:var(--mu);line-height:1.45;margin-bottom:14px;">
+          <strong style="color:#f59e0b;">SEBI Disclosure:</strong> Momentum Chasers is not a SEBI-registered investment advisor or research analyst. Responses shared on your ticket are strictly for educational and analytical discussion — not buy/sell recommendations. Consult a SEBI-registered advisor before investing.
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--bdr);padding-bottom:10px;">
+          <button type="button" id="sd-tab-ask" class="pill-segment-btn active" style="padding:6px 14px;font-size:12px;">Ask a Doubt</button>
+          <button type="button" id="sd-tab-tickets" class="pill-segment-btn" style="padding:6px 14px;font-size:12px;">My Tickets &amp; Replies</button>
+        </div>
+
+        <form id="sd-ask-form" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Stock Name *</label>
+            <input type="text" id="sd-stock-name" required placeholder="e.g. RELIANCE, BAJAJ-AUTO, TCS" value="${escapeHtml(prefillStock || "")}" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Entry Price (₹) *</label>
+              <input type="number" step="any" min="0.01" id="sd-entry-price" required placeholder="e.g. 1250" value="${escapeHtml(prefillPrice || "")}" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Vision *</label>
+              <select id="sd-vision" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;">
+                <option value="Long term (12 months+)">Long term (12 months+)</option>
+                <option value="Swing (1-12 months)">Swing (1-12 months)</option>
+                <option value="Momentum (upto 1 month)">Momentum (upto 1 month)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Doubt / Context (Optional)</label>
+            <textarea id="sd-notes" rows="3" placeholder="Share your view, stop-loss, or specific question..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;resize:vertical;"></textarea>
+          </div>
+          <button type="submit" id="sd-submit-btn" style="padding:10px 16px;border-radius:8px;border:none;background:var(--g);color:#052e16;font-weight:800;font-size:13px;cursor:pointer;">Submit Stock Doubt Ticket</button>
+        </form>
+
+        <div id="sd-tickets-panel" style="display:none;flex-direction:column;gap:10px;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const close = () => modal.remove();
+    document.getElementById("sd-close-btn").onclick = close;
+    modal.addEventListener("click", (ev) => { if (ev.target === modal) close(); });
+
+    const tabAsk = document.getElementById("sd-tab-ask");
+    const tabTickets = document.getElementById("sd-tab-tickets");
+    const formEl = document.getElementById("sd-ask-form");
+    const panelEl = document.getElementById("sd-tickets-panel");
+
+    const loadMyTickets = () => {
+      panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">Loading your tickets...</div>`;
+      const email = (State.user && State.user.email) ? State.user.email : "";
+      const cid = getStockDoubtClientId();
+      const ids = getSavedStockDoubtIds().join(",");
+      const qs = `email=${encodeURIComponent(email)}&clientId=${encodeURIComponent(cid)}&ids=${encodeURIComponent(ids)}&_t=${Date.now()}`;
+      fetch(`/api/stock-doubts?${qs}`, { cache: "no-store" })
+        .then(r => r.json())
+        .then(data => {
+          const list = (data && data.success && Array.isArray(data.doubts)) ? data.doubts : [];
+          if (!list.length) {
+            panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">No Stock Doubt tickets yet. Submit your first question in "Ask a Doubt"!</div>`;
+            return;
+          }
+          panelEl.innerHTML = list.map(t => {
+            const isRep = t.status === "Replied";
+            const badgeBg = isRep ? "rgba(16,185,129,0.16)" : "rgba(245,158,11,0.16)";
+            const badgeClr = isRep ? "#10b981" : "#f59e0b";
+            const dt = t.createdAt ? formatDateDDMMYY(t.createdAt.slice(0, 10)) : "—";
+            const replies = (t.replies || []).map(rep => `
+              <div style="margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.09);border:1px solid rgba(16,185,129,0.28);">
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--g);margin-bottom:3px;">
+                  <span>Owner Reply</span>
+                  <span style="color:var(--mu);font-weight:500;">${rep.createdAt ? escapeHtml(formatDateDDMMYY(rep.createdAt.slice(0, 10))) : ""}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--ink);white-space:pre-wrap;">${escapeHtml(rep.message)}</div>
+              </div>
+            `).join("");
+            return `
+              <div style="padding:12px 14px;border-radius:10px;background:var(--sf2);border:1px solid var(--bdr);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:#38bdf8;">${escapeHtml(t.ticketNo || t.id)}</span>
+                    <strong>${escapeHtml(t.stockName)}</strong>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${badgeBg};color:${badgeClr};">${escapeHtml(t.status || "Open")}</span>
+                </div>
+                <div style="font-size:12px;color:var(--mu);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap;">
+                  <span>Entry: <strong style="color:var(--ink)">₹${escapeHtml(t.entryPrice)}</strong></span>
+                  <span>Vision: <strong style="color:var(--ink)">${escapeHtml(t.vision)}</strong></span>
+                  <span>Date: ${escapeHtml(dt)}</span>
+                </div>
+                ${t.notes ? `<div style="font-size:12px;color:var(--mu);margin-top:6px;white-space:pre-wrap;">${escapeHtml(t.notes)}</div>` : ""}
+                ${replies || `<div style="font-size:11px;color:var(--mu);margin-top:8px;font-style:italic;">⏳ Waiting for reply — usually replies within 24 hours.</div>`}
+              </div>
+            `;
+          }).join("");
+        })
+        .catch(() => {
+          panelEl.innerHTML = `<div style="text-align:center;padding:20px;color:#ef4444;font-size:12.5px;">Could not load tickets. Please try again.</div>`;
+        });
+    };
+
+    tabAsk.onclick = () => {
+      tabAsk.classList.add("active");
+      tabTickets.classList.remove("active");
+      formEl.style.display = "flex";
+      panelEl.style.display = "none";
+    };
+    tabTickets.onclick = () => {
+      tabTickets.classList.add("active");
+      tabAsk.classList.remove("active");
+      formEl.style.display = "none";
+      panelEl.style.display = "flex";
+      loadMyTickets();
+    };
+
+    formEl.onsubmit = (ev) => {
+      ev.preventDefault();
+      const stockName = (document.getElementById("sd-stock-name").value || "").trim();
+      const entryPrice = (document.getElementById("sd-entry-price").value || "").trim();
+      const vision = document.getElementById("sd-vision").value;
+      const notes = (document.getElementById("sd-notes").value || "").trim();
+      const btn = document.getElementById("sd-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      fetch("/api/stock-doubts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stockName,
+          entryPrice,
+          vision,
+          notes,
+          userName: (State.user && State.user.name) || "Guest Trader",
+          userEmail: (State.user && State.user.email) || "",
+          clientId: getStockDoubtClientId()
+        })
+      })
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.textContent = "Submit Stock Doubt Ticket";
+          if (data && data.success && data.ticket) {
+            saveStockDoubtId(data.ticket.id);
+            showToast(`Ticket ${data.ticket.ticketNo} submitted! Usually replies within 24h`, "💬");
+            formEl.reset();
+            tabTickets.click();
+          } else {
+            showToast((data && data.error) || "Failed to submit ticket", "⚠️");
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.textContent = "Submit Stock Doubt Ticket";
+          showToast("Network error submitting ticket", "⚠️");
+        });
+    };
+  };
+
   window.openStockAlertsManagerModal = function () {
     let modal = document.getElementById("stock-alerts-manager-modal");
     const curFilter = State.alertsFilter || "all";
@@ -36901,6 +37118,16 @@
                       </a>
                     </span>
                   </div>
+
+                  <button type="button" class="kokonut-menu-item" data-action="open-stock-doubt-modal">
+                    <span class="kokonut-item-icon">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                      </svg>
+                    </span>
+                    <span class="flex-1 text-left">Stock Doubt</span>
+                    <span class="kokonut-item-val" style="color:#38bdf8;">24h Reply</span>
+                  </button>
 
                   <button type="button" class="kokonut-menu-item" data-action="open-stock-alerts-manager">
                     <span class="kokonut-item-icon">
@@ -38594,6 +38821,11 @@
       }
       else if (action === "open-stock-alerts-manager") {
         openStockAlertsManagerModal();
+      }
+      else if (action === "open-stock-doubt-modal") {
+        if (typeof window.openStockDoubtModal === "function") {
+          window.openStockDoubtModal(target.dataset.stock || "", target.dataset.price || "");
+        }
       }
       else if (action === "close-stock-alerts-manager") {
         closeStockAlertsManagerModal();

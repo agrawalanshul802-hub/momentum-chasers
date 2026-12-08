@@ -8706,6 +8706,148 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 6.4b. Stock Doubt Tickets API (/api/stock-doubts & /api/stock-doubts/reply)
+  const stockDoubtsPath = path.join(__dirname, 'data', 'stock-doubts.json');
+  const readStockDoubts = () => {
+    try {
+      if (fs.existsSync(stockDoubtsPath)) {
+        const parsed = JSON.parse(fs.readFileSync(stockDoubtsPath, 'utf8'));
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    } catch (_) { }
+    return [];
+  };
+  const writeStockDoubts = (list) => {
+    fs.writeFileSync(stockDoubtsPath, JSON.stringify(list.slice(0, 1000), null, 2), 'utf8');
+  };
+
+  if (pathname === '/api/stock-doubts' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const stockName = (body.stockName || '').toString().trim().toUpperCase().slice(0, 80);
+      const entryPrice = (body.entryPrice != null ? String(body.entryPrice) : '').trim().slice(0, 40);
+      const vision = (body.vision || '').toString().trim().slice(0, 60);
+      const notes = (body.notes || '').toString().trim().slice(0, 2000);
+      const userName = (body.userName || 'Trader').toString().trim().slice(0, 100);
+      const userEmail = (body.userEmail || '').toString().trim().toLowerCase().slice(0, 150);
+      const clientId = (body.clientId || '').toString().trim().slice(0, 100);
+
+      const allowedVisions = [
+        'Long term (12 months+)',
+        'Swing (1-12 months)',
+        'Momentum (upto 1 month)'
+      ];
+      if (!stockName || !entryPrice || !allowedVisions.includes(vision)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          error: 'Stock Name, Entry Price, and valid Vision are required.'
+        }));
+        return;
+      }
+
+      const list = readStockDoubts();
+      const ticketNo = 'SD-' + (1001 + list.length);
+      const ticket = {
+        id: 'sd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ticketNo,
+        stockName,
+        entryPrice,
+        vision,
+        notes,
+        userName,
+        userEmail,
+        clientId,
+        status: 'Open',
+        replies: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      list.unshift(ticket);
+      writeStockDoubts(list);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, ticket }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
+  if (pathname === '/api/stock-doubts' && req.method === 'GET') {
+    const pin = (parsedUrl.query.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    const isOwner = Boolean(pin && isAuthorizedOwnerPin(pin));
+    const list = readStockDoubts();
+
+    if (isOwner) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: true, count: list.length, doubts: list }));
+      return;
+    }
+
+    const qEmail = (parsedUrl.query.email || '').toString().trim().toLowerCase();
+    const qClientId = (parsedUrl.query.clientId || '').toString().trim();
+    const qIds = (parsedUrl.query.ids || '').toString().split(',').map(s => s.trim()).filter(Boolean);
+    const idSet = new Set(qIds);
+
+    const mine = list.filter(t => {
+      if (idSet.size && idSet.has(t.id)) return true;
+      if (qEmail && t.userEmail && t.userEmail === qEmail) return true;
+      if (qClientId && t.clientId && t.clientId === qClientId) return true;
+      return false;
+    });
+
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ success: true, count: mine.length, doubts: mine }));
+    return;
+  }
+
+  if (pathname === '/api/stock-doubts/reply' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const pin = (req.headers['x-owner-pin'] || body.pin || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized: Invalid Owner PIN' }));
+        return;
+      }
+      const id = (body.id || '').toString().trim();
+      const message = (body.message || body.reply || '').toString().trim().slice(0, 3000);
+      if (!id || !message) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Ticket ID and reply message are required' }));
+        return;
+      }
+      const list = readStockDoubts();
+      const ticket = list.find(t => t.id === id);
+      if (!ticket) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Ticket not found' }));
+        return;
+      }
+      if (!Array.isArray(ticket.replies)) ticket.replies = [];
+      ticket.replies.push({
+        id: 'rep_' + Date.now(),
+        sender: 'Owner',
+        message,
+        createdAt: new Date().toISOString()
+      });
+      ticket.status = 'Replied';
+      ticket.updatedAt = new Date().toISOString();
+      writeStockDoubts(list);
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, ticket }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
   // 6.5. Admin Pipeline Controls (EOD Market Update & FII/DII Updates)
   if (pathname === '/api/admin/pipeline/status' && req.method === 'GET') {
     const statusPath = path.join(__dirname, 'data', 'pipeline-status.json');

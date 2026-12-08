@@ -1952,6 +1952,18 @@
         </table>
       </div>
     </div>
+
+    <!-- Stock Doubt Tickets & Owner Replies -->
+    <div class="studio-card" style="margin-top:20px;">
+      <div class="card-title" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;"><span>💬</span> <span>Stock Doubt Tickets (Usually Reply Within 24 Hours)</span></div>
+        <button type="button" class="btn-outline" onclick="loadOwnerStockDoubts()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+      </div>
+      <div class="card-subtitle">User-submitted Stock Name, Entry Price, and Vision doubts. Reply directly inside each ticket — users see your reply inside their ticket thread.</div>
+      <div id="owner-doubts-list" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
+        <div style="text-align:center;padding:24px;color:var(--text-muted);">Loading stock doubt tickets...</div>
+      </div>
+    </div>
   </div>
 
   <!-- TAB 5: DAILY MARKET PIPELINE -->
@@ -3181,7 +3193,7 @@
       else if (tabName === 'pipeline') { fetchPipelineStatus(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
-      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); }
+      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
     }
 
     var allOwnerUsers = [];
@@ -4794,6 +4806,84 @@
         .catch(function () {
           tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#f87171;">Network error loading feedback.</td></tr>';
         });
+    }
+
+    function loadOwnerStockDoubts() {
+      var listEl = document.getElementById('owner-doubts-list');
+      if (!listEl) return;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/stock-doubts?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': pin } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.success || !Array.isArray(data.doubts)) {
+            listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#f87171;">Could not load stock doubt tickets.</div>';
+            return;
+          }
+          if (data.doubts.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">No stock doubt tickets submitted yet.</div>';
+            return;
+          }
+          var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+          listEl.innerHTML = data.doubts.map(function (t) {
+            var dt = t.createdAt ? new Date(t.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+            var isReplied = t.status === 'Replied';
+            var badgeBg = isReplied ? 'rgba(16,185,129,0.16)' : 'rgba(245,158,11,0.16)';
+            var badgeClr = isReplied ? '#34d399' : '#fbbf24';
+            var repliesHtml = (t.replies || []).map(function (rep) {
+              var rDt = rep.createdAt ? new Date(rep.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+              return '<div style="margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);">' +
+                '<div style="display:flex;justify-content:space-between;font-size:11px;color:#34d399;font-weight:700;margin-bottom:4px;"><span>Owner Reply</span><span style="color:#94a3b8;font-weight:500;">' + esc(rDt) + '</span></div>' +
+                '<div style="font-size:13px;color:#e2e8f0;white-space:pre-wrap;">' + esc(rep.message) + '</div>' +
+              '</div>';
+            }).join('');
+
+            return '<div style="padding:14px 16px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<span style="font-family:monospace;font-size:11.5px;font-weight:800;color:#38bdf8;">' + esc(t.ticketNo || t.id) + '</span>' +
+                  '<strong style="font-size:14px;color:#f8fafc;">' + esc(t.stockName) + '</strong>' +
+                  '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + badgeBg + ';color:' + badgeClr + ';">' + esc(t.status || 'Open') + '</span>' +
+                '</div>' +
+                '<span style="font-size:11.5px;color:#94a3b8;">' + esc(dt) + ' · ' + esc(t.userName || 'Trader') + (t.userEmail ? ' (' + esc(t.userEmail) + ')' : '') + '</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#cbd5e1;margin-bottom:6px;">' +
+                '<span>Entry Price: <strong style="color:#f8fafc;">₹' + esc(t.entryPrice) + '</strong></span>' +
+                '<span>Vision: <strong style="color:#a78bfa;">' + esc(t.vision) + '</strong></span>' +
+              '</div>' +
+              (t.notes ? '<div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px;white-space:pre-wrap;">Note: ' + esc(t.notes) + '</div>' : '') +
+              repliesHtml +
+              '<div style="display:flex;gap:8px;margin-top:10px;align-items:flex-start;">' +
+                '<textarea id="doubt-reply-input-' + esc(t.id) + '" rows="2" class="form-input" placeholder="Write reply inside this ticket..." style="flex:1;font-size:12.5px;resize:vertical;"></textarea>' +
+                '<button type="button" onclick="submitOwnerDoubtReply(\'' + esc(t.id) + '\')" style="padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Send Reply</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        })
+        .catch(function () {
+          listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#f87171;">Network error loading stock doubts.</div>';
+        });
+    }
+
+    function submitOwnerDoubtReply(ticketId) {
+      var input = document.getElementById('doubt-reply-input-' + ticketId);
+      if (!input) return;
+      var msg = (input.value || '').trim();
+      if (!msg) { alert('Please write a reply first.'); return; }
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/stock-doubts/reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ id: ticketId, message: msg })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            loadOwnerStockDoubts();
+          } else {
+            alert((data && data.error) || 'Failed to send reply');
+          }
+        })
+        .catch(function () { alert('Network error sending reply'); });
     }
 
   </script>
