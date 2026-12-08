@@ -1,52 +1,53 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-07T23:56:55.622Z",
+    "lastRun": "2026-12-08T02:37:07.496Z",
     "status": "success",
-    "date": "2026-12-04",
-    "dateLabel": "4 Dec 2026 (3:30 pm Closing)",
-    "shortEodLabel": "4 Dec EOD",
+    "date": "2026-12-07",
+    "dateLabel": "7 Dec 2026 (3:30 pm Closing)",
+    "shortEodLabel": "7 Dec EOD",
     "quoteMatches": 2705,
     "updatedSectors": 46,
-    "updatedHeatmapStocks": 982,
+    "updatedHeatmapStocks": 983,
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 1076,
-      "declines": 1538,
-      "unchanged": 83,
-      "netAD": -462,
-      "adRatio": 0.7
+      "advances": 1118,
+      "declines": 1464,
+      "unchanged": 115,
+      "netAD": -346,
+      "adRatio": 0.76
     },
     "nifty50": {
-      "price": "25,698.90",
-      "chg": "50.40",
-      "pct": "0.20",
+      "price": "25,921.20",
+      "chg": "222.30",
+      "pct": "0.87",
       "isUp": true
     },
     "bankNifty": {
-      "price": "64,118.75",
-      "chg": "843.05",
-      "pct": "1.33",
+      "price": "64,265.60",
+      "chg": "146.85",
+      "pct": "0.23",
       "isUp": true
     },
     "errors": []
   },
   "fiiDii": {
-    "lastRun": "2026-12-06T13:45:10.689Z",
+    "lastRun": "2026-12-08T02:37:42.386Z",
     "status": "success",
-    "date": "2026-12-04",
+    "date": "2026-12-07",
     "source": "Groww + ScreeningMantis Official Feeds",
     "entry": {
-      "date": "2026-12-04",
-      "fiiBuy": 12452.48,
-      "fiiSell": 12908.79,
-      "fiiNet": -456.31,
-      "diiBuy": 16147.01,
-      "diiSell": 15403.82,
-      "diiNet": 743.19
+      "date": "2026-12-07",
+      "fiiBuy": 12305.21,
+      "fiiSell": 11621.57,
+      "fiiNet": 683.64,
+      "diiBuy": 16205.41,
+      "diiSell": 12860.81,
+      "diiNet": 3344.6
     },
     "sectorTurnover": {
       "dates": [
+        "07-12",
         "04-12",
         "03-12",
         "02-12",
@@ -70,8 +71,7 @@
         "04-11",
         "03-11",
         "02-11",
-        "30-10",
-        "29-10"
+        "30-10"
       ],
       "sectorsCount": 44,
       "source": "NSE Official"
