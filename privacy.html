@@ -353,9 +353,9 @@
       <div class="legal-badge">User Data Protection Standards</div>
       <h1 class="legal-title">Privacy Policy <span class="ser">&amp; Data Protection</span></h1>
       <div class="legal-meta">
-        <span><strong>Effective Date:</strong> January 1, 2027</span>
+        <span><strong>Effective Date:</strong> December 31, 2026</span>
         <span>&bull;</span>
-        <span><strong>Last Updated:</strong> November 2026</span>
+        <span><strong>Last Updated:</strong> December 2026</span>
         <span>&bull;</span>
         <span><strong>Operator:</strong> Momentum Chasers (Individual Proprietorship)</span>
         <span>&bull;</span>
@@ -369,7 +369,7 @@
       <section class="legal-section">
         <h2><span class="num">01</span> Our Commitment to Your Privacy</h2>
         <p>
-          At <strong>Momentum Chasers</strong>, we believe that trader privacy is paramount. This Privacy Policy explains what personal data we collect when you use our Platform at <strong>momentumchasers.in</strong> and <strong>momentum-chasers.onrender.com</strong>, how we use it, and your rights over it.
+          At <strong>Momentum Chasers</strong>, we believe that trader privacy is paramount. This Privacy Policy explains what personal data we collect when you use our Platform at <strong>momentumchasers.in</strong> and <strong>momentum-chasers.onrender.com</strong>, how we use it, and your rights over it under applicable Indian law.
         </p>
         <p>
           We do <strong>not</strong> sell, rent, or trade your personal information to any third party. We collect only the minimum data strictly required to authenticate you, provide the Platform's services, and improve your experience.
@@ -382,9 +382,9 @@
         <p>When you interact with our Platform, we may collect the following categories of information:</p>
         <ul>
           <li><strong>Authentication Data:</strong> Your email address and optional display name provided during Email/Password registration or Google OAuth sign-in. For Google sign-in, we receive only your name, email address, and profile picture URL — no access to your Google Drive, Gmail, or other Google services.</li>
-          <li><strong>Portfolio &amp; Watchlist Data:</strong> Stock holdings, purchase prices, quantities, and watchlisted symbols that you voluntarily enter into the Portfolio Tracker and Watchlist Manager. This data is stored in Clerk and is accessible only by you.</li>
-          <li><strong>Screener Preferences:</strong> Your customized screener column configurations, sort orders, filters, and UI layout preferences (stored in browser localStorage).</li>
-          <li><strong>VIP Subscription Records:</strong> When you purchase a VIP subscription, we maintain a record of your registered email, UPI transaction ID provided by you, subscription plan, and activation date. We do <strong>not</strong> store your UPI ID or bank account details.</li>
+          <li><strong>Portfolio &amp; Watchlist Data:</strong> Stock holdings, purchase prices, quantities, and watchlisted symbols that you voluntarily enter into the Portfolio Tracker and Watchlist Manager. This data is stored securely in Supabase (linked to your authenticated Clerk account) and is accessible only by you.</li>
+          <li><strong>Screener Preferences:</strong> Your customized screener column configurations, sort orders, filters, and UI layout preferences (stored in browser localStorage and synced via Supabase where enabled).</li>
+          <li><strong>VIP Membership Records:</strong> When you purchase a VIP Membership, we maintain a record of your registered email, UPI Transaction Reference ID (UTR) provided by you, subscription plan, and activation date. We do <strong>not</strong> store your UPI PIN, bank account details, or payment card credentials.</li>
           <li><strong>Feedback &amp; Correspondence:</strong> If you submit the in-app feedback form or email <strong>support@momentumchasers.in</strong>, we collect your name, email, star rating, and message content to respond to you.</li>
           <li><strong>Waitlist / Notify Me:</strong> If you submit your email through the Coming Soon page (Formspree-powered form), your email is processed by Formspree and stored for pre-launch notification purposes only.</li>
           <li><strong>Technical Server Logs:</strong> Standard web server logs including IP addresses, browser user-agent, referring pages, accessed URLs, and timestamps — used for DDoS mitigation, server health monitoring, and debugging.</li>
@@ -397,7 +397,7 @@
         <p>We process your personal data only for the following legitimate operational purposes:</p>
         <ul>
           <li>Authenticating your account via Clerk Auth (Email/Password or Google OAuth) and maintaining secure session tokens.</li>
-          <li>Syncing your stock watchlists, portfolio holdings, and screener preferences across your devices in real-time via Clerk.</li>
+          <li>Syncing your stock watchlists, portfolio holdings, and screener preferences across your devices via Supabase.</li>
           <li>Activating and verifying your VIP subscription access after confirmed UPI payment.</li>
           <li>Responding to your feedback, bug reports, refund requests, and support queries via <strong>support@momentumchasers.in</strong>.</li>
           <li>Sending pre-launch notifications to users who signed up on the Coming Soon waitlist (opt-out available on request).</li>
@@ -410,30 +410,31 @@
         <h2><span class="num">04</span> Third-Party Services &amp; Data Processors</h2>
         <p>To deliver the Platform, we rely on the following trusted third-party service providers. Each is subject to their own privacy policy:</p>
         <ul>
-          <li><strong>Clerk</strong> (Clerk.co) — Cloud PostgreSQL database, Row-Level Security (RLS) enforced user auth, encrypted storage of portfolio/watchlist data. <a href="https://Clerk.com/privacy" target="_blank" style="color:#93c5fd;">Clerk Privacy Policy ↗</a></li>
+          <li><strong>Clerk</strong> (<code>clerk.com</code>) — Secure user authentication, password hashing, session management, and Google OAuth integration. <a href="https://clerk.com/legal/privacy" target="_blank" style="color:#93c5fd;">Clerk Privacy Policy ↗</a></li>
+          <li><strong>Supabase</strong> (<code>supabase.com</code>) — Cloud PostgreSQL database with Row-Level Security (RLS) enforced for encrypted storage of user preferences, watchlists, and portfolio holdings. <a href="https://supabase.com/privacy" target="_blank" style="color:#93c5fd;">Supabase Privacy Policy ↗</a></li>
           <li><strong>Google Identity Services</strong> (OAuth 2.0) — Secure "Sign in with Google" authentication. Only your name, email, and profile photo are shared with our Platform. <a href="https://policies.google.com/privacy" target="_blank" style="color:#93c5fd;">Google Privacy Policy ↗</a></li>
-          <li><strong>Render.com</strong> — Cloud hosting of the Node.js backend server and WebSocket live data proxy. Server logs may be retained by Render per their policy. <a href="https://render.com/privacy" target="_blank" style="color:#93c5fd;">Render Privacy Policy ↗</a></li>
-          <li><strong>TradingView</strong> — Embedded charting widgets on Stock Deep Dive pages. TradingView may set their own cookies per their privacy policy. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" style="color:#93c5fd;">TradingView Privacy Policy ↗</a></li>
-          <li><strong>Yahoo Finance API</strong> — Market data (stock prices, historical OHLC, 52W High/Low). No personal user data is shared with Yahoo Finance.</li>
-          <li><strong>Formspree.io</strong> — Processes Coming Soon page email collection forms. <a href="https://formspree.io/legal/privacy-policy" target="_blank" style="color:#93c5fd;">Formspree Privacy Policy ↗</a></li>
-          <li><strong>Google Fonts</strong> (CDN) — Typography fonts loaded from Google's CDN. Google may log your IP for font delivery. <a href="https://fonts.google.com/about" target="_blank" style="color:#93c5fd;">Google Fonts Info ↗</a></li>
+          <li><strong>Render.com</strong> — Cloud hosting of the Node.js backend server and market data proxy. Server logs may be retained by Render per their policy. <a href="https://render.com/privacy" target="_blank" style="color:#93c5fd;">Render Privacy Policy ↗</a></li>
+          <li><strong>TradingView</strong> — Embedded charting widgets on Stock Deep Dive pages. TradingView may set its own functional cookies per its privacy policy and Terms of Use. <a href="https://www.tradingview.com/privacy-policy/" target="_blank" style="color:#93c5fd;">TradingView Privacy Policy ↗</a></li>
+          <li><strong>Public Market &amp; Exchange Data Feeds</strong> — End-of-day (EOD) and delayed equity prices, index closes, and corporate disclosures compiled from publicly available exchange feeds (NSE/BSE) and third-party market data providers. No personal user data is shared with market data providers.</li>
+          <li><strong>FormSubmit &amp; Formspree</strong> — FormSubmit routes in-app feedback and support messages to <code>support@momentumchasers.in</code>; Formspree processes Coming Soon waitlist sign-ups.</li>
+          <li><strong>Google Fonts</strong> (CDN) — Typography resources loaded from Google's CDN. Google may log standard request metadata (such as IP address) for font delivery. <a href="https://fonts.google.com/about" target="_blank" style="color:#93c5fd;">Google Fonts Info ↗</a></li>
         </ul>
-        <p>We do not engage any advertising networks, data brokers, or behavioral tracking services. No personal data is shared with any party outside the above listed processors.</p>
+        <p><strong>Cross-Border Cloud Processing Notice:</strong> Certain infrastructure providers listed above (including Clerk, Supabase, and Render) store and process data on secure cloud servers located outside India. By using the Platform, you consent to such cross-border processing in accordance with the DPDP Act, 2023. We do not engage advertising networks, data brokers, or behavioral tracking services.</p>
       </section>
 
       <!-- Section 5 -->
       <section class="legal-section">
         <h2><span class="num">05</span> Market Data We Process (Non-Personal)</h2>
-        <p>The following market data is processed server-side to power the Platform's features. This is public financial data, not personal data:</p>
+        <p>The following market data is processed server-side to power the Platform's analytical tools. This is public financial information, not personal data:</p>
         <ul>
-          <li><strong>NSE/BSE Stock Universe</strong> (~2,709 symbols) — ticker symbols, company names, sector classifications.</li>
-          <li><strong>Live Prices &amp; OHLCV</strong> — Fetched from Yahoo Finance API for real-time screener updates.</li>
-          <li><strong>FII/DII Historical Data</strong> — Sourced from NSE's official public disclosures, cached in our server.</li>
-          <li><strong>Sector EMA &amp; Breadth Data</strong> — Computed internally via our daily market pipeline scripts.</li>
-          <li><strong>Market Valuation Metrics</strong> — Nifty P/E, P/B, Dividend Yield sourced from public NSE data.</li>
-          <li><strong>Market Mood Index (MMI)</strong> — Derived sentiment indicator computed from multiple breadth inputs.</li>
-          <li><strong>IPO PDF Notes</strong> — Curated analytical documents authored and hosted by the Platform operator.</li>
-          <li><strong>Trading Ideas</strong> — Proprietary swing/positional ideas published by the operator (not personal data).</li>
+          <li><strong>NSE/BSE Stock Universe:</strong> Ticker symbols, company names, and sector classifications across 2,600+ listed equities.</li>
+          <li><strong>Delayed &amp; EOD Market Prices (OHLCV):</strong> End-of-day and delayed equity price feeds sourced from public disclosures and third-party market feeds on a best-effort basis.</li>
+          <li><strong>FII/DII Historical Data:</strong> Sourced from public exchange disclosures and cached on our servers.</li>
+          <li><strong>Sector EMA &amp; Breadth Data:</strong> Computed internally via automated daily market pipeline scripts.</li>
+          <li><strong>Market Valuation Metrics:</strong> Nifty P/E, P/B, and Dividend Yield sourced from public NSE data.</li>
+          <li><strong>Market Mood Index (MMI):</strong> Derived sentiment indicator computed from multiple market breadth inputs.</li>
+          <li><strong>IPO Tracker &amp; Informational Notes:</strong> Factual summary documents compiled from public IPO filings by the Platform operator.</li>
+          <li><strong>Rule-Based Technical Scans:</strong> Algorithmic chart observations highlighting technical setups strictly for educational study (not personal data and not investment advice).</li>
         </ul>
       </section>
 
@@ -442,11 +443,11 @@
         <h2><span class="num">06</span> Cookies &amp; Browser Storage</h2>
         <p>Momentum Chasers uses only functional cookies and browser storage — <strong>zero advertising or tracking cookies</strong>:</p>
         <ul>
-          <li><strong>Clerk Auth Token</strong> (localStorage) — Keeps you logged in across browser sessions. Cleared on logout.</li>
-          <li><strong>Screener Layout Preferences</strong> (localStorage) — Saves your column visibility, sort preferences, and filter states offline.</li>
-          <li><strong>Watchlist &amp; Portfolio Cache</strong> (localStorage) — Temporarily caches your data for faster offline loading.</li>
-          <li><strong>Owner Preview Cookie</strong> (<code>mc_owner_preview</code>) — A short-lived session cookie enabling the Platform operator to bypass the Coming Soon page on <code>momentumchasers.in</code> for internal testing. This cookie is not set for general users.</li>
-          <li><strong>TradingView Cookies</strong> — TradingView's embedded chart widget may set its own functional cookies as per TradingView's cookie policy.</li>
+          <li><strong>Clerk Auth Token</strong> (localStorage) — Keeps you logged in securely across browser sessions. Cleared on logout.</li>
+          <li><strong>Screener Layout Preferences</strong> (localStorage) — Saves your column visibility, sort preferences, and filter states locally.</li>
+          <li><strong>Watchlist &amp; Portfolio Cache</strong> (localStorage) — Temporarily caches your personal data for faster loading.</li>
+          <li><strong>Administrative Session Cookie</strong> — A short-lived internal session cookie used strictly by the Platform operator for maintenance and pre-release verification. This cookie is not set for general users.</li>
+          <li><strong>TradingView Cookies</strong> — TradingView's embedded chart widget may set its own functional cookies per TradingView's cookie policy.</li>
         </ul>
       </section>
 
@@ -454,11 +455,11 @@
       <section class="legal-section">
         <h2><span class="num">07</span> Data Retention</h2>
         <ul>
-          <li><strong>Account Data</strong> (Clerk): Retained for the lifetime of your active account. Permanently deleted within 48 business hours upon verified deletion request.</li>
-          <li><strong>Server Logs</strong>: Retained for up to 30 days for security and debugging purposes, then automatically purged.</li>
-          <li><strong>Feedback Messages</strong>: Retained as long as necessary to respond and improve the Platform. Can be deleted on request.</li>
-          <li><strong>VIP Subscription Records</strong>: Retained for accounting and dispute resolution purposes for a minimum of 2 years as required by Indian law.</li>
-          <li><strong>Waitlist Emails</strong> (Formspree): Retained until the Platform launches publicly or you request removal.</li>
+          <li><strong>Account &amp; Portfolio Data (Clerk &amp; Supabase):</strong> Retained for the lifetime of your active account. Permanently deleted within 48 business hours upon a verified deletion request from your registered email.</li>
+          <li><strong>Server Logs:</strong> Retained for up to 30 days for security and debugging purposes, then automatically purged.</li>
+          <li><strong>Feedback Messages:</strong> Retained as long as necessary to respond and improve the Platform, and deleted upon request.</li>
+          <li><strong>VIP Membership Records:</strong> Retained for statutory accounting, tax compliance, and dispute resolution purposes as required under applicable Indian law.</li>
+          <li><strong>Waitlist Emails (Formspree):</strong> Retained until the Platform launches publicly or you request removal.</li>
         </ul>
       </section>
 
@@ -468,22 +469,23 @@
         <p>We employ defense-in-depth security measures to protect your personal information:</p>
         <ul>
           <li>All data transmissions between your browser and our servers use <strong>256-bit TLS/SSL HTTPS encryption</strong>.</li>
-          <li>Passwords are never stored in plaintext — they are cryptographically hashed using industry-standard bcrypt algorithms managed by Clerk Auth.</li>
-          <li>Clerk database enforces <strong>Row-Level Security (RLS)</strong> — your data rows are readable and writable only by your authenticated session, not by other users or public requests.</li>
+          <li>Passwords are never stored in plaintext — they are cryptographically hashed using industry-standard algorithms managed by Clerk Auth.</li>
+          <li>Our <strong>Supabase PostgreSQL database</strong> enforces <strong>Row-Level Security (RLS)</strong> — your portfolio and watchlist rows are readable and writable only by your authenticated session, not by other users or public requests.</li>
           <li>Backend server access is protected by API key authentication and environment variable secrets stored securely on Render.</li>
         </ul>
       </section>
 
       <!-- Section 9 -->
       <section class="legal-section">
-        <h2><span class="num">09</span> Your Rights Under DPDP Act, 2023</h2>
-        <p>In accordance with India's <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, you have the following rights as a data principal:</p>
+        <h2><span class="num">09</span> Your Rights Under the DPDP Act, 2023</h2>
+        <p>In accordance with India's <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong>, you have the following rights as a Data Principal:</p>
         <ul>
           <li><strong>Right to Access:</strong> Request a summary of personal data we hold about you.</li>
           <li><strong>Right to Correction:</strong> Request correction of inaccurate or incomplete personal data.</li>
-          <li><strong>Right to Erasure:</strong> Request permanent deletion of your account and all associated personal data. Send a deletion request email to <strong>support@momentumchasers.in</strong> with subject <em>"Data Deletion Request"</em>. We will fulfill your request within 48 business hours.</li>
-          <li><strong>Right to Withdraw Consent:</strong> You may withdraw consent for data processing at any time by deleting your account. Note that withdrawal of consent may result in inability to use authenticated features of the Platform.</li>
-          <li><strong>Right to Grievance Redressal:</strong> You may contact our Data Grievance Officer at <strong>support@momentumchasers.in</strong> for any privacy-related concerns. We endeavour to respond within 7 working days.</li>
+          <li><strong>Right to Erasure:</strong> Request permanent deletion of your account and all associated personal data by emailing <strong>support@momentumchasers.in</strong> from your <strong>registered email address</strong> with subject <em>"Data Deletion Request"</em>. We will fulfill verified requests within 48 business hours.</li>
+          <li><strong>Right to Withdraw Consent:</strong> You may withdraw consent for data processing at any time by deleting your account. Withdrawal of consent will prevent access to authenticated features of the Platform.</li>
+          <li><strong>Right to Nominate:</strong> You have the right to nominate another individual to exercise your data rights under the DPDP Act, 2023 in the event of death or incapacity, by submitting a verified request to <strong>support@momentumchasers.in</strong>.</li>
+          <li><strong>Right to Grievance Redressal:</strong> You may contact our Proprietor &amp; Data Grievance Officer at <strong>support@momentumchasers.in</strong> for any privacy-related concerns. All grievances will be acknowledged within 48 hours and resolved within 15 business days.</li>
         </ul>
       </section>
 
@@ -505,9 +507,9 @@
 
       <!-- Section 12: Contact Card -->
       <div class="contact-card">
-        <h3>Privacy Inquiries &amp; Data Requests</h3>
+        <h3>Privacy Inquiries &amp; Data Grievance Officer</h3>
         <p>
-          For data deletion requests, privacy concerns, or any DPDP Act-related inquiries, contact our Data Grievance Officer directly. We respond within 7 working days.
+          For data deletion requests, privacy concerns, or any DPDP Act-related inquiries, contact our Proprietor &amp; Data Grievance Officer directly. SLA: Acknowledged within 48 hours; resolved within 15 business days (Region: Republic of India).
         </p>
         <div class="contact-actions">
           <a class="contact-btn" href="login.html#feedback">

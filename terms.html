@@ -383,13 +383,13 @@
       <div class="legal-badge">Official Terms of Service</div>
       <h1 class="legal-title">Terms &amp; Conditions <span class="ser">(T&amp;C)</span></h1>
       <div class="legal-meta">
-        <span><strong>Effective Date:</strong> January 1, 2027</span>
+        <span><strong>Effective Date:</strong> December 31, 2026</span>
         <span>&bull;</span>
-        <span><strong>Last Updated:</strong> November 2026</span>
+        <span><strong>Last Updated:</strong> December 2026</span>
         <span>&bull;</span>
         <span><strong>Operator:</strong> Momentum Chasers (Individual Proprietorship)</span>
         <span>&bull;</span>
-        <span><strong>Region:</strong> Republic of India</span>
+        <span><strong>Jurisdiction:</strong> Republic of India</span>
       </div>
     </div>
 
@@ -419,50 +419,42 @@
         <h2><span class="num">02</span> Platform Description &amp; Features</h2>
         <p>Momentum Chasers is a quantitative analytics and market intelligence platform for Indian equity markets. The Platform currently offers the following features and tools:</p>
         <ul>
-          <li><strong>Smart Technical Stock Screener:</strong> Screens 2,600+ NSE &amp; BSE listed stocks using EMA crossovers, RSI, VWAP breakouts, volume surge, ATH proximity, and momentum scoring.</li>
-          <li><strong>Sector Advance/Decline Net Flow:</strong> Live sector-wise breadth tracker across 44 Nifty sector indices showing relative money flow rotation.</li>
-          <li><strong>FII/DII Money Flow Tracker:</strong> Historical and real-time institutional buying/selling activity sourced from NSE official disclosures.</li>
-          <li><strong>Market Mood Index (MMI):</strong> Sentiment speedometer aggregating multiple market breadth indicators to gauge fear/greed cycles.</li>
-          <li><strong>IPO Tracker &amp; PDF Notes:</strong> Upcoming and recent IPO calendar with curated analytical PDF notes published by the platform operator.</li>
-          <li><strong>Stock Deep Dive:</strong> Per-stock analysis page with TradingView embedded live charts and proprietary AI-generated trading signals.</li>
-          <li><strong>Portfolio Tracker:</strong> Cloud-synced personal portfolio holdings tracker powered by Clerk with real-time P&amp;L calculations.</li>
-          <li><strong>Watchlist Manager:</strong> Star and track custom stock watchlists synced across devices via Clerk.</li>
-          <li><strong>Trading Ideas:</strong> Curated swing/positional trade ideas published exclusively by the platform operator — not financial advice.</li>
-          <li><strong>VIP Subscription Access:</strong> Unlocks premium screener filters, advanced sector data, priority feature access, and future premium tools.</li>
+          <li><strong>Smart Technical Stock Screener:</strong> Screens 2,600+ NSE &amp; BSE listed equities using technical parameters including Exponential Moving Average (EMA) crossovers, RSI, VWAP breakouts, volume surges, All-Time High (ATH) proximity, and quantitative momentum scoring.</li>
+          <li><strong>Sector Advance/Decline &amp; Breadth Analytics:</strong> Tracks sector-wise market breadth, turnover, and relative money flow rotation across 44 Nifty sector indices.</li>
+          <li><strong>FII/DII Institutional Flow Tracker:</strong> Displays historical and daily institutional cash market buying and selling activity derived from public exchange disclosures.</li>
+          <li><strong>Market Mood Index (MMI) &amp; Heatmap:</strong> Aggregates market breadth and sentiment indicators to visualize broader market cycles and sector heatmaps.</li>
+          <li><strong>IPO Tracker &amp; Informational Notes:</strong> Provides an upcoming and recent IPO calendar accompanied by factual, publicly sourced summary notes.</li>
+          <li><strong>Stock Deep Dive &amp; Interactive Charts:</strong> Per-stock analytical view featuring embedded interactive charts and rule-based technical indicator summaries.</li>
+          <li><strong>Portfolio Tracker &amp; Watchlist Manager:</strong> Cloud-synced personal watchlist and holdings tracker via Supabase (linked to your authenticated Clerk account) allowing users to monitor their own self-entered positions.</li>
+          <li><strong>Rule-Based Technical Scans:</strong> Algorithmic and rule-based chart observations highlighting specific technical setups (such as moving average crossovers or breakout structures) strictly for educational study — never as buy or sell recommendations.</li>
+          <li><strong>VIP Membership Access:</strong> Unlocks advanced screener filters, extended sector analytics, and priority access to new quantitative tools.</li>
           <li><strong>User Authentication:</strong> Secure login via Email/Password or Google OAuth powered by Clerk Auth.</li>
         </ul>
       </section>
 
       <!-- Section 3 -->
       <section class="legal-section">
-        <h2><span class="num">03</span> Data Sources &amp; Third-Party Providers</h2>
-        <p>The Platform aggregates market data from the following publicly available and third-party data sources. We make no representations as to the accuracy, completeness, or timeliness of data obtained from these sources:</p>
+        <h2><span class="num">03</span> Data Sources &amp; Third-Party Service Providers</h2>
+        <p>To deliver market analytics and platform functionality, Momentum Chasers aggregates publicly available market information and integrates trusted third-party infrastructure providers:</p>
         <ul>
-          <li><strong>Yahoo Finance API</strong> (<code>query1.finance.yahoo.com</code>) — Live 15-minute delayed &amp; EOD stock prices, 52-Week High/Low, Day Change%, Volume, historical OHLC candles, and EMA/technical calculations for NSE (<code>.NS</code>) and BSE (<code>.BO</code>) listed equities.</li>
-          <li><strong>NSE India (National Stock Exchange)</strong> — Official EOD index closes (<code>ind_close_all</code>), market valuation (P/E, P/B, Dividend Yield), Bulk/Block &amp; Insider deals, sector indices, and market breadth disclosures.</li>
-          <li><strong>BSE India (Bombay Stock Exchange)</strong> — Supplementary equity data for BSE-listed &amp; SME stocks accessed via Yahoo Finance's <code>.BO</code> symbol suffix.</li>
-          <li><strong>TradingView (Embedded Widget)</strong> — Interactive live charts embedded on the Stock Deep Dive pages via TradingView's publicly available charting widget.</li>
-          <li><strong>Groww &amp; Tickertape (MMI):</strong> Official FII/DII institutional cash flow data, IPO tracker feeds, and derived Market Mood Index (MMI) sentiment readings.</li>
-          <li><strong>Concall.in</strong> (<code>concall.in</code>) — Earnings calendar, quarterly results schedules, and conference call / investor event updates for Indian equities.</li>
-          <li><strong>Clerk &amp; Google Identity Services (OAuth 2.0)</strong> — Secure user authentication and "Sign in with Google" sign-in flow; profile name and email are accessed only with your consent.</li>
-          <li><strong>Supabase</strong> — Cloud database storage for user preferences, watchlists, stock price alerts, and platform configuration.</li>
-          <li><strong>FormSubmit</strong> (<code>formsubmit.co</code>) — Processes in-app feedback and support messages sent to <code>support@momentumchasers.in</code>.</li>
-          <li><strong>Razorpay</strong> — Payment gateway used for processing Pro / subscription plan checkouts (Momentum Chasers does not store card or UPI credentials).</li>
-          <li><strong>Google Fonts</strong> — Typography resources (Inter, JetBrains Mono, Manrope) loaded from Google's CDN for UI rendering.</li>
-          <li><strong>Internal Curated Data Files</strong> — The platform maintains proprietary JSON datasets including: stock universe (2,600+ symbols), Nifty 500 screener data, FII/DII historical records, EMA &amp; 50×200 crossover cache, sector turnover, A/D net flow, market valuation metrics, heatmap cache, and IPO registry, updated via automated daily EOD pipelines.</li>
+          <li><strong>Market &amp; Exchange Data Feeds:</strong> End-of-day (EOD) and delayed equity prices, index closes, corporate event calendars, bulk/block deal disclosures, institutional flow figures, and IPO filings compiled from publicly available exchange disclosures (NSE and BSE) and third-party market data feeds.</li>
+          <li><strong>Interactive Charting (TradingView):</strong> Interactive charts displayed on Stock Deep Dive pages are powered by TradingView's embedded charting widget. Your interaction with embedded charts is also subject to TradingView's Terms of Use.</li>
+          <li><strong>Authentication &amp; Database Infrastructure:</strong> User sign-up, login (Email/Password and Google OAuth 2.0), and session security are managed by Clerk. User preferences, watchlists, and portfolio entries are stored securely via Supabase.</li>
+          <li><strong>Support Communications:</strong> Feedback and support inquiries submitted through the Platform are routed via FormSubmit to <code>support@momentumchasers.in</code>.</li>
+          <li><strong>Google Fonts:</strong> Typography resources (Inter, JetBrains Mono, Manrope) loaded from Google's CDN for UI rendering.</li>
         </ul>
-        <p>Momentum Chasers operates independently of NSE, BSE, SEBI, Yahoo Finance, TradingView, or any other data provider. We are not affiliated with or endorsed by any exchange or regulator.</p>
+        <p>Momentum Chasers operates completely independently of NSE, BSE, SEBI, TradingView, and all data providers. We are not affiliated with, sponsored by, or endorsed by any stock exchange or regulatory authority.</p>
       </section>
 
       <!-- Section 4 -->
       <section class="legal-section">
         <h2><span class="num">04</span> Educational &amp; Non-Advisory Nature</h2>
-        <p>All content, indicators, screener results, sector flows, trading ideas, IPO notes, and AI signals displayed on this Platform are provided strictly for <strong>educational and informational purposes only</strong>.</p>
+        <p>All content, screener filters, momentum scores, technical scans, sector flow metrics, and IPO notes on the Platform are provided strictly for <strong>educational, research, and informational purposes</strong>:</p>
         <ul>
-          <li><strong>No Buy/Sell Recommendations:</strong> No screener alert, momentum score, AI signal, sector flow chart, or trading idea constitutes a personal recommendation, tip, solicitation, or endorsement to buy, sell, or hold any financial instrument.</li>
-          <li><strong>Self-Directed Decisions:</strong> All trades and capital commitments are solely your self-directed decisions. You bear 100% financial responsibility for all profits, losses, and brokerage expenses.</li>
-          <li><strong>Consult a SEBI-Registered Professional:</strong> Before investing, consult a SEBI-registered Investment Adviser (RIA), Registered Research Analyst (RA), or certified Financial Planner.</li>
-          <li><strong>Past Performance:</strong> Historical screener performance, backtests, sector rotation data, or prior trading ideas do not guarantee future returns.</li>
+          <li><strong>No Buy/Sell Recommendations:</strong> Nothing on the Platform constitutes an investment recommendation, stock tip, trade call, solicitation, or endorsement to buy, sell, or hold any security or derivative.</li>
+          <li><strong>Self-Directed Decisions:</strong> All trading and investment decisions are made solely at your discretion. You bear 100% financial responsibility for your capital, profits, losses, taxes, and brokerage charges.</li>
+          <li><strong>Consult a SEBI-Registered Professional:</strong> Before making any investment decision, you should consult a SEBI-registered Investment Adviser (RIA) or Registered Research Analyst (RA).</li>
+          <li><strong>No Guarantee of Future Results:</strong> Historical screener outputs, backtested criteria, and past technical observations do not guarantee future market performance.</li>
         </ul>
       </section>
 
@@ -494,83 +486,68 @@
       <section class="legal-section">
         <h2><span class="num">07</span> Cancellation &amp; Refund Policy</h2>
         <p>
-          <strong>As of now, Momentum Chasers does not provide any option for cancellation of products and/or services that you have purchased.</strong> Once a product or service has been purchased by you, we cannot provide any refund, either totally or partially, except in the following circumstances:
+          Because VIP Membership grants immediate digital access to proprietary screener tools and curated analytics upon activation, all purchases are final. Momentum Chasers does not offer cancellations or partial/full refunds once a subscription is activated, except in the following two verified cases:
         </p>
         <ul>
-          <li><strong>Duplicate Payment:</strong> If you have been charged more than once for the same subscription due to a technical error, you are entitled to a full refund of the duplicate charge upon verification.</li>
-          <li><strong>Failed Payment:</strong> If a payment was deducted from your UPI account but the subscription was not activated and the amount was not credited to us, you are entitled to a full refund upon verification with transaction proof.</li>
+          <li><strong>Duplicate Payment:</strong> If you are inadvertently charged more than once for the same subscription plan, you are entitled to a full refund of the duplicate transaction upon verification.</li>
+          <li><strong>Failed Activation After Debit:</strong> If funds are debited from your UPI account and credited to us, but VIP access is not activated within 48 business hours, you are entitled to a full refund upon verification.</li>
         </ul>
-        <p>To raise a refund claim for the above cases, please email <strong>support@momentumchasers.in</strong> with your registered email address, UPI transaction ID, screenshot of payment confirmation, and date of transaction. We will process verified refund requests within 7–10 business days.</p>
-        <p>We strongly suggest that you first explore free-to-use features, demos, and publicly available content before purchasing a VIP subscription.</p>
+        <p>To request a refund under either exception, email <strong>support@momentumchasers.in</strong> within <strong>7 days of the transaction</strong> with your registered email address, UPI Transaction Reference (UTR), date of payment, and payment confirmation screenshot. Verified refunds are processed back to the original payment source within 7–10 business days.</p>
+        <p>We strongly recommend exploring our free-to-use features and public tools before purchasing any VIP Membership.</p>
       </section>
 
       <!-- Section 8 -->
       <section class="legal-section">
-        <h2><span class="num">08</span> User Accounts &amp; Security</h2>
-        <p>When you register on the Platform (via Email or Google OAuth), your authentication and data are securely managed by Clerk with 256-bit SSL/TLS encryption.</p>
+        <h2><span class="num">08</span> User Accounts, Security &amp; Data Deletion</h2>
+        <p>Authentication is handled via Clerk using industry-standard 256-bit SSL/TLS encryption. You are responsible for safeguarding your login credentials and notifying <strong>support@momentumchasers.in</strong> immediately of any unauthorized account access.</p>
         <ul>
-          <li>You are solely responsible for maintaining the confidentiality of your login credentials and session tokens.</li>
-          <li>You agree to notify us immediately at <strong>support@momentumchasers.in</strong> if you detect any unauthorized access to your account.</li>
-          <li>We reserve the right to suspend or permanently terminate accounts that violate these Terms, engage in unauthorized scraping, exploit the Platform, or attempt to circumvent access controls.</li>
-          <li>Upon account deletion, your personal data (email, watchlists, portfolio holdings) stored in Clerk will be permanently erased within 48 business hours of your verified written request.</li>
+          <li><strong>Account Suspension:</strong> We reserve the right to suspend or terminate accounts that violate these Terms, attempt automated scraping, share login credentials commercially, or bypass access controls.</li>
+          <li><strong>Account &amp; Data Deletion:</strong> You may request permanent deletion of your account and associated cloud data (email, watchlists, and portfolio records) by emailing <strong>support@momentumchasers.in</strong> from your <strong>registered email address</strong>. Verified deletion requests are completed within 48 business hours.</li>
         </ul>
       </section>
 
       <!-- Section 9 -->
       <section class="legal-section">
         <h2><span class="num">09</span> Intellectual Property &amp; Acceptable Use</h2>
-        <p>All proprietary algorithms, screener logic, order-flow math engines, visual designs, branding, logos, IPO PDF notes, trading ideas, and UI elements are the exclusive intellectual property of Momentum Chasers (Individual Proprietorship).</p>
+        <p>All proprietary screener algorithms, momentum scoring formulas, UI/UX designs, branding, logos, visual assets, and written analytical notes are the exclusive intellectual property of Momentum Chasers (Individual Proprietorship).</p>
         <ul>
-          <li><strong>Strictly Prohibited:</strong> You may not scrape, reverse-engineer, decompile, copy, redistribute, resell, sublicense, or create derivative works from any Platform feature, screener output, or analytical model without express written consent from the operator.</li>
-          <li><strong>Personal Use License:</strong> Registered users are granted a non-exclusive, revocable, non-transferable, non-commercial license to access the Platform solely for personal trading research and market analysis.</li>
-          <li><strong>Trading Ideas:</strong> All trading ideas, IPO notes, and analysis published on the Platform are the proprietary content of the operator and must not be reproduced or shared commercially.</li>
+          <li><strong>Personal, Non-Commercial License:</strong> Registered users are granted a limited, non-exclusive, non-transferable, revocable license to access and use the Platform strictly for personal market research.</li>
+          <li><strong>Prohibited Conduct:</strong> You may not scrape, crawl, spider, reverse-engineer, decompile, copy, resell, sublicense, broadcast, or commercially redistribute any screener data, technical scan, or proprietary content from the Platform without prior written permission.</li>
         </ul>
       </section>
 
       <!-- Section 10 -->
       <section class="legal-section">
-        <h2><span class="num">10</span> Data Accuracy &amp; Platform Uptime Disclaimer</h2>
-        <p>Market data, prices, FII/DII figures, and sentiment indicators are sourced from third-party providers and public feeds. We provide these on a "best-effort" basis and do not warrant:</p>
-        <ul>
-          <li>That any price, screener output, ATH figure, or sector breadth metric is 100% accurate or real-time.</li>
-          <li>That the Platform will be available 24×7 without interruptions, maintenance windows, or force majeure events.</li>
-          <li>That any third-party embedded service (TradingView charts, Yahoo Finance feeds, Clerk) will remain continuously available.</li>
-        </ul>
+        <h2><span class="num">10</span> Data Accuracy &amp; Platform Availability Disclaimer</h2>
+        <p>Market data, prices, corporate event dates, and institutional figures are sourced from third-party feeds and public disclosures on a "best-effort" basis. Momentum Chasers does not warrant that any quote, technical indicator, ATH figure, or breadth metric is 100% error-free or real-time, nor do we guarantee uninterrupted 24×7 uptime across our servers or third-party integrations.</p>
       </section>
 
       <!-- Section 11 -->
       <section class="legal-section">
-        <h2><span class="num">11</span> Limitation of Liability</h2>
-        <p>To the maximum extent permitted under applicable Indian law, Momentum Chasers, its founders, operators, contributors, and technology service providers shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages, including but not limited to:</p>
-        <ul>
-          <li>Financial or trading losses resulting from reliance on any screener result, sector signal, trading idea, or AI output displayed on the Platform.</li>
-          <li>Platform downtime, server outages, Clerk unavailability, or third-party API failures.</li>
-          <li>Data loss, corruption, or unauthorized alteration of transmissions due to forces beyond our reasonable control.</li>
-          <li>Decisions made based on Market Mood Index, FII/DII data, or any other indicator on the Platform.</li>
-        </ul>
-        <p>Your sole and exclusive remedy for dissatisfaction with the Platform is to discontinue use of the Platform.</p>
+        <h2><span class="num">11</span> Limitation of Liability &amp; Indemnification</h2>
+        <p>To the fullest extent permitted under the laws of India, Momentum Chasers, its proprietor, contributors, and service providers shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages — including trading or capital losses, lost profits, data loss, or service interruptions — arising out of your use of or inability to use the Platform. Your sole and exclusive remedy for dissatisfaction with the Platform is to discontinue its use.</p>
+        <p>You agree to indemnify and hold harmless Momentum Chasers from any claims, liabilities, damages, or legal costs arising from your breach of these Terms or misuse of the Platform.</p>
       </section>
 
       <!-- Section 12 -->
       <section class="legal-section">
-        <h2><span class="num">12</span> Cookies &amp; Browser Storage</h2>
-        <p>Momentum Chasers uses the following cookies and browser storage mechanisms:</p>
+        <h2><span class="num">12</span> Cookies &amp; Browser Local Storage</h2>
+        <p>Momentum Chasers uses minimal, strictly functional browser storage and cookies — and does not deploy third-party advertising or behavioral tracking cookies:</p>
         <ul>
-          <li><strong>Clerk Auth Token:</strong> Stored in browser localStorage to keep you authenticated across sessions.</li>
-          <li><strong>Screener Preferences:</strong> Your column configurations, sort orders, and filter settings stored in localStorage for a personalized experience.</li>
-          <li><strong>Coming Soon Bypass Cookie</strong> (<code>mc_owner_preview</code>): A session cookie used exclusively by the platform operator to preview the full site on the <code>momentumchasers.in</code> domain before public launch.</li>
-          <li><strong>No Advertising Cookies:</strong> We do not deploy any third-party advertising, retargeting, or behavioral tracking cookies.</li>
+          <li><strong>Authentication Session Tokens:</strong> Managed by Clerk to maintain your logged-in session securely.</li>
+          <li><strong>Screener Preferences:</strong> Stored locally in browser localStorage to remember your preferred screener columns, filters, and sort orders.</li>
+          <li><strong>Administrative Session Cookie:</strong> Internal session cookie used strictly by the operator for platform maintenance and pre-release verification.</li>
         </ul>
       </section>
 
       <!-- Section 13 -->
       <section class="legal-section">
-        <h2><span class="num">13</span> Governing Law &amp; Jurisdiction</h2>
+        <h2><span class="num">13</span> Governing Law, Jurisdiction &amp; Grievance Redressal</h2>
         <p>
-          These Terms and any dispute, claim, or controversy arising out of or relating to the Platform, its services, or your use thereof shall be governed by and construed in accordance with the laws of the <strong>Republic of India</strong>, without regard to conflict-of-law principles.
+          <strong>Governing Law &amp; Jurisdiction:</strong> These Terms and any dispute, claim, or controversy arising out of or relating to the Platform, its services, or your use thereof shall be governed by and construed in accordance with the laws of the <strong>Republic of India</strong>, without regard to conflict-of-law principles. Subject to applicable law, the courts of competent jurisdiction in India shall have exclusive jurisdiction over all legal proceedings relating to these Terms or the Platform.
         </p>
         <p>
-          Subject to applicable law, the courts of competent jurisdiction in <strong>India</strong> shall have exclusive jurisdiction over all legal proceedings relating to these Terms or the Platform.
+          <strong>Grievance Officer (IT Rules &amp; DPDP Act Compliance):</strong> In accordance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, any complaints, data privacy requests, or legal notices may be addressed to the Proprietor &amp; Grievance Officer at <strong>support@momentumchasers.in</strong>. All grievances will be acknowledged within 48 hours and resolved within 15 business days.
         </p>
       </section>
 
