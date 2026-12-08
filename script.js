@@ -30748,7 +30748,7 @@
           </button>
           
           <div class="portfolio-search-box">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
             <input type="text" id="portfolio-search-input" placeholder="Search symbol..." value="${escapeHtml(State.portfolioSearch || "")}">
           </div>
 
