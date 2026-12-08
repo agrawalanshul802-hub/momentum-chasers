@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-08T02:36:53.600Z",
+  "timestamp": "2026-12-08T21:57:51.128Z",
   "asOfDate": "7 Dec 2026 (3:30 pm Closing)",
   "isLive": false,
   "dateLabel": "EOD Close (7 Dec EOD)",
@@ -447,7 +447,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "#000000",
         "logoColor": "#ffffff",
         "logoText": "TITAN"
@@ -459,7 +459,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "#f59e0b",
         "logoColor": "#000000",
         "logoText": "UT"
@@ -639,7 +639,7 @@
         "price": 8110,
         "chg": 0.12,
         "mcap": 50000,
-        "volume": "3.5 L",
+        "volume": "4.0 L",
         "logoBg": "#dc2626",
         "logoColor": "#ffffff",
         "logoText": "RE"
@@ -687,7 +687,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "#005a9c",
         "logoColor": "#ffffff",
         "logoText": "NESTLE"
@@ -747,7 +747,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "#00487c",
         "logoColor": "#ffffff",
         "logoText": "TCP"
@@ -795,7 +795,7 @@
         "price": 5415,
         "chg": 0.04,
         "mcap": 50000,
-        "volume": "9.0 L",
+        "volume": "11.2 L",
         "logoBg": "#dc2626",
         "logoColor": "#ffffff",
         "logoText": "HERO"
@@ -843,7 +843,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "#dc2626",
         "logoColor": "#ffffff",
         "logoText": "BRIT"
@@ -953,7 +953,7 @@
         "price": 971.8,
         "chg": 0.91,
         "mcap": 50000,
-        "volume": "17.8 L",
+        "volume": "20.9 L",
         "logoBg": "#6c1d45",
         "logoColor": "#ffffff",
         "logoText": "AU"
@@ -965,7 +965,7 @@
         "price": 358.5,
         "chg": 0.73,
         "mcap": 50000,
-        "volume": "1.19 Cr",
+        "volume": "56.9 L",
         "logoBg": "#004080",
         "logoColor": "#ffffff",
         "logoText": "FED"
@@ -1099,7 +1099,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -1149,7 +1149,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -1185,7 +1185,7 @@
         "price": 13477,
         "chg": 5.41,
         "mcap": 50000,
-        "volume": "6.3 L",
+        "volume": "6.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DIX"
@@ -1209,7 +1209,7 @@
         "price": 820.25,
         "chg": 1.47,
         "mcap": 50000,
-        "volume": "0.8 L",
+        "volume": "1.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "WHI"
@@ -1221,7 +1221,7 @@
         "price": 1759.2,
         "chg": -0.22,
         "mcap": 50000,
-        "volume": "2.1 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BLU"
@@ -1233,7 +1233,7 @@
         "price": 1203,
         "chg": -0.35,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "2.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KAJ"
@@ -1245,7 +1245,7 @@
         "price": 605,
         "chg": 1.19,
         "mcap": 50000,
-        "volume": "2.8 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BAT"
@@ -1257,7 +1257,7 @@
         "price": 6834,
         "chg": 1.24,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AMB"
@@ -1331,7 +1331,7 @@
         "price": 358.5,
         "chg": 0.73,
         "mcap": 50000,
-        "volume": "1.19 Cr",
+        "volume": "56.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FED"
@@ -1367,7 +1367,7 @@
         "price": 971.8,
         "chg": 0.91,
         "mcap": 50000,
-        "volume": "17.8 L",
+        "volume": "20.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AUB"
@@ -1393,7 +1393,7 @@
         "price": 2977,
         "chg": -1.28,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "5.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GLE"
@@ -1405,7 +1405,7 @@
         "price": 3289.8,
         "chg": -0.48,
         "mcap": 50000,
-        "volume": "0.6 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AJA"
@@ -1465,7 +1465,7 @@
         "price": 1321.7,
         "chg": 3.34,
         "mcap": 18551,
-        "volume": "0.6 L",
+        "volume": "1.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ERI"
@@ -1477,7 +1477,7 @@
         "price": 1634.7,
         "chg": 0.13,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "VIJ"
@@ -1489,7 +1489,7 @@
         "price": 762.9,
         "chg": -0.9,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "1.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KIM"
@@ -1501,7 +1501,7 @@
         "price": 767,
         "chg": -0.64,
         "mcap": 50000,
-        "volume": "11.6 L",
+        "volume": "5.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AST"
@@ -1563,7 +1563,7 @@
         "price": 1384.8,
         "chg": 3.96,
         "mcap": 50000,
-        "volume": "8.9 L",
+        "volume": "9.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CYI"
@@ -1587,7 +1587,7 @@
         "price": 438.95,
         "chg": 0.6,
         "mcap": 2684,
-        "volume": "3.6 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ROU"
@@ -1611,7 +1611,7 @@
         "price": 411.1,
         "chg": -3.88,
         "mcap": 50000,
-        "volume": "9.2 L",
+        "volume": "13.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEJ"
@@ -1661,7 +1661,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -1673,7 +1673,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -1685,7 +1685,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -1697,7 +1697,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAT"
@@ -1709,7 +1709,7 @@
         "price": 408,
         "chg": 0.49,
         "mcap": 50000,
-        "volume": "17.0 L",
+        "volume": "8.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAB"
@@ -1819,7 +1819,7 @@
         "price": 363,
         "chg": 2.24,
         "mcap": 50000,
-        "volume": "33.2 L",
+        "volume": "29.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NYK"
@@ -1879,7 +1879,7 @@
         "price": 1628.7,
         "chg": 0.84,
         "mcap": 50000,
-        "volume": "0.8 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AFF"
@@ -2233,7 +2233,7 @@
         "price": 336.9,
         "chg": -2.35,
         "mcap": 50000,
-        "volume": "43.2 L",
+        "volume": "53.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PET"
@@ -2245,7 +2245,7 @@
         "price": 433.65,
         "chg": 1.87,
         "mcap": 50000,
-        "volume": "10.7 L",
+        "volume": "7.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OIL"
@@ -2281,7 +2281,7 @@
         "price": 146.11,
         "chg": -0.67,
         "mcap": 50000,
-        "volume": "10.8 L",
+        "volume": "13.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IGL"
@@ -2319,7 +2319,7 @@
         "price": 4365,
         "chg": -0.23,
         "mcap": 50000,
-        "volume": "4.5 L",
+        "volume": "6.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TVS"
@@ -2489,7 +2489,7 @@
         "price": 360.1,
         "chg": -0.74,
         "mcap": 3745,
-        "volume": "1.1 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MAH"
@@ -2501,7 +2501,7 @@
         "price": 787.3,
         "chg": 0.95,
         "mcap": 6105,
-        "volume": "0.6 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TCI"
@@ -2539,7 +2539,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -2611,7 +2611,7 @@
         "price": 276.8,
         "chg": 0.58,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "M&M"
@@ -2635,7 +2635,7 @@
         "price": 949.4,
         "chg": -0.85,
         "mcap": 50000,
-        "volume": "1.9 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HOM"
@@ -2647,7 +2647,7 @@
         "price": 1067.3,
         "chg": -0.06,
         "mcap": 50000,
-        "volume": "1.0 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AAV"
@@ -2757,7 +2757,7 @@
         "price": 2480,
         "chg": 4.73,
         "mcap": 50000,
-        "volume": "7.5 L",
+        "volume": "10.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MPH"
@@ -2769,7 +2769,7 @@
         "price": 4503.9,
         "chg": 3.87,
         "mcap": 50000,
-        "volume": "1.0 L",
+        "volume": "2.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LTT"
@@ -2819,7 +2819,7 @@
         "price": 353.45,
         "chg": 0.63,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "4.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EIH"
@@ -2831,7 +2831,7 @@
         "price": 875.9,
         "chg": -1.23,
         "mcap": 17945,
-        "volume": "0.8 L",
+        "volume": "2.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHA"
@@ -2867,7 +2867,7 @@
         "price": 1519,
         "chg": 1.17,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TBO"
@@ -2879,7 +2879,7 @@
         "price": 158.96,
         "chg": 1.42,
         "mcap": 7812,
-        "volume": "5.5 L",
+        "volume": "5.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IXI"
@@ -2989,7 +2989,7 @@
         "price": 353.45,
         "chg": 0.63,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "4.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EIH"
@@ -3001,7 +3001,7 @@
         "price": 875.9,
         "chg": -1.23,
         "mcap": 17945,
-        "volume": "0.8 L",
+        "volume": "2.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHA"
@@ -3049,7 +3049,7 @@
         "price": 194.69,
         "chg": -0.04,
         "mcap": 4335,
-        "volume": "0.4 L",
+        "volume": "0.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JUN"
@@ -3061,7 +3061,7 @@
         "price": 189.04,
         "chg": 0.12,
         "mcap": 3859,
-        "volume": "1.6 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MHR"
@@ -3073,7 +3073,7 @@
         "price": 153.2,
         "chg": 0.45,
         "mcap": 3501,
-        "volume": "3.8 L",
+        "volume": "3.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SAM"
@@ -3097,7 +3097,7 @@
         "price": 100.3,
         "chg": -0.36,
         "mcap": 2190,
-        "volume": "1.2 L",
+        "volume": "0.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PAR"
@@ -3109,7 +3109,7 @@
         "price": 55.06,
         "chg": -0.6,
         "mcap": 2062,
-        "volume": "1.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -3121,7 +3121,7 @@
         "price": 304,
         "chg": -0.1,
         "mcap": 1949,
-        "volume": "0.5 L",
+        "volume": "0.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAJ"
@@ -3157,7 +3157,7 @@
         "price": 314.95,
         "chg": 1.25,
         "mcap": 1337,
-        "volume": "0.5 L",
+        "volume": "0.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ASI"
@@ -3193,7 +3193,7 @@
         "price": 572.25,
         "chg": 0.25,
         "mcap": 50000,
-        "volume": "0.8 L",
+        "volume": "0.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MCC"
@@ -3231,7 +3231,7 @@
         "price": 193.03,
         "chg": 2.12,
         "mcap": 16093,
-        "volume": "1.4 L",
+        "volume": "3.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KAN"
@@ -3255,7 +3255,7 @@
         "price": 1104.6,
         "chg": -1.69,
         "mcap": 4729,
-        "volume": "48.2 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IND"
@@ -3279,7 +3279,7 @@
         "price": 401.75,
         "chg": 0.63,
         "mcap": 2288,
-        "volume": "3.8 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SIR"
@@ -3389,7 +3389,7 @@
         "price": 119.04,
         "chg": -0.3,
         "mcap": 4426,
-        "volume": "13.6 L",
+        "volume": "12.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEX"
@@ -3403,7 +3403,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -3439,7 +3439,7 @@
         "price": 1186.2,
         "chg": -0.51,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ACC"
@@ -3451,7 +3451,7 @@
         "price": 1439.8,
         "chg": -0.86,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "3.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAL"
@@ -3463,7 +3463,7 @@
         "price": 794.1,
         "chg": -0.58,
         "mcap": 50000,
-        "volume": "0.9 L",
+        "volume": "1.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "RAM"
@@ -3475,7 +3475,7 @@
         "price": 5115,
         "chg": -1.6,
         "mcap": 50000,
-        "volume": "0.5 L",
+        "volume": "0.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JKC"
@@ -3511,7 +3511,7 @@
         "price": 166.39,
         "chg": -2.17,
         "mcap": 7081,
-        "volume": "0.7 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "STA"
@@ -3523,7 +3523,7 @@
         "price": 142.03,
         "chg": -0.48,
         "mcap": 1817,
-        "volume": "0.1 L",
+        "volume": "0.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SAG"
@@ -3549,7 +3549,7 @@
         "price": 146.11,
         "chg": -0.67,
         "mcap": 50000,
-        "volume": "10.8 L",
+        "volume": "13.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IGL"
@@ -3585,7 +3585,7 @@
         "price": 336.9,
         "chg": -2.35,
         "mcap": 50000,
-        "volume": "43.2 L",
+        "volume": "53.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PET"
@@ -3597,7 +3597,7 @@
         "price": 546.1,
         "chg": -0.09,
         "mcap": 50000,
-        "volume": "2.6 L",
+        "volume": "2.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ATG"
@@ -3635,7 +3635,7 @@
         "price": 354,
         "chg": -0.84,
         "mcap": 6492,
-        "volume": "2.0 L",
+        "volume": "1.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JKP"
@@ -3659,7 +3659,7 @@
         "price": 61.71,
         "chg": -1.15,
         "mcap": 1246,
-        "volume": "1.1 L",
+        "volume": "1.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AND"
@@ -3671,7 +3671,7 @@
         "price": 132.93,
         "chg": -0.07,
         "mcap": 909,
-        "volume": "0.7 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TNP"
@@ -3695,7 +3695,7 @@
         "price": 206.25,
         "chg": -0.93,
         "mcap": 1326,
-        "volume": "0.1 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SES"
@@ -3709,7 +3709,7 @@
         "price": 1022,
         "chg": 1.51,
         "mcap": 3099,
-        "volume": "0.3 L",
+        "volume": "0.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "POL"
@@ -3733,7 +3733,7 @@
         "price": 201.92,
         "chg": -1.85,
         "mcap": 9373,
-        "volume": "19.2 L",
+        "volume": "17.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIM"
@@ -3745,7 +3745,7 @@
         "price": 570.8,
         "chg": 1.16,
         "mcap": 4525,
-        "volume": "0.7 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "UFL"
@@ -3757,7 +3757,7 @@
         "price": 614.95,
         "chg": -0.49,
         "mcap": 2909,
-        "volume": "0.1 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JIN"
@@ -3781,7 +3781,7 @@
         "price": 4491.6,
         "chg": -1.01,
         "mcap": 4103,
-        "volume": "0.9 L",
+        "volume": "0.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TCP"
@@ -3855,7 +3855,7 @@
         "price": 85.58,
         "chg": 10,
         "mcap": 228,
-        "volume": "0.6 L",
+        "volume": "0.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SOM"
@@ -3867,7 +3867,7 @@
         "price": 730.9,
         "chg": -0.29,
         "mcap": 2234,
-        "volume": "0.5 L",
+        "volume": "0.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GLO"
@@ -3893,7 +3893,7 @@
         "price": 410.8,
         "chg": -0.69,
         "mcap": 50000,
-        "volume": "9.2 L",
+        "volume": "27.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JUB"
@@ -3917,7 +3917,7 @@
         "price": 206.13,
         "chg": 1.16,
         "mcap": 6412,
-        "volume": "3.3 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SAP"
@@ -3929,7 +3929,7 @@
         "price": 632,
         "chg": 2.03,
         "mcap": 10477,
-        "volume": "1.3 L",
+        "volume": "0.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "WES"
@@ -3965,7 +3965,7 @@
         "price": 135.13,
         "chg": 0.33,
         "mcap": 689,
-        "volume": "0.2 L",
+        "volume": "0.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SPE"
@@ -4075,7 +4075,7 @@
         "price": 313.9,
         "chg": 0.24,
         "mcap": 1684,
-        "volume": "0.8 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GOC"
@@ -4089,7 +4089,7 @@
         "price": 556.1,
         "chg": 0.02,
         "mcap": 50000,
-        "volume": "16.8 L",
+        "volume": "10.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "UPL"
@@ -4101,7 +4101,7 @@
         "price": 1985.2,
         "chg": 1.7,
         "mcap": 50000,
-        "volume": "0.9 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "COR"
@@ -4125,7 +4125,7 @@
         "price": 353.2,
         "chg": 0.01,
         "mcap": 50000,
-        "volume": "2.1 L",
+        "volume": "2.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHA"
@@ -4137,7 +4137,7 @@
         "price": 1512,
         "chg": -0.62,
         "mcap": 50000,
-        "volume": "1.4 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DEE"
@@ -4149,7 +4149,7 @@
         "price": 442.35,
         "chg": -0.19,
         "mcap": 6869,
-        "volume": "1.7 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GNF"
@@ -4161,7 +4161,7 @@
         "price": 135.33,
         "chg": 0.54,
         "mcap": 5563,
-        "volume": "3.1 L",
+        "volume": "3.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GSF"
@@ -4173,7 +4173,7 @@
         "price": 774.7,
         "chg": -0.08,
         "mcap": 50000,
-        "volume": "0.5 L",
+        "volume": "0.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FAC"
@@ -4197,7 +4197,7 @@
         "price": 62.76,
         "chg": -0.35,
         "mcap": 3112,
-        "volume": "4.5 L",
+        "volume": "3.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NFL"
@@ -4259,7 +4259,7 @@
         "price": 5020.5,
         "chg": 0.31,
         "mcap": 50000,
-        "volume": "0.3 L",
+        "volume": "0.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ATU"
@@ -4283,7 +4283,7 @@
         "price": 1881.9,
         "chg": -1.21,
         "mcap": 6150,
-        "volume": "0.5 L",
+        "volume": "0.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BAL"
@@ -4307,7 +4307,7 @@
         "price": 6310.5,
         "chg": 3.3,
         "mcap": 16921,
-        "volume": "0.3 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FIN"
@@ -4357,7 +4357,7 @@
         "price": 37.94,
         "chg": -1.12,
         "mcap": 4446,
-        "volume": "26.2 L",
+        "volume": "27.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ABF"
@@ -4393,7 +4393,7 @@
         "price": 602.35,
         "chg": -0.24,
         "mcap": 7193,
-        "volume": "0.3 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MED"
@@ -4417,7 +4417,7 @@
         "price": 363,
         "chg": 2.24,
         "mcap": 50000,
-        "volume": "33.2 L",
+        "volume": "29.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NYK"
@@ -4503,7 +4503,7 @@
         "price": 360.1,
         "chg": -0.74,
         "mcap": 3745,
-        "volume": "1.1 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MAH"
@@ -4515,7 +4515,7 @@
         "price": 787.3,
         "chg": 0.95,
         "mcap": 6105,
-        "volume": "0.6 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TCI"
@@ -4577,7 +4577,7 @@
         "price": 113.63,
         "chg": -1.09,
         "mcap": 3298,
-        "volume": "6.9 L",
+        "volume": "12.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PNC"
@@ -4589,7 +4589,7 @@
         "price": 730.3,
         "chg": -0.44,
         "mcap": 7437,
-        "volume": "0.2 L",
+        "volume": "0.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GRI"
@@ -4601,7 +4601,7 @@
         "price": 100.42,
         "chg": -1.09,
         "mcap": 2944,
-        "volume": "2.9 L",
+        "volume": "3.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KNR"
@@ -4613,7 +4613,7 @@
         "price": 107.3,
         "chg": 0.07,
         "mcap": 3234,
-        "volume": "6.9 L",
+        "volume": "3.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ASH"
@@ -4747,7 +4747,7 @@
         "price": 311.85,
         "chg": -0.91,
         "mcap": 6442,
-        "volume": "5.3 L",
+        "volume": "5.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KPI"
@@ -4821,7 +4821,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -4893,7 +4893,7 @@
         "price": 276.8,
         "chg": 0.58,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "M&M"
@@ -4940,10 +4940,10 @@
         "symbol": "ICICIPRULI",
         "name": "ICICIPRULI",
         "sector": "Other",
-        "price": 473,
-        "chg": -1.15,
+        "price": 472,
+        "chg": -0.21,
         "mcap": 50000,
-        "volume": "3.0 L",
+        "volume": "4.5 L",
         "logoBg": "#1e3a8a",
         "logoColor": "#ffffff",
         "logoText": "ICI"
@@ -4979,7 +4979,7 @@
         "price": 331.2,
         "chg": -1.1,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "2.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GIC"
@@ -5003,7 +5003,7 @@
         "price": 604.7,
         "chg": 2.67,
         "mcap": 50000,
-        "volume": "8.5 L",
+        "volume": "5.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "STA"
@@ -5077,7 +5077,7 @@
         "price": 411.1,
         "chg": -3.88,
         "mcap": 50000,
-        "volume": "9.2 L",
+        "volume": "13.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEJ"
@@ -5101,7 +5101,7 @@
         "price": 438.95,
         "chg": 0.6,
         "mcap": 2684,
-        "volume": "3.6 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ROU"
@@ -5465,7 +5465,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -5477,7 +5477,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -5657,7 +5657,7 @@
         "price": 8110,
         "chg": 0.12,
         "mcap": 50000,
-        "volume": "3.5 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EIC"
@@ -5705,7 +5705,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -5765,7 +5765,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAT"
@@ -5813,7 +5813,7 @@
         "price": 5415,
         "chg": 0.04,
         "mcap": 50000,
-        "volume": "9.0 L",
+        "volume": "11.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HER"
@@ -5861,7 +5861,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -5971,7 +5971,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -6191,7 +6191,7 @@
         "price": 8110,
         "chg": 0.12,
         "mcap": 50000,
-        "volume": "3.5 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EIC"
@@ -6203,7 +6203,7 @@
         "price": 4365,
         "chg": -0.23,
         "mcap": 50000,
-        "volume": "4.5 L",
+        "volume": "6.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TVS"
@@ -6215,7 +6215,7 @@
         "price": 5415,
         "chg": 0.04,
         "mcap": 50000,
-        "volume": "9.0 L",
+        "volume": "11.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HER"
@@ -6361,7 +6361,7 @@
         "price": 2630,
         "chg": 0.69,
         "mcap": 50000,
-        "volume": "5.2 L",
+        "volume": "3.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HDF"
@@ -6385,7 +6385,7 @@
         "price": 1799,
         "chg": -1.29,
         "mcap": 50000,
-        "volume": "2.7 L",
+        "volume": "2.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NUV"
@@ -6411,7 +6411,7 @@
         "price": 786,
         "chg": -1.63,
         "mcap": 50000,
-        "volume": "25.5 L",
+        "volume": "15.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DLF"
@@ -6423,7 +6423,7 @@
         "price": 1791,
         "chg": -1.9,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "7.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GOD"
@@ -6447,7 +6447,7 @@
         "price": 1910,
         "chg": -1.24,
         "mcap": 50000,
-        "volume": "7.5 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OBE"
@@ -6483,7 +6483,7 @@
         "price": 605.35,
         "chg": 0.51,
         "mcap": 50000,
-        "volume": "2.3 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -6495,7 +6495,7 @@
         "price": 1303.2,
         "chg": -1.38,
         "mcap": 50000,
-        "volume": "1.0 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SOB"
@@ -6507,7 +6507,7 @@
         "price": 859.8,
         "chg": -0.89,
         "mcap": 50000,
-        "volume": "2.4 L",
+        "volume": "2.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SIG"
@@ -6519,7 +6519,7 @@
         "price": 320.95,
         "chg": -3.52,
         "mcap": 4572,
-        "volume": "1.7 L",
+        "volume": "2.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SUN"
@@ -6593,7 +6593,7 @@
         "price": 358.5,
         "chg": 0.73,
         "mcap": 50000,
-        "volume": "1.19 Cr",
+        "volume": "56.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FED"
@@ -6629,7 +6629,7 @@
         "price": 971.8,
         "chg": 0.91,
         "mcap": 50000,
-        "volume": "17.8 L",
+        "volume": "20.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AUB"
@@ -6847,7 +6847,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -6859,7 +6859,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -7039,7 +7039,7 @@
         "price": 8110,
         "chg": 0.12,
         "mcap": 50000,
-        "volume": "3.5 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EIC"
@@ -7087,7 +7087,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -7147,7 +7147,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAT"
@@ -7195,7 +7195,7 @@
         "price": 5415,
         "chg": 0.04,
         "mcap": 50000,
-        "volume": "9.0 L",
+        "volume": "11.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HER"
@@ -7243,7 +7243,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -7281,7 +7281,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -7293,7 +7293,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -7305,7 +7305,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -7317,7 +7317,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAT"
@@ -7329,7 +7329,7 @@
         "price": 408,
         "chg": 0.49,
         "mcap": 50000,
-        "volume": "17.0 L",
+        "volume": "8.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAB"
@@ -7475,7 +7475,7 @@
         "price": 360.1,
         "chg": -0.74,
         "mcap": 3745,
-        "volume": "1.1 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MAH"
@@ -7487,7 +7487,7 @@
         "price": 787.3,
         "chg": 0.95,
         "mcap": 6105,
-        "volume": "0.6 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TCI"
@@ -7573,7 +7573,7 @@
         "price": 4365,
         "chg": -0.23,
         "mcap": 50000,
-        "volume": "4.5 L",
+        "volume": "6.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TVS"
@@ -7695,7 +7695,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -7769,7 +7769,7 @@
         "price": 786,
         "chg": -1.63,
         "mcap": 50000,
-        "volume": "25.5 L",
+        "volume": "15.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DLF"
@@ -7781,7 +7781,7 @@
         "price": 1791,
         "chg": -1.9,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "7.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GOD"
@@ -7793,7 +7793,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -7903,7 +7903,7 @@
         "price": 5415,
         "chg": 0.04,
         "mcap": 50000,
-        "volume": "9.0 L",
+        "volume": "11.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HER"
@@ -7927,7 +7927,7 @@
         "price": 408,
         "chg": 0.49,
         "mcap": 50000,
-        "volume": "17.0 L",
+        "volume": "8.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAB"
@@ -7951,7 +7951,7 @@
         "price": 556.1,
         "chg": 0.02,
         "mcap": 50000,
-        "volume": "16.8 L",
+        "volume": "10.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "UPL"
@@ -7963,7 +7963,7 @@
         "price": 1985.2,
         "chg": 1.7,
         "mcap": 50000,
-        "volume": "0.9 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "COR"
@@ -7999,7 +7999,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -8073,7 +8073,7 @@
         "price": 336.9,
         "chg": -2.35,
         "mcap": 50000,
-        "volume": "43.2 L",
+        "volume": "53.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PET"
@@ -8085,7 +8085,7 @@
         "price": 433.65,
         "chg": 1.87,
         "mcap": 50000,
-        "volume": "10.7 L",
+        "volume": "7.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OIL"
@@ -8121,7 +8121,7 @@
         "price": 146.11,
         "chg": -0.67,
         "mcap": 50000,
-        "volume": "10.8 L",
+        "volume": "13.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IGL"
@@ -8243,7 +8243,7 @@
         "price": 358.5,
         "chg": 0.73,
         "mcap": 50000,
-        "volume": "1.19 Cr",
+        "volume": "56.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FED"
@@ -8267,7 +8267,7 @@
         "price": 971.8,
         "chg": 0.91,
         "mcap": 50000,
-        "volume": "17.8 L",
+        "volume": "20.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AUB"
@@ -8305,7 +8305,7 @@
         "price": 786,
         "chg": -1.63,
         "mcap": 50000,
-        "volume": "25.5 L",
+        "volume": "15.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DLF"
@@ -8317,7 +8317,7 @@
         "price": 1791,
         "chg": -1.9,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "7.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GOD"
@@ -8329,7 +8329,7 @@
         "price": 1910,
         "chg": -1.24,
         "mcap": 50000,
-        "volume": "7.5 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OBE"
@@ -8365,7 +8365,7 @@
         "price": 12070,
         "chg": 1.69,
         "mcap": 50000,
-        "volume": "3.7 L",
+        "volume": "1.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ULT"
@@ -8401,7 +8401,7 @@
         "price": 1439.8,
         "chg": -0.86,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "3.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAL"
@@ -8609,7 +8609,7 @@
         "price": 1110,
         "chg": 1.09,
         "mcap": 50000,
-        "volume": "8.3 L",
+        "volume": "9.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JIN"
@@ -8645,7 +8645,7 @@
         "price": 1186.2,
         "chg": -0.51,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ACC"
@@ -8719,7 +8719,7 @@
         "price": 2100.1,
         "chg": 0.63,
         "mcap": 50000,
-        "volume": "6.6 L",
+        "volume": "3.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LUP"
@@ -8755,7 +8755,7 @@
         "price": 2750,
         "chg": 0,
         "mcap": 50000,
-        "volume": "4.0 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MAN"
@@ -8805,7 +8805,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -8841,7 +8841,7 @@
         "price": 13477,
         "chg": 5.41,
         "mcap": 50000,
-        "volume": "6.3 L",
+        "volume": "6.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DIX"
@@ -8865,7 +8865,7 @@
         "price": 820.25,
         "chg": 1.47,
         "mcap": 50000,
-        "volume": "0.8 L",
+        "volume": "1.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "WHI"
@@ -8877,7 +8877,7 @@
         "price": 1759.2,
         "chg": -0.22,
         "mcap": 50000,
-        "volume": "2.1 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BLU"
@@ -8889,7 +8889,7 @@
         "price": 1203,
         "chg": -0.35,
         "mcap": 50000,
-        "volume": "1.8 L",
+        "volume": "2.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KAJ"
@@ -8901,7 +8901,7 @@
         "price": 605,
         "chg": 1.19,
         "mcap": 50000,
-        "volume": "2.8 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BAT"
@@ -8913,7 +8913,7 @@
         "price": 6834,
         "chg": 1.24,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "1.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AMB"
@@ -8951,7 +8951,7 @@
         "price": 1088.7,
         "chg": 0.08,
         "mcap": 50000,
-        "volume": "18.5 L",
+        "volume": "12.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MAX"
@@ -8963,7 +8963,7 @@
         "price": 871,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "17.5 L",
+        "volume": "16.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FOR"
@@ -8975,7 +8975,7 @@
         "price": 1507.2,
         "chg": 2.94,
         "mcap": 50000,
-        "volume": "7.2 L",
+        "volume": "2.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MED"
@@ -9023,7 +9023,7 @@
         "price": 2100.1,
         "chg": 0.63,
         "mcap": 50000,
-        "volume": "6.6 L",
+        "volume": "3.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LUP"
@@ -9035,7 +9035,7 @@
         "price": 2006.6,
         "chg": 0.78,
         "mcap": 50000,
-        "volume": "6.6 L",
+        "volume": "3.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LAL"
@@ -9097,7 +9097,7 @@
         "price": 363,
         "chg": 2.24,
         "mcap": 50000,
-        "volume": "33.2 L",
+        "volume": "29.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NYK"
@@ -9157,7 +9157,7 @@
         "price": 1628.7,
         "chg": 0.84,
         "mcap": 50000,
-        "volume": "0.8 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AFF"
@@ -9207,7 +9207,7 @@
         "price": 4365,
         "chg": -0.23,
         "mcap": 50000,
-        "volume": "4.5 L",
+        "volume": "6.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TVS"
@@ -9329,7 +9329,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -9341,7 +9341,7 @@
         "price": 4944,
         "chg": 0.94,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "4.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BRI"
@@ -9353,7 +9353,7 @@
         "price": 1137.4,
         "chg": 1.75,
         "mcap": 50000,
-        "volume": "7.0 L",
+        "volume": "6.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TAT"
@@ -9365,7 +9365,7 @@
         "price": 408,
         "chg": 0.49,
         "mcap": 50000,
-        "volume": "17.0 L",
+        "volume": "8.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DAB"
@@ -9425,7 +9425,7 @@
         "price": 420,
         "chg": 0.63,
         "mcap": 50000,
-        "volume": "3.6 L",
+        "volume": "2.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EMA"
@@ -9439,7 +9439,7 @@
         "price": 4668.4,
         "chg": 2.04,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "8.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TIT"
@@ -9499,7 +9499,7 @@
         "price": 206.13,
         "chg": 1.16,
         "mcap": 6412,
-        "volume": "3.3 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SAP"
@@ -9547,7 +9547,7 @@
         "price": 605,
         "chg": 1.19,
         "mcap": 50000,
-        "volume": "2.8 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BAT"
@@ -9561,7 +9561,7 @@
         "price": 2977,
         "chg": -1.28,
         "mcap": 50000,
-        "volume": "7.8 L",
+        "volume": "5.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GLE"
@@ -9573,7 +9573,7 @@
         "price": 3289.8,
         "chg": -0.48,
         "mcap": 50000,
-        "volume": "0.6 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AJA"
@@ -9633,7 +9633,7 @@
         "price": 1321.7,
         "chg": 3.34,
         "mcap": 18551,
-        "volume": "0.6 L",
+        "volume": "1.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ERI"
@@ -9645,7 +9645,7 @@
         "price": 1634.7,
         "chg": 0.13,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "VIJ"
@@ -9657,7 +9657,7 @@
         "price": 762.9,
         "chg": -0.9,
         "mcap": 50000,
-        "volume": "4.4 L",
+        "volume": "1.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KIM"
@@ -9669,7 +9669,7 @@
         "price": 767,
         "chg": -0.64,
         "mcap": 50000,
-        "volume": "11.6 L",
+        "volume": "5.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AST"
@@ -9707,7 +9707,7 @@
         "price": 589.35,
         "chg": -4.27,
         "mcap": 50000,
-        "volume": "2.6 L",
+        "volume": "5.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SAR"
@@ -9719,7 +9719,7 @@
         "price": 1695.6,
         "chg": 0.87,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "7.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PVR"
@@ -9755,7 +9755,7 @@
         "price": 61.56,
         "chg": 0.16,
         "mcap": 730,
-        "volume": "0.4 L",
+        "volume": "0.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NDT"
@@ -9767,7 +9767,7 @@
         "price": 1.95,
         "chg": -0.51,
         "mcap": 370,
-        "volume": "10.7 L",
+        "volume": "16.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DIS"
@@ -9791,7 +9791,7 @@
         "price": 75.62,
         "chg": -5.32,
         "mcap": 4569,
-        "volume": "6.1 L",
+        "volume": "13.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "DBR"
@@ -9841,7 +9841,7 @@
         "price": 1110,
         "chg": 1.09,
         "mcap": 50000,
-        "volume": "8.3 L",
+        "volume": "9.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JIN"
@@ -10071,7 +10071,7 @@
         "price": 433.65,
         "chg": 1.87,
         "mcap": 50000,
-        "volume": "10.7 L",
+        "volume": "7.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OIL"
@@ -10085,7 +10085,7 @@
         "price": 1716.8,
         "chg": -0.92,
         "mcap": 50000,
-        "volume": "21.4 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CHO"
@@ -10157,7 +10157,7 @@
         "price": 276.8,
         "chg": 0.58,
         "mcap": 50000,
-        "volume": "9.1 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "M&M"
@@ -10181,7 +10181,7 @@
         "price": 949.4,
         "chg": -0.85,
         "mcap": 50000,
-        "volume": "1.9 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HOM"
@@ -10193,7 +10193,7 @@
         "price": 1067.3,
         "chg": -0.06,
         "mcap": 50000,
-        "volume": "1.0 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AAV"
@@ -10243,7 +10243,7 @@
         "price": 363,
         "chg": 2.24,
         "mcap": 50000,
-        "volume": "33.2 L",
+        "volume": "29.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NYK"
@@ -10267,7 +10267,7 @@
         "price": 1525.2,
         "chg": -1.13,
         "mcap": 50000,
-        "volume": "0.3 L",
+        "volume": "1.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "IND"
@@ -10279,7 +10279,7 @@
         "price": 711.35,
         "chg": 2.39,
         "mcap": 5674,
-        "volume": "0.9 L",
+        "volume": "4.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JUS"
@@ -10389,7 +10389,7 @@
         "price": 433.65,
         "chg": 1.87,
         "mcap": 50000,
-        "volume": "10.7 L",
+        "volume": "7.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "OIL"
@@ -10499,7 +10499,7 @@
         "price": 1310,
         "chg": 1.22,
         "mcap": 50000,
-        "volume": "8.8 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NES"
@@ -10523,7 +10523,7 @@
         "price": 3672,
         "chg": 0.19,
         "mcap": 50000,
-        "volume": "2.1 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SIE"
@@ -10535,7 +10535,7 @@
         "price": 4320,
         "chg": -0.02,
         "mcap": 50000,
-        "volume": "7.4 L",
+        "volume": "2.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CUM"
@@ -10645,7 +10645,7 @@
         "price": 1384.8,
         "chg": 3.96,
         "mcap": 50000,
-        "volume": "8.9 L",
+        "volume": "9.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "CYI"
@@ -10669,7 +10669,7 @@
         "price": 438.95,
         "chg": 0.6,
         "mcap": 2684,
-        "volume": "3.6 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ROU"
@@ -10693,7 +10693,7 @@
         "price": 411.1,
         "chg": -3.88,
         "mcap": 50000,
-        "volume": "9.2 L",
+        "volume": "13.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEJ"
@@ -10815,7 +10815,7 @@
         "price": 119.04,
         "chg": -0.3,
         "mcap": 4426,
-        "volume": "13.6 L",
+        "volume": "12.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEX"
@@ -11119,7 +11119,7 @@
         "price": 2056.5,
         "chg": 4.35,
         "mcap": 12386,
-        "volume": "0.5 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EDE"
@@ -11599,7 +11599,7 @@
         "price": 264.77,
         "chg": -0.15,
         "mcap": 3399,
-        "volume": "0.8 L",
+        "volume": "1.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "RUN"
@@ -11767,7 +11767,7 @@
         "price": 169.66,
         "chg": -1.75,
         "mcap": 893,
-        "volume": "1.0 L",
+        "volume": "2.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ADR"
@@ -11875,7 +11875,7 @@
         "price": 136.93,
         "chg": -2.02,
         "mcap": 697,
-        "volume": "4.6 L",
+        "volume": "3.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SON"
@@ -11923,7 +11923,7 @@
         "price": 164.1,
         "chg": -1,
         "mcap": 823,
-        "volume": "0.6 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JSI"
@@ -12103,7 +12103,7 @@
         "price": 128.86,
         "chg": 3.55,
         "mcap": 50000,
-        "volume": "0.9 L",
+        "volume": "6.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ARC"
@@ -12115,7 +12115,7 @@
         "price": 163.26,
         "chg": -5.66,
         "mcap": 50000,
-        "volume": "14.7 L",
+        "volume": "12.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "STE"
@@ -12139,7 +12139,7 @@
         "price": 120.21,
         "chg": -0.23,
         "mcap": 3590,
-        "volume": "0.5 L",
+        "volume": "0.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LCC"
@@ -12175,7 +12175,7 @@
         "price": 302.9,
         "chg": -0.25,
         "mcap": 50000,
-        "volume": "0.9 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MPI"
@@ -12187,7 +12187,7 @@
         "price": 613.05,
         "chg": 0.93,
         "mcap": 50000,
-        "volume": "1.5 L",
+        "volume": "4.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "REN"
@@ -12199,7 +12199,7 @@
         "price": 1010.5,
         "chg": -0.73,
         "mcap": 8234,
-        "volume": "6.9 L",
+        "volume": "3.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KAN"
@@ -12235,7 +12235,7 @@
         "price": 84.96,
         "chg": -1.24,
         "mcap": 50000,
-        "volume": "5.3 L",
+        "volume": "3.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PRA"
@@ -12343,7 +12343,7 @@
         "price": 520.75,
         "chg": 7.65,
         "mcap": 50000,
-        "volume": "0.7 L",
+        "volume": "2.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PER"
@@ -12367,7 +12367,7 @@
         "price": 257.3,
         "chg": 3.83,
         "mcap": 440,
-        "volume": "0.1 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "PRI"
@@ -12427,7 +12427,7 @@
         "price": 89.07,
         "chg": -0.72,
         "mcap": 50000,
-        "volume": "18.9 L",
+        "volume": "13.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LUM"
@@ -12451,7 +12451,7 @@
         "price": 41.22,
         "chg": 2.54,
         "mcap": 253,
-        "volume": "1.2 L",
+        "volume": "4.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ANN"
@@ -12463,7 +12463,7 @@
         "price": 119.04,
         "chg": -1.89,
         "mcap": 1874,
-        "volume": "94.9 L",
+        "volume": "9.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SKY"
@@ -12499,7 +12499,7 @@
         "price": 1530.4,
         "chg": 0.34,
         "mcap": 50000,
-        "volume": "2.0 L",
+        "volume": "3.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SYM"
@@ -12535,7 +12535,7 @@
         "price": 523.1,
         "chg": 0.29,
         "mcap": 50000,
-        "volume": "4.0 L",
+        "volume": "6.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TEM"
@@ -12559,7 +12559,7 @@
         "price": 124.2,
         "chg": -1.47,
         "mcap": 50000,
-        "volume": "2.2 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GAJ"
@@ -12595,7 +12595,7 @@
         "price": 75,
         "chg": 4.49,
         "mcap": 1238,
-        "volume": "5.3 L",
+        "volume": "8.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SHA"
@@ -12631,7 +12631,7 @@
         "price": 48.13,
         "chg": -1.07,
         "mcap": 13509,
-        "volume": "28.9 L",
+        "volume": "13.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "HOR"
@@ -12715,7 +12715,7 @@
         "price": 399.45,
         "chg": -1.16,
         "mcap": 50000,
-        "volume": "6.0 L",
+        "volume": "1.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BLE"
@@ -12775,7 +12775,7 @@
         "price": 1419.6,
         "chg": -0.23,
         "mcap": 17258,
-        "volume": "1.1 L",
+        "volume": "2.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "MOL"
@@ -12859,7 +12859,7 @@
         "price": 1733.2,
         "chg": -1.29,
         "mcap": 50000,
-        "volume": "3.5 L",
+        "volume": "3.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "LGE"
@@ -12907,7 +12907,7 @@
         "price": 240.53,
         "chg": -2.59,
         "mcap": 5156,
-        "volume": "0.7 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "KAL"
@@ -12943,7 +12943,7 @@
         "price": 1970,
         "chg": -0.52,
         "mcap": 50000,
-        "volume": "1.6 L",
+        "volume": "2.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "RUB"
@@ -13027,7 +13027,7 @@
         "price": 83.15,
         "chg": 1.84,
         "mcap": 420,
-        "volume": "0.2 L",
+        "volume": "0.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NEP"
@@ -13051,7 +13051,7 @@
         "price": 69.93,
         "chg": 3.86,
         "mcap": 1644,
-        "volume": "8.0 L",
+        "volume": "22.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "VID"
@@ -13231,7 +13231,7 @@
         "price": 238.15,
         "chg": -0.36,
         "mcap": 22245,
-        "volume": "3.6 L",
+        "volume": "0.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GOD"
@@ -13255,7 +13255,7 @@
         "price": 2231.2,
         "chg": 0.93,
         "mcap": 50000,
-        "volume": "2.8 L",
+        "volume": "4.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "EMC"
@@ -13303,7 +13303,7 @@
         "price": 1519,
         "chg": 1.17,
         "mcap": 50000,
-        "volume": "1.1 L",
+        "volume": "0.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TBO"
@@ -13327,7 +13327,7 @@
         "price": 1183.5,
         "chg": 5.74,
         "mcap": 50000,
-        "volume": "4.3 L",
+        "volume": "17.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "JYO"
@@ -13365,7 +13365,7 @@
         "price": 2622.6,
         "chg": 0.76,
         "mcap": 50000,
-        "volume": "2.1 L",
+        "volume": "1.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SRF"
@@ -13413,7 +13413,7 @@
         "price": 5020.5,
         "chg": 0.31,
         "mcap": 50000,
-        "volume": "0.3 L",
+        "volume": "0.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ATU"
@@ -13437,7 +13437,7 @@
         "price": 11049,
         "chg": 3.27,
         "mcap": 50000,
-        "volume": "1.4 L",
+        "volume": "1.0 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NAV"
