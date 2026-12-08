@@ -6558,10 +6558,17 @@ const server = http.createServer(async (req, res) => {
               deals: histDeals
             };
             const outStr = JSON.stringify(payload);
+            const todayDDMMMYYYY = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).replace(/ /g, '-').toUpperCase();
+            const istNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+            const istDay = istNow.getDay();
+            const istHour = istNow.getHours();
+            const isWeekdayEvening = istDay >= 1 && istDay <= 5 && istHour >= 17;
+            const latestDealDate = (histDeals[0] && histDeals[0].date) ? String(histDeals[0].date).toUpperCase() : '';
+            const needsRefresh = (Date.now() - stat.mtimeMs > 30 * 60 * 1000) || (isWeekdayEvening && latestDealDate !== todayDDMMMYYYY);
             CACHE.set(cacheKey, { time: Date.now(), data: outStr });
             res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
             res.end(outStr);
-            if (Date.now() - stat.mtimeMs > 30 * 60 * 1000) {
+            if (needsRefresh) {
               fetchLiveDealsData().then(() => CACHE.delete(cacheKey)).catch(() => { });
             }
             return;
