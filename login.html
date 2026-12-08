@@ -5284,7 +5284,7 @@
         setTimeout(function () {
           drawConnections();
           if (pipeInView) kickParticles();
-        }, 300);
+         300);
       })();
   </script>
 
@@ -5530,7 +5530,7 @@
           window.addEventListener('resize', updateDimensions, { passive: true });
         }
         updateDimensions();
-        requestAnimationFrame(render);
+        requestAnimationFrame(er);
       })();
     </script>
   </section>
@@ -5893,7 +5893,7 @@
           container.appendChild(itemEl);
 
           if (idx === 0) setItemOpen(itemEl, true);
-        });
+    });
       })();
     </script>
   </section>
@@ -6318,7 +6318,7 @@
           requestAnimationFrame(draw);
         }
       }
-      requestAnimationFrame(draw);
+      requestAnimationFre(draw);
     })();
   </script>
 
@@ -7617,7 +7617,7 @@
     (function () {
       // Modal Controller & Clerk Integration
       const modal = document.getElementById("auth-modal");
-      const closeBtn = document.getElementById("auth-close-btn");
+      const closeBtnt.getElementById("auth-close-btn");
       const tabSignin = document.getElementById("tab-btn-signin");
       const tabSignup = document.getElementById("tab-btn-signup");
       const title = document.getElementById("auth-card-title");
@@ -8033,7 +8033,7 @@
         if (box) {
           box.classList.remove("is-error");
           void box.offsetWidth;
-          box.classList.add("is-error");
+          box.classList .add("is-error");
         }
         if (cb) cb.focus();
         showMsg("Please confirm you are 18+ years old and accept the Terms & Financial Disclaimer before signing in.", false, false, "warning");
@@ -8804,7 +8804,7 @@
     function openFeedbackModal() {
       const modal = document.getElementById('feedback-modal');
       if (modal) {
-        modal.classList.add('active');
+        modal.classList.a');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         const mount = document.getElementById('helpful-rating-login-mount');
@@ -8995,8 +8995,7 @@
   <script>
     // Preloader animation removed per user request: immediate transition
     function triggerPreloader(options) {
-      options = options || {};
-      var targetUrl = options.targetUrl || 'index.html#screener';
+      options = option|| var targetUrl = options.targetUrl || 'index.html#screener';
       if (typeof options.onComplete === 'function') {
         options.onComplete();
       } else if (targetUrl) {
@@ -9011,7 +9010,7 @@
 
   <script>
     // ==========================================================================
-    // REACT BITS ROTATING TEXT CONTROLLER (@react-bits/RotatingText-JS-CSS)
+    // REACT BITS ROTATING TEXT CONTROLLER (@react-bits/taS-CSS)
     // ==========================================================================
     function initRotatingText(selectorOrEl, options) {
       var elements = typeof selectorOrEl === 'string'
@@ -9151,7 +9150,7 @@
 
   <script>
     // ==========================================================================
-    // REACT BITS SCROLL FLOAT CONTROLLER (@react-bits/ScrollFloat-JS-CSS)
+    // REACT BITS SCROLL FLOAT CONTROLLER (@react-bits/rolCSS)
     // ==========================================================================
     function initScrollFloat(selectorOrEl, options) {
       if (typeof gsap === 'undefined') return;
@@ -9334,7 +9333,7 @@
     // Interactive FAQ Accordion Controller
     function toggleFaq(questionEl) {
       if (!questionEl) return;
-      const item = questionEl.closest('.mc-faq-item');
+      const item = questiEl.mc-faq-item');
       if (!item) return;
       const wasActive = item.classList.contains('active');
       document.querySelectorAll('.mc-faq-item').forEach(el => el.classList.remove('active'));
