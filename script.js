@@ -31452,28 +31452,29 @@
     });
 
     const withGmp = all.filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
-    const positiveGmpCount = withGmp.filter(i => Number(i.gmp) > 0).length;
-    const topGmpIssue = [...withGmp].sort((a, b) => (Number(b.gmpPct) || 0) - (Number(a.gmpPct) || 0))[0];
+    const activeWithGmp = [...openList, ...upcomingList].filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
+    const positiveGmpCount = activeWithGmp.filter(i => Number(i.gmp) > 0).length;
+    const topGmpIssue = [...activeWithGmp].sort((a, b) => (Number(b.gmpPct) || 0) - (Number(a.gmpPct) || 0))[0];
     const attachedOpinionsCount = all.filter(i => !!findIPOPdfForIssue(i)).length;
 
     const kpiStrip = `
       <div class="ipo-kpi-grid" style="margin-bottom:14px">
-        <div class="ipo-kpi-card">
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="open" style="cursor:pointer" title="Show Open IPOs">
           <div class="ipo-kpi-label">Open for Bidding</div>
           <div class="ipo-kpi-val val-green">${openList.length} Live</div>
           <div class="ipo-kpi-sub">${openList.filter(i => String(i.type).toUpperCase() !== "SME").length} Mainboard · ${openList.filter(i => String(i.type).toUpperCase() === "SME").length} SME</div>
         </div>
-        <div class="ipo-kpi-card">
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="upcoming" style="cursor:pointer" title="Show Upcoming IPOs">
           <div class="ipo-kpi-label">Upcoming &amp; Awaiting</div>
           <div class="ipo-kpi-val">${upcomingList.length} + ${awaitingList.length}</div>
           <div class="ipo-kpi-sub">${upcomingList.length} Upcoming · ${awaitingList.length} Awaiting Listing</div>
         </div>
-        <div class="ipo-kpi-card">
-          <div class="ipo-kpi-label">Top Grey Market (GMP)</div>
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs">
+          <div class="ipo-kpi-label">Top Rumors (Est.)</div>
           <div class="ipo-kpi-val ${topGmpIssue && Number(topGmpIssue.gmp) > 0 ? "val-green" : ""}">${topGmpIssue ? `${Number(topGmpIssue.gmp) >= 0 ? "+" : ""}₹${formatNumber(Number(topGmpIssue.gmp), 0)}${topGmpIssue.gmpPct != null ? ` (${formatNumber(Number(topGmpIssue.gmpPct), 1)}%)` : ""}` : "—"}</div>
-          <div class="ipo-kpi-sub">${topGmpIssue ? `${escapeHtml(topGmpIssue.company)} · ${positiveGmpCount} positive` : "Awaiting GMP updates"}</div>
+          <div class="ipo-kpi-sub">${topGmpIssue ? `${escapeHtml(topGmpIssue.company)} · ${positiveGmpCount} positive` : "Awaiting updates"}</div>
         </div>
-        <div class="ipo-kpi-card">
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs with Our Opinion">
           <div class="ipo-kpi-label">Our Research Notes</div>
           <div class="ipo-kpi-val">${attachedOpinionsCount} PDF${attachedOpinionsCount === 1 ? "" : "s"}</div>
           <div class="ipo-kpi-sub">Curated in Our Opinion column</div>
