@@ -5031,12 +5031,11 @@
       <div class="rb-pipeline-container" id="rb-pipeline-box">
         <svg class="rb-pipeline-svg-layer" id="rb-pipeline-svg" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <linearGradient id="edgeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.8" />
-                <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.9" />
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0.8" />
-              </linearGradient>
+            <linearGradient id="edgeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.8" />
+              <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.8" />
+            </linearGradient>
           </defs>
           <g id="rb-edges-group"></g>
           <g id="rb-particles-group"></g>
@@ -5284,7 +5283,7 @@
         setTimeout(function () {
           drawConnections();
           if (pipeInView) kickParticles();
-         300);
+        }, 300);
       })();
   </script>
 
