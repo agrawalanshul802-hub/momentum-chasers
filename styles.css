@@ -19254,3 +19254,169 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   display: inline-flex !important;
   align-items: center !important;
 }
+
+/* ==============================================================================
+   COMPREHENSIVE MOBILE RESPONSIVENESS (<= 768px & <= 480px)
+   ============================================================================== */
+@media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden;
+    padding: 14px 12px 28px !important;
+  }
+
+  .view-header,
+  .screener-header,
+  .deals-header,
+  .portfolio-header,
+  .sector-tabs-header-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  /* Toolbars & Filter Bars */
+  .screener-filters-panel,
+  .table-summary-bar,
+  .deals-toolbar,
+  .ipoguru-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  .screener-filters-left,
+  .screener-filters-right,
+  .ipoguru-filter-groups,
+  .deals-filter-row {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ipoguru-search-wrap,
+  .deals-search-input-wrap,
+  .screener-search-wrap,
+  .portfolio-search-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+
+  .portfolio-search-box input,
+  .portfolio-search-box input:focus {
+    width: 100% !important;
+  }
+
+  .ipoguru-pill-group,
+  .sector-subnav-pills {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .ipoguru-pill-group::-webkit-scrollbar,
+  .sector-subnav-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.view-screener .screener-filters-panel .styled-select-input,
+  body.view-screener .screener-filters-panel .mc-wl-trigger-btn,
+  body.view-screener .screener-filters-panel .clear-all-filters-btn {
+    max-width: 100%;
+    font-size: 11.5px;
+  }
+
+  body.view-screener .table-summary-bar .pill-segmented-control {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Horizontal-scroll table wrappers so tables never stretch the page */
+  .table-scroll-container,
+  .screener-table-container,
+  .deals-table-wrap,
+  .events-table-wrap,
+  .portfolio-table-wrap,
+  .ipo-table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Grids collapse cleanly on tablet/phone */
+  .home-feature-tiles,
+  .mmi-grid,
+  .mmi-factors-grid,
+  .ad-flow-grid,
+  .of-kpi-grid,
+  .events-hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .mmi-zones-bar {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Modals fit mobile viewport comfortably */
+  .modal-dialog,
+  .stock-detail-modal,
+  .symbol-search-modal,
+  .ticker-modal,
+  .portfolio-modal {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: 92dvh !important;
+    margin: 0 auto;
+  }
+
+  .stock-detail-layout,
+  .tv-detail-body {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+
+  .tv-chart-container {
+    min-height: 290px !important;
+    height: 310px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 10px 10px 24px !important;
+  }
+
+  .home-hero-dock,
+  .home-kpi-grid,
+  .previous-reactions-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tv-key-stats-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+
+  .mc-wl-dropdown {
+    width: min(290px, calc(100vw - 24px)) !important;
+  }
+
+  .ipoguru-company-cell {
+    min-width: 165px;
+  }
+}
