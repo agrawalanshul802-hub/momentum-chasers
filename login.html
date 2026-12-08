@@ -7616,7 +7616,7 @@
     (function () {
       // Modal Controller & Clerk Integration
       const modal = document.getElementById("auth-modal");
-      const closeBtnt.getElementById("auth-close-btn");
+      const closeBtn = document.getElementById("auth-close-btn");
       const tabSignin = document.getElementById("tab-btn-signin");
       const tabSignup = document.getElementById("tab-btn-signup");
       const title = document.getElementById("auth-card-title");
@@ -8803,7 +8803,7 @@
     function openFeedbackModal() {
       const modal = document.getElementById('feedback-modal');
       if (modal) {
-        modal.classList.a');
+        modal.classList.add('active');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         const mount = document.getElementById('helpful-rating-login-mount');
@@ -8994,7 +8994,8 @@
   <script>
     // Preloader animation removed per user request: immediate transition
     function triggerPreloader(options) {
-      options = option|| var targetUrl = options.targetUrl || 'index.html#screener';
+      options = options || {};
+      var targetUrl = options.targetUrl || 'index.html#screener';
       if (typeof options.onComplete === 'function') {
         options.onComplete();
       } else if (targetUrl) {
@@ -9332,7 +9333,7 @@
     // Interactive FAQ Accordion Controller
     function toggleFaq(questionEl) {
       if (!questionEl) return;
-      const item = questiEl.mc-faq-item');
+      const item = questionEl.closest('.mc-faq-item');
       if (!item) return;
       const wasActive = item.classList.contains('active');
       document.querySelectorAll('.mc-faq-item').forEach(el => el.classList.remove('active'));
