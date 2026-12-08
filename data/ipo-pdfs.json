@@ -1,4 +1,16 @@
 {
   "globalPaidLock": false,
-  "items": []
+  "items": [
+    {
+      "id": "ipopdf_1796713552064",
+      "company": "Integris Medtech",
+      "symbol": "INTEGRISMEDTEC",
+      "title": "IPO Research Note",
+      "fileName": "Integris_Medtech_Fair_Value_Note.pdf",
+      "sizeLabel": "539 KB",
+      "pdfUrl": "/uploads/ipo-pdfs/integrismedtec-1796713552057.pdf",
+      "isPaid": true,
+      "uploadedAt": "2026-12-08"
+    }
+  ]
 }
