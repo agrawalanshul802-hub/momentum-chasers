@@ -8728,6 +8728,9 @@ const server = http.createServer(async (req, res) => {
       const entryPrice = (body.entryPrice != null ? String(body.entryPrice) : '').trim().slice(0, 40);
       const vision = (body.vision || '').toString().trim().slice(0, 60);
       const notes = (body.notes || '').toString().trim().slice(0, 2000);
+      const rawImage = typeof body.image === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(body.image) && body.image.length <= 3500000
+        ? body.image
+        : '';
       const userName = (body.userName || 'Trader').toString().trim().slice(0, 100);
       const userEmail = (body.userEmail || '').toString().trim().toLowerCase().slice(0, 150);
       const clientId = (body.clientId || '').toString().trim().slice(0, 100);
@@ -8755,6 +8758,7 @@ const server = http.createServer(async (req, res) => {
         entryPrice,
         vision,
         notes,
+        image: rawImage || null,
         userName,
         userEmail,
         clientId,
@@ -8815,9 +8819,12 @@ const server = http.createServer(async (req, res) => {
       }
       const id = (body.id || '').toString().trim();
       const message = (body.message || body.reply || '').toString().trim().slice(0, 3000);
-      if (!id || !message) {
+      const rawImage = typeof body.image === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(body.image) && body.image.length <= 3500000
+        ? body.image
+        : '';
+      if (!id || (!message && !rawImage)) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, error: 'Ticket ID and reply message are required' }));
+        res.end(JSON.stringify({ success: false, error: 'Ticket ID and reply message or photo are required' }));
         return;
       }
       const list = readStockDoubts();
@@ -8832,6 +8839,7 @@ const server = http.createServer(async (req, res) => {
         id: 'rep_' + Date.now(),
         sender: 'Owner',
         message,
+        image: rawImage || null,
         createdAt: new Date().toISOString()
       });
       ticket.status = 'Replied';

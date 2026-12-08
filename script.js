@@ -35836,6 +35836,16 @@
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Doubt / Context (Optional)</label>
             <textarea id="sd-notes" rows="3" placeholder="Share your view, stop-loss, or specific question..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;resize:vertical;"></textarea>
           </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Attach Chart / Photo (Optional)</label>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label style="padding:7px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;">
+                📷 Choose Photo
+                <input type="file" id="sd-photo" accept="image/*" style="display:none;" />
+              </label>
+              <span id="sd-photo-status" style="font-size:11.5px;color:var(--mu);">No file chosen</span>
+            </div>
+          </div>
           <button type="submit" id="sd-submit-btn" style="padding:10px 16px;border-radius:8px;border:none;background:var(--g);color:#052e16;font-weight:800;font-size:13px;cursor:pointer;">Submit Stock Doubt Ticket</button>
         </form>
 
@@ -35878,7 +35888,8 @@
                   <span>Owner Reply</span>
                   <span style="color:var(--mu);font-weight:500;">${rep.createdAt ? escapeHtml(formatDateDDMMYY(rep.createdAt.slice(0, 10))) : ""}</span>
                 </div>
-                <div style="font-size:12.5px;color:var(--ink);white-space:pre-wrap;">${escapeHtml(rep.message)}</div>
+                ${rep.message ? `<div style="font-size:12.5px;color:var(--ink);white-space:pre-wrap;">${escapeHtml(rep.message)}</div>` : ""}
+                ${rep.image ? `<div style="margin-top:8px;"><a href="${rep.image}" target="_blank" rel="noopener noreferrer"><img src="${rep.image}" alt="Owner reply photo" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;" /></a></div>` : ""}
               </div>
             `).join("");
             return `
@@ -35896,6 +35907,7 @@
                   <span>Date: ${escapeHtml(dt)}</span>
                 </div>
                 ${t.notes ? `<div style="font-size:12px;color:var(--mu);margin-top:6px;white-space:pre-wrap;">${escapeHtml(t.notes)}</div>` : ""}
+                ${t.image ? `<div style="margin-top:8px;"><a href="${t.image}" target="_blank" rel="noopener noreferrer"><img src="${t.image}" alt="Attached photo" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;" /></a></div>` : ""}
                 ${replies || `<div style="font-size:11px;color:var(--mu);margin-top:8px;font-style:italic;">⏳ Waiting for reply — usually replies within 24 hours.</div>`}
               </div>
             `;
@@ -35920,6 +35932,33 @@
       loadMyTickets();
     };
 
+    let selectedDoubtPhoto = "";
+    const sdPhotoInput = document.getElementById("sd-photo");
+    const sdPhotoStatus = document.getElementById("sd-photo-status");
+    if (sdPhotoInput) {
+      sdPhotoInput.onchange = () => {
+        const f = sdPhotoInput.files && sdPhotoInput.files[0];
+        if (!f) { selectedDoubtPhoto = ""; if (sdPhotoStatus) sdPhotoStatus.textContent = "No file chosen"; return; }
+        if (sdPhotoStatus) sdPhotoStatus.textContent = f.name;
+        const rdr = new FileReader();
+        rdr.onload = (ev) => {
+          const im = new Image();
+          im.onload = () => {
+            const maxW = 1200;
+            const sc = im.width > maxW ? (maxW / im.width) : 1;
+            const cv = document.createElement("canvas");
+            cv.width = Math.round(im.width * sc);
+            cv.height = Math.round(im.height * sc);
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            selectedDoubtPhoto = cv.toDataURL("image/jpeg", 0.82);
+          };
+          im.onerror = () => { selectedDoubtPhoto = ev.target.result || ""; };
+          im.src = ev.target.result;
+        };
+        rdr.readAsDataURL(f);
+      };
+    }
+
     formEl.onsubmit = (ev) => {
       ev.preventDefault();
       const stockName = (document.getElementById("sd-stock-name").value || "").trim();
@@ -35937,6 +35976,7 @@
           entryPrice,
           vision,
           notes,
+          image: selectedDoubtPhoto,
           userName: (State.user && State.user.name) || "Guest Trader",
           userEmail: (State.user && State.user.email) || "",
           clientId: getStockDoubtClientId()
@@ -35949,6 +35989,8 @@
           if (data && data.success && data.ticket) {
             saveStockDoubtId(data.ticket.id);
             showToast(`Ticket ${data.ticket.ticketNo} submitted! Usually replies within 24h`, "💬");
+            selectedDoubtPhoto = "";
+            if (sdPhotoStatus) sdPhotoStatus.textContent = "No file chosen";
             formEl.reset();
             tabTickets.click();
           } else {
