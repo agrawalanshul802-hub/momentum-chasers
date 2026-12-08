@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-08T21:57:51.128Z",
+  "timestamp": "2026-12-08T21:59:40.562Z",
   "asOfDate": "7 Dec 2026 (3:30 pm Closing)",
   "isLive": false,
   "dateLabel": "EOD Close (7 Dec EOD)",
@@ -11035,7 +11035,7 @@
         "price": 85.24,
         "chg": 4.01,
         "mcap": 530,
-        "volume": "21.1 L",
+        "volume": "21.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BCS"
@@ -11167,7 +11167,7 @@
         "price": 194.72,
         "chg": -3.39,
         "mcap": 28242,
-        "volume": "27.7 L",
+        "volume": "27.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ZET"
