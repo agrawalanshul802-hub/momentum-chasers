@@ -6,12 +6,5 @@
   "announcementEnabled": true,
   "announcementText": "HELLO ALL",
   "announcementTone": "warning",
-  "announcementHistory": [
-    {
-      "id": "ann_mxepturl",
-      "text": "HELLO ALL",
-      "tone": "warning",
-      "createdAt": "2026-12-08T13:08:56.961Z"
-    }
-  ]
+  "announcementHistory": []
 }
