@@ -2,6 +2,17 @@
   "globalPaidLock": false,
   "items": [
     {
+      "id": "ipopdf_1796713958163",
+      "company": "Cloud Interiors",
+      "symbol": "CLOUDINTERIORS",
+      "title": "IPO Research Note",
+      "fileName": "Advisory Notice - Avoid Cloud Interiors SME IPO.pdf",
+      "sizeLabel": "121 KB",
+      "pdfUrl": "/uploads/ipo-pdfs/cloudinteriors-1796713958157.pdf",
+      "isPaid": true,
+      "uploadedAt": "2026-12-08"
+    },
+    {
       "id": "ipopdf_1796713552064",
       "company": "Integris Medtech",
       "symbol": "INTEGRISMEDTEC",
