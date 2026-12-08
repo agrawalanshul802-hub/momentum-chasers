@@ -4,6 +4,14 @@
   "launchIso": "2027-01-01T09:15:00+05:30",
   "guestLoginEnabled": true,
   "announcementEnabled": true,
-  "announcementText": "",
-  "announcementTone": "warning"
+  "announcementText": "HELLO ALL",
+  "announcementTone": "warning",
+  "announcementHistory": [
+    {
+      "id": "ann_mxepturl",
+      "text": "HELLO ALL",
+      "tone": "warning",
+      "createdAt": "2026-12-08T13:08:56.961Z"
+    }
+  ]
 }
