@@ -5175,7 +5175,7 @@
   // Technical Presets (Feature 07)
   const PR = [
     ["a", "EMA Gathbandhan", "10 EMA > 20 EMA > 50 EMA > 200 EMA with expanding bullish trend."],
-    ["b", "Breakout Stocks", "Close above the highest high of prior 20 sessions (established resistance)."],
+    ["b", "Breakout Stocks", "52-Week High breached (price trading at or above 52-week high across all stocks)."],
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
     ["c", "EMA Milan", "Spread between 10, 20, and 50 EMA is under 2% and contracting (VCP compression)."],
     ["i", "IPO Stocks", "All recent IPO stocks listed on Indian exchanges within the past 3 years (2024–2026)."]
@@ -14024,15 +14024,10 @@
         return Array.isArray(emas) && emas.length === 4 && emas[0] && emas[1] && emas[2] && emas[3];
       }
 
-      case "b": { // Breakout Stocks: Near 52W High (< 5% distance) with bullish trend & positive day, or active breakout
-        if (sm) {
-          const above20 = isW ? sm.wAboveEma20 : sm.aboveEma20;
-          const dayUp = (typeof sm.chg1d === "number" ? sm.chg1d : chg) >= 0;
-          if (Array.isArray(sm.breakoutCandles) && sm.breakoutCandles.length > 0 && dayUp) return true;
-          if (sm.w52HighDist !== undefined && sm.w52HighDist >= -5.0 && above20 && dayUp) return true;
-          return false;
-        }
-        return high52 > 0 && price >= high52 * 0.95 && chg >= 0;
+      case "b": { // Breakout Stocks: 52-Week High Breached across all stocks (no extra cap/EMA/dayUp restriction)
+        if (high52 > 0 && price >= high52) return true;
+        if (sm && sm.w52HighDist !== undefined && sm.w52HighDist >= 0) return true;
+        return false;
       }
 
       case "v": { // Volume Breakout: 1.5x+ volume expansion on a positive session
