@@ -739,44 +739,61 @@
       gap: 8px;
     }
 
-    /* Owner Navigation Tabs */
+    /* Owner Navigation Tabs — Floating Glassmorphic Pill Dock */
     .owner-nav-tabs {
-      background: #0b101b;
-      border-bottom: 1px solid var(--card-border);
-      padding: 0 28px;
+      background: rgba(11, 16, 27, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 16px;
+      padding: 6px 10px;
+      margin: 14px auto 0;
+      max-width: 1380px;
+      width: calc(100% - 32px);
+      box-sizing: border-box;
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       overflow-x: auto;
+      scrollbar-width: none;
       position: sticky;
-      top: 57px;
+      top: 66px;
       z-index: 90;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .owner-nav-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .owner-tab-btn {
       background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 12px 16px;
+      padding: 9px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.15s ease;
+      gap: 7px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .owner-tab-btn:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.03);
+      color: #f8fafc;
+      background: rgba(148, 163, 184, 0.1);
+      transform: translateY(-1px);
     }
 
     .owner-tab-btn.active {
-      color: #f59e0b;
-      border-bottom-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.06);
+      color: #4ade80;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1));
+      border-color: rgba(34, 197, 94, 0.45);
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.18);
     }
 
     .tab-panel {
@@ -1250,6 +1267,9 @@
       <div id="pin-error" style="color:var(--accent-red);font-size:12px;margin-top:10px;display:none;">
         Incorrect PIN. Please try again.
       </div>
+      <div style="margin-top:14px;font-size:11px;color:#64748b;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>🛡️</span><span>Protected by Rate-Limit &middot; Timing-Safe PIN &middot; 15m Auto-Lock</span>
+      </div>
     </div>
   </div>
 
@@ -1269,9 +1289,9 @@
       <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()" title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
         <span>🔒 Site Mode: Maintenance</span>
       </button>
-      <a href="/?preview=mc264500" class="btn-outline" target="_blank" title="Open Live Screener in new tab (Owner Preview)">
+      <button type="button" class="btn-outline" onclick="openOwnerPreviewTab()" title="Open Live Screener in new tab (Owner Preview)">
         <span>📊 Live Screener ↗</span>
-      </a>
+      </button>
       <button class="btn-outline btn-danger" onclick="lockStudio()" title="Lock studio session">
         <span>🔒 Lock Panel</span>
       </button>
@@ -5261,6 +5281,35 @@
           showToast('Network error saving pricing plans', '❌');
         });
     }
+
+    function openOwnerPreviewTab() {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/preview-unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin })
+      })
+        .then(function () { window.open('/', '_blank', 'noopener'); })
+        .catch(function () { window.open('/', '_blank', 'noopener'); });
+    }
+
+    (function initOwnerIdleAutoLock() {
+      var IDLE_MS = 15 * 60 * 1000;
+      var idleTimer = null;
+      function resetTimer() {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(function () {
+          if (sessionStorage.getItem('mc_owner_pin') && typeof lockStudio === 'function') {
+            lockStudio();
+            if (typeof showToast === 'function') showToast('Owner Panel auto-locked after 15m inactivity', '🔒');
+          }
+        }, IDLE_MS);
+      }
+      ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(function (ev) {
+        document.addEventListener(ev, resetTimer, { passive: true });
+      });
+      resetTimer();
+    })();
   </script>
 </body>
 

@@ -7254,7 +7254,10 @@ const server = http.createServer(async (req, res) => {
   const OWNER_PIN = (process.env.OWNER_PIN || '264500').toString().trim();
   function isAuthorizedOwnerPin(pin) {
     const p = (pin || '').toString().trim();
-    return p.length > 0 && p === OWNER_PIN;
+    if (!p || !OWNER_PIN) return false;
+    const h1 = crypto.createHash('sha256').update(p).digest();
+    const h2 = crypto.createHash('sha256').update(OWNER_PIN).digest();
+    return crypto.timingSafeEqual(h1, h2);
   }
 
   // In-memory store (survives Render's ephemeral filesystem — seeded from committed JSON)
@@ -9887,7 +9890,7 @@ const server = http.createServer(async (req, res) => {
     const cookiesStr = (req.headers.cookie || '').toString();
     const hasPreviewCookie = /(?:^|;\s*)mc_owner_preview=mc_owner_ok(?:;|$)/.test(cookiesStr);
     const qPrev = (parsedUrl.query.preview || '').toString().trim();
-    const hasValidQueryPreview = (qPrev === 'mc264500' || isAuthorizedOwnerPin(qPrev));
+    const hasValidQueryPreview = isAuthorizedOwnerPin(qPrev);
     if (hasValidQueryPreview && !hasPreviewCookie) {
       res.setHeader('Set-Cookie', 'mc_owner_preview=mc_owner_ok; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax');
     } else if (!hasPreviewCookie && !hasValidQueryPreview) {
@@ -9909,8 +9912,13 @@ const server = http.createServer(async (req, res) => {
   const basename = path.basename(filePath).toLowerCase();
   const privateDataFiles = new Set([
     'purchases.json', 'coupons.json', 'gateway-settings.json',
-    'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json', 'user-preferences.json'
+    'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json',
+    'user-preferences.json', 'stock-doubts.json', 'launch-settings.json'
   ]);
+  if (basename === 'owner.html') {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+  }
   const isPrivateFile = pathParts.some(part => part.startsWith('.')) ||
     pathParts[0]?.toLowerCase() === 'scripts' ||
     (pathParts[0]?.toLowerCase() === 'data' && privateDataFiles.has(basename)) ||
