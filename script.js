@@ -10759,7 +10759,7 @@
         if (scBreadth) BREADTH.smallcap250 = scBreadth;
       }
 
-      BREADTH_LAST_UPDATED = `Updated ${new Date().toLocaleTimeString("en-IN", { hour: '2-digit', minute: '2-digit' })}`;
+      BREADTH_LAST_UPDATED = "Daily EOD Breadth";
     } catch (e) {
       console.warn("calculateLiveMarketBreadth notice:", e);
     }
