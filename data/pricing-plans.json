@@ -1,0 +1,61 @@
+{
+  "title": "Simple, Transparent Pricing",
+  "description": "Choose the plan that works for you\nAll plans include access to our market analytics terminal, rule-based scans, and dedicated support.",
+  "currencySymbol": "₹",
+  "annualBadge": "(Save 20%)",
+  "plans": [
+    {
+      "name": "STARTER",
+      "price": "499",
+      "yearlyPrice": "399",
+      "period": "per month",
+      "features": [
+        "Smart Screener (2,600+ NSE Stocks)",
+        "Sector Indices & Turnover Flow",
+        "Market Breadth & A/D Net Flow",
+        "IPO Timetable & Live GMP",
+        "Bulk & Block Deals Feed"
+      ],
+      "description": "Perfect for individual traders exploring NSE momentum setups",
+      "buttonText": "Start Exploring",
+      "href": "#signup",
+      "isPopular": true
+    },
+    {
+      "name": "PRO TERMINAL",
+      "price": "999",
+      "yearlyPrice": "799",
+      "period": "per month",
+      "features": [
+        "Everything in Starter",
+        "Owner Rule-Based Market Scans",
+        "Multi-Demat Portfolio Tracker",
+        "Stock Doubt Ticket Support (24h SLA)",
+        "Market Mood (MMI) & Valuation",
+        "Priority Updates & New Tools"
+      ],
+      "description": "Ideal for active momentum & swing traders",
+      "buttonText": "Get Started",
+      "href": "#signup",
+      "isPopular": true
+    },
+    {
+      "name": "ELITE DESK",
+      "price": "1999",
+      "yearlyPrice": "1599",
+      "period": "per month",
+      "features": [
+        "Everything in Pro Terminal",
+        "Unlimited Custom Watchlists",
+        "Multi-Device Priority Access",
+        "Dedicated Onboarding Support",
+        "Direct Priority Doubt Resolution"
+      ],
+      "description": "Built for full-time traders & serious market researchers",
+      "buttonText": "Join Elite",
+      "href": "#signup",
+      "isPopular": false
+    }
+  ],
+  "updatedAt": "2026-12-08T18:47:24.101Z"
+}
