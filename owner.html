@@ -1149,6 +1149,88 @@
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
+
+    @media (max-width: 768px) {
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      .pin-card {
+        width: calc(100vw - 24px);
+        max-width: 380px;
+        padding: 24px 18px;
+      }
+
+      .studio-header {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .studio-brand {
+        justify-content: space-between;
+      }
+
+      .studio-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .studio-header-actions .btn-outline {
+        flex: 1 1 calc(50% - 4px);
+        justify-content: center;
+        text-align: center;
+        font-size: 11.5px;
+        padding: 8px 10px;
+      }
+
+      .owner-nav-tabs {
+        padding: 8px 12px;
+        gap: 6px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .owner-nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .owner-tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .studio-container,
+      .tab-panel {
+        padding: 12px !important;
+        gap: 14px !important;
+      }
+
+      .studio-card {
+        padding: 14px !important;
+      }
+
+      .studio-card table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .studio-header-actions .btn-outline {
+        flex: 1 1 100%;
+      }
+    }
   </style>
 </head>
 
@@ -1210,7 +1292,7 @@
   <!-- OWNER NAVIGATION TABS -->
   <nav class="owner-nav-tabs">
     <button class="owner-tab-btn active" id="btn-tab-ideas" onclick="switchOwnerTab('ideas')">
-      <span>💡</span> <span>Trading Ideas Studio</span>
+      <span>💡</span> <span>Market Scans Studio</span>
     </button>
     <button class="owner-tab-btn" id="btn-tab-coupons" onclick="switchOwnerTab('coupons')">
       <span>🎟️</span> <span>Promo & Coupons</span>
@@ -1242,10 +1324,10 @@
       <!-- LEFT: CREATOR FORM -->
       <div class="studio-card">
         <div class="card-title">
-          <span>📝</span> <span id="form-heading">Publish New Trading Idea</span>
+          <span>📝</span> <span id="form-heading">Publish New Market Scan</span>
         </div>
         <div class="card-subtitle">
-          Ideas published here appear immediately in the Screener's Owner Ideas section.
+          Scans published here appear immediately in the Screener's Owner Scans section.
         </div>
 
         <form id="idea-form" onsubmit="handleIdeaSubmit(event)">
@@ -1522,7 +1604,7 @@
             </button>
           </div>
           <div class="card-subtitle">
-            Manage all trading ideas live on your terminal.
+            Manage all market scans live on your terminal.
           </div>
           <div id="published-ideas-list">
             <div style="color:var(--text-muted);font-size:12px;text-align:center;padding:20px;">
@@ -3068,7 +3150,7 @@
       renderImagePreviews();
       updateLivePreview();
 
-      document.getElementById('form-heading').textContent = 'Edit Trading Idea';
+      document.getElementById('form-heading').textContent = 'Edit Market Scan';
       document.getElementById('btn-submit-idea').innerHTML = '<span>💾 Save Changes</span>';
       document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3090,7 +3172,7 @@
       renderStockPriceRows();
       renderImagePreviews();
       updateLivePreview();
-      document.getElementById('form-heading').textContent = 'Publish New Trading Idea';
+      document.getElementById('form-heading').textContent = 'Publish New Market Scan';
       document.getElementById('btn-submit-idea').innerHTML = '<span>🚀 Publish Idea to Screener</span>';
       document.getElementById('btn-cancel-edit').style.display = 'none';
     }
