@@ -739,8 +739,12 @@
       gap: 8px;
     }
 
+    /* Owner Navigation Tabs */
     /* Owner Navigation Tabs — Floating Glassmorphic Pill Dock */
     .owner-nav-tabs {
+      background: #0b101b;
+      border-bottom: 1px solid var(--card-border);
+      padding: 0 28px;
       background: rgba(11, 16, 27, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -752,11 +756,13 @@
       width: calc(100% - 32px);
       box-sizing: border-box;
       display: flex;
+      gap: 8px;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
       position: sticky;
+      top: 57px;
       top: 66px;
       z-index: 90;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -768,15 +774,21 @@
 
     .owner-tab-btn {
       background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
       border: 1px solid transparent;
       border-radius: 11px;
       color: var(--text-muted);
+      font-size: 13px;
       font-size: 12.5px;
       font-weight: 600;
+      padding: 12px 16px;
       padding: 9px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
       gap: 7px;
       transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
@@ -784,12 +796,17 @@
     }
 
     .owner-tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
       color: #f8fafc;
       background: rgba(148, 163, 184, 0.1);
       transform: translateY(-1px);
     }
 
     .owner-tab-btn.active {
+      color: #f59e0b;
+      border-bottom-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.06);
       color: #4ade80;
       background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1));
       border-color: rgba(34, 197, 94, 0.45);
@@ -1168,6 +1185,7 @@
     }
 
     @media (max-width: 768px) {
+
       html,
       body {
         max-width: 100%;
@@ -1267,7 +1285,8 @@
       <div id="pin-error" style="color:var(--accent-red);font-size:12px;margin-top:10px;display:none;">
         Incorrect PIN. Please try again.
       </div>
-      <div style="margin-top:14px;font-size:11px;color:#64748b;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <div
+        style="margin-top:14px;font-size:11px;color:#64748b;display:flex;align-items:center;justify-content:center;gap:6px;">
         <span>🛡️</span><span>Protected by Rate-Limit &middot; Timing-Safe PIN &middot; 15m Auto-Lock</span>
       </div>
     </div>
@@ -1283,14 +1302,21 @@
       </div>
     </div>
     <div class="studio-header-actions">
-      <button type="button" id="btn-guest-login-toggle" class="btn-outline" onclick="toggleGuestLoginMode()" title="Enable or disable temporary Guest Login on login.html" style="border-color:rgba(34,197,94,0.45);color:#4ade80;">
+      <button type="button" id="btn-guest-login-toggle" class="btn-outline" onclick="toggleGuestLoginMode()"
+        title="Enable or disable temporary Guest Login on login.html"
+        style="border-color:rgba(34,197,94,0.45);color:#4ade80;">
         <span>👤 Guest Login: ON</span>
       </button>
-      <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()" title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
+      <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()"
+        title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
         <span>🔒 Site Mode: Maintenance</span>
       </button>
-      <button type="button" class="btn-outline" onclick="openOwnerPreviewTab()" title="Open Live Screener in new tab (Owner Preview)">
-        <span>📊 Live Screener ↗</span>
+      <a href="/?preview=mc264500" class="btn-outline" target="_blank"
+        title="Open Live Screener in new tab (Owner Preview)">
+        <button type="button" class="btn-outline" onclick="openOwnerPreviewTab()"
+          title="Open Live Screener in new tab (Owner Preview)">
+          <span>📊 Live Screener ↗</span>
+      </a>
       </button>
       <button class="btn-outline btn-danger" onclick="lockStudio()" title="Lock studio session">
         <span>🔒 Lock Panel</span>
@@ -1299,12 +1325,14 @@
   </header>
 
   <!-- PENDING APPROVAL NOTIFICATION BANNER -->
-  <div id="owner-pending-banner" style="display:none;max-width:1380px;margin:12px auto 0;padding:12px 18px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <div id="owner-pending-banner"
+    style="display:none;max-width:1380px;margin:12px auto 0;padding:12px 18px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
     <div style="display:flex;align-items:center;gap:10px;color:#fbbf24;font-weight:700;font-size:13px;">
       <span>🔔</span>
       <span id="owner-pending-banner-text">1 VIP Payment Request waiting for your approval</span>
     </div>
-    <button type="button" onclick="switchOwnerTab('subscribers');fetchPurchases();" style="background:#f59e0b;color:#0b1120;border:none;border-radius:7px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;">
+    <button type="button" onclick="switchOwnerTab('subscribers');fetchPurchases();"
+      style="background:#f59e0b;color:#0b1120;border:none;border-radius:7px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer;">
       Review &amp; Approve Now →
     </button>
   </div>
@@ -1322,7 +1350,8 @@
     </button>
     <button class="owner-tab-btn" id="btn-tab-subscribers" onclick="switchOwnerTab('subscribers')">
       <span>👥</span> <span>VIP Passes & Customer Log</span>
-      <span id="pending-purchases-badge" style="display:none;background:#f59e0b;color:#0b1120;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span>
+      <span id="pending-purchases-badge"
+        style="display:none;background:#f59e0b;color:#0b1120;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span>
     </button>
     <button class="owner-tab-btn" id="btn-tab-pipeline" onclick="switchOwnerTab('pipeline')">
       <span>⚡</span> <span>Daily Market Pipeline</span>
@@ -1684,7 +1713,8 @@
           </div>
           <div>
             <label class="form-label">Max Users Limit</label>
-            <input type="number" id="coupon-max-uses" class="form-input" placeholder="Unlimited (or type max)" min="0" step="1">
+            <input type="number" id="coupon-max-uses" class="form-input" placeholder="Unlimited (or type max)" min="0"
+              step="1">
           </div>
           <div>
             <button type="submit" class="btn-gold" style="width:100%;height:38px;padding:0;">
@@ -1820,24 +1850,33 @@
         <span>🗄️</span> <span>Supabase Unified Database Sync</span>
       </div>
       <div class="card-subtitle">
-        Ek hi jagah par saara data (Users, VIP Purchases, Waitlist, Coupons, Gateway Settings, Ideas, Feedback, Watchlists) Supabase PostgreSQL mein sync aur manage karein.
+        Ek hi jagah par saara data (Users, VIP Purchases, Waitlist, Coupons, Gateway Settings, Ideas, Feedback,
+        Watchlists) Supabase PostgreSQL mein sync aur manage karein.
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#0b1120;padding:16px;border-radius:8px;border:1px solid #1e293b;">
+      <div
+        style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#0b1120;padding:16px;border-radius:8px;border:1px solid #1e293b;">
         <div>
-          <div style="font-size:12px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Supabase Connection Status</div>
-          <div id="sb-status-text" style="font-size:15px;font-weight:800;color:#fbbf24;margin-top:4px;">Checking status...</div>
+          <div style="font-size:12px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Supabase Connection Status
+          </div>
+          <div id="sb-status-text" style="font-size:15px;font-weight:800;color:#fbbf24;margin-top:4px;">Checking
+            status...</div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline" onclick="loadUsersAndDbTab()" style="padding:8px 14px;font-size:12px;">↻ Refresh Status</button>
-          <button type="button" class="btn-primary" id="btn-sync-supabase" onclick="syncAllToSupabase()" style="padding:8px 16px;font-size:12px;width:auto;">☁️ Sync All Data to Supabase</button>
+          <button type="button" class="btn-outline" onclick="loadUsersAndDbTab()"
+            style="padding:8px 14px;font-size:12px;">↻ Refresh Status</button>
+          <button type="button" class="btn-primary" id="btn-sync-supabase" onclick="syncAllToSupabase()"
+            style="padding:8px 16px;font-size:12px;width:auto;">☁️ Sync All Data to Supabase</button>
         </div>
       </div>
     </div>
 
     <div class="studio-card">
-      <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <span><span>👥</span> Registered Users (Clerk + VIP + Watchlist) <span id="owner-users-count" style="font-size:12px;color:#22c55e;"></span></span>
-        <input type="text" id="owner-users-search" class="form-input" placeholder="Search email or name..." oninput="filterOwnerUsersTable(this.value)" style="width:240px;padding:7px 12px;font-size:12px;">
+      <div class="card-title"
+        style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span><span>👥</span> Registered Users (Clerk + VIP + Watchlist) <span id="owner-users-count"
+            style="font-size:12px;color:#22c55e;"></span></span>
+        <input type="text" id="owner-users-search" class="form-input" placeholder="Search email or name..."
+          oninput="filterOwnerUsersTable(this.value)" style="width:240px;padding:7px 12px;font-size:12px;">
       </div>
       <div class="owner-table-wrap" style="margin-top:12px;">
         <table class="owner-data-table">
@@ -1851,7 +1890,10 @@
             </tr>
           </thead>
           <tbody id="owner-users-tbody">
-            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading registered users...</td></tr>
+            <tr>
+              <td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading registered
+                users...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -1979,7 +2021,8 @@
       <!-- Live Announcement Banner Controller -->
       <div class="studio-card">
         <div class="card-title"><span>📢</span> <span>Live Announcement Banner</span></div>
-        <div class="card-subtitle">Display a top notice banner across the Screener without pushing code (e.g., Market Holiday or Pro Offer).</div>
+        <div class="card-subtitle">Display a top notice banner across the Screener without pushing code (e.g., Market
+          Holiday or Pro Offer).</div>
         <div class="form-group">
           <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
             <input type="checkbox" id="ctrl-ann-enabled" style="width:16px;height:16px;accent-color:#22c55e;">
@@ -1988,7 +2031,8 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="ctrl-ann-text">Banner Message</label>
-          <input type="text" id="ctrl-ann-text" class="form-input" placeholder="e.g. NSE Market Holiday today — EOD data reflects previous session.">
+          <input type="text" id="ctrl-ann-text" class="form-input"
+            placeholder="e.g. NSE Market Holiday today — EOD data reflects previous session.">
         </div>
         <div class="form-group">
           <label class="form-label" for="ctrl-ann-tone">Banner Style</label>
@@ -1998,14 +2042,16 @@
             <option value="warning">Alert / Holiday (Amber)</option>
           </select>
         </div>
-        <button type="button" class="btn-submit" onclick="saveAnnouncementSettings()" style="width:100%;">Save Announcement Settings</button>
+        <button type="button" class="btn-submit" onclick="saveAnnouncementSettings()" style="width:100%;">Save
+          Announcement Settings</button>
 
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:700;color:#cbd5e1;">📜 Past Announcements History</span>
             <span id="ctrl-ann-history-count" style="font-size:11px;color:#94a3b8;">0 saved</span>
           </div>
-          <div id="ctrl-ann-history-list" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;">
+          <div id="ctrl-ann-history-list"
+            style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;">
             <div style="font-size:12px;color:#64748b;padding:8px 0;">No past announcements yet.</div>
           </div>
         </div>
@@ -2016,19 +2062,25 @@
         <div class="card-title"><span>🎛️</span> <span>Quick Launch &amp; Auth Switches</span></div>
         <div class="card-subtitle">Control temporary testing features and public access in 1 click.</div>
         <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
             <div>
               <div style="font-weight:700;font-size:13px;color:#f1f5f9;">Temporary Guest Login</div>
-              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Shows "Continue as Guest" button on login.html for backtesting.</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Shows "Continue as Guest" button on login.html
+                for backtesting.</div>
             </div>
-            <button type="button" id="ctrl-guest-btn" class="btn-outline" onclick="toggleGuestLoginMode()" style="border-color:rgba(34,197,94,0.5);color:#4ade80;min-width:92px;">ON</button>
+            <button type="button" id="ctrl-guest-btn" class="btn-outline" onclick="toggleGuestLoginMode()"
+              style="border-color:rgba(34,197,94,0.5);color:#4ade80;min-width:92px;">ON</button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
             <div>
               <div style="font-weight:700;font-size:13px;color:#f1f5f9;">Public Site Access</div>
-              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Switch between Maintenance Gate and Live Terminal.</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Switch between Maintenance Gate and Live
+                Terminal.</div>
             </div>
-            <button type="button" id="ctrl-launch-btn" class="btn-outline" onclick="toggleSiteLaunchLock()" style="min-width:92px;">Toggle</button>
+            <button type="button" id="ctrl-launch-btn" class="btn-outline" onclick="toggleSiteLaunchLock()"
+              style="min-width:92px;">Toggle</button>
           </div>
         </div>
       </div>
@@ -2037,8 +2089,10 @@
     <!-- User Feedback Inbox -->
     <div class="studio-card">
       <div class="card-title" style="justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:8px;"><span>📬</span> <span>User Feedback &amp; Bug Reports Inbox</span></div>
-        <button type="button" class="btn-outline" onclick="loadOwnerFeedbackInbox()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+        <div style="display:flex;align-items:center;gap:8px;"><span>📬</span> <span>User Feedback &amp; Bug Reports
+            Inbox</span></div>
+        <button type="button" class="btn-outline" onclick="loadOwnerFeedbackInbox()"
+          style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
       </div>
       <div class="card-subtitle">Messages submitted via the in-app Feedback modal across Momentum Chasers.</div>
       <div class="owner-table-wrap" style="margin-top:14px;">
@@ -2052,7 +2106,9 @@
             </tr>
           </thead>
           <tbody id="owner-feedback-tbody">
-            <tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Loading feedback...</td></tr>
+            <tr>
+              <td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Loading feedback...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2061,10 +2117,13 @@
     <!-- Stock Doubt Tickets & Owner Replies -->
     <div class="studio-card" style="margin-top:20px;">
       <div class="card-title" style="justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:8px;"><span>💬</span> <span>Stock Doubt Tickets (Usually Reply Within 24 Hours)</span></div>
-        <button type="button" class="btn-outline" onclick="loadOwnerStockDoubts()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+        <div style="display:flex;align-items:center;gap:8px;"><span>💬</span> <span>Stock Doubt Tickets (Usually Reply
+            Within 24 Hours)</span></div>
+        <button type="button" class="btn-outline" onclick="loadOwnerStockDoubts()"
+          style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
       </div>
-      <div class="card-subtitle">User-submitted Stock Name, Entry Price, and Vision doubts. Reply directly inside each ticket — users see your reply inside their ticket thread.</div>
+      <div class="card-subtitle">User-submitted Stock Name, Entry Price, and Vision doubts. Reply directly inside each
+        ticket — users see your reply inside their ticket thread.</div>
       <div id="owner-doubts-list" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
         <div style="text-align:center;padding:24px;color:var(--text-muted);">Loading stock doubt tickets...</div>
       </div>
@@ -2074,14 +2133,18 @@
   <!-- TAB 9: PRICING PLANS EDITOR -->
   <div id="tab-pricing" class="tab-panel" style="display:none;max-width:1180px;margin:0 auto;">
     <div class="studio-card" style="margin-bottom:20px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
-          <div class="card-title" style="margin-bottom:2px;"><span>💰</span> <span>Login Page Pricing Section Editor</span></div>
-          <div class="card-subtitle" style="margin-bottom:0;">Edit the pricing cards shown on <code>login.html</code> — changes go live immediately.</div>
+          <div class="card-title" style="margin-bottom:2px;"><span>💰</span> <span>Login Page Pricing Section
+              Editor</span></div>
+          <div class="card-subtitle" style="margin-bottom:0;">Edit the pricing cards shown on <code>login.html</code> —
+            changes go live immediately.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-outline" onclick="addOwnerPricingPlan()">+ Add Plan</button>
-          <button type="button" class="btn-submit" style="width:auto;padding:9px 18px;margin-top:0;" onclick="saveOwnerPricingPlans()">💾 Save Pricing Live</button>
+          <button type="button" class="btn-submit" style="width:auto;padding:9px 18px;margin-top:0;"
+            onclick="saveOwnerPricingPlans()">💾 Save Pricing Live</button>
         </div>
       </div>
 
@@ -2101,11 +2164,13 @@
       </div>
       <div>
         <label class="form-label">Section Subtitle / Description</label>
-        <textarea id="pricing-cfg-desc" class="form-textarea" rows="2" placeholder="Choose the plan that works for you..."></textarea>
+        <textarea id="pricing-cfg-desc" class="form-textarea" rows="2"
+          placeholder="Choose the plan that works for you..."></textarea>
       </div>
     </div>
 
-    <div id="owner-pricing-cards-editor" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));gap:16px;">
+    <div id="owner-pricing-cards-editor"
+      style="display:grid;grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));gap:16px;">
       <div style="color:var(--text-muted);padding:20px;">Loading pricing plans...</div>
     </div>
   </div>
@@ -2137,7 +2202,8 @@
             <span>🕒</span> Stage 1: 3:45 PM &amp; 6:15 PM IST
           </div>
           <div style="font-size:12.5px;color:#94a3b8;margin-top:6px;line-height:1.5;">
-            Settled NSE + Yahoo EOD prices for 2,600+ stocks, 44 Sector Indices, Valuation (P/E, P/B), EMAs, Breadth &amp; Heatmap.
+            Settled NSE + Yahoo EOD prices for 2,600+ stocks, 44 Sector Indices, Valuation (P/E, P/B), EMAs, Breadth
+            &amp; Heatmap.
           </div>
         </div>
 
@@ -2147,7 +2213,8 @@
             <span>🕒</span> Stage 2: 7:10 PM IST
           </div>
           <div style="font-size:12.5px;color:#94a3b8;margin-top:6px;line-height:1.5;">
-            Official NSE/BSE institutional FII &amp; DII cash net purchases/sales, Bulk/Block/Insider deals, and sector turnover.
+            Official NSE/BSE institutional FII &amp; DII cash net purchases/sales, Bulk/Block/Insider deals, and sector
+            turnover.
           </div>
         </div>
 
@@ -3387,7 +3454,7 @@
           '<td><span class="badge-status ' + (isVip ? 'active' : 'disabled') + '">' + escapeHtml(u.vipStatus || 'Free') + '</span></td>' +
           '<td style="font-size:12px;">★ ' + (u.watchlistCount || 0) + ' Watchlist · 🔔 ' + (u.alertsCount || 0) + ' Alerts</td>' +
           '<td style="font-size:11px;color:#94a3b8;">Joined: ' + escapeHtml(joined) + '<br>Last: ' + escapeHtml(lastSign) + '</td>' +
-        '</tr>';
+          '</tr>';
       }).join('');
     }
 
@@ -3797,14 +3864,14 @@
         var utrLine = p.utr ? '<br><span style="font-size:10.5px;color:#fbbf24;">UTR: ' + escapeHtml(p.utr) + (p.amount ? ' · ₹' + escapeHtml(p.amount) : '') + '</span>' : (p.txRef ? '<br><span style="font-size:10.5px;color:#94a3b8;">Ref: ' + escapeHtml(p.txRef) + (p.amount ? ' · ₹' + escapeHtml(p.amount) : '') + '</span>' : '');
         var actionButtons = isPending
           ? '<button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;background:rgba(34,197,94,0.16);color:#22c55e;border-color:rgba(34,197,94,0.45);font-weight:700;" onclick="approvePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">✅ Approve</button>' +
-            '<button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;background:rgba(239,68,68,0.14);color:#ef4444;border-color:rgba(239,68,68,0.4);font-weight:700;" onclick="rejectPass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">❌ Reject</button>' +
-            '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>'
+          '<button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;background:rgba(239,68,68,0.14);color:#ef4444;border-color:rgba(239,68,68,0.4);font-weight:700;" onclick="rejectPass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">❌ Reject</button>' +
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>'
           : '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#38bdf8;border-color:rgba(56,189,248,0.35);" title="Edit or Renew VIP Pass" onclick="openEditPassModal(\'' + escapeHtml(p.id) + '\')">✏️ Edit / Renew</button>' +
-            '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;" title="Reset device binding for user" onclick="resetDeviceLock(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🔄 Reset Device</button>' +
-            '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:' + (p.status === 'Revoked' ? '#22c55e' : '#f59e0b') + ';" onclick="revokePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">' +
-            (p.status === 'Revoked' ? 'Activate' : 'Revoke') +
-            '</button>' +
-            '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>';
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;" title="Reset device binding for user" onclick="resetDeviceLock(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🔄 Reset Device</button>' +
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:' + (p.status === 'Revoked' ? '#22c55e' : '#f59e0b') + ';" onclick="revokePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">' +
+          (p.status === 'Revoked' ? 'Activate' : 'Revoke') +
+          '</button>' +
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>';
 
         var sourceLabel = p.source || (p.couponCode ? ('Coupon (' + p.couponCode + ')') : ((p.mobile && p.mobile.indexOf('Coupon User') !== -1) ? p.mobile : (p.amount > 0 || p.utr || p.txRef ? 'Paid' : 'Owner Issued')));
         var isCouponSrc = sourceLabel.toLowerCase().indexOf('coupon') !== -1 || sourceLabel.toLowerCase().indexOf('master') !== -1;
@@ -4879,17 +4946,17 @@
         var dt = h.createdAt ? new Date(h.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
         return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">' +
           '<div style="min-width:0;flex:1;">' +
-            '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">' +
-              '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;color:' + toneColor + ';background:rgba(255,255,255,0.06);">' + toneLabel + '</span>' +
-              '<span style="font-size:10.5px;color:#94a3b8;">' + esc(dt) + '</span>' +
-            '</div>' +
-            '<div style="font-size:12.5px;color:#e2e8f0;word-break:break-word;">' + esc(h.text) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">' +
+          '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;color:' + toneColor + ';background:rgba(255,255,255,0.06);">' + toneLabel + '</span>' +
+          '<span style="font-size:10.5px;color:#94a3b8;">' + esc(dt) + '</span>' +
+          '</div>' +
+          '<div style="font-size:12.5px;color:#e2e8f0;word-break:break-word;">' + esc(h.text) + '</div>' +
           '</div>' +
           '<div style="display:inline-flex;gap:4px;flex-shrink:0;">' +
-            '<button type="button" class="btn-outline" onclick="reuseAnnouncement(\'' + esc(h.id) + '\')" style="padding:3px 8px;font-size:11px;">Reuse</button>' +
-            '<button type="button" class="btn-outline btn-danger" onclick="deleteAnnouncementHistory(\'' + esc(h.id) + '\')" style="padding:3px 7px;font-size:11px;" title="Delete">✕</button>' +
+          '<button type="button" class="btn-outline" onclick="reuseAnnouncement(\'' + esc(h.id) + '\')" style="padding:3px 8px;font-size:11px;">Reuse</button>' +
+          '<button type="button" class="btn-outline btn-danger" onclick="deleteAnnouncementHistory(\'' + esc(h.id) + '\')" style="padding:3px 7px;font-size:11px;" title="Delete">✕</button>' +
           '</div>' +
-        '</div>';
+          '</div>';
       }).join('');
     }
 
@@ -4945,7 +5012,7 @@
               '<td style="font-size:12.5px;font-weight:600;color:#e2e8f0;">' + esc(f.email || f.user || 'Anonymous') + '</td>' +
               '<td><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.14);color:#38bdf8;">' + esc(f.category || f.type || 'General') + '</span></td>' +
               '<td style="font-size:13px;color:#cbd5e1;max-width:460px;white-space:pre-wrap;">' + esc(f.message || f.feedback || f.text || '') + '</td>' +
-            '</tr>';
+              '</tr>';
           }).join('');
         })
         .catch(function () {
@@ -4983,7 +5050,7 @@
                 '<div style="display:flex;justify-content:space-between;font-size:11px;color:#34d399;font-weight:700;margin-bottom:4px;"><span>Owner Reply</span><span style="color:#94a3b8;font-weight:500;">' + esc(rDt) + '</span></div>' +
                 (rep.message ? '<div style="font-size:13px;color:#e2e8f0;white-space:pre-wrap;">' + esc(rep.message) + '</div>' : '') +
                 repImgHtml +
-              '</div>';
+                '</div>';
             }).join('');
 
             var ticketImgHtml = t.image
@@ -4992,29 +5059,29 @@
 
             return '<div style="padding:14px 16px;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
-                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                  '<span style="font-family:monospace;font-size:11.5px;font-weight:800;color:#38bdf8;">' + esc(t.ticketNo || t.id) + '</span>' +
-                  '<strong style="font-size:14px;color:#f8fafc;">' + esc(t.stockName) + '</strong>' +
-                  '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + badgeBg + ';color:' + badgeClr + ';">' + esc(t.status || 'Open') + '</span>' +
-                '</div>' +
-                '<span style="font-size:11.5px;color:#94a3b8;">' + esc(dt) + ' · ' + esc(t.userName || 'Trader') + (t.userEmail ? ' (' + esc(t.userEmail) + ')' : '') + '</span>' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span style="font-family:monospace;font-size:11.5px;font-weight:800;color:#38bdf8;">' + esc(t.ticketNo || t.id) + '</span>' +
+              '<strong style="font-size:14px;color:#f8fafc;">' + esc(t.stockName) + '</strong>' +
+              '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + badgeBg + ';color:' + badgeClr + ';">' + esc(t.status || 'Open') + '</span>' +
+              '</div>' +
+              '<span style="font-size:11.5px;color:#94a3b8;">' + esc(dt) + ' · ' + esc(t.userName || 'Trader') + (t.userEmail ? ' (' + esc(t.userEmail) + ')' : '') + '</span>' +
               '</div>' +
               '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#cbd5e1;margin-bottom:6px;">' +
-                '<span>Entry Price: <strong style="color:#f8fafc;">₹' + esc(t.entryPrice) + '</strong></span>' +
-                '<span>Vision: <strong style="color:#a78bfa;">' + esc(t.vision) + '</strong></span>' +
+              '<span>Entry Price: <strong style="color:#f8fafc;">₹' + esc(t.entryPrice) + '</strong></span>' +
+              '<span>Vision: <strong style="color:#a78bfa;">' + esc(t.vision) + '</strong></span>' +
               '</div>' +
               (t.notes ? '<div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px;white-space:pre-wrap;">Note: ' + esc(t.notes) + '</div>' : '') +
               ticketImgHtml +
               repliesHtml +
               '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">' +
-                '<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">' +
-                  '<textarea id="doubt-reply-input-' + esc(t.id) + '" rows="2" class="form-input" placeholder="Write reply inside this ticket..." style="flex:1;min-width:200px;font-size:12.5px;resize:vertical;"></textarea>' +
-                  '<label style="padding:8px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.1);color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">📷 Photo<input type="file" id="doubt-reply-file-' + esc(t.id) + '" accept="image/*" style="display:none;" onchange="previewOwnerDoubtPhoto(\'' + esc(t.id) + '\', this)" /></label>' +
-                  '<button type="button" onclick="submitOwnerDoubtReply(\'' + esc(t.id) + '\')" style="padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Send Reply</button>' +
-                '</div>' +
-                '<div id="doubt-reply-preview-' + esc(t.id) + '" style="display:none;align-items:center;gap:8px;"></div>' +
+              '<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">' +
+              '<textarea id="doubt-reply-input-' + esc(t.id) + '" rows="2" class="form-input" placeholder="Write reply inside this ticket..." style="flex:1;min-width:200px;font-size:12.5px;resize:vertical;"></textarea>' +
+              '<label style="padding:8px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.1);color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">📷 Photo<input type="file" id="doubt-reply-file-' + esc(t.id) + '" accept="image/*" style="display:none;" onchange="previewOwnerDoubtPhoto(\'' + esc(t.id) + '\', this)" /></label>' +
+              '<button type="button" onclick="submitOwnerDoubtReply(\'' + esc(t.id) + '\')" style="padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Send Reply</button>' +
               '</div>' +
-            '</div>';
+              '<div id="doubt-reply-preview-' + esc(t.id) + '" style="display:none;align-items:center;gap:8px;"></div>' +
+              '</div>' +
+              '</div>';
           }).join('');
         })
         .catch(function () {
@@ -5091,11 +5158,14 @@
 
   </script>
   <!-- Edit / Renew VIP Pass Modal -->
-  <div id="edit-pass-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,8,18,0.8);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#0f172a;border:1px solid rgba(245,158,11,0.35);border-radius:14px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+  <div id="edit-pass-modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,8,18,0.8);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:#0f172a;border:1px solid rgba(245,158,11,0.35);border-radius:14px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h3 style="margin:0;font-size:16px;font-weight:800;color:#fcd34d;">✏️ Edit / Renew VIP Pass</h3>
-        <button type="button" onclick="closeEditPassModal()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">&times;</button>
+        <button type="button" onclick="closeEditPassModal()"
+          style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">&times;</button>
       </div>
       <form onsubmit="handleEditPassSubmit(event)" style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="edit-pass-id">
@@ -5137,10 +5207,14 @@
           <input type="date" id="edit-pass-expires" class="form-input" required>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
             <span style="font-size:11px;color:#94a3b8;align-self:center;">Quick Renew:</span>
-            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;" onclick="quickExtendEditPass(7)">+7d</button>
-            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;" onclick="quickExtendEditPass(30)">+30d</button>
-            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;" onclick="quickExtendEditPass(90)">+90d</button>
-            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;" onclick="quickExtendEditPass(365)">+365d</button>
+            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;"
+              onclick="quickExtendEditPass(7)">+7d</button>
+            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;"
+              onclick="quickExtendEditPass(30)">+30d</button>
+            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;"
+              onclick="quickExtendEditPass(90)">+90d</button>
+            <button type="button" class="btn-outline" style="padding:3px 8px;font-size:11px;"
+              onclick="quickExtendEditPass(365)">+365d</button>
           </div>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
@@ -5151,8 +5225,11 @@
     </div>
   </div>
 
-  <footer style="margin:32px auto 20px;max-width:1280px;padding:14px 20px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;">
-    We are not SEBI registered. The information shared on this platform is for educational and informational purposes only and does not constitute investment advice or a buy/sell recommendation. All investment decisions are made at the user's own risk.
+  <footer
+    style="margin:32px auto 20px;max-width:1280px;padding:14px 20px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;">
+    We are not SEBI registered. The information shared on this platform is for educational and informational purposes
+    only and does not constitute investment advice or a buy/sell recommendation. All investment decisions are made at
+    the user's own risk.
   </footer>
 
   <script>
