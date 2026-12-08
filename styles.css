@@ -1555,10 +1555,20 @@ body.theme-white .ticker-apple-switch input:checked+.ticker-apple-slider {
     appearance: none;
     width: 100%;
     height: 4px;
+    padding: 0;
+    border: none;
     border-radius: 2px;
     background: var(--sf3, #3a3b40);
+    box-shadow: none;
     outline: none;
+    cursor: pointer;
     margin: 6px 0 0 0;
+}
+
+.ticker-range-slider:focus {
+    border: none;
+    box-shadow: none;
+    outline: none;
 }
 
 body.theme-white .ticker-range-slider {
