@@ -34225,7 +34225,9 @@
       return `
         <tr>
           <td colspan="7" style="text-align:center;padding:36px;color:var(--mu);">
-            <div style="font-size:24px;margin-bottom:8px;">🔍</div>
+            <div style="margin-bottom:10px;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.22);color:#38bdf8;">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
             <div style="font-weight:600;">No bulk, block, or insider deals found matching your criteria.</div>
             <div style="font-size:12px;margin-top:4px;">Try selecting "Duration: All Dates" or "All Deal Types".</div>
           </td>
