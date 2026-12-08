@@ -1316,6 +1316,9 @@
     <button class="owner-tab-btn" id="btn-tab-site-controls" onclick="switchOwnerTab('site-controls')">
       <span>📬</span> <span>Feedback &amp; Controls</span>
     </button>
+    <button class="owner-tab-btn" id="btn-tab-pricing" onclick="switchOwnerTab('pricing')">
+      <span>💰</span> <span>Pricing Plans</span>
+    </button>
   </nav>
 
   <!-- TAB 1: IDEAS STUDIO -->
@@ -2045,6 +2048,45 @@
       <div id="owner-doubts-list" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
         <div style="text-align:center;padding:24px;color:var(--text-muted);">Loading stock doubt tickets...</div>
       </div>
+    </div>
+  </div>
+
+  <!-- TAB 9: PRICING PLANS EDITOR -->
+  <div id="tab-pricing" class="tab-panel" style="display:none;max-width:1180px;margin:0 auto;">
+    <div class="studio-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="card-title" style="margin-bottom:2px;"><span>💰</span> <span>Login Page Pricing Section Editor</span></div>
+          <div class="card-subtitle" style="margin-bottom:0;">Edit the pricing cards shown on <code>login.html</code> — changes go live immediately.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="addOwnerPricingPlan()">+ Add Plan</button>
+          <button type="button" class="btn-submit" style="width:auto;padding:9px 18px;margin-top:0;" onclick="saveOwnerPricingPlans()">💾 Save Pricing Live</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-bottom:12px;">
+        <div>
+          <label class="form-label">Section Title</label>
+          <input type="text" id="pricing-cfg-title" class="form-input" placeholder="Simple, Transparent Pricing">
+        </div>
+        <div>
+          <label class="form-label">Currency Symbol</label>
+          <input type="text" id="pricing-cfg-currency" class="form-input" placeholder="₹" maxlength="6">
+        </div>
+        <div>
+          <label class="form-label">Annual Discount Badge</label>
+          <input type="text" id="pricing-cfg-badge" class="form-input" placeholder="(Save 20%)" maxlength="30">
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Section Subtitle / Description</label>
+        <textarea id="pricing-cfg-desc" class="form-textarea" rows="2" placeholder="Choose the plan that works for you..."></textarea>
+      </div>
+    </div>
+
+    <div id="owner-pricing-cards-editor" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));gap:16px;">
+      <div style="color:var(--text-muted);padding:20px;">Loading pricing plans...</div>
     </div>
   </div>
 
@@ -3255,7 +3297,7 @@
       activeTab = tabName;
       sessionStorage.setItem('mc_owner_active_tab', tabName);
 
-      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs', 'users-db', 'site-controls'];
+      var tabs = ['ideas', 'coupons', 'gateway', 'subscribers', 'pipeline', 'ipo-pdfs', 'users-db', 'site-controls', 'pricing'];
       tabs.forEach(function (t) {
         var btn = document.getElementById('btn-tab-' + t);
         var panel = document.getElementById('tab-' + t);
@@ -3276,6 +3318,7 @@
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
       else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
+      else if (tabName === 'pricing') { loadOwnerPricingTab(); }
     }
 
     var allOwnerUsers = [];
@@ -5091,6 +5134,134 @@
   <footer style="margin:32px auto 20px;max-width:1280px;padding:14px 20px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;line-height:1.6;color:#94a3b8;text-align:center;">
     We are not SEBI registered. The information shared on this platform is for educational and informational purposes only and does not constitute investment advice or a buy/sell recommendation. All investment decisions are made at the user's own risk.
   </footer>
+
+  <script>
+    var _ownerPricingPlans = [];
+    function renderOwnerPricingCards() {
+      var wrap = document.getElementById('owner-pricing-cards-editor');
+      if (!wrap) return;
+      if (!_ownerPricingPlans.length) {
+        wrap.innerHTML = '<div class="studio-card" style="color:var(--text-muted);text-align:center;">No plans yet. Click "+ Add Plan" above.</div>';
+        return;
+      }
+      wrap.innerHTML = _ownerPricingPlans.map(function (p, i) {
+        var feats = Array.isArray(p.features) ? p.features.join('\n') : String(p.features || '');
+        return '<div class="studio-card" data-plan-idx="' + i + '" style="' + (p.isPopular ? 'border-color:rgba(34,197,94,0.55);' : '') + '">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+          + '<strong style="font-size:13px;color:#f8fafc;">Plan #' + (i + 1) + (p.isPopular ? ' ⭐ Popular' : '') + '</strong>'
+          + '<div style="display:flex;align-items:center;gap:10px;">'
+          + '<label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#4ade80;cursor:pointer;">'
+          + '<input type="checkbox" class="op-popular" ' + (p.isPopular ? 'checked' : '') + ' onchange="_ownerPricingPlans[' + i + '].isPopular=this.checked;renderOwnerPricingCards();"> Popular'
+          + '</label>'
+          + '<button type="button" class="btn-outline btn-danger" style="padding:3px 8px;font-size:11px;" onclick="removeOwnerPricingPlan(' + i + ')">Delete</button>'
+          + '</div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">'
+          + '<div><label class="form-label">Plan Name</label><input type="text" class="form-input op-name" value="' + escapeHtml(p.name || '') + '"></div>'
+          + '<div><label class="form-label">Billing Period</label><input type="text" class="form-input op-period" value="' + escapeHtml(p.period || 'per month') + '"></div>'
+          + '<div><label class="form-label">Monthly Price</label><input type="text" class="form-input op-price" value="' + escapeHtml(p.price || '') + '"></div>'
+          + '<div><label class="form-label">Annual Price (/mo)</label><input type="text" class="form-input op-yearly" value="' + escapeHtml(p.yearlyPrice || '') + '"></div>'
+          + '<div><label class="form-label">Button Text</label><input type="text" class="form-input op-btn" value="' + escapeHtml(p.buttonText || 'Get Started') + '"></div>'
+          + '<div><label class="form-label">Button Link</label><input type="text" class="form-input op-href" value="' + escapeHtml(p.href || '#signup') + '"></div>'
+          + '</div>'
+          + '<div style="margin-bottom:10px;"><label class="form-label">Features (one per line)</label>'
+          + '<textarea class="form-textarea op-features" rows="5">' + escapeHtml(feats) + '</textarea></div>'
+          + '<div><label class="form-label">Footer Description</label>'
+          + '<input type="text" class="form-input op-desc" value="' + escapeHtml(p.description || '') + '"></div>'
+          + '</div>';
+      }).join('');
+    }
+
+    function collectOwnerPricingCards() {
+      var cards = document.querySelectorAll('#owner-pricing-cards-editor [data-plan-idx]');
+      var list = [];
+      cards.forEach(function (card) {
+        list.push({
+          name: card.querySelector('.op-name').value.trim(),
+          period: card.querySelector('.op-period').value.trim(),
+          price: card.querySelector('.op-price').value.trim(),
+          yearlyPrice: card.querySelector('.op-yearly').value.trim(),
+          buttonText: card.querySelector('.op-btn').value.trim(),
+          href: card.querySelector('.op-href').value.trim() || '#signup',
+          isPopular: card.querySelector('.op-popular').checked,
+          features: card.querySelector('.op-features').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+          description: card.querySelector('.op-desc').value.trim()
+        });
+      });
+      _ownerPricingPlans = list;
+      return list;
+    }
+
+    function addOwnerPricingPlan() {
+      collectOwnerPricingCards();
+      _ownerPricingPlans.push({
+        name: 'NEW PLAN',
+        price: '799',
+        yearlyPrice: '639',
+        period: 'per month',
+        features: ['Feature 1', 'Feature 2'],
+        description: 'Plan description',
+        buttonText: 'Get Started',
+        href: '#signup',
+        isPopular: false
+      });
+      renderOwnerPricingCards();
+    }
+
+    function removeOwnerPricingPlan(idx) {
+      collectOwnerPricingCards();
+      _ownerPricingPlans.splice(idx, 1);
+      renderOwnerPricingCards();
+    }
+
+    function loadOwnerPricingTab() {
+      fetch('/api/pricing-plans?_t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.success) return;
+          document.getElementById('pricing-cfg-title').value = d.title || 'Simple, Transparent Pricing';
+          document.getElementById('pricing-cfg-currency').value = d.currencySymbol || '₹';
+          document.getElementById('pricing-cfg-badge').value = d.annualBadge || '(Save 20%)';
+          document.getElementById('pricing-cfg-desc').value = d.description || '';
+          _ownerPricingPlans = Array.isArray(d.plans) ? d.plans : [];
+          renderOwnerPricingCards();
+        })
+        .catch(function () {
+          showToast('Failed to load pricing plans', '❌');
+        });
+    }
+
+    function saveOwnerPricingPlans() {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      var plans = collectOwnerPricingCards();
+      var payload = {
+        pin: pin,
+        title: document.getElementById('pricing-cfg-title').value.trim(),
+        currencySymbol: document.getElementById('pricing-cfg-currency').value.trim() || '₹',
+        annualBadge: document.getElementById('pricing-cfg-badge').value.trim(),
+        description: document.getElementById('pricing-cfg-desc').value.trim(),
+        plans: plans
+      };
+      fetch('/api/pricing-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            _ownerPricingPlans = d.plans || plans;
+            renderOwnerPricingCards();
+            showToast('Pricing plans saved & live on login.html!', '💰');
+          } else {
+            showToast((d && d.error) || 'Failed to save pricing plans', '❌');
+          }
+        })
+        .catch(function () {
+          showToast('Network error saving pricing plans', '❌');
+        });
+    }
+  </script>
 </body>
 
 </html>

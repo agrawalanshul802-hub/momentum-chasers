@@ -5535,6 +5535,471 @@
     </script>
   </section>
 
+  <!-- ================= SECTION: PRICING (DYNAMIC OWNER-EDITABLE) ================= -->
+  <section class="sec mc-pricing-sec" id="pricing" aria-label="Pricing Plans" style="padding:72px 0 64px;">
+    <style>
+      .mc-pricing-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .mc-pricing-head {
+        text-align: center;
+        margin-bottom: 36px;
+      }
+
+      .mc-pricing-title {
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        margin: 0 0 14px;
+        color: #f8fafc;
+      }
+
+      .mc-pricing-desc {
+        font-size: 1.05rem;
+        color: #94a3b8;
+        line-height: 1.6;
+        max-width: 680px;
+        margin: 0 auto;
+        white-space: pre-line;
+      }
+
+      .mc-pricing-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 44px;
+      }
+
+      .mc-switch-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 44px;
+        height: 24px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background: rgba(148, 163, 184, 0.28);
+        cursor: pointer;
+        padding: 0;
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        outline: none;
+      }
+
+      .mc-switch-btn[aria-checked="true"] {
+        background: #22c55e;
+        box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+      }
+
+      .mc-switch-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        transform: translateX(0);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+      }
+
+      .mc-switch-btn[aria-checked="true"] .mc-switch-thumb {
+        transform: translateX(20px);
+      }
+
+      .mc-pricing-toggle-label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .mc-pricing-toggle-label .mc-save-accent {
+        color: #22c55e;
+      }
+
+      .mc-pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+        perspective: 1200px;
+      }
+
+      .mc-plan-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(11, 17, 32, 0.86);
+        backdrop-filter: blur(12px);
+        padding: 24px;
+        text-align: center;
+        transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .mc-plan-card:not(.is-popular) {
+        margin-top: 20px;
+      }
+
+      .mc-plan-card.is-popular {
+        border: 2px solid #22c55e;
+        box-shadow: 0 20px 50px -15px rgba(34, 197, 94, 0.22);
+        z-index: 10;
+      }
+
+      @media (min-width: 768px) {
+        .mc-plan-card.is-left {
+          transform: translateX(18px) scale(0.94);
+          transform-origin: right center;
+          z-index: 1;
+        }
+
+        .mc-plan-card.is-right {
+          transform: translateX(-18px) scale(0.94);
+          transform-origin: left center;
+          z-index: 1;
+        }
+
+        .mc-plan-card.is-popular {
+          transform: translateY(-16px) scale(1);
+        }
+      }
+
+      .mc-plan-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #22c55e;
+        color: #052e16;
+        padding: 4px 10px;
+        border-bottom-left-radius: 12px;
+        border-top-right-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .mc-plan-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #94a3b8;
+        margin: 0;
+      }
+
+      .mc-plan-price-row {
+        margin-top: 22px;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .mc-plan-price {
+        font-size: 2.9rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .mc-plan-period {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .mc-plan-billing-note {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin: 6px 0 0;
+      }
+
+      .mc-plan-features {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        flex: 1;
+      }
+
+      .mc-plan-features li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        text-align: left;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        line-height: 1.45;
+      }
+
+      .mc-plan-features li svg {
+        width: 16px;
+        height: 16px;
+        color: #22c55e;
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+
+      .mc-plan-divider {
+        width: 100%;
+        border: 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
+        margin: 18px 0;
+      }
+
+      .mc-plan-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 44px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(15, 23, 42, 0.8);
+        color: #f8fafc;
+        transition: all 0.25s ease;
+      }
+
+      .mc-plan-cta:hover {
+        background: #22c55e;
+        color: #052e16;
+        border-color: #22c55e;
+        box-shadow: 0 0 0 2px #05080f, 0 0 0 4px #22c55e;
+      }
+
+      .mc-plan-card.is-popular .mc-plan-cta {
+        background: #22c55e;
+        color: #052e16;
+        border-color: #22c55e;
+      }
+
+      .mc-plan-footer-desc {
+        margin: 18px 0 0;
+        font-size: 0.76rem;
+        line-height: 1.45;
+        color: #64748b;
+      }
+
+      @media (max-width: 767px) {
+        .mc-pricing-sec {
+          padding: 48px 0 44px !important;
+        }
+
+        .mc-pricing-grid {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .mc-plan-card:not(.is-popular) {
+          margin-top: 0;
+        }
+      }
+    </style>
+
+    <div class="mc-pricing-wrap">
+      <div class="mc-pricing-head">
+        <h2 class="mc-pricing-title" id="mc-pricing-title">Simple, Transparent <span class="ser" style="font-style:italic;color:#22c55e;">Pricing</span></h2>
+        <p class="mc-pricing-desc" id="mc-pricing-desc">Choose the plan that works for you
+All plans include access to our market analytics terminal, rule-based scans, and dedicated support.</p>
+      </div>
+
+      <div class="mc-pricing-toggle-row">
+        <button type="button" role="switch" aria-checked="false" aria-label="Toggle annual billing" class="mc-switch-btn" id="mc-pricing-switch">
+          <span class="mc-switch-thumb"></span>
+        </button>
+        <label for="mc-pricing-switch" class="mc-pricing-toggle-label">
+          Annual billing <span class="mc-save-accent" id="mc-pricing-annual-badge">(Save 20%)</span>
+        </label>
+      </div>
+
+      <div class="mc-pricing-grid" id="mc-pricing-grid"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+    <script>
+      (function initPricingSection() {
+        var grid = document.getElementById('mc-pricing-grid');
+        var switchBtn = document.getElementById('mc-pricing-switch');
+        var titleEl = document.getElementById('mc-pricing-title');
+        var descEl = document.getElementById('mc-pricing-desc');
+        var badgeEl = document.getElementById('mc-pricing-annual-badge');
+        if (!grid || !switchBtn) return;
+
+        var isMonthly = true;
+        var pricingCfg = {
+          title: 'Simple, Transparent Pricing',
+          description: 'Choose the plan that works for you\nAll plans include access to our market analytics terminal, rule-based scans, and dedicated support.',
+          currencySymbol: '₹',
+          annualBadge: '(Save 20%)',
+          plans: [
+            {
+              name: 'STARTER',
+              price: '499',
+              yearlyPrice: '399',
+              period: 'per month',
+              features: ['Smart Screener (2,600+ NSE Stocks)', 'Sector Indices & Turnover Flow', 'Market Breadth & A/D Net Flow', 'IPO Timetable & Live GMP', 'Bulk & Block Deals Feed'],
+              description: 'Perfect for individual traders exploring NSE momentum setups',
+              buttonText: 'Start Exploring',
+              href: '#signup',
+              isPopular: false
+            },
+            {
+              name: 'PRO TERMINAL',
+              price: '999',
+              yearlyPrice: '799',
+              period: 'per month',
+              features: ['Everything in Starter', 'Owner Rule-Based Market Scans', 'Multi-Demat Portfolio Tracker', 'Stock Doubt Ticket Support (24h SLA)', 'Market Mood (MMI) & Valuation', 'Priority Updates & New Tools'],
+              description: 'Ideal for active momentum & swing traders',
+              buttonText: 'Get Started',
+              href: '#signup',
+              isPopular: true
+            },
+            {
+              name: 'ELITE DESK',
+              price: '1999',
+              yearlyPrice: '1599',
+              period: 'per month',
+              features: ['Everything in Pro Terminal', 'Unlimited Custom Watchlists', 'Multi-Device Priority Access', 'Dedicated Onboarding Support', 'Direct Priority Doubt Resolution'],
+              description: 'Built for full-time traders & serious market researchers',
+              buttonText: 'Join Elite',
+              href: '#signup',
+              isPopular: false
+            }
+          ]
+        };
+
+        function esc(s) {
+          return String(s || '').replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+
+        function formatPrice(val) {
+          var n = Number(val);
+          if (!isFinite(n)) return esc(val);
+          return (pricingCfg.currencySymbol || '₹') + Math.round(n).toLocaleString('en-IN');
+        }
+
+        function animateNumber(el, fromVal, toVal) {
+          var start = performance.now();
+          var dur = 450;
+          function step(now) {
+            var p = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - p, 3);
+            var cur = fromVal + (toVal - fromVal) * eased;
+            el.textContent = formatPrice(cur);
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = formatPrice(toVal);
+          }
+          requestAnimationFrame(step);
+        }
+
+        function renderCards(animateNumbers) {
+          if (titleEl) {
+            var words = String(pricingCfg.title || 'Simple, Transparent Pricing').trim().split(/\s+/);
+            var last = words.pop() || '';
+            titleEl.innerHTML = esc(words.join(' ')) + (words.length ? ' ' : '') + '<span class="ser" style="font-style:italic;color:#22c55e;">' + esc(last) + '</span>';
+          }
+          if (descEl) descEl.textContent = pricingCfg.description || '';
+          if (badgeEl) badgeEl.textContent = pricingCfg.annualBadge || '(Save 20%)';
+
+          var oldValues = [];
+          grid.querySelectorAll('.mc-plan-price').forEach(function (el) {
+            oldValues.push(Number(el.getAttribute('data-val') || 0));
+          });
+
+          var plans = Array.isArray(pricingCfg.plans) ? pricingCfg.plans : [];
+          grid.innerHTML = plans.map(function (plan, idx) {
+            var posCls = idx === 0 ? 'is-left' : (idx === plans.length - 1 ? 'is-right' : '');
+            var targetPrice = Number(isMonthly ? plan.price : plan.yearlyPrice) || 0;
+            var initialDisplay = animateNumbers && oldValues[idx] !== undefined ? oldValues[idx] : targetPrice;
+            var isSignup = !plan.href || plan.href === '#signup' || plan.href === '/sign-up';
+            var ctaAttr = isSignup
+              ? 'href="javascript:void(0)" onclick="if(typeof handleCtaClick===\'function\'){handleCtaClick(event,\'signup\');}"'
+              : 'href="' + esc(plan.href) + '"';
+            var feats = (Array.isArray(plan.features) ? plan.features : []).map(function (f) {
+              return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>' + esc(f) + '</span></li>';
+            }).join('');
+
+            return '<div class="mc-plan-card ' + (plan.isPopular ? 'is-popular ' : '') + posCls + '">'
+              + (plan.isPopular ? '<div class="mc-plan-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Popular</span></div>' : '')
+              + '<p class="mc-plan-name">' + esc(plan.name) + '</p>'
+              + '<div class="mc-plan-price-row">'
+              + '<span class="mc-plan-price" data-val="' + targetPrice + '">' + formatPrice(initialDisplay) + '</span>'
+              + (plan.period !== 'Next 3 months' ? '<span class="mc-plan-period">/ ' + esc(plan.period) + '</span>' : '')
+              + '</div>'
+              + '<p class="mc-plan-billing-note">' + (isMonthly ? 'billed monthly' : 'billed annually') + '</p>'
+              + '<ul class="mc-plan-features">' + feats + '</ul>'
+              + '<hr class="mc-plan-divider">'
+              + '<a class="mc-plan-cta" ' + ctaAttr + '>' + esc(plan.buttonText || 'Get Started') + '</a>'
+              + '<p class="mc-plan-footer-desc">' + esc(plan.description) + '</p>'
+              + '</div>';
+          }).join('');
+
+          if (animateNumbers) {
+            grid.querySelectorAll('.mc-plan-price').forEach(function (el, idx) {
+              var toVal = Number(el.getAttribute('data-val') || 0);
+              var fromVal = oldValues[idx] !== undefined ? oldValues[idx] : toVal;
+              if (fromVal !== toVal) animateNumber(el, fromVal, toVal);
+            });
+          }
+        }
+
+        switchBtn.addEventListener('click', function () {
+          isMonthly = !isMonthly;
+          var checked = !isMonthly;
+          switchBtn.setAttribute('aria-checked', checked ? 'true' : 'false');
+          renderCards(true);
+          if (checked && typeof window.confetti === 'function') {
+            var rect = switchBtn.getBoundingClientRect();
+            window.confetti({
+              particleCount: 50,
+              spread: 60,
+              origin: {
+                x: (rect.left + rect.width / 2) / window.innerWidth,
+                y: (rect.top + rect.height / 2) / window.innerHeight
+              },
+              colors: ['#22c55e', '#38bdf8', '#f59e0b', '#e2e8f0'],
+              ticks: 200,
+              gravity: 1.2,
+              decay: 0.94,
+              startVelocity: 30,
+              shapes: ['circle']
+            });
+          }
+        });
+
+        renderCards(false);
+        fetch('/api/pricing-plans?_t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.success && Array.isArray(d.plans) && d.plans.length) {
+              pricingCfg = d;
+              renderCards(false);
+            }
+          })
+          .catch(function () { });
+      })();
+    </script>
+  </section>
+
   <!-- ================= SECTION: FAQ ACCORDION (TEXT REVEAL) ================= -->
   <section class="sec mc-faq-ruixen" id="faq" aria-label="Frequently Asked Questions"
     style="padding:72px 0 64px;background:transparent;">

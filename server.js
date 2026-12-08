@@ -9269,6 +9269,146 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  const PRICING_PLANS_FILE = path.join(__dirname, 'data', 'pricing-plans.json');
+  const DEFAULT_PRICING_CONFIG = {
+    title: 'Simple, Transparent Pricing',
+    description: 'Choose the plan that works for you\nAll plans include access to our market analytics terminal, rule-based scans, and dedicated support.',
+    currencySymbol: '₹',
+    annualBadge: '(Save 20%)',
+    plans: [
+      {
+        name: 'STARTER',
+        price: '499',
+        yearlyPrice: '399',
+        period: 'per month',
+        features: [
+          'Smart Screener (2,600+ NSE Stocks)',
+          'Sector Indices & Turnover Flow',
+          'Market Breadth & A/D Net Flow',
+          'IPO Timetable & Live GMP',
+          'Bulk & Block Deals Feed'
+        ],
+        description: 'Perfect for individual traders exploring NSE momentum setups',
+        buttonText: 'Start Exploring',
+        href: '#signup',
+        isPopular: false
+      },
+      {
+        name: 'PRO TERMINAL',
+        price: '999',
+        yearlyPrice: '799',
+        period: 'per month',
+        features: [
+          'Everything in Starter',
+          'Owner Rule-Based Market Scans',
+          'Multi-Demat Portfolio Tracker',
+          'Stock Doubt Ticket Support (24h SLA)',
+          'Market Mood (MMI) & Valuation',
+          'Priority Updates & New Tools'
+        ],
+        description: 'Ideal for active momentum & swing traders',
+        buttonText: 'Get Started',
+        href: '#signup',
+        isPopular: true
+      },
+      {
+        name: 'ELITE DESK',
+        price: '1999',
+        yearlyPrice: '1599',
+        period: 'per month',
+        features: [
+          'Everything in Pro Terminal',
+          'Unlimited Custom Watchlists',
+          'Multi-Device Priority Access',
+          'Dedicated Onboarding Support',
+          'Direct Priority Doubt Resolution'
+        ],
+        description: 'Built for full-time traders & serious market researchers',
+        buttonText: 'Join Elite',
+        href: '#signup',
+        isPopular: false
+      }
+    ]
+  };
+
+  function getStoredPricingConfig() {
+    try {
+      if (fs.existsSync(PRICING_PLANS_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(PRICING_PLANS_FILE, 'utf8'));
+        if (parsed && Array.isArray(parsed.plans) && parsed.plans.length > 0) {
+          return {
+            title: String(parsed.title || DEFAULT_PRICING_CONFIG.title),
+            description: String(parsed.description || DEFAULT_PRICING_CONFIG.description),
+            currencySymbol: String(parsed.currencySymbol || '₹'),
+            annualBadge: String(parsed.annualBadge || '(Save 20%)'),
+            plans: parsed.plans,
+            updatedAt: parsed.updatedAt || null
+          };
+        }
+      }
+    } catch (_) { }
+    return JSON.parse(JSON.stringify(DEFAULT_PRICING_CONFIG));
+  }
+
+  if (pathname === '/api/pricing-plans') {
+    if (req.method === 'GET') {
+      const cfg = getStoredPricingConfig();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+      res.end(JSON.stringify({ success: true, ...cfg }));
+      return;
+    }
+    if (req.method === 'POST') {
+      const body = await parseRequestBody(req);
+      const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+        return;
+      }
+      if (!Array.isArray(body.plans) || body.plans.length === 0) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'At least one pricing plan is required.' }));
+        return;
+      }
+      const sanitizedPlans = body.plans.slice(0, 6).map(p => ({
+        name: String((p && p.name) || 'PLAN').trim().slice(0, 40),
+        price: String((p && p.price) || '0').replace(/[^\d.]/g, '') || '0',
+        yearlyPrice: String((p && p.yearlyPrice) || '0').replace(/[^\d.]/g, '') || '0',
+        period: String((p && p.period) || 'per month').trim().slice(0, 40),
+        features: Array.isArray(p && p.features)
+          ? p.features.map(f => String(f || '').trim()).filter(Boolean).slice(0, 15)
+          : String((p && p.features) || '').split('\n').map(f => f.trim()).filter(Boolean).slice(0, 15),
+        description: String((p && p.description) || '').trim().slice(0, 200),
+        buttonText: String((p && p.buttonText) || 'Get Started').trim().slice(0, 40),
+        href: String((p && p.href) || '#signup').trim().slice(0, 200),
+        isPopular: Boolean(p && p.isPopular)
+      }));
+      const nextCfg = {
+        title: String(body.title || DEFAULT_PRICING_CONFIG.title).trim().slice(0, 120),
+        description: String(body.description || DEFAULT_PRICING_CONFIG.description).trim().slice(0, 400),
+        currencySymbol: String(body.currencySymbol || '₹').trim().slice(0, 6) || '₹',
+        annualBadge: String(body.annualBadge || '(Save 20%)').trim().slice(0, 30),
+        plans: sanitizedPlans,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        if (!fs.existsSync(path.dirname(PRICING_PLANS_FILE))) {
+          fs.mkdirSync(path.dirname(PRICING_PLANS_FILE), { recursive: true });
+        }
+        const jsonStr = JSON.stringify(nextCfg, null, 2);
+        fs.writeFileSync(PRICING_PLANS_FILE, jsonStr, 'utf8');
+        queueGitHubSync('data/pricing-plans.json', jsonStr);
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: err.message || 'Failed to save pricing plans' }));
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, ...nextCfg }));
+      return;
+    }
+  }
+
   if (pathname === '/api/owner/preview-unlock' && req.method === 'POST') {
     const body = await parseRequestBody(req);
     const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
