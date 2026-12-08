@@ -19515,18 +19515,7 @@
     if (data.volumeData && data.volumeData.length > 0) {
       volumeSeries.setData(data.volumeData);
     }
-    if (data.ema10Data && State.visibleEmas.ema10) {
-      ema10Series.setData(data.ema10Data);
-    }
-    if (data.ema20Data && State.visibleEmas.ema20) {
-      ema20Series.setData(data.ema20Data);
-    }
-    if (data.ema50Data && State.visibleEmas.ema50) {
-      ema50Series.setData(data.ema50Data);
-    }
-    if (data.ema200Data && State.visibleEmas.ema200) {
-      ema200Series.setData(data.ema200Data);
-    }
+    // Chart EMA overlay lines hidden cleanly; accurate Daily EMAs are displayed in the stat cards below.
 
     chart.timeScale().fitContent();
 
@@ -20241,12 +20230,6 @@
                 <span style="color:var(--mu)">C: <strong id="tv-ohlc-c" style="color:var(--ink)">₹${defaultClose}</strong></span>
                 <span id="tv-ohlc-chg" class="ohlc-chg ${defaultChgClass}">${defaultChg}</span>
                 <span style="color:var(--mu);margin-left:4px;">Vol: <strong id="legend-vol-val" style="color:var(--ink)">${defaultVol}</strong></span>
-              </div>
-              <div style="display:flex;gap:12px;align-items:center;font-size:11px;flex-wrap:wrap;">
-                <span style="color:#38bdf8;display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#38bdf8;display:inline-block;"></span>10 EMA: <strong id="legend-ema10-val">${e10 != null ? '₹' + formatNumber(e10) : 'NA'}</strong></span>
-                <span style="color:#22c55e;display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;"></span>20 EMA: <strong id="legend-ema20-val">${e20 != null ? '₹' + formatNumber(e20) : 'NA'}</strong></span>
-                <span style="color:#a855f7;display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#a855f7;display:inline-block;"></span>50 EMA: <strong id="legend-ema50-val">${e50 != null ? '₹' + formatNumber(e50) : 'NA'}</strong></span>
-                <span style="color:#f59e0b;display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>200 EMA: <strong id="legend-ema200-val">${e200 != null ? '₹' + formatNumber(e200) : 'NA'}</strong></span>
               </div>
             </div>
 
