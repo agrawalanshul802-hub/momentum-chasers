@@ -4,7 +4,7 @@
   "launchIso": "2027-01-01T09:15:00+05:30",
   "guestLoginEnabled": true,
   "announcementEnabled": true,
-  "announcementText": "HELLO ALL",
+  "announcementText": "",
   "announcementTone": "warning",
   "announcementHistory": []
 }
