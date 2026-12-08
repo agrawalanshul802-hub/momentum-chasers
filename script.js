@@ -41738,8 +41738,8 @@
     if (btn._starBorderCleanup) btn._starBorderCleanup();
     const isLight = document.body.classList.contains('theme-white');
     initStarBorder(btn, {
-      color: isLight ? '#18181b' : '#ffffff',
-      trailColor: isLight ? '#18181b' : '#ffffff',
+      color: isLight ? '#16a34a' : '#22c55e',
+      trailColor: isLight ? '#16a34a' : '#22c55e',
       duration: 4,
       direction: 'clockwise',
       stars: 1,
