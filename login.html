@@ -9,7 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Momentum Chasers · Learn to read momentum</title>
   <meta name="description"
-    content="Step-by-step courses on momentum, price action and risk for traders in the Indian market, plus market tools: Smart Screener, sector flow, market mood, AI stock analysis and IPO tracking.">
+    content="Step-by-step courses on momentum, price action and risk for traders in the Indian market, plus market tools: Smart Screener, sector flow, market mood, rule-based stock scans and IPO tracking.">
   <meta name="theme-color" content="#070b17">
   <link rel="icon" type="image/png" href="logo-icon.png">
   <link rel="apple-touch-icon" href="logo-icon.png">
@@ -6632,8 +6632,8 @@
     (function () {
       var pal = document.getElementById('pal'), pin = document.getElementById('pin'), pl = document.getElementById('plist'), open = false, sel = 0, vis = [];
       if (/Mac|iPhone|iPad/.test(navigator.platform || '')) { var k = document.getElementById('kbd'); if (k) k.textContent = '\u2318 K' }
-      var TOOLS = [['Smart Screener', '#hub'], ['Sector Indices', '#hub'], ['Sector Turnover', '#hub'], ['Market Mood (MMI)', '#hub'], ['A/D Net Flow', '#hub'], ['AI Stock Analysis', '#hub'], ['Events Calendar', '#hub'], ['Bulk / Block Deals', '#hub'], ['Market News', '#hub'], ['Market Heatmap', '#hub'], ['Market Valuation', '#hub'], ['Multi-Demat Tracker', '#hub'], ['IPO Timetable', '#hub'], ['IPO Performance Tracker', '#hub']];
-      var SEC = [['Analytics Suite', '#hub'], ['Log in or create an account', 'login.html']];
+      var TOOLS = [['Smart Screener', '#pipeline'], ['Sector Indices', '#pipeline'], ['Sector Turnover', '#pipeline'], ['Market Mood (MMI)', '#pipeline'], ['A/D Net Flow', '#pipeline'], ['Rule-Based Scans', '#pipeline'], ['Events Calendar', '#pipeline'], ['Bulk / Block Deals', '#pipeline'], ['Market News', '#pipeline'], ['Market Heatmap', '#pipeline'], ['Market Valuation', '#pipeline'], ['Multi-Demat Tracker', '#pipeline'], ['IPO Timetable', '#pipeline'], ['IPO Performance Tracker', '#pipeline']];
+      var SEC = [['Market Data Pipeline', '#pipeline'], ['Log in or create an account', 'login.html']];
       var ALL = [].concat(TOOLS.map(function (t) { return ['Market tools', t[0], t[1]] }), SEC.map(function (t) { return ['Sections', t[0], t[1]] }));
       function render() {
         var q = pin.value.trim().toLowerCase(), h = '', g = ''; vis = [];
