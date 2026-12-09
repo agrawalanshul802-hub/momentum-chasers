@@ -17037,7 +17037,7 @@
             <span class="match-counter-text">
               Tracking <strong>${list.length}</strong> Sectoral & Thematic Indices
             </span>
-            <span class="sort-badge-status" style="font-size:11px;padding:3px 9px;border-radius:4px;background:var(--sf2);color:var(--g);border:1px solid var(--ln);font-weight:600;display:inline-flex;align-items:center;gap:4px;">
+            <span class="sort-badge-status" style="font-size:12px;padding:3px 9px;border-radius:var(--mc-radius-pill, 999px);background:var(--sf2);color:var(--g);border:1px solid var(--ln);font-weight:600;display:inline-flex;align-items:center;gap:4px;">
               <span>⚡</span> Sorted: ${activeSortSummary}
             </span>
           </div>
@@ -17049,7 +17049,7 @@
             </div>
             <!-- Column Select -->
             <div style="display:inline-flex;align-items:center;gap:6px;">
-              <label for="sector-sort-select" style="font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
+              <label for="sector-sort-select" style="font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Sort By:</label>
               <select id="sector-sort-select" class="styled-select-input" data-action="select-sector-sort-col" style="height:32px;padding:4px 28px 4px 10px;font-size:12px;">
                 <option value="ath" ${isCol("ath") ? "selected" : ""}>${isLowMode ? "All Time Low (% from ATL)" : "All Time High (% from ATH)"}</option>
                 <option value="chg" ${isCol("chg") ? "selected" : ""}>% Change (${tf === "w" ? "Week" : "Day"})</option>
@@ -17067,14 +17067,14 @@
                       data-action="set-sector-sort-dir" 
                       data-dir="desc" 
                       title="Sort Descending (▼ High to Low / Z to A)"
-                      style="padding:4px 10px;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+                      style="padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px;">
                 <span>▼</span> Descending (High)
               </button>
               <button class="pill-segment-btn ${activeDir === "asc" ? "active" : ""}" 
                       data-action="set-sector-sort-dir" 
                       data-dir="asc" 
                       title="Sort Ascending (▲ Low to High / A to Z)"
-                      style="padding:4px 10px;font-size:11px;display:inline-flex;align-items:center;gap:4px;">
+                      style="padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px;">
                 <span>▲</span> Ascending (Low)
               </button>
             </div>
@@ -17083,7 +17083,7 @@
             <button class="pill-segment-btn" 
                     data-action="reset-sector-sort" 
                     title="Reset to default 1-44 index sequence" 
-                    style="height:32px;padding:4px 10px;font-size:11px;border:1px solid var(--ln);border-radius:4px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
+                    style="height:32px;padding:4px 10px;font-size:12px;border:1px solid var(--ln);border-radius:var(--mc-radius-control, 8px);color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>↺</span> Reset
             </button>
           </div>
