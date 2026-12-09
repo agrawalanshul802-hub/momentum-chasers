@@ -1983,10 +1983,10 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     color: var(--mu);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    text-transform: none;
+    letter-spacing: 0.01em;
     cursor: pointer;
     user-select: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2025,10 +2025,10 @@ body.theme-white .ticker-inline-suggestion-row:hover {
 }
 
 .nav-section-badge {
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 6px;
-    border-radius: 10px;
+    border-radius: 999px;
     background: var(--sf2);
     color: var(--mu);
     border: 1px solid var(--ln);
@@ -19419,4 +19419,60 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   .ipoguru-company-cell {
     min-width: 165px;
   }
+}
+
+/* =========================================================================
+   Screener Usability & Design Token Consolidation
+   (Unifies button variants, radii, type scale >= 12px, and text colours)
+   ========================================================================= */
+body.view-screener {
+  --mc-radius-control: 8px;
+  --mc-radius-card: 12px;
+  --mc-radius-pill: 999px;
+}
+
+/* 1 & 5. Consistent button styles & corner radii in Screener */
+body.view-screener .btn,
+body.view-screener button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn) {
+  border-radius: var(--mc-radius-control);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.view-screener .pill-btn,
+body.view-screener .filter-pill,
+body.view-screener .screener-chip,
+body.view-screener .badge,
+body.view-screener .cap-badge,
+body.view-screener .ema-pill {
+  border-radius: var(--mc-radius-pill);
+}
+
+body.view-screener .card,
+body.view-screener .screener-card,
+body.view-screener .table-wrap,
+body.view-screener .filter-panel,
+body.view-screener .dropdown-menu {
+  border-radius: var(--mc-radius-card);
+}
+
+body.view-screener input,
+body.view-screener select {
+  border-radius: var(--mc-radius-control);
+  font-size: 13px;
+}
+
+/* 3 & 4. Consistent type scale (>= 12px) and text colour tokens */
+body.view-screener table th {
+  font-size: 12px;
+  color: var(--mu);
+}
+
+body.view-screener table td {
+  font-size: 13px;
+}
+
+body.view-screener .nav-item {
+  font-size: 13px;
+  border-radius: var(--mc-radius-control);
 }

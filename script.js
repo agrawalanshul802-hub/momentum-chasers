@@ -17309,14 +17309,14 @@
           ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by EMA Alignment (Click to combine multiple sorts)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA${rankBadge('ema')}</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === "w" ? "Weekly" : "Daily"} time frame</span>
+              <span style="font-size:12px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in ${State.timeframe === "w" ? "Weekly" : "Daily"} time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="ema" title="Remove EMA column" onclick="hideScreenerCol(event, 'ema')">✕</button>
           </th>` : ''}
           ${State.screenerCols.cross !== false ? `<th class="${getThClass('cross')}" style="text-align:center" data-action="sort-screener" data-col="cross" title="Sort by 15m EMA Crossover (Click to combine multiple sorts)">
             <div style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;">
               <span>EMA Cross (50×200)${rankBadge('cross')}</span>
-              <span style="font-size:9.5px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in 15 Min time frame</span>
+              <span style="font-size:12px;font-weight:600;color:var(--mu);text-transform:none !important;letter-spacing:0;margin-top:2px;">in 15 Min time frame</span>
             </div>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="cross" title="Remove EMA Cross column" onclick="hideScreenerCol(event, 'cross')">✕</button>
           </th>` : ''}
