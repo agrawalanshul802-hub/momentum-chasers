@@ -88,7 +88,7 @@ async function fetchOne(sym) {
       let hasRecentSplit = splitEvents.length > 0;
       for (let i = daily.length - 1; i >= 1; i--) {
         const cliff = daily[i - 1].c / daily[i].c;
-        if (cliff >= 1.75) {
+        if (cliff >= 1.45) {
           const matchedSplit = splitEvents.find(sp => Math.abs(cliff - sp.factor) / sp.factor <= 0.18);
           const factor = matchedSplit ? matchedSplit.factor : (cliff >= 2.2 ? Number(cliff.toFixed(4)) : 0);
           if (factor > 1) {

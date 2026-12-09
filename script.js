@@ -11384,7 +11384,7 @@
       let lastErr = null;
       for (const ySymbol of candidates) {
         try {
-          const path = `/v8/finance/chart/${encodeURIComponent(ySymbol)}?range=${range}&interval=${interval}&includePrePost=false`;
+          const path = `/v8/finance/chart/${encodeURIComponent(ySymbol)}?range=${range}&interval=${interval}&includePrePost=false&events=split`;
           const resp = await this.fetchYahooApi(path);
           const r0 = resp && resp.chart && resp.chart.result && resp.chart.result[0];
           if (!r0) continue;
@@ -11409,6 +11409,27 @@
             }
           }
           if (pts.length >= 1) {
+            // Normalize partial/unadjusted splits or demergers in Yahoo OHLC history
+            if (interval === "1d" || interval === "1wk") {
+              const splitEvents = Object.values(r0.events?.splits || {}).map(sp => ({
+                factor: (Number(sp.numerator) > 0 && Number(sp.denominator) > 0) ? (Number(sp.numerator) / Number(sp.denominator)) : 1
+              })).filter(sp => sp.factor >= 1.4);
+              for (let i = pts.length - 1; i >= 1; i--) {
+                const cliff = pts[i - 1].close / pts[i].close;
+                if (cliff >= 1.45) {
+                  const matchedSplit = splitEvents.find(sp => Math.abs(cliff - sp.factor) / sp.factor <= 0.18);
+                  const factor = matchedSplit ? matchedSplit.factor : (cliff >= 2.2 ? Number(cliff.toFixed(4)) : 0);
+                  if (factor > 1) {
+                    for (let k = 0; k < i; k++) {
+                      pts[k].open = Math.round((pts[k].open / factor) * 100) / 100;
+                      pts[k].high = Math.round((pts[k].high / factor) * 100) / 100;
+                      pts[k].low = Math.round((pts[k].low / factor) * 100) / 100;
+                      pts[k].close = Math.round((pts[k].close / factor) * 100) / 100;
+                    }
+                  }
+                }
+              }
+            }
             data = resp; res = r0; meta = r0.meta; validPoints = pts;
             break;
           }
@@ -40564,7 +40585,7 @@
     async preloadStaticData() {
       // 1. Preload 1,630 authentic stock EMAs from local repository cache
       try {
-        const res = await fetch("./data/screeningmantis-emas.json?v=6.2.8", { cache: "no-store" });
+        const res = await fetch("./data/screeningmantis-emas.json?v=6.5.1", { cache: "no-store" });
         if (res.ok) {
           const map = await res.json();
           if (map && typeof map === "object") {
@@ -40723,7 +40744,7 @@
       try {
         const urls = [
           "./data/market-emas.json?v=6.5.0",
-          "./data/screeningmantis-emas.json?v=6.5.0"
+          "./data/screeningmantis-emas.json?v=6.5.1"
         ];
 
         let snapshotResults = null;
@@ -40912,7 +40933,7 @@
   // Dynamic fetch of repository-synced 2,000+ stock universe
   async function syncNifty500Catalog() {
     try {
-      const jsonResp = await fetch('./data/stocks-universe.json?v=7.2.6', { cache: 'no-store' });
+      const jsonResp = await fetch('./data/stocks-universe.json?v=7.2.7', { cache: 'no-store' });
       if (jsonResp.ok) {
         const catalog = await jsonResp.json();
         if (Array.isArray(catalog) && catalog.length >= 1000) {
