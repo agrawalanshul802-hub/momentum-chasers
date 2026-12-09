@@ -2749,8 +2749,8 @@
       }
       fetch('/api/turnstile-config?_t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(function (d) { mountWidget((d && d.siteKey) || '1x00000000000000000000AA'); })
-        .catch(function () { mountWidget('1x00000000000000000000AA'); });
+        .then(function (d) { mountWidget((d && d.siteKey) || '3x00000000000000000000FF'); })
+        .catch(function () { mountWidget('3x00000000000000000000FF'); });
     })();
 
     function verifyPinWithServer(pin, cb, opts) {

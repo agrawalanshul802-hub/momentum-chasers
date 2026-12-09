@@ -7801,7 +7801,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  const TURNSTILE_SITE_KEY = (process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA').toString().trim();
+  const TURNSTILE_SITE_KEY = (process.env.TURNSTILE_SITE_KEY || '3x00000000000000000000FF').toString().trim();
   const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA').toString().trim();
   const IS_TURNSTILE_TEST_MODE = !(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
 

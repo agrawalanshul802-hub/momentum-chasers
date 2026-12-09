@@ -8540,8 +8540,8 @@ All plans include access to our market analytics terminal, rule-based scans, and
         }
         fetch("/api/turnstile-config?_t=" + Date.now(), { cache: "no-store" })
           .then(r => r.json())
-          .then(d => mount((d && d.siteKey) || "1x00000000000000000000AA"))
-          .catch(() => mount("1x00000000000000000000AA"));
+          .then(d => mount((d && d.siteKey) || "3x00000000000000000000FF"))
+          .catch(() => mount("3x00000000000000000000FF"));
       })();
 
       async function verifyAuthTurnstile() {
