@@ -1316,7 +1316,7 @@
     "nextChange": 4.3
   },
   "SYNGENE": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-10-27",
     "priorChange": -1.9,
     "dayChange": 1.8,
@@ -1757,7 +1757,7 @@
     "nextChange": -0.7
   },
   "SUNTV": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": -1.7,
     "dayChange": -2,
@@ -2191,7 +2191,7 @@
     "nextChange": 3.7
   },
   "RAMCOCEM": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-05",
     "priorChange": 3.5,
     "dayChange": 5.3,
@@ -3031,7 +3031,7 @@
     "nextChange": 6.4
   },
   "TIMKEN": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-10-29",
     "priorChange": 1,
     "dayChange": 1.9,
@@ -3227,7 +3227,7 @@
     "nextChange": 5.8
   },
   "SONACOMS": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-26",
     "priorChange": -1.6,
     "dayChange": 3.9,
@@ -3710,7 +3710,7 @@
     "nextChange": 1.2
   },
   "TATACHEM": {
-    "date": null,
+    "date": "2027-02-01",
     "pastDate": "2026-11-07",
     "priorChange": -1.4,
     "dayChange": null,
@@ -5530,7 +5530,7 @@
     "nextChange": -2.6
   },
   "STARHEALTH": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-10-27",
     "priorChange": 1.5,
     "dayChange": 1.6,
@@ -5775,7 +5775,7 @@
     "nextChange": 6.6
   },
   "ZEEL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-30",
     "priorChange": 2.1,
     "dayChange": -5.8,
@@ -5796,7 +5796,7 @@
     "nextChange": -12.8
   },
   "BAYERCROP": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-03",
     "priorChange": 0.7,
     "dayChange": 0,
@@ -6566,7 +6566,7 @@
     "nextChange": 5
   },
   "TATAELXSI": {
-    "date": null,
+    "date": "2027-01-12",
     "pastDate": "2026-10-13",
     "priorChange": 4.1,
     "dayChange": 5.2,
@@ -7063,7 +7063,7 @@
     "nextChange": 0.3
   },
   "BAJAJELEC": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-10-28",
     "priorChange": 2.2,
     "dayChange": 3.9,
@@ -7154,7 +7154,7 @@
     "nextChange": -2.6
   },
   "WHIRLPOOL": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-09",
     "priorChange": 1,
     "dayChange": 0.3,
@@ -9205,7 +9205,7 @@
     "nextChange": -3
   },
   "TEJASNET": {
-    "date": null,
+    "date": "2027-01-08",
     "pastDate": "2026-10-16",
     "priorChange": 0.9,
     "dayChange": 1.4,
@@ -10087,7 +10087,7 @@
     "nextChange": -1
   },
   "NIACL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-30",
     "priorChange": 1.3,
     "dayChange": -4.6,
@@ -10136,7 +10136,7 @@
     "nextChange": -4.4
   },
   "ABFRL": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-05",
     "priorChange": 3.6,
     "dayChange": 2.8,
