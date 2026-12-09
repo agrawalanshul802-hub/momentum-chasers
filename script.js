@@ -11373,8 +11373,8 @@
       return Math.round((100 - (100 / (1 + rs))) * 10) / 10;
     },
 
-    // Fetch live chart and compute true technical EMAs (with automatic .NS <-> .BO fallback)
-    async fetchLiveChart(symbol, range = "3mo", interval = "1d") {
+    // Fetch live chart and compute true 5y technical EMAs (with automatic .NS <-> .BO fallback)
+    async fetchLiveChart(symbol, range = "5y", interval = "1d") {
       const primary = this.getYahooSymbol(symbol);
       const candidates = [primary];
       if (primary.endsWith(".NS")) candidates.push(primary.slice(0, -3) + ".BO");
@@ -11441,8 +11441,9 @@
       const ema50 = fullEma50.slice(-30);
       const ema200 = fullEma200.slice(-30);
 
-      // Full candlestick objects for Lightweight Charts
-      const candleData = validPoints.map(p => ({
+      const SHOW_CANDLES = 120;
+      // Full candlestick objects for Lightweight Charts (display recent 120 sessions, EMAs computed on full 5y history)
+      const candleData = validPoints.slice(-SHOW_CANDLES).map(p => ({
         time: p.time,
         open: p.open,
         high: p.high,
@@ -11450,16 +11451,16 @@
         close: p.close
       }));
 
-      const volumeData = validPoints.map(p => ({
+      const volumeData = validPoints.slice(-SHOW_CANDLES).map(p => ({
         time: p.time,
         value: p.volume,
         color: p.close >= p.open ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)'
       }));
 
-      const ema10Data = fullEma10.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma10[idx] })) : [];
-      const ema20Data = fullEma20.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma20[idx] })) : [];
-      const ema50Data = fullEma50.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma50[idx] })) : [];
-      const ema200Data = fullEma200.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma200[idx] })) : [];
+      const ema10Data = fullEma10.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma10[idx] })).slice(-SHOW_CANDLES) : [];
+      const ema20Data = fullEma20.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma20[idx] })).slice(-SHOW_CANDLES) : [];
+      const ema50Data = fullEma50.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma50[idx] })).slice(-SHOW_CANDLES) : [];
+      const ema200Data = fullEma200.length ? validPoints.map((p, idx) => ({ time: p.time, value: fullEma200[idx] })).slice(-SHOW_CANDLES) : [];
 
       // Latest prices & changes (never use meta.chartPreviousClose on multi-day/1y charts — it is the range-start price!)
       const currentPrice = meta.regularMarketPrice || prices[prices.length - 1];
@@ -19539,7 +19540,23 @@
     if (data.volumeData && data.volumeData.length > 0) {
       volumeSeries.setData(data.volumeData);
     }
-    // Chart EMA overlay lines hidden cleanly; accurate Daily EMAs are displayed in the stat cards below.
+    const visEmas = State.visibleEmas || { ema10: true, ema20: true, ema50: true, ema200: true };
+    if (data.ema10Data && data.ema10Data.length > 0) {
+      ema10Series.setData(data.ema10Data);
+      ema10Series.applyOptions({ visible: visEmas.ema10 !== false });
+    }
+    if (data.ema20Data && data.ema20Data.length > 0) {
+      ema20Series.setData(data.ema20Data);
+      ema20Series.applyOptions({ visible: visEmas.ema20 !== false });
+    }
+    if (data.ema50Data && data.ema50Data.length > 0) {
+      ema50Series.setData(data.ema50Data);
+      ema50Series.applyOptions({ visible: visEmas.ema50 !== false });
+    }
+    if (data.ema200Data && data.ema200Data.length > 0) {
+      ema200Series.setData(data.ema200Data);
+      ema200Series.applyOptions({ visible: visEmas.ema200 !== false });
+    }
 
     chart.timeScale().fitContent();
 
@@ -20259,6 +20276,12 @@
                 <span style="color:var(--mu)">C: <strong id="tv-ohlc-c" style="color:var(--ink)">₹${defaultClose}</strong></span>
                 <span id="tv-ohlc-chg" class="ohlc-chg ${defaultChgClass}">${defaultChg}</span>
                 <span style="color:var(--mu);margin-left:4px;">Vol: <strong id="legend-vol-val" style="color:var(--ink)">${defaultVol}</strong></span>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11px;">
+                <span style="color:#38bdf8;font-weight:600;">10 EMA: <strong id="legend-ema10-val">${e10 != null ? '₹' + formatNumber(e10) : 'N/A'}</strong></span>
+                <span style="color:#22c55e;font-weight:600;">20 EMA: <strong id="legend-ema20-val">${e20 != null ? '₹' + formatNumber(e20) : 'N/A'}</strong></span>
+                <span style="color:#a855f7;font-weight:600;">50 EMA: <strong id="legend-ema50-val">${e50 != null ? '₹' + formatNumber(e50) : 'N/A'}</strong></span>
+                <span style="color:#f59e0b;font-weight:600;">200 EMA: <strong id="legend-ema200-val">${e200 != null ? '₹' + formatNumber(e200) : 'N/A'}</strong></span>
               </div>
             </div>
 
