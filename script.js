@@ -20292,8 +20292,8 @@
               </div>
               <div style="display:flex;align-items:center;gap:12px">
                 <span style="font-size:12px;font-weight:600">ATH DISTANCE:</span>
-                <span class="font-mono" style="font-size:14px;font-weight:700;color:${parseFloat(dist52w) < 15 ? 'var(--g)' : 'var(--mu)'}">
-                  -${dist52w}% (₹${formatNumber(meta.high52)})
+                <span class="font-mono" style="font-size:14px;font-weight:700;color:${parseFloat(dist52w) > 0 ? 'var(--r)' : 'var(--g)'}">
+                  ${parseFloat(dist52w) > 0 ? `-${dist52w}%` : '0.0%'} (₹${formatNumber(meta.high52)})
                 </span>
               </div>
             </div>
@@ -20367,7 +20367,7 @@
               <div class="tv-key-stats-grid">
                 <div class="tv-stat-box">
                   <span class="tv-stat-lbl">ATH Distance</span>
-                  <span class="tv-stat-val ${dist52w != null && parseFloat(dist52w) < 15 ? "val-green" : "val-amber"}">${dist52w != null ? `-${dist52w}%` : "N/A"}</span>
+                  <span class="tv-stat-val ${dist52w == null ? "val-amber" : parseFloat(dist52w) > 0 ? "val-red" : "val-green"}">${dist52w != null ? (parseFloat(dist52w) > 0 ? `-${dist52w}%` : "0.0%") : "N/A"}</span>
                 </div>
                 <div class="tv-stat-box" title="${e50_15m != null && e200_15m != null ? `15m 50 EMA: ₹${formatNumber(e50_15m)} vs 200 EMA: ₹${formatNumber(e200_15m)}` : ''}">
                   <span class="tv-stat-lbl">50×200 Cross (15m)</span>
