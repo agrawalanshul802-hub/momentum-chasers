@@ -13950,6 +13950,35 @@
 
   // Authentic Recent 3-Year IPOs Lookup Cache for O(1) matching
   let _recentIpoCache = null;
+  function mergeIpoPerfIntoUniverse() {
+    _recentIpoCache = null;
+    if (typeof IPO_PERF === "undefined" || !Array.isArray(IPO_PERF) || !Array.isArray(ST)) return;
+    let added = 0;
+    for (const r of IPO_PERF) {
+      const sym = String(r && r[9] || "").trim().toUpperCase();
+      if (!sym || ST_MAP[sym]) continue;
+      const cmp = Number(r[6]) || Number(r[2]) || 0;
+      const chg = Number(r[7]) || 0;
+      const name = String(r[0] || sym).trim();
+      const row = [sym, "MC", "Recent IPOs", cmp, chg, "i", "a", 7, { name, listingDate: r[1] || "", issuePrice: Number(r[2]) || 0 }];
+      ST.push(row);
+      ST_MAP[sym] = {
+        symbol: sym,
+        cap: "MC",
+        sector: "Recent IPOs",
+        price: cmp,
+        chg,
+        pat: "i",
+        tech: "a",
+        stars: 7,
+        name,
+        ...row[8]
+      };
+      added++;
+    }
+    return added;
+  }
+
   function getRecentIpoCache() {
     if (_recentIpoCache) return _recentIpoCache;
     _recentIpoCache = new Set();
@@ -18502,6 +18531,7 @@
               }
               if (Array.isArray(json.performance) && json.performance.length) {
                 IPO_PERF.splice(0, IPO_PERF.length, ...json.performance);
+                mergeIpoPerfIntoUniverse();
               }
               await fetchIPOPdfsRegistry(localBase);
               YahooFinanceLiveService.syncIPOQuotes();
@@ -40933,11 +40963,23 @@
   // Dynamic fetch of repository-synced 2,000+ stock universe
   async function syncNifty500Catalog() {
     try {
-      const jsonResp = await fetch('./data/stocks-universe.json?v=7.2.7', { cache: 'no-store' });
+      const [jsonResp, ipoResp] = await Promise.all([
+        fetch('./data/stocks-universe.json?v=7.2.7', { cache: 'no-store' }),
+        fetch('./data/ipo-live-cache.json?v=1.0', { cache: 'no-store' }).catch(() => null)
+      ]);
+      if (ipoResp && ipoResp.ok) {
+        try {
+          const ipoJson = await ipoResp.json();
+          if (ipoJson && Array.isArray(ipoJson.performance) && ipoJson.performance.length) {
+            IPO_PERF.splice(0, IPO_PERF.length, ...ipoJson.performance);
+          }
+        } catch (_) { }
+      }
       if (jsonResp.ok) {
         const catalog = await jsonResp.json();
         if (Array.isArray(catalog) && catalog.length >= 1000) {
           ST.splice(0, ST.length, ...catalog);
+          for (const key of Object.keys(ST_MAP)) delete ST_MAP[key];
           for (const s of ST) {
             ST_MAP[s[0]] = {
               symbol: s[0],
@@ -40952,9 +40994,10 @@
               ...(s[8] || {})
             };
           }
+          mergeIpoPerfIntoUniverse();
           if (typeof State !== 'undefined') {
             if (State.view === 'screener') {
-              updateScreenerLiveQuotes();
+              renderActiveView();
             }
             renderTicker();
           }
