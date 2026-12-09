@@ -286,7 +286,7 @@ body.sidebar-collapsed .ticker-sidebar-toggle-btn {
     background: var(--sf2);
 }
 
-.ticker-sidebar-toggle-btn .sidebar-brand-text h1 {
+.ticker-sidebar-toggle-btn .sidebar-brand-text .brand-wordmark {
     font-size: 13px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -297,7 +297,7 @@ body.sidebar-collapsed .ticker-sidebar-toggle-btn {
     align-items: center;
 }
 
-.ticker-sidebar-toggle-btn .sidebar-brand-text h1 span {
+.ticker-sidebar-toggle-btn .sidebar-brand-text .brand-wordmark span {
     color: var(--g);
     margin-left: 4px;
 }
@@ -1933,7 +1933,7 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     justify-content: flex-start;
 }
 
-.sidebar-brand-text h1 {
+.sidebar-brand-text .brand-wordmark {
     font-size: 13px;
     font-weight: 800;
     letter-spacing: -0.01em;
@@ -1947,7 +1947,7 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     white-space: nowrap;
 }
 
-.sidebar-brand-text h1 span {
+.sidebar-brand-text .brand-wordmark span {
     color: var(--g);
 }
 
@@ -7995,11 +7995,10 @@ body.theme-white ::-webkit-scrollbar-thumb:hover {
 }
 
 .home-dock-sub {
-    font-size: 10.5px;
-    color: #64748b;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px;
+    color: var(--mu);
+    white-space: normal;
+    line-height: 1.3;
 }
 
 @media (max-width: 760px) {
@@ -19422,18 +19421,21 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 }
 
 /* =========================================================================
-   Screener Usability & Design Token Consolidation
+   Screener & Home Usability & Design Token Consolidation
    (Unifies button variants, radii, type scale >= 12px, and text colours)
    ========================================================================= */
-body.view-screener {
+body.view-screener,
+body.view-home {
   --mc-radius-control: 8px;
   --mc-radius-card: 12px;
   --mc-radius-pill: 999px;
 }
 
-/* 1 & 5. Consistent button styles & corner radii in Screener */
+/* 1 & 4/5. Consistent button styles & corner radii in Screener & Home */
 body.view-screener .btn,
-body.view-screener button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn) {
+body.view-home .btn,
+body.view-screener button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn),
+body.view-home button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.home-dock-card) {
   border-radius: var(--mc-radius-control);
   font-size: 13px;
   font-weight: 600;
@@ -19444,7 +19446,10 @@ body.view-screener .filter-pill,
 body.view-screener .screener-chip,
 body.view-screener .badge,
 body.view-screener .cap-badge,
-body.view-screener .ema-pill {
+body.view-screener .ema-pill,
+body.view-home .pill-btn,
+body.view-home .filter-pill,
+body.view-home .badge {
   border-radius: var(--mc-radius-pill);
 }
 
@@ -19452,27 +19457,36 @@ body.view-screener .card,
 body.view-screener .screener-card,
 body.view-screener .table-wrap,
 body.view-screener .filter-panel,
-body.view-screener .dropdown-menu {
+body.view-screener .dropdown-menu,
+body.view-home .card,
+body.view-home .home-dock-card,
+body.view-home .home-nav-card,
+body.view-home .home-kpi-card {
   border-radius: var(--mc-radius-card);
 }
 
 body.view-screener input,
-body.view-screener select {
+body.view-screener select,
+body.view-home input,
+body.view-home select {
   border-radius: var(--mc-radius-control);
   font-size: 13px;
 }
 
-/* 3 & 4. Consistent type scale (>= 12px) and text colour tokens */
-body.view-screener table th {
+/* 2 & 3. Consistent type scale (>= 12px) and text colour tokens */
+body.view-screener table th,
+body.view-home table th {
   font-size: 12px;
   color: var(--mu);
 }
 
-body.view-screener table td {
+body.view-screener table td,
+body.view-home table td {
   font-size: 13px;
 }
 
-body.view-screener .nav-item {
+body.view-screener .nav-item,
+body.view-home .nav-item {
   font-size: 13px;
   border-radius: var(--mc-radius-control);
 }
