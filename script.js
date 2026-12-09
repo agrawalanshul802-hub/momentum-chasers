@@ -10482,39 +10482,7 @@
     { symbol: "RELIANCE", company: "Reliance Industries Ltd.", date: "2027-01-22", time: "06:00 PM IST", topic: "Q3 FY25 Performance Conference Call (Jio 5G, Retail & Clean Energy)", dialIn: "+91 22 6280 1444", webcast: "https://ril.com/investor-presentation", attendees: "V. Srikanth (CFO), Kiran Thomas (Jio President)" }
   ];
 
-  const MASTER_EVENTS_ACTIONS = [
-    // October 2026
-    { symbol: "TCS", company: "Tata Consultancy Services Ltd.", type: "Dividend", exDate: "2026-10-18", recordDate: "2026-10-19", details: "Special Interim Dividend ₹9.00 per share", yield: "1.15%", ltp: 3880.00 },
-    { symbol: "INFY", company: "Infosys Limited", type: "Dividend", exDate: "2026-10-25", recordDate: "2026-10-26", details: "Interim Dividend ₹21.00 per share", yield: "1.42%", ltp: 1890.00 },
-
-    // November 2026 (Live Benchmark Session)
-    { symbol: "TCS", company: "Tata Consultancy Services Ltd.", type: "Dividend", exDate: "2026-11-04", recordDate: "2026-11-05", details: "Interim Dividend ₹10.00 per share", yield: "1.28%", ltp: 3920.00 },
-    { symbol: "BSE", company: "BSE Limited", type: "Bonus Issue", exDate: "2026-11-10", recordDate: "2026-11-11", details: "Bonus Issue 2:1 (2 bonus shares for every 1 held)", yield: "—", ltp: 5120.00 },
-    { symbol: "HDFCBANK", company: "HDFC Bank Limited", type: "Dividend", exDate: "2026-11-12", recordDate: "2026-11-13", details: "Special Dividend ₹19.50 per share", yield: "1.50%", ltp: 1300.00 },
-    { symbol: "TTKPRESTIG", company: "TTK Prestige Ltd.", type: "Dividend", exDate: "2026-11-18", recordDate: "2026-11-19", details: "Interim Dividend ₹6.00 per share", yield: "1.06%", ltp: 565.10 },
-    { symbol: "BAJAJ-AUTO", company: "Bajaj Auto Limited", type: "Dividend", exDate: "2026-11-18", recordDate: "2026-11-19", details: "Interim Dividend ₹80.00 per share", yield: "1.73%", ltp: 10410.00 },
-    { symbol: "SUNPHARMA", company: "Sun Pharmaceutical Industries Ltd.", type: "Dividend", exDate: "2026-11-20", recordDate: "2026-11-21", details: "Interim Dividend ₹5.50 per share", yield: "0.85%", ltp: 1890.00 },
-    { symbol: "NDRAUTO", company: "NDR Auto Components Ltd.", type: "Stock Split", exDate: "2026-11-21", recordDate: "2026-11-22", details: "Subdivision from FV ₹10 to FV ₹2 (1:5 split)", yield: "—", ltp: 1688.40 },
-    { symbol: "SMSPHARMA", company: "SMS Pharmaceuticals Ltd.", type: "Dividend", exDate: "2026-11-25", recordDate: "2026-11-26", details: "Final Dividend ₹0.75 per share", yield: "0.55%", ltp: 274.90 },
-    { symbol: "RELIANCE", company: "Reliance Industries Ltd.", type: "Bonus Issue", exDate: "2026-11-27", recordDate: "2026-11-28", details: "Bonus Issue 1:1 (1 bonus share for every 1 held)", yield: "—", ltp: 1900.00 },
-    { symbol: "SURAKSHA", company: "Suraksha Diagnostic Ltd.", type: "Dividend", exDate: "2026-11-26", recordDate: "2026-11-27", details: "Interim Dividend ₹1.50 per share", yield: "0.35%", ltp: 435.00 },
-    { symbol: "SWIGGY", company: "Swiggy Ltd.", type: "AGM / Review", exDate: "2026-11-28", recordDate: "2026-11-29", details: "Annual General Meeting & Post-Listing Strategic Review", yield: "—", ltp: 410.00 },
-    { symbol: "WAAREEENER", company: "Waaree Energies Ltd.", type: "Dividend", exDate: "2026-11-28", recordDate: "2026-11-29", details: "Special Post-Listing Dividend ₹3.00 per share", yield: "0.11%", ltp: 2780.00 },
-    { symbol: "CDSL", company: "Central Depository Services Ltd.", type: "Dividend", exDate: "2026-11-29", recordDate: "2026-11-30", details: "Interim Dividend ₹9.00 per share", yield: "0.54%", ltp: 1680.00 },
-
-    // December 2026
-    { symbol: "BSE", company: "BSE Limited", type: "Bonus Issue", exDate: "2026-12-04", recordDate: "2026-12-05", details: "Bonus Shares 2:1 Trading Credited to Demat", yield: "—", ltp: 5120.00 },
-    { symbol: "RELIANCE", company: "Reliance Industries Ltd.", type: "Bonus Issue", exDate: "2026-12-11", recordDate: "2026-12-12", details: "Bonus 1:1 Allotment & Listing on NSE/BSE", yield: "—", ltp: 1900.00 },
-    { symbol: "ORICONENT", company: "Oricon Enterprises Ltd.", type: "Dividend", exDate: "2026-12-17", recordDate: "2026-12-18", details: "Interim Dividend ₹1.25 per share", yield: "2.10%", ltp: 54.60 },
-    { symbol: "NDRAUTO", company: "NDR Auto Components Ltd.", type: "Stock Split", exDate: "2026-12-21", recordDate: "2026-12-22", details: "Post-Split 1:5 Equity Trading Starts", yield: "—", ltp: 337.60 },
-    { symbol: "SAREGAMA", company: "Saregama India Ltd.", type: "Dividend", exDate: "2026-12-24", recordDate: "2026-12-26", details: "Special Music Publishing Dividend ₹4.00 per share", yield: "1.05%", ltp: 412.30 },
-
-    // January 2027
-    { symbol: "TCS", company: "Tata Consultancy Services Ltd.", type: "Dividend", exDate: "2027-01-18", recordDate: "2027-01-19", details: "Q3 Interim Dividend ₹10.00 per share", yield: "1.25%", ltp: 3950.00 },
-    { symbol: "HDFCBANK", company: "HDFC Bank Limited", type: "Dividend", exDate: "2027-01-22", recordDate: "2027-01-23", details: "Special Interim Dividend ₹6.50 per share", yield: "1.10%", ltp: 1315.00 },
-    { symbol: "BAJAJ-AUTO", company: "Bajaj Auto Limited", type: "Dividend", exDate: "2027-01-27", recordDate: "2027-01-28", details: "Interim Dividend ₹80.00 per share", yield: "1.65%", ltp: 10480.00 },
-    { symbol: "SUNPHARMA", company: "Sun Pharmaceutical Industries Ltd.", type: "Dividend", exDate: "2027-01-29", recordDate: "2027-01-30", details: "Interim Dividend ₹6.00 per share", yield: "0.90%", ltp: 1910.00 }
-  ];
+  let MASTER_EVENTS_ACTIONS = [];
 
   const MASTER_EVENTS_HOLIDAYS = [
     { date: "2026-01-26", day: "Monday", holiday: "Republic Day", segments: "Capital Markets, F&O, Debt", clearing: "Closed" },
@@ -10655,12 +10623,7 @@
         { symbol: "RELIANCE", company: "Reliance Industries Ltd.", date: `${prefix}-22`, time: "06:00 PM IST", topic: "Quarterly Performance Presentation", dialIn: "+91 22 6280 1444", webcast: "https://ril.com/investor-presentation", attendees: "V. Srikanth (CFO)" }
       ];
     } else if (category === "actions") {
-      const match = MASTER_EVENTS_ACTIONS.filter(e => (e.exDate && e.exDate.startsWith(prefix)) || (e.recordDate && e.recordDate.startsWith(prefix)));
-      if (match.length > 0) return match;
-      return [
-        { symbol: "TCS", company: "Tata Consultancy Services Ltd.", type: "Dividend", exDate: `${prefix}-16`, recordDate: `${prefix}-17`, details: "Interim Dividend ₹10.00 per share", yield: "1.25%", ltp: 3920.00 },
-        { symbol: "HDFCBANK", company: "HDFC Bank Limited", type: "Dividend", exDate: `${prefix}-20`, recordDate: `${prefix}-21`, details: "Interim Dividend ₹12.00 per share", yield: "1.10%", ltp: 1300.00 }
-      ];
+      return MASTER_EVENTS_ACTIONS.filter(e => (e.exDate && e.exDate.startsWith(prefix)) || (e.recordDate && e.recordDate.startsWith(prefix)));
     } else if (category === "holidays") {
       return MASTER_EVENTS_HOLIDAYS.filter(e => e.date.startsWith(prefix));
     }
@@ -32232,6 +32195,23 @@
   }
 
   function renderEventsView() {
+    if (!window._corpActionsFetched && !window._corpActionsFetching) {
+      window._corpActionsFetching = true;
+      fetch("/api/corporate-actions?_t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.json())
+        .then(d => {
+          window._corpActionsFetching = false;
+          window._corpActionsFetched = true;
+          if (d && d.success && Array.isArray(d.actions)) {
+            MASTER_EVENTS_ACTIONS = d.actions;
+            if (State.view === "events") renderActiveView();
+          }
+        })
+        .catch(() => {
+          window._corpActionsFetching = false;
+          window._corpActionsFetched = true;
+        });
+    }
     const monthLabel = `${EVENTS_MONTH_NAMES[State.eventsMonth].slice(0, 3)} ${State.eventsYear}`;
     const fullMonthLabel = `${EVENTS_MONTH_NAMES[State.eventsMonth]} ${State.eventsYear}`;
 

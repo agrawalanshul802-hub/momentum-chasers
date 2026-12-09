@@ -9353,6 +9353,95 @@ const server = http.createServer(async (req, res) => {
     return JSON.parse(JSON.stringify(DEFAULT_PRICING_CONFIG));
   }
 
+  let _nseCorpActionsCache = { ts: 0, actions: [] };
+  function parseNseCorpDate(str) {
+    const s = String(str || '').trim();
+    if (!s || s === '-') return '';
+    const m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+    if (!m) return '';
+    const months = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+    const mm = months[m[2].toLowerCase()];
+    if (!mm) return '';
+    return `${m[3]}-${mm}-${m[1].padStart(2, '0')}`;
+  }
+  function classifyNseCorpAction(subject) {
+    const sub = String(subject || '').toLowerCase();
+    if (sub.includes('bonus')) return 'Bonus Issue';
+    if (sub.includes('split') || sub.includes('sub-division') || sub.includes('subdivision')) return 'Stock Split';
+    if (sub.includes('rights')) return 'Rights Issue';
+    if (sub.includes('dividend') || sub.includes('div')) return 'Dividend';
+    if (sub.includes('agm') || sub.includes('egm') || sub.includes('meeting')) return 'AGM / Meeting';
+    if (sub.includes('buyback') || sub.includes('buy-back')) return 'Buyback';
+    return 'Corporate Action';
+  }
+  function fetchNseCorporateActions() {
+    return new Promise((resolve) => {
+      const now = Date.now();
+      if (_nseCorpActionsCache.actions.length > 0 && now - _nseCorpActionsCache.ts < 30 * 60 * 1000) {
+        return resolve(_nseCorpActionsCache.actions);
+      }
+      const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+      const homeReq = https.get('https://www.nseindia.com', {
+        headers: { 'User-Agent': ua, 'Accept': 'text/html,application/xhtml+xml' },
+        timeout: 8000
+      }, (homeRes) => {
+        const setCookies = homeRes.headers['set-cookie'] || [];
+        const cookieHeader = setCookies.map(c => String(c).split(';')[0]).join('; ');
+        homeRes.resume();
+        const apiReq = https.get('https://www.nseindia.com/api/corporates-corporateActions?index=equities', {
+          headers: {
+            'User-Agent': ua,
+            'Accept': 'application/json, text/plain, */*',
+            'Referer': 'https://www.nseindia.com/companies-listing/corporate-filings-actions',
+            ...(cookieHeader ? { 'Cookie': cookieHeader } : {})
+          },
+          timeout: 10000
+        }, (apiRes) => {
+          let raw = '';
+          apiRes.on('data', c => { raw += c; });
+          apiRes.on('end', () => {
+            try {
+              const arr = JSON.parse(raw);
+              if (!Array.isArray(arr)) return resolve(_nseCorpActionsCache.actions || []);
+              const normalized = arr.slice(0, 250).map(item => {
+                const exDate = parseNseCorpDate(item.exDate);
+                const recordDate = parseNseCorpDate(item.recDate) || exDate;
+                const subject = String(item.subject || '').trim();
+                return {
+                  symbol: String(item.symbol || '').trim().toUpperCase(),
+                  company: String(item.comp || item.symbol || '').trim(),
+                  type: classifyNseCorpAction(subject),
+                  exDate: exDate,
+                  recordDate: recordDate,
+                  details: subject || 'Corporate Action',
+                  yield: '—',
+                  ltp: null
+                };
+              }).filter(x => x.symbol && (x.exDate || x.recordDate));
+              if (normalized.length > 0) {
+                _nseCorpActionsCache = { ts: Date.now(), actions: normalized };
+              }
+              resolve(normalized);
+            } catch (_) {
+              resolve(_nseCorpActionsCache.actions || []);
+            }
+          });
+        });
+        apiReq.on('timeout', () => { apiReq.destroy(); resolve(_nseCorpActionsCache.actions || []); });
+        apiReq.on('error', () => resolve(_nseCorpActionsCache.actions || []));
+      });
+      homeReq.on('timeout', () => { homeReq.destroy(); resolve(_nseCorpActionsCache.actions || []); });
+      homeReq.on('error', () => resolve(_nseCorpActionsCache.actions || []));
+    });
+  }
+
+  if (pathname === '/api/corporate-actions' && req.method === 'GET') {
+    const actions = await fetchNseCorporateActions();
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ success: true, count: actions.length, actions }));
+    return;
+  }
+
   if (pathname === '/api/pricing-plans') {
     if (req.method === 'GET') {
       const cfg = getStoredPricingConfig();
