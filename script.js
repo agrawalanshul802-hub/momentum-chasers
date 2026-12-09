@@ -11272,7 +11272,28 @@
     "PAYTM": "PAYTM.NS",
     "SUZLON": "SUZLON.NS",
     "BEL": "BEL.NS",
-    "CDSL": "CDSL.NS"
+    "CDSL": "CDSL.NS",
+    "ANTALA": "ANTALA.BO",
+    "VECTRAS": "VECTRAS.BO",
+    "MAXENGS": "544988.BO",
+    "JOHNSONCAB": "JOHNSONCAB.BO",
+    "HGSINDIALT": "544984.BO",
+    "SAIURJA": "SAIURJA.BO",
+    "BAGMANE": "BAGMANE.BO",
+    "EIMS": "EIMS.BO",
+    "SOLLFEGE": "SOLLFEGE.BO",
+    "ACMEUNIV": "ACMEUNIV.BO",
+    "ROOPA": "ROOPA.BO",
+    "ROBOKIDZ": "ROBOKIDZ.BO",
+    "SPEEDEX": "SPEEDEX.BO",
+    "AMTECH": "AMTECH.BO",
+    "FARMPEACE": "FARMPEACE.BO",
+    "KWICK": "KWICK.BO",
+    "TECHNOCRAT": "TECHNOCRAT.BO",
+    "LAPL": "LAPL.BO",
+    "AJWA": "AJWA.BO",
+    "SHIVCHEM": "SHIVCHEM.BO",
+    "VAMAWOVEN": "VAMAWOVEN.BO"
   };
 
   const YahooFinanceLiveService = {
@@ -11389,44 +11410,52 @@
       return Math.round((100 - (100 / (1 + rs))) * 10) / 10;
     },
 
-    // Fetch live chart and compute true technical EMAs
+    // Fetch live chart and compute true technical EMAs (with automatic .NS <-> .BO fallback)
     async fetchLiveChart(symbol, range = "3mo", interval = "1d") {
-      const ySymbol = this.getYahooSymbol(symbol);
-      const path = `/v8/finance/chart/${encodeURIComponent(ySymbol)}?range=${range}&interval=${interval}&includePrePost=false`;
-      const data = await this.fetchYahooApi(path);
-      const res = data.chart.result[0];
-      const meta = res.meta;
-      const quote = res.indicators?.quote?.[0] || {};
-      const timestamps = res.timestamp || [];
+      const primary = this.getYahooSymbol(symbol);
+      const candidates = [primary];
+      if (primary.endsWith(".NS")) candidates.push(primary.slice(0, -3) + ".BO");
+      else if (primary.endsWith(".BO")) candidates.push(primary.slice(0, -3) + ".NS");
 
-      const rawOpens = quote.open || [];
-      const rawHighs = quote.high || [];
-      const rawLows = quote.low || [];
-      const rawCloses = quote.close || [];
-      const rawVolumes = quote.volume || [];
-      const validPoints = [];
-
-      for (let i = 0; i < rawCloses.length; i++) {
-        const c = rawCloses[i];
-        const t = timestamps[i];
-        if (c !== null && c !== undefined && !isNaN(c) && t) {
-          const o = (rawOpens[i] !== null && !isNaN(rawOpens[i])) ? rawOpens[i] : c;
-          const h = (rawHighs[i] !== null && !isNaN(rawHighs[i])) ? rawHighs[i] : Math.max(o, c);
-          const l = (rawLows[i] !== null && !isNaN(rawLows[i])) ? rawLows[i] : Math.min(o, c);
-          const v = rawVolumes[i] || 0;
-          validPoints.push({
-            time: t,
-            open: Math.round(o * 100) / 100,
-            high: Math.round(Math.max(h, o, c) * 100) / 100,
-            low: Math.round(Math.min(l, o, c) * 100) / 100,
-            close: Math.round(c * 100) / 100,
-            volume: v
-          });
+      let data = null, res = null, meta = null, validPoints = [];
+      let lastErr = null;
+      for (const ySymbol of candidates) {
+        try {
+          const path = `/v8/finance/chart/${encodeURIComponent(ySymbol)}?range=${range}&interval=${interval}&includePrePost=false`;
+          const resp = await this.fetchYahooApi(path);
+          const r0 = resp && resp.chart && resp.chart.result && resp.chart.result[0];
+          if (!r0) continue;
+          const q0 = r0.indicators?.quote?.[0] || {};
+          const ts0 = r0.timestamp || [];
+          const ro = q0.open || [], rh = q0.high || [], rl = q0.low || [], rc = q0.close || [], rv = q0.volume || [];
+          const pts = [];
+          for (let i = 0; i < rc.length; i++) {
+            const c = rc[i], t = ts0[i];
+            if (c !== null && c !== undefined && !isNaN(c) && t) {
+              const o = (ro[i] !== null && !isNaN(ro[i])) ? ro[i] : c;
+              const h = (rh[i] !== null && !isNaN(rh[i])) ? rh[i] : Math.max(o, c);
+              const l = (rl[i] !== null && !isNaN(rl[i])) ? rl[i] : Math.min(o, c);
+              pts.push({
+                time: t,
+                open: Math.round(o * 100) / 100,
+                high: Math.round(Math.max(h, o, c) * 100) / 100,
+                low: Math.round(Math.min(l, o, c) * 100) / 100,
+                close: Math.round(c * 100) / 100,
+                volume: rv[i] || 0
+              });
+            }
+          }
+          if (pts.length >= 1) {
+            data = resp; res = r0; meta = r0.meta; validPoints = pts;
+            break;
+          }
+        } catch (e) {
+          lastErr = e;
         }
       }
 
-      if (validPoints.length < 5) {
-        throw new Error("Insufficient data points from Yahoo Finance");
+      if (validPoints.length < 1) {
+        throw lastErr || new Error("Insufficient data points from Yahoo Finance");
       }
 
       const allPrices = validPoints.map(p => p.close);
@@ -11570,6 +11599,11 @@
         return live;
       } catch (err) {
         console.warn(`[YahooFinanceLive] Sync skipped for ${symbol}:`, err.message);
+        if (CHART_DATA[symbol]) CHART_DATA[symbol]._chartFailed = true;
+        else CHART_DATA[symbol] = { _chartFailed: true, isLive: false, candleData: [] };
+        if (State.view === "stock" && State.activeStock === symbol) {
+          renderNativeCandlestickChart(symbol);
+        }
         return null;
       }
     },
@@ -19447,6 +19481,14 @@
     }
 
     const data = getOrGenerateChartData(symbol);
+    if (!data || !data.isLive || !Array.isArray(data.candleData) || data.candleData.length === 0) {
+      const failed = Boolean(data && data._chartFailed);
+      container.innerHTML = `<div style="height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mu);text-align:center;padding:24px;">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);">${failed ? 'Live exchange chart unavailable yet' : 'Loading live exchange chart...'}</div>
+        <div style="font-size:12px;max-width:380px;">${failed ? `Exchange candle feed has not indexed historical candles for ${escapeHtml(symbol)} yet (common on newly listed / BSE SME stocks).` : `Fetching verified NSE/BSE candles for ${escapeHtml(symbol)}...`}</div>
+      </div>`;
+      return;
+    }
     const isWhite = (State.theme === "white") || document.body.classList.contains("theme-white");
 
     const chart = window.LightweightCharts.createChart(container, {
