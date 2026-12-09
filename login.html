@@ -9561,24 +9561,33 @@ All plans include access to our market analytics terminal, rule-based scans, and
           }, 30);
         }
 
+        var swapTimer = null;
         function next() {
-          if (isPaused) return;
+          if (isPaused || document.hidden) return;
+          if (swapTimer) {
+            clearTimeout(swapTimer);
+            swapTimer = null;
+          }
           currentIndex = (currentIndex + 1) % texts.length;
 
           var srOnly = el.querySelector('.text-rotate-sr-only');
           if (srOnly) srOnly.textContent = texts[currentIndex];
 
-          var oldWrap = el.querySelector('.text-rotate-highlight-content');
-          if (oldWrap) {
-            var oldChars = oldWrap.querySelectorAll('.text-rotate-element');
-            oldChars.forEach(function (c, i) {
-              c.style.transitionDelay = (i * (staggerDuration * 0.6)) + 'ms';
-              c.classList.remove('active');
-              c.classList.add('exit');
+          var oldWraps = el.querySelectorAll('.text-rotate-highlight-content');
+          if (oldWraps.length) {
+            oldWraps.forEach(function (w) {
+              w.querySelectorAll('.text-rotate-element').forEach(function (c, i) {
+                c.style.transitionDelay = (i * (staggerDuration * 0.6)) + 'ms';
+                c.classList.remove('active');
+                c.classList.add('exit');
+              });
             });
 
-            setTimeout(function () {
-              if (oldWrap.parentNode === el) el.removeChild(oldWrap);
+            swapTimer = setTimeout(function () {
+              swapTimer = null;
+              el.querySelectorAll('.text-rotate-highlight-content').forEach(function (w) {
+                w.remove();
+              });
 
               var newWrap = document.createElement('span');
               newWrap.className = 'text-rotate-highlight-content';
@@ -9594,6 +9603,8 @@ All plans include access to our market analytics terminal, rule-based scans, and
                 });
               }, 25);
             }, 300);
+          } else {
+            renderInitial();
           }
         }
 
