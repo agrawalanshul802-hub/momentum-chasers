@@ -29867,7 +29867,7 @@
               </button>
               <button class="heatmap-mode-pill ${!isAllSectors ? 'active' : ''}" data-action="set-heatmap-mode" data-mode="stocks" title="View Stocks Heatmap">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                <span>Stocks</span>
+                <span>Heatmap</span>
               </button>
             </div>
 
