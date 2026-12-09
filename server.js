@@ -7801,7 +7801,68 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // Verify PIN Endpoint with Security Rate Limiting
+  const TURNSTILE_SITE_KEY = (process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA').toString().trim();
+  const TURNSTILE_SECRET_KEY = (process.env.TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA').toString().trim();
+  const IS_TURNSTILE_TEST_MODE = !(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY);
+
+  function verifyTurnstileToken(token, remoteIp) {
+    return new Promise((resolve) => {
+      const tok = (token || '').toString().trim();
+      if (!tok) return resolve({ ok: false, error: 'Please complete the CAPTCHA check first.' });
+      const payload = new URLSearchParams({
+        secret: TURNSTILE_SECRET_KEY,
+        response: tok,
+        ...(remoteIp ? { remoteip: remoteIp } : {})
+      }).toString();
+
+      const reqOpts = {
+        hostname: 'challenges.cloudflare.com',
+        port: 443,
+        path: '/turnstile/v0/siteverify',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Length': Buffer.byteLength(payload)
+        },
+        timeout: 8000
+      };
+      const vReq = https.request(reqOpts, (vRes) => {
+        let raw = '';
+        vRes.on('data', (c) => { raw += c; });
+        vRes.on('end', () => {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.success) return resolve({ ok: true });
+            return resolve({ ok: false, error: 'CAPTCHA verification failed. Please retry.' });
+          } catch (_) {
+            return resolve({ ok: false, error: 'Invalid CAPTCHA verification response.' });
+          }
+        });
+      });
+      vReq.on('timeout', () => { vReq.destroy(); resolve({ ok: false, error: 'CAPTCHA verification timed out.' }); });
+      vReq.on('error', () => resolve({ ok: false, error: 'Unable to reach CAPTCHA verifier.' }));
+      vReq.write(payload);
+      vReq.end();
+    });
+  }
+
+  if (pathname === '/api/turnstile-config' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ success: true, siteKey: TURNSTILE_SITE_KEY, testMode: IS_TURNSTILE_TEST_MODE }));
+    return;
+  }
+
+  if (pathname === '/api/verify-turnstile' && req.method === 'POST') {
+    const clientIp = getClientIp(req);
+    const body = await parseRequestBody(req);
+    const tok = (body.token || body['cf-turnstile-response'] || '').toString().trim();
+    const check = await verifyTurnstileToken(tok, clientIp);
+    res.writeHead(check.ok ? 200 : 400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: check.ok, error: check.error || null }));
+    return;
+  }
+
+  // Verify PIN Endpoint with Security Rate Limiting + Turnstile CAPTCHA
   if (pathname === '/api/owner-ideas/verify-pin' && req.method === 'POST') {
     const clientIp = getClientIp(req);
     const rlCheck = checkPinRateLimit(clientIp);
@@ -7822,6 +7883,15 @@ const server = http.createServer(async (req, res) => {
 
     const body = await parseRequestBody(req);
     const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    if (!body.autoRestore) {
+      const tsToken = (body.turnstileToken || body['cf-turnstile-response'] || '').toString().trim();
+      const tsCheck = await verifyTurnstileToken(tsToken, clientIp);
+      if (!tsCheck.ok) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, valid: false, captchaError: true, error: tsCheck.error }));
+        return;
+      }
+    }
     const isValid = isAuthorizedOwnerPin(pin);
 
     if (isValid) {

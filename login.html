@@ -8050,6 +8050,8 @@ All plans include access to our market analytics terminal, rule-based scans, and
           </span>
         </label>
 
+        <div id="auth-turnstile-box" style="margin:6px 0 6px;display:flex;justify-content:center;min-height:65px;"></div>
+
         <button class="auth-submit-btn" id="auth-submit-btn" type="submit">
           Sign in to Momentum Chasers &rarr;
         </button>
@@ -8517,10 +8519,60 @@ All plans include access to our market analytics terminal, rule-based scans, and
         });
       }
 
+      let _authTurnstileToken = "";
+      let _authTurnstileWidgetId = null;
+      (function initAuthTurnstile() {
+        const box = document.getElementById("auth-turnstile-box");
+        if (!box) return;
+        function mount(siteKey) {
+          if (!window.turnstile || typeof window.turnstile.render !== "function") {
+            setTimeout(() => mount(siteKey), 250);
+            return;
+          }
+          if (_authTurnstileWidgetId !== null) return;
+          _authTurnstileWidgetId = window.turnstile.render(box, {
+            sitekey: siteKey,
+            theme: "dark",
+            callback: (tok) => { _authTurnstileToken = tok || ""; },
+            "expired-callback": () => { _authTurnstileToken = ""; },
+            "error-callback": () => { _authTurnstileToken = ""; }
+          });
+        }
+        fetch("/api/turnstile-config?_t=" + Date.now(), { cache: "no-store" })
+          .then(r => r.json())
+          .then(d => mount((d && d.siteKey) || "1x00000000000000000000AA"))
+          .catch(() => mount("1x00000000000000000000AA"));
+      })();
+
+      async function verifyAuthTurnstile() {
+        if (!_authTurnstileToken) {
+          showMsg("Please complete the CAPTCHA verification first.", false);
+          return false;
+        }
+        try {
+          const r = await fetch("/api/verify-turnstile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: _authTurnstileToken })
+          });
+          const d = await r.json();
+          if (d && d.success) return true;
+          showMsg((d && d.error) || "CAPTCHA verification failed. Please retry.", false);
+        } catch (_) {
+          showMsg("Unable to verify CAPTCHA. Please retry.", false);
+        }
+        if (window.turnstile && _authTurnstileWidgetId !== null) {
+          _authTurnstileToken = "";
+          try { window.turnstile.reset(_authTurnstileWidgetId); } catch (_) { }
+        }
+        return false;
+      }
+
       // Google OAuth
       googleBtn.addEventListener("click", async () => {
         clearMsg();
         if (!requireAgeAndTermsConsent()) return;
+        if (!(await verifyAuthTurnstile())) return;
         const auth = getAuth();
         if (!auth) {
           showMsg("Connecting to Clerk... Please check your internet connection or refresh.", false);
@@ -8544,9 +8596,10 @@ All plans include access to our market analytics terminal, rule-based scans, and
             }
           })
           .catch(() => { });
-        guestBtn.addEventListener("click", () => {
+        guestBtn.addEventListener("click", async () => {
           clearMsg();
           if (!requireAgeAndTermsConsent()) return;
+          if (!(await verifyAuthTurnstile())) return;
           const guestUser = {
             id: "guest_backtest_trader",
             email: "guest@momentumchasers.in",
@@ -8572,6 +8625,7 @@ All plans include access to our market analytics terminal, rule-based scans, and
         e.preventDefault();
         clearMsg();
         if (currentMode !== "forgot" && !requireAgeAndTermsConsent()) return;
+        if (currentMode !== "forgot" && !(await verifyAuthTurnstile())) return;
 
         if (AuthRateLimiter.isLocked()) {
           startLockoutTimer();
@@ -9941,6 +9995,7 @@ All plans include access to our market analytics terminal, rule-based scans, and
     })();
   </script>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </body>
 
 </html>
