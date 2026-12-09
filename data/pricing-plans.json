@@ -19,7 +19,7 @@
       "description": "Perfect for individual traders exploring NSE momentum setups",
       "buttonText": "Start Exploring",
       "href": "#signup",
-      "isPopular": true
+      "isPopular": false
     },
     {
       "name": "PRO TERMINAL",
@@ -54,7 +54,7 @@
       "description": "Built for full-time traders & serious market researchers",
       "buttonText": "Join Elite",
       "href": "#signup",
-      "isPopular": true
+      "isPopular": false
     }
   ],
   "updatedAt": "2026-12-08T18:47:37.913Z"

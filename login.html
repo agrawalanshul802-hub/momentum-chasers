@@ -4154,8 +4154,8 @@
 
     .mc-stat-badge {
       align-self: center;
-      font-size: 0.67rem;
-      padding: 3px 9px;
+      font-size: 12px;
+      padding: 4px 10px;
       border-radius: 20px;
       background: rgba(34, 197, 94, 0.12);
       color: #4ade80;
@@ -4825,8 +4825,8 @@
     }
 
     .rb-node-tag {
-      font-size: 10px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       display: inline-flex;
@@ -4876,9 +4876,9 @@
     }
 
     .rb-node-desc {
-      font-size: 12px;
-      color: #94a3b8;
-      line-height: 1.45;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
       margin: 0;
     }
 
@@ -5178,8 +5178,8 @@
             var x2 = tRect.left - boxRect.left;
             var y2 = tRect.top + tRect.height / 2 - boxRect.top;
 
-            var dx = (x2 - x1) * 0.55;
-            var d = 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+            var dx = Math.max(40, (x2 - x1) * 0.5);
+            var d = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C ' + (x1 + dx).toFixed(1) + ' ' + y1.toFixed(1) + ', ' + (x2 - dx).toFixed(1) + ' ' + y2.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
 
             var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path.setAttribute('d', d);
@@ -5279,6 +5279,12 @@
         });
 
         window.addEventListener('resize', drawConnections);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(drawConnections).observe(box);
+        }
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(drawConnections).catch(function () { });
+        }
         setTimeout(function () {
           drawConnections();
           if (pipeInView) kickParticles();
@@ -5436,7 +5442,7 @@
           { sym: 'ASIANPAINT', name: 'Asian Paints', src: 'https://s3-symbol-logo.tradingview.com/asian-paints--big.svg' }
         ];
 
-        const cfg = { radiusX: 340, radiusY: 80, rotationDeg: -8, durationSec: 30, itemSize: 90, depth: 0.6 };
+        const cfg = { radiusX: 370, radiusY: 78, rotationDeg: -6, durationSec: 34, itemSize: 76, depth: 0.22 };
         const TAU = Math.PI * 2;
         const radTilt = (cfg.rotationDeg * Math.PI) / 180;
         const cosTilt = Math.cos(radTilt);
@@ -5509,7 +5515,7 @@
             const y = ex * sinTilt + ey * cosTilt;
             const depthNorm = (Math.sin(theta) + 1) / 2;
             const scale = (1 - cfg.depth) + cfg.depth * depthNorm;
-            const opacity = 0.42 + 0.58 * depthNorm;
+            const opacity = 0.72 + 0.28 * depthNorm;
             const zIndex = Math.round(400 + depthNorm * 500);
             const el = els[i];
             el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
@@ -7384,9 +7390,10 @@
     }
 
     .auth-tab-btn.active {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.35);
     }
 
     .google-btn {
@@ -9212,11 +9219,6 @@
   </style>
 
   <!-- Floating Pill -->
-  <button type="button" class="floating-feedback-pill" onclick="openFeedbackModal()"
-    title="Send feedback directly to support@momentumchasers.in">
-    <span>💬</span> Feedback
-  </button>
-
   <!-- Feedback Modal Window (KokonutUI HelpfulRating) -->
   <div class="feedback-backdrop" id="feedback-modal" aria-hidden="true">
     <div class="feedback-card" role="dialog" aria-labelledby="feedback-card-title"
