@@ -30375,13 +30375,7 @@
                 </tr>
               ` : list.map(row => {
       const peVal = row.pe;
-      let peBadgeColor = "var(--ink)";
-      if (peVal !== null) {
-        if (peVal < 15) peBadgeColor = "#22c55e"; // Value green
-        else if (peVal <= 22.5) peBadgeColor = "#38bdf8"; // Fair blue
-        else if (peVal <= 30) peBadgeColor = "#f59e0b"; // Growth amber
-        else peBadgeColor = "#ef4444"; // Premium red
-      }
+      const peBadgeColor = "var(--ink)";
 
       return `
                   <tr>
