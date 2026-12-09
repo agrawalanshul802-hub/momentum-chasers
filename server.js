@@ -8730,6 +8730,40 @@ const server = http.createServer(async (req, res) => {
   const writeStockDoubts = (list) => {
     fs.writeFileSync(stockDoubtsPath, JSON.stringify(list.slice(0, 1000), null, 2), 'utf8');
   };
+  const getStockDoubtQuotaForRequest = (req, userEmail) => {
+    const pin = (req.headers['x-owner-pin'] || '').toString().trim();
+    const cookies = (req.headers.cookie || '').toString();
+    if ((pin && isAuthorizedOwnerPin(pin)) || cookies.includes('mc_owner_preview=mc_owner_ok')) {
+      return { isOwner: true, limit: Infinity, planLabel: 'Owner', activatedAt: 0 };
+    }
+    const cleanEmail = (userEmail || '').toString().trim().toLowerCase();
+    if (!cleanEmail) {
+      return { isOwner: false, limit: 0, planLabel: 'Free Plan', activatedAt: 0 };
+    }
+    const now = Date.now();
+    const purchases = getStoredPurchases();
+    const activePurchase = purchases.find(p =>
+      (p.email || '').toString().trim().toLowerCase() === cleanEmail &&
+      (p.status === 'Active' || p.status === 'Active (Auto-Verified)') &&
+      (!p.expiresAt || new Date(p.expiresAt).getTime() > now)
+    );
+    if (!activePurchase) {
+      return { isOwner: false, limit: 0, planLabel: 'Free Plan', activatedAt: 0 };
+    }
+    const days = Number(activePurchase.daysTotal) || 0;
+    const tierStr = `${activePurchase.tierKey || ''} ${activePurchase.planTier || ''}`.toLowerCase();
+    let limit = 30;
+    let planLabel = '3-Month Plan';
+    if ((days > 0 && days <= 14) || /14|trial|biweek/.test(tierStr)) {
+      limit = 2;
+      planLabel = '14-Day Plan';
+    } else if ((days > 0 && days <= 35) || /month|30/.test(tierStr)) {
+      limit = 5;
+      planLabel = '1-Month Plan';
+    }
+    const activatedAt = activePurchase.activatedAt || activePurchase.createdAt || 0;
+    return { isOwner: false, limit, planLabel, activatedAt: activatedAt ? new Date(activatedAt).getTime() : 0 };
+  };
 
   if (pathname === '/api/stock-doubts' && req.method === 'POST') {
     try {
@@ -8744,6 +8778,17 @@ const server = http.createServer(async (req, res) => {
       const userName = (body.userName || 'Trader').toString().trim().slice(0, 100);
       const userEmail = (body.userEmail || '').toString().trim().toLowerCase().slice(0, 150);
       const clientId = (body.clientId || '').toString().trim().slice(0, 100);
+
+      const quota = getStockDoubtQuotaForRequest(req, userEmail);
+      if (!quota.isOwner && quota.limit <= 0) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          code: 'FREE_PLAN_LOCKED',
+          error: 'Stock Doubt is locked on the Free Plan (0 doubts). Upgrade to 14-Day (2 doubts), 1-Month (5 doubts), or 3-Month (30 doubts) plan.'
+        }));
+        return;
+      }
 
       const allowedVisions = [
         'Long term (12 months+)',
@@ -8760,6 +8805,25 @@ const server = http.createServer(async (req, res) => {
       }
 
       const list = readStockDoubts();
+      if (!quota.isOwner) {
+        const usedCount = list.filter(t => {
+          const sameUser = (userEmail && t.userEmail === userEmail) || (clientId && t.clientId === clientId);
+          if (!sameUser) return false;
+          if (quota.activatedAt > 0 && t.createdAt) {
+            return new Date(t.createdAt).getTime() >= quota.activatedAt;
+          }
+          return true;
+        }).length;
+        if (usedCount >= quota.limit) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({
+            success: false,
+            code: 'DOUBT_QUOTA_EXCEEDED',
+            error: `Stock Doubt limit reached (${usedCount}/${quota.limit} used on ${quota.planLabel}). Upgrade to 3-Month plan for 30 doubts.`
+          }));
+          return;
+        }
+      }
       const ticketNo = 'SD-' + (1001 + list.length);
       const ticket = {
         id: 'sd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),

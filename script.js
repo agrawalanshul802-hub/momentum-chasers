@@ -20263,9 +20263,13 @@
             })}
 
             <!-- Ask Stock Doubt Button -->
-            <button type="button" class="tv-view-toggle-btn" data-action="open-stock-doubt-modal" data-stock="${s[0]}" data-price="${s[3]}" title="Ask a Stock Doubt (Usually replies within 24 hours)">
-              <span>💬 Stock Doubt</span>
-            </button>
+            ${(() => {
+              const dq = typeof window.getStockDoubtQuota === "function" ? window.getStockDoubtQuota() : { limit: 0 };
+              const locked = dq.limit === 0;
+              return `<button type="button" class="tv-view-toggle-btn" data-action="open-stock-doubt-modal" data-stock="${s[0]}" data-price="${s[3]}" title="${locked ? 'Locked on Free Plan (0 doubts) — Upgrade to 14-Day (2), 1-Month (5), or 3-Month (30) plan' : 'Ask a Stock Doubt (Usually replies within 24 hours)'}" style="${locked ? 'opacity:0.85;border-color:rgba(245,158,11,0.45);' : ''}">
+              <span>${locked ? '🔒 Stock Doubt' : '💬 Stock Doubt'}</span>
+            </button>`;
+            })()}
 
             <!-- Full Width / Split View Toggle -->
             <button class="tv-view-toggle-btn" data-action="toggle-chart-width" title="${State.chartFullWidth ? 'Restore Watchlist & Stats Panel' : 'Expand to Full Width'}">
@@ -35955,9 +35959,37 @@
     } catch (_) { }
   }
 
+  window.getStockDoubtQuota = function () {
+    try {
+      if (typeof isOwnerVipBypass === "function" && isOwnerVipBypass()) {
+        return { isOwner: true, limit: Infinity, planLabel: "Owner", activatedAt: 0 };
+      }
+    } catch (_) { }
+    const sub = (typeof getVipSubscription === "function") ? getVipSubscription() : null;
+    if (!sub || !sub.active || sub.expired) {
+      return { isOwner: false, limit: 0, planLabel: "Free Plan", activatedAt: 0 };
+    }
+    const days = Number(sub.daysTotal) || 0;
+    const tierStr = `${sub.tierKey || ""} ${sub.planTier || ""}`.toLowerCase();
+    let limit = 30;
+    let planLabel = "3-Month Plan";
+    if ((days > 0 && days <= 14) || /14|trial|biweek/.test(tierStr)) {
+      limit = 2;
+      planLabel = "14-Day Plan";
+    } else if ((days > 0 && days <= 35) || /month|30/.test(tierStr)) {
+      limit = 5;
+      planLabel = "1-Month Plan";
+    }
+    const activatedAt = sub.activatedAt ? new Date(sub.activatedAt).getTime() : 0;
+    return { isOwner: false, limit, planLabel, activatedAt };
+  };
+
   window.openStockDoubtModal = function (prefillStock = "", prefillPrice = "") {
     const existing = document.getElementById("mc-stock-doubt-modal");
     if (existing) existing.remove();
+
+    const quota = window.getStockDoubtQuota();
+    const isLocked = !quota.isOwner && quota.limit <= 0;
 
     const modal = document.createElement("div");
     modal.id = "mc-stock-doubt-modal";
@@ -35966,8 +35998,8 @@
       <div style="background:var(--sf);border:1px solid var(--bdr);border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);color:var(--ink);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">💬 Stock Doubt Ticket</h3>
-            <div style="font-size:11.5px;color:var(--g);font-weight:600;margin-top:2px;">Usually replies within 24 hours · Reply appears inside your ticket</div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">${isLocked ? '🔒' : '💬'} Stock Doubt Ticket</h3>
+            <div style="font-size:11.5px;color:${isLocked ? '#f59e0b' : 'var(--g)'};font-weight:600;margin-top:2px;">${isLocked ? 'Locked on Free Plan (0 Doubts) · Upgrade to unlock' : `${quota.planLabel} · ${quota.isOwner ? 'Unlimited Doubts' : `Up to ${quota.limit} Doubts`} · Usually replies within 24h`}</div>
           </div>
           <button type="button" id="sd-close-btn" style="background:none;border:none;color:var(--mu);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
         </div>
@@ -35977,10 +36009,36 @@
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--bdr);padding-bottom:10px;">
-          <button type="button" id="sd-tab-ask" class="pill-segment-btn active" style="padding:6px 14px;font-size:12px;">Ask a Doubt</button>
+          <button type="button" id="sd-tab-ask" class="pill-segment-btn active" style="padding:6px 14px;font-size:12px;">${isLocked ? '🔒 Locked' : 'Ask a Doubt'}</button>
           <button type="button" id="sd-tab-tickets" class="pill-segment-btn" style="padding:6px 14px;font-size:12px;">My Tickets &amp; Replies</button>
         </div>
 
+        ${isLocked ? `
+        <div id="sd-ask-form" style="display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:var(--sf2);border:1px solid rgba(245,158,11,0.35);text-align:center;">
+          <div style="font-size:28px;line-height:1;">🔒</div>
+          <div style="font-size:15px;font-weight:800;color:var(--ink);">Stock Doubt is Locked on the Free Plan</div>
+          <div style="font-size:12.5px;color:var(--mu);line-height:1.5;">Free Plan includes <strong style="color:#ef4444;">0 Stock Doubts</strong>. Upgrade your plan to ask personalized stock chart &amp; setup doubts (24h reply):</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0;text-align:center;">
+            <div style="padding:10px 8px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf);">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;">14 Days</div>
+              <div style="font-size:14px;font-weight:800;color:var(--ink);margin-top:2px;">2 Doubts</div>
+            </div>
+            <div style="padding:10px 8px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf);">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;">1 Month</div>
+              <div style="font-size:14px;font-weight:800;color:var(--ink);margin-top:2px;">5 Doubts</div>
+            </div>
+            <div style="padding:10px 8px;border-radius:8px;border:1px solid rgba(34,197,94,0.45);background:rgba(34,197,94,0.08);">
+              <div style="font-size:11px;color:var(--g);font-weight:700;">3 Months</div>
+              <div style="font-size:14px;font-weight:800;color:var(--g);margin-top:2px;">30 Doubts</div>
+            </div>
+          </div>
+          <a href="/login#pricing" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;background:var(--g);color:#052e16;font-weight:800;font-size:13px;text-decoration:none;margin-top:4px;">Upgrade Plan to Unlock →</a>
+        </div>
+        ` : `
+        <div id="sd-quota-bar" style="padding:8px 12px;border-radius:8px;background:var(--sf2);border:1px solid var(--bdr);font-size:12px;font-weight:600;color:var(--mu);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span>Plan: <strong style="color:var(--ink);">${escapeHtml(quota.planLabel)}</strong></span>
+          <span id="sd-quota-remaining" style="color:var(--g);">${quota.isOwner ? 'Unlimited Doubts' : `Limit: ${quota.limit} Doubts`}</span>
+        </div>
         <form id="sd-ask-form" style="display:flex;flex-direction:column;gap:12px;">
           <div>
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Stock Name *</label>
@@ -36015,7 +36073,7 @@
             </div>
           </div>
           <button type="submit" id="sd-submit-btn" style="padding:10px 16px;border-radius:8px;border:none;background:var(--g);color:#052e16;font-weight:800;font-size:13px;cursor:pointer;">Submit Stock Doubt Ticket</button>
-        </form>
+        </form>`}
 
         <div id="sd-tickets-panel" style="display:none;flex-direction:column;gap:10px;"></div>
       </div>
@@ -37337,7 +37395,12 @@
                       </svg>
                     </span>
                     <span class="flex-1 text-left">Stock Doubt</span>
-                    <span class="kokonut-item-val" style="color:#38bdf8;">24h Reply</span>
+                    ${(() => {
+                      const dq = typeof window.getStockDoubtQuota === "function" ? window.getStockDoubtQuota() : { limit: 0 };
+                      return dq.limit === 0
+                        ? `<span class="kokonut-item-val" style="color:#f59e0b;">🔒 Locked</span>`
+                        : `<span class="kokonut-item-val" style="color:#38bdf8;">${dq.isOwner ? 'Unlimited' : `${dq.limit} Doubts`}</span>`;
+                    })()}
                   </button>
 
                   <button type="button" class="kokonut-menu-item" data-action="open-stock-alerts-manager">
