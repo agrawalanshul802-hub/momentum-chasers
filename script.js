@@ -37305,7 +37305,7 @@
                     </span>
                   </div>
 
-                  <div class="kokonut-menu-item" style="cursor:default;">
+                  <a href="mailto:chasersmomentum@gmail.com" class="kokonut-menu-item" title="Email Help Desk: chasersmomentum@gmail.com" aria-label="Email Help Desk" style="text-decoration:none;cursor:pointer;">
                     <span class="kokonut-item-icon">
                       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -37313,14 +37313,14 @@
                     </span>
                     <span class="flex-1 text-left">Help Desk</span>
                     <span style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;">
-                      <a href="mailto:chasersmomentum@gmail.com" title="Email Help Desk: chasersmomentum@gmail.com" aria-label="Email Help Desk"
-                        style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;color:#fcd34d;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);border-radius:6px;text-decoration:none;cursor:pointer;">
+                      <span
+                        style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;color:#fcd34d;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.28);border-radius:6px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>
                         </svg>
-                      </a>
+                      </span>
                     </span>
-                  </div>
+                  </a>
 
                   <button type="button" class="kokonut-menu-item" data-action="open-stock-doubt-modal">
                     <span class="kokonut-item-icon">
