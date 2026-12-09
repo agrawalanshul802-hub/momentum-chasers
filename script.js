@@ -42191,9 +42191,10 @@
     // Fetch initial Market Mood Index (MMI)
     MarketMoodService.fetchMMI();
 
-    // Fetch repository-synced daily EOD universe & verified indicators
-    syncNifty500Catalog();
-    ScreeningMantisClient.syncAll();
+    // Fetch repository-synced daily EOD universe & verified indicators deterministically (no race condition)
+    Promise.resolve(syncNifty500Catalog()).finally(() => {
+      ScreeningMantisClient.syncAll();
+    });
     loadAdNetFlowHistory();
 
     // Groww publishes FII/DII flows after the cash-market close
