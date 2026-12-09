@@ -11563,11 +11563,6 @@
         return live;
       } catch (err) {
         console.warn(`[YahooFinanceLive] Sync skipped for ${symbol}:`, err.message);
-        if (CHART_DATA[symbol]) CHART_DATA[symbol]._chartFailed = true;
-        else CHART_DATA[symbol] = { _chartFailed: true, isLive: false, candleData: [] };
-        if (State.view === "stock" && State.activeStock === symbol) {
-          renderNativeCandlestickChart(symbol);
-        }
         return null;
       }
     },
@@ -19445,14 +19440,6 @@
     }
 
     const data = getOrGenerateChartData(symbol);
-    if (!data || !data.isLive || !Array.isArray(data.candleData) || data.candleData.length === 0) {
-      const failed = Boolean(data && data._chartFailed);
-      container.innerHTML = `<div style="height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mu);text-align:center;padding:24px;">
-        <div style="font-size:14px;font-weight:700;color:var(--ink);">${failed ? 'Live exchange chart unavailable yet' : 'Loading live exchange chart...'}</div>
-        <div style="font-size:12px;max-width:380px;">${failed ? `Exchange candle feed has not indexed historical candles for ${escapeHtml(symbol)} yet (common on newly listed / BSE SME stocks).` : `Fetching verified NSE/BSE candles for ${escapeHtml(symbol)}...`}</div>
-      </div>`;
-      return;
-    }
     const isWhite = (State.theme === "white") || document.body.classList.contains("theme-white");
 
     const chart = window.LightweightCharts.createChart(container, {
