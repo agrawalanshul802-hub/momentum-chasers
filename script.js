@@ -14147,6 +14147,16 @@
     }
   }
 
+  function getPortfolioHoldingsSymbols() {
+    try {
+      if (typeof PortfolioManager !== "undefined" && typeof PortfolioManager.getHoldings === "function") {
+        const holdings = PortfolioManager.getHoldings() || [];
+        return Array.from(new Set(holdings.map(h => String((h && h.symbol) || "").trim().toUpperCase()).filter(Boolean)));
+      }
+    } catch (e) {}
+    return [];
+  }
+
   function ensureScreenerWatchlists() {
     if (!Array.isArray(State.screenerWatchlists)) {
       try {
@@ -14157,7 +14167,8 @@
             State.screenerWatchlists = parsed.map(w => ({
               id: String(w.id || ("wl_" + Math.random().toString(36).slice(2, 7))),
               name: String(w.name || "Watchlist"),
-              symbols: Array.isArray(w.symbols) ? Array.from(new Set(w.symbols.map(s => String(s).toUpperCase()))) : []
+              symbols: Array.isArray(w.symbols) ? Array.from(new Set(w.symbols.map(s => String(s).toUpperCase()))) : [],
+              isPortfolioSync: w.id === "wl_portfolio"
             }));
           }
         }
@@ -14171,6 +14182,16 @@
         ];
       }
     }
+    const pfSyms = getPortfolioHoldingsSymbols();
+    let pfWl = State.screenerWatchlists.find(w => w.id === "wl_portfolio");
+    if (!pfWl) {
+      pfWl = { id: "wl_portfolio", name: "Portfolio", symbols: pfSyms, isPortfolioSync: true };
+      State.screenerWatchlists.push(pfWl);
+    } else {
+      pfWl.name = "Portfolio";
+      pfWl.symbols = pfSyms;
+      pfWl.isPortfolioSync = true;
+    }
     if (!State.activeWatchlistId || !State.screenerWatchlists.some(w => w.id === State.activeWatchlistId)) {
       State.activeWatchlistId = State.screenerWatchlists[0].id;
     }
@@ -14183,7 +14204,8 @@
   function saveScreenerWatchlists() {
     ensureScreenerWatchlists();
     try {
-      localStorage.setItem("mc_screener_watchlists_v1", JSON.stringify(State.screenerWatchlists));
+      const toSave = State.screenerWatchlists.filter(w => w.id !== "wl_portfolio");
+      localStorage.setItem("mc_screener_watchlists_v1", JSON.stringify(toSave));
     } catch (e) {}
     const wlA = State.screenerWatchlists.find(w => w.id === "wl_a");
     if (wlA) {
@@ -14227,8 +14249,9 @@
               return `
                 <div class="mc-wl-row ${selected && isOn ? 'active' : ''}" data-action="select-wl" data-wl-id="${escapeHtml(w.id)}">
                   <span style="width:14px;display:inline-flex;align-items:center;justify-content:center;color:${selected ? '#22c55e' : 'transparent'};">✓</span>
-                  <span class="mc-wl-row-name">${escapeHtml(w.name)}</span>
+                  <span class="mc-wl-row-name">${escapeHtml(w.name)}${w.isPortfolioSync ? ' <span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:rgba(34,197,94,0.14);color:#4ade80;margin-left:4px;font-weight:700;">Synced</span>' : ''}</span>
                   <span class="mc-wl-row-count">${w.symbols.length}</span>
+                  ${w.isPortfolioSync ? '' : `
                   <span class="mc-wl-row-icons">
                     <button type="button" class="mc-wl-icon-btn" data-action="wl-rename" data-wl-id="${escapeHtml(w.id)}" title="Rename">
                       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -14236,12 +14259,17 @@
                     <button type="button" class="mc-wl-icon-btn danger" data-action="wl-delete" data-wl-id="${escapeHtml(w.id)}" title="Delete">
                       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                     </button>
-                  </span>
+                  </span>`}
                 </div>
               `;
             }).join("")}
           </div>
           <div class="mc-wl-divider"></div>
+          ${activeWl.isPortfolioSync ? `
+          <div style="padding:4px 8px 8px;font-size:11px;color:var(--mu);line-height:1.45;">
+            Auto-synced from <strong style="color:var(--ink);">Multi-Demat Portfolio Tracker</strong>. Stocks added there appear here automatically.
+          </div>
+          ` : `
           <div class="mc-wl-add-form">
             <input type="text" id="mc-wl-add-input" class="mc-wl-add-input" placeholder="Add symbol (e.g. RELIANCE)..." autocomplete="off" />
             <button type="button" class="mc-wl-add-submit" data-action="wl-add-symbol">Add</button>
@@ -14250,6 +14278,7 @@
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Add ${visibleCount} on screen to ${escapeHtml(activeWl.name)}</span>
           </button>
+          `}
           <button type="button" class="mc-wl-action-btn" data-action="wl-share-link">
             <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>Share ${escapeHtml(activeWl.name)} link</span>
@@ -38726,6 +38755,7 @@
       else if (action === "wl-rename") {
         e.stopPropagation();
         const wl = ensureScreenerWatchlists().find(w => w.id === target.dataset.wlId);
+        if (wl && wl.isPortfolioSync) return;
         if (wl) {
           const nextName = prompt("Rename watchlist:", wl.name);
           if (nextName && nextName.trim()) {
@@ -38752,6 +38782,7 @@
         e.stopPropagation();
         const lists = ensureScreenerWatchlists();
         const wlId = target.dataset.wlId;
+        if (wlId === "wl_portfolio") return;
         if (lists.length <= 1) {
           lists[0].symbols = [];
           State.watchlistFilterOn = false;
