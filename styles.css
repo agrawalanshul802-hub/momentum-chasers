@@ -19421,72 +19421,63 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 }
 
 /* =========================================================================
-   Screener & Home Usability & Design Token Consolidation
-   (Unifies button variants, radii, type scale >= 12px, and text colours)
+   App-Wide Usability & Design Token Consolidation
+   (Unifies button variants, radii, type scale >= 12px, and text colours
+    across all views: #home, #screener, #breadth, #sectors, etc.)
    ========================================================================= */
-body.view-screener,
-body.view-home {
+:root {
   --mc-radius-control: 8px;
   --mc-radius-card: 12px;
   --mc-radius-pill: 999px;
 }
 
-/* 1 & 4/5. Consistent button styles & corner radii in Screener & Home */
-body.view-screener .btn,
-body.view-home .btn,
-body.view-screener button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn),
-body.view-home button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.home-dock-card) {
+/* 1 & 4. Consistent button styles & corner radii across app shell */
+.app-shell .btn,
+.app-shell button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn):not(.home-dock-card) {
   border-radius: var(--mc-radius-control);
   font-size: 13px;
   font-weight: 600;
 }
 
-body.view-screener .pill-btn,
-body.view-screener .filter-pill,
-body.view-screener .screener-chip,
-body.view-screener .badge,
-body.view-screener .cap-badge,
-body.view-screener .ema-pill,
-body.view-home .pill-btn,
-body.view-home .filter-pill,
-body.view-home .badge {
+.app-shell .pill-btn,
+.app-shell .filter-pill,
+.app-shell .screener-chip,
+.app-shell .badge,
+.app-shell .cap-badge,
+.app-shell .ema-pill {
   border-radius: var(--mc-radius-pill);
 }
 
-body.view-screener .card,
-body.view-screener .screener-card,
-body.view-screener .table-wrap,
-body.view-screener .filter-panel,
-body.view-screener .dropdown-menu,
-body.view-home .card,
-body.view-home .home-dock-card,
-body.view-home .home-nav-card,
-body.view-home .home-kpi-card {
+.app-shell .card,
+.app-shell .screener-card,
+.app-shell .table-wrap,
+.app-shell .filter-panel,
+.app-shell .dropdown-menu,
+.app-shell .home-dock-card,
+.app-shell .home-nav-card,
+.app-shell .home-kpi-card,
+.app-shell .breadth-card,
+.app-shell .kpi-card {
   border-radius: var(--mc-radius-card);
 }
 
-body.view-screener input,
-body.view-screener select,
-body.view-home input,
-body.view-home select {
+.app-shell input,
+.app-shell select {
   border-radius: var(--mc-radius-control);
   font-size: 13px;
 }
 
 /* 2 & 3. Consistent type scale (>= 12px) and text colour tokens */
-body.view-screener table th,
-body.view-home table th {
+.app-shell table th {
   font-size: 12px;
   color: var(--mu);
 }
 
-body.view-screener table td,
-body.view-home table td {
+.app-shell table td {
   font-size: 13px;
 }
 
-body.view-screener .nav-item,
-body.view-home .nav-item {
+.app-shell .nav-item {
   font-size: 13px;
   border-radius: var(--mc-radius-control);
 }
