@@ -29433,6 +29433,16 @@
   }
 
   function getHeatmapTileBg(chg) {
+    const isLight = State.theme === "white" || (typeof document !== "undefined" && document.body && document.body.classList.contains("theme-white"));
+    if (isLight) {
+      if (chg <= -2.5) return "#7f1d1d"; // -3% deep dark crimson
+      if (chg <= -1.5) return "#991b1b"; // -2% dark red
+      if (chg < -0.4) return "#b91c1c";  // -1% rich red
+      if (chg <= 0.4) return "#475569";  // 0% dark slate
+      if (chg <= 1.5) return "#15803d";  // 1% rich forest green
+      if (chg <= 2.5) return "#166534";  // 2% deep green
+      return "#14532d";                  // 3%+ darkest emerald
+    }
     if (chg <= -2.5) return "#b91c1c"; // -3% deep crimson
     if (chg <= -1.5) return "#ef4444"; // -2% red
     if (chg < -0.4) return "#f87171";  // -1% soft red
@@ -37356,6 +37366,7 @@
       case "screener":
         container.innerHTML = renderScreenerView();
         if (typeof initScreenerChipsStarBorder === "function") initScreenerChipsStarBorder();
+    if (State.view === "heatmap" && typeof renderActiveView === "function") renderActiveView();
         break;
       case "breadth":
         container.innerHTML = renderBreadthView();
@@ -40375,6 +40386,7 @@
       el.src = isWhite ? "logo-icon-dark.png?v=2" : "logo-icon.png?v=2";
     });
     if (typeof initScreenerChipsStarBorder === "function") initScreenerChipsStarBorder();
+    if (State.view === "heatmap" && typeof renderActiveView === "function") renderActiveView();
 
     const themeIcon = $("#theme-btn-icon");
     const themeText = $("#theme-btn-text");
