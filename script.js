@@ -15087,9 +15087,9 @@
           <div style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderScreenerWatchlistMenuHtml(visibleStocks.length)}
             <button class="clear-all-filters-btn" id="screener-clear-all">Clear All Filters</button>
-            <button class="clear-all-filters-btn star-border" id="screener-toggle-presets" data-action="toggle-screener-presets" style="display:inline-flex;align-items:center;gap:4px;" title="Toggle chip pill buttons view">
-              <canvas class="star-border__light" aria-hidden="true"></canvas>
-              <span>${State.presetsCollapsed ? "Show All Chips ▾" : "Hide Chips ▴"}</span>
+            <button class="clear-all-filters-btn mc-wl-trigger-btn" id="screener-toggle-presets" data-action="toggle-screener-presets" style="display:inline-flex;align-items:center;gap:6px;" title="Toggle chip pill buttons view">
+              <span>${State.presetsCollapsed ? "Show All Chips" : "Hide Chips"}</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:${State.presetsCollapsed ? 'rotate(0deg)' : 'rotate(180deg)'};transition:transform 0.15s ease;"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
           </div>
         </div>
