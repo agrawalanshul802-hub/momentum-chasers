@@ -67,16 +67,26 @@ async function fetchOne(sym) {
       if (!result) continue;
       const ts = result.timestamp || [];
       const closesRaw = result.indicators?.quote?.[0]?.close || [];
+      const highsRaw = result.indicators?.quote?.[0]?.high || [];
+      const lowsRaw = result.indicators?.quote?.[0]?.low || [];
       const daily = [];
       for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
         const c = closesRaw[i];
         if (typeof c === 'number' && isFinite(c) && c > 0) {
-          daily.push({ t: ts[i], c });
+          const h = (typeof highsRaw[i] === 'number' && isFinite(highsRaw[i]) && highsRaw[i] > 0) ? highsRaw[i] : c;
+          const l = (typeof lowsRaw[i] === 'number' && isFinite(lowsRaw[i]) && lowsRaw[i] > 0) ? lowsRaw[i] : c;
+          daily.push({ t: ts[i], c, h, l });
         }
       }
       if (daily.length < 5) continue;
 
       const dCloses = daily.map(x => x.c);
+      const last252 = daily.slice(-252);
+      const meta52H = result.meta?.fiftyTwoWeekHigh;
+      const meta52L = result.meta?.fiftyTwoWeekLow;
+      const high52 = Number(((typeof meta52H === 'number' && isFinite(meta52H) && meta52H > 0) ? meta52H : Math.max(...last252.map(x => x.h))).toFixed(2));
+      const low52 = Number(((typeof meta52L === 'number' && isFinite(meta52L) && meta52L > 0) ? meta52L : Math.min(...last252.map(x => x.l))).toFixed(2));
+      const ath5y = Number(Math.max(...daily.map(x => x.h), high52).toFixed(2));
       const cur = Number(dCloses[dCloses.length - 1].toFixed(2));
       const prev = dCloses.length >= 2 ? dCloses[dCloses.length - 2] : cur;
       const chg1d = prev ? Number((((cur - prev) / prev) * 100).toFixed(2)) : 0;
@@ -128,7 +138,10 @@ async function fetchOne(sym) {
         wAboveEma200: lastVal(w200) != null ? cur >= lastVal(w200) : undefined,
         wEmaCross: wCross.cross,
         wEmaCrossCandles: wCross.candles,
-        wEmaCrossDate: wCross.crossDate
+        wEmaCrossDate: wCross.crossDate,
+        _high52: high52,
+        _low52: low52,
+        _ath5y: ath5y
       };
     } catch (_) {
     } finally {
@@ -155,6 +168,14 @@ async function main() {
   const syms = Object.keys(map);
   console.log(`Refreshing real Daily + Weekly EMAs for ${syms.length} symbols...`);
 
+  const uList = fs.existsSync(uPath) ? JSON.parse(fs.readFileSync(uPath, 'utf8')) : [];
+  const uBySym = new Map();
+  if (Array.isArray(uList)) {
+    for (const row of uList) {
+      if (Array.isArray(row) && row[0]) uBySym.set(String(row[0]).toUpperCase(), row);
+    }
+  }
+
   const BATCH = 30;
   let updated = 0;
   for (let i = 0; i < syms.length; i += BATCH) {
@@ -163,14 +184,30 @@ async function main() {
     for (let j = 0; j < slice.length; j++) {
       const u = res[j];
       if (!u) continue;
-      const rec = map[slice[j]];
-      for (const [k, v] of Object.entries(u)) {
+      const symKey = slice[j];
+      const rec = map[symKey];
+      const { _high52, _low52, _ath5y, ...emaFields } = u;
+      for (const [k, v] of Object.entries(emaFields)) {
         if (v !== undefined && v !== null) rec[k] = v;
         else if (k === 'ema200' || k === 'emaCross' || k === 'emaCrossCandles' || k === 'wEma200' || k === 'wEmaCross' || k === 'wEmaCrossCandles') {
           rec[k] = null;
         }
       }
       if (rec.ema20) rec.emaDistPct = Number((((rec.currentClose - rec.ema20) / rec.ema20) * 100).toFixed(2));
+      const uRow = uBySym.get(String(symKey).toUpperCase());
+      if (uRow) {
+        uRow[3] = emaFields.currentClose;
+        uRow[4] = emaFields.chg1d;
+        if (uRow[8] && typeof uRow[8] === 'object') {
+          if (_high52 > 0) uRow[8].high52 = _high52;
+          if (_low52 > 0) uRow[8].low52 = _low52;
+          if (_ath5y > 0) {
+            const existingAth = Number(uRow[8].ath) || 0;
+            // Keep existing ATH only if it isn't stale/pre-demerger >2x of 5y high, else align to 5y ATH
+            uRow[8].ath = (existingAth > 0 && existingAth <= _ath5y * 1.8) ? Math.max(existingAth, _ath5y) : _ath5y;
+          }
+        }
+      }
       updated++;
     }
     if ((i + BATCH) % 300 === 0 || i + BATCH >= syms.length) {
@@ -181,6 +218,7 @@ async function main() {
   const outStr = JSON.stringify(map);
   fs.writeFileSync(mPath, outStr, 'utf8');
   if (fs.existsSync(sPath)) fs.writeFileSync(sPath, outStr, 'utf8');
+  if (Array.isArray(uList) && uList.length > 0) fs.writeFileSync(uPath, JSON.stringify(uList), 'utf8');
   const jsPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.js');
   fs.writeFileSync(jsPath, `window._screeningMantisEmaMap = ${outStr};\n`, 'utf8');
   console.log(`Done! Updated ${updated}/${syms.length} stocks.`);

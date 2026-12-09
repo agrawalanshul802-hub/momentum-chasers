@@ -61,10 +61,11 @@ jobs:
           echo "Executing pipeline with mode: $MODE"
           node scripts/daily_market_pipeline.js --mode=$MODE
 
-      - name: Recalibrate Real Daily & Weekly EMAs via Yahoo Finance (at 6:15 PM IST / All)
-        if: github.event.schedule == '45 12 * * 1-5' || env.MODE == 'all'
+      - name: Recalibrate Real Daily & Weekly EMAs, 52W/ATH & 15m Crossovers via Yahoo Finance (at EOD / All)
+        if: env.MODE == 'eod' || env.MODE == 'all'
         run: |
           node scripts/refresh-real-emas.js || true
+          node scripts/update-15m-cross.js || true
 
       - name: Refresh Quarterly Financials & Earnings Dates via Yahoo Finance (at 8:30 PM IST / All)
         if: github.event.schedule == '0 15 * * 1-5' || env.MODE == 'all'
