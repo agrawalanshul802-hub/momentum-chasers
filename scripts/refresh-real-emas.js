@@ -53,7 +53,7 @@ function computeSideAndCandles(e50Series, e200Series, pts) {
 
 async function fetchOne(sym) {
   for (const suffix of ['.NS', '.BO']) {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym + suffix)}?range=5y&interval=1d`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym + suffix)}?range=5y&interval=1d&events=split`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     try {
@@ -79,6 +79,28 @@ async function fetchOne(sym) {
         }
       }
       if (daily.length < 5) continue;
+
+      // Normalize partial/unadjusted splits or demergers in Yahoo OHLC history
+      const splitEvents = Object.values(result.events?.splits || {}).map(sp => ({
+        date: Number(sp.date) || 0,
+        factor: (Number(sp.numerator) > 0 && Number(sp.denominator) > 0) ? (Number(sp.numerator) / Number(sp.denominator)) : 1
+      })).filter(sp => sp.factor >= 1.4);
+      let hasRecentSplit = splitEvents.length > 0;
+      for (let i = daily.length - 1; i >= 1; i--) {
+        const cliff = daily[i - 1].c / daily[i].c;
+        if (cliff >= 1.75) {
+          const matchedSplit = splitEvents.find(sp => Math.abs(cliff - sp.factor) / sp.factor <= 0.18);
+          const factor = matchedSplit ? matchedSplit.factor : (cliff >= 2.2 ? Number(cliff.toFixed(4)) : 0);
+          if (factor > 1) {
+            hasRecentSplit = true;
+            for (let k = 0; k < i; k++) {
+              daily[k].c /= factor;
+              daily[k].h /= factor;
+              daily[k].l /= factor;
+            }
+          }
+        }
+      }
 
       const dCloses = daily.map(x => x.c);
       const last252 = daily.slice(-252);
@@ -141,7 +163,8 @@ async function fetchOne(sym) {
         wEmaCrossDate: wCross.crossDate,
         _high52: high52,
         _low52: low52,
-        _ath5y: ath5y
+        _ath5y: ath5y,
+        _hasRecentSplit: hasRecentSplit
       };
     } catch (_) {
     } finally {
@@ -186,7 +209,7 @@ async function main() {
       if (!u) continue;
       const symKey = slice[j];
       const rec = map[symKey];
-      const { _high52, _low52, _ath5y, ...emaFields } = u;
+      const { _high52, _low52, _ath5y, _hasRecentSplit, ...emaFields } = u;
       for (const [k, v] of Object.entries(emaFields)) {
         if (v !== undefined && v !== null) rec[k] = v;
         else if (k === 'ema200' || k === 'emaCross' || k === 'emaCrossCandles' || k === 'wEma200' || k === 'wEmaCross' || k === 'wEmaCrossCandles') {
@@ -203,8 +226,8 @@ async function main() {
           if (_low52 > 0) uRow[8].low52 = _low52;
           if (_ath5y > 0) {
             const existingAth = Number(uRow[8].ath) || 0;
-            // Keep existing ATH only if it isn't stale/pre-demerger >2x of 5y high, else align to 5y ATH
-            uRow[8].ath = (existingAth > 0 && existingAth <= _ath5y * 1.8) ? Math.max(existingAth, _ath5y) : _ath5y;
+            // Reset to split-adjusted 5y ATH whenever a split/demerger occurred or existing ATH is >1.8x stale
+            uRow[8].ath = (!_hasRecentSplit && existingAth > 0 && existingAth <= _ath5y * 1.8) ? Math.max(existingAth, _ath5y) : _ath5y;
           }
         }
       }
