@@ -30375,7 +30375,7 @@
                 </tr>
               ` : list.map(row => {
       const peVal = row.pe;
-      const peBadgeColor = "var(--ink)";
+      const peBadgeColor = "#f59e0b";
 
       return `
                   <tr>
@@ -35865,6 +35865,25 @@
   // ==========================================================================
   // STOCK DOUBT TICKETS & OWNER REPLY MODAL
   // ==========================================================================
+  window.openStockDoubtImagePreview = function (imgEl) {
+    const src = typeof imgEl === "string" ? imgEl : (imgEl && imgEl.getAttribute("src"));
+    if (!src) return;
+    let lb = document.getElementById("mc-doubt-lightbox");
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.id = "mc-doubt-lightbox";
+      lb.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,8,15,0.9);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;";
+      lb.innerHTML = `<button type="button" aria-label="Close image preview" style="position:absolute;top:16px;right:18px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(15,23,42,0.85);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button><img id="mc-doubt-lightbox-img" alt="Ticket attachment preview" style="max-width:94vw;max-height:88vh;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.75);object-fit:contain;cursor:default;" />`;
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb || e.target.tagName === "BUTTON") lb.style.display = "none";
+      });
+      document.body.appendChild(lb);
+    }
+    const previewImg = lb.querySelector("#mc-doubt-lightbox-img");
+    if (previewImg) previewImg.src = src;
+    lb.style.display = "flex";
+  };
+
   function getStockDoubtClientId() {
     try {
       let cid = localStorage.getItem("mc_stock_doubt_cid");
@@ -36000,7 +36019,7 @@
                   <span style="color:var(--mu);font-weight:500;">${rep.createdAt ? escapeHtml(formatDateDDMMYY(rep.createdAt.slice(0, 10))) : ""}</span>
                 </div>
                 ${rep.message ? `<div style="font-size:12.5px;color:var(--ink);white-space:pre-wrap;">${escapeHtml(rep.message)}</div>` : ""}
-                ${rep.image ? `<div style="margin-top:8px;"><a href="${rep.image}" target="_blank" rel="noopener noreferrer"><img src="${rep.image}" alt="Owner reply photo" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;" /></a></div>` : ""}
+                ${rep.image ? `<div style="margin-top:8px;"><img src="${rep.image}" alt="Owner reply photo" onclick="openStockDoubtImagePreview(this)" title="Click to view full size" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;cursor:zoom-in;" /></div>` : ""}
               </div>
             `).join("");
             return `
@@ -36018,7 +36037,7 @@
                   <span>Date: ${escapeHtml(dt)}</span>
                 </div>
                 ${t.notes ? `<div style="font-size:12px;color:var(--mu);margin-top:6px;white-space:pre-wrap;">${escapeHtml(t.notes)}</div>` : ""}
-                ${t.image ? `<div style="margin-top:8px;"><a href="${t.image}" target="_blank" rel="noopener noreferrer"><img src="${t.image}" alt="Attached photo" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;" /></a></div>` : ""}
+                ${t.image ? `<div style="margin-top:8px;"><img src="${t.image}" alt="Attached photo" onclick="openStockDoubtImagePreview(this)" title="Click to view full size" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bdr);display:block;object-fit:contain;cursor:zoom-in;" /></div>` : ""}
                 ${replies || `<div style="font-size:11px;color:var(--mu);margin-top:8px;font-style:italic;">⏳ Waiting for reply — usually replies within 24 hours.</div>`}
               </div>
             `;
