@@ -5819,27 +5819,15 @@
 All plans include access to our market analytics terminal, rule-based scans, and dedicated support.</p>
       </div>
 
-      <div class="mc-pricing-toggle-row">
-        <button type="button" role="switch" aria-checked="false" aria-label="Toggle annual billing" class="mc-switch-btn" id="mc-pricing-switch">
-          <span class="mc-switch-thumb"></span>
-        </button>
-        <label for="mc-pricing-switch" class="mc-pricing-toggle-label">
-          Annual billing <span class="mc-save-accent" id="mc-pricing-annual-badge">(Save 20%)</span>
-        </label>
-      </div>
-
       <div class="mc-pricing-grid" id="mc-pricing-grid"></div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
     <script>
       (function initPricingSection() {
         var grid = document.getElementById('mc-pricing-grid');
-        var switchBtn = document.getElementById('mc-pricing-switch');
         var titleEl = document.getElementById('mc-pricing-title');
         var descEl = document.getElementById('mc-pricing-desc');
-        var badgeEl = document.getElementById('mc-pricing-annual-badge');
-        if (!grid || !switchBtn) return;
+        if (!grid) return;
 
         var isMonthly = true;
         var pricingCfg = {
@@ -5917,7 +5905,6 @@ All plans include access to our market analytics terminal, rule-based scans, and
             titleEl.innerHTML = esc(words.join(' ')) + (words.length ? ' ' : '') + '<span class="ser" style="font-style:italic;color:#22c55e;">' + esc(last) + '</span>';
           }
           if (descEl) descEl.textContent = pricingCfg.description || '';
-          if (badgeEl) badgeEl.textContent = pricingCfg.annualBadge || '(Save 20%)';
 
           var oldValues = [];
           grid.querySelectorAll('.mc-plan-price').forEach(function (el) {
@@ -5960,30 +5947,6 @@ All plans include access to our market analytics terminal, rule-based scans, and
             });
           }
         }
-
-        switchBtn.addEventListener('click', function () {
-          isMonthly = !isMonthly;
-          var checked = !isMonthly;
-          switchBtn.setAttribute('aria-checked', checked ? 'true' : 'false');
-          renderCards(true);
-          if (checked && typeof window.confetti === 'function') {
-            var rect = switchBtn.getBoundingClientRect();
-            window.confetti({
-              particleCount: 50,
-              spread: 60,
-              origin: {
-                x: (rect.left + rect.width / 2) / window.innerWidth,
-                y: (rect.top + rect.height / 2) / window.innerHeight
-              },
-              colors: ['#22c55e', '#38bdf8', '#f59e0b', '#e2e8f0'],
-              ticks: 200,
-              gravity: 1.2,
-              decay: 0.94,
-              startVelocity: 30,
-              shapes: ['circle']
-            });
-          }
-        });
 
         renderCards(false);
         fetch('/api/pricing-plans?_t=' + Date.now(), { cache: 'no-store' })
