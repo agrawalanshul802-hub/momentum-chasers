@@ -3226,16 +3226,38 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px 10px;
 }
 
 .screener-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.03em;
     color: var(--mu);
-    min-width: 70px;
+    white-space: nowrap;
+}
+
+#screener-cap-select {
+    max-width: 175px;
+    padding: 6px 24px 6px 10px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+}
+
+#screener-sector-select {
+    max-width: 165px;
+    padding: 6px 24px 6px 10px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+}
+
+.screener-seg-row .clear-all-filters-btn,
+.screener-seg-row .mc-wl-trigger-btn,
+.screener-seg-row .pill-segment-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
 }
 
 .pill-segmented-control {
