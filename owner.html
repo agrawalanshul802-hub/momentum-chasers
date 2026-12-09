@@ -1280,7 +1280,6 @@
       <form id="pin-form" onsubmit="handlePinSubmit(event)">
         <input type="password" id="pin-input" class="pin-input" placeholder="••••••" maxlength="12" autofocus
           autocomplete="off">
-        <div id="owner-turnstile-box" style="margin:12px 0 10px;display:flex;justify-content:center;min-height:65px;"></div>
         <button type="submit" id="btn-unlock" class="btn-submit">Unlock Owner Studio</button>
       </form>
       <div id="pin-error" style="color:var(--accent-red);font-size:12px;margin-top:10px;display:none;">
@@ -2658,7 +2657,7 @@
             ownerPin = '';
             document.getElementById('pin-gate').style.display = 'flex';
           }
-        }, { autoRestore: true });
+        });
       } else {
         document.getElementById('pin-gate').style.display = 'flex';
       }
@@ -2728,42 +2727,11 @@
       pinLockoutTimer = setInterval(tick, 1000);
     }
 
-    var _ownerTurnstileToken = '';
-    var _ownerTurnstileWidgetId = null;
-    (function initOwnerTurnstile() {
-      var box = document.getElementById('owner-turnstile-box');
-      if (!box) return;
-      function mountWidget(siteKey) {
-        if (!window.turnstile || typeof window.turnstile.render !== 'function') {
-          setTimeout(function () { mountWidget(siteKey); }, 250);
-          return;
-        }
-        if (_ownerTurnstileWidgetId !== null) return;
-        _ownerTurnstileWidgetId = window.turnstile.render(box, {
-          sitekey: siteKey,
-          theme: 'dark',
-          callback: function (tok) { _ownerTurnstileToken = tok || ''; },
-          'expired-callback': function () { _ownerTurnstileToken = ''; },
-          'error-callback': function () { _ownerTurnstileToken = ''; }
-        });
-      }
-      fetch('/api/turnstile-config?_t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { mountWidget((d && d.siteKey) || '3x00000000000000000000FF'); })
-        .catch(function () { mountWidget('3x00000000000000000000FF'); });
-    })();
-
-    function verifyPinWithServer(pin, cb, opts) {
-      var payload = { pin: pin };
-      if (opts && opts.autoRestore) {
-        payload.autoRestore = true;
-      } else {
-        payload.turnstileToken = _ownerTurnstileToken || '';
-      }
+    function verifyPinWithServer(pin, cb) {
       fetch('/api/owner-ideas/verify-pin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ pin: pin })
       })
         .then(function (res) {
           return res.json().then(function (data) {
@@ -2795,14 +2763,6 @@
         return false;
       }
 
-      if (!_ownerTurnstileToken) {
-        if (errEl) {
-          errEl.textContent = 'Please complete the CAPTCHA verification first.';
-          errEl.style.display = 'block';
-        }
-        return false;
-      }
-
       verifyPinWithServer(pin, function (res) {
         if (res && res.valid) {
           pinFailedAttempts = 0;
@@ -2812,17 +2772,6 @@
           showToast('Owner Studio Unlocked');
           fetchIdeas();
         } else {
-          if (window.turnstile && _ownerTurnstileWidgetId !== null) {
-            _ownerTurnstileToken = '';
-            try { window.turnstile.reset(_ownerTurnstileWidgetId); } catch (_) { }
-          }
-          if (res && res.captchaError) {
-            if (errEl) {
-              errEl.textContent = res.error || 'CAPTCHA verification failed. Please retry.';
-              errEl.style.display = 'block';
-            }
-            return;
-          }
           pinFailedAttempts++;
           if (res && res.locked) {
             startPinLockout(res.retryAfterSec || 60);
@@ -5439,7 +5388,6 @@
       resetTimer();
     })();
   </script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </body>
 
 </html>
