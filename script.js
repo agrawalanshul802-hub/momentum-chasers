@@ -13648,7 +13648,6 @@
           <div class="fii-dii-live-status ${flow.status === 'stale' || flow.status === 'error' ? 'is-error' : ''}"><span class="fii-dii-live-dot"></span>${status}</div>
         </div>
         <div class="fii-dii-period-grid">${periodCard('day', '1 Day')}${periodCard('week', '1 Week')}${periodCard('month', '1 Month')}</div>
-        <div class="fii-dii-source-note">Source: <a href="https://groww.in/fii-dii-data" target="_blank" rel="noopener noreferrer">Groww public FII/DII data</a>. This is exchange-published end-of-day data, not an intraday live feed.</div>
       </section>`;
   }
 
@@ -15012,7 +15011,6 @@
           </button>
           <div>
             <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Smart Stock Screener</h2>
-            <p class="view-subheading">Precision technical and financial filters run against daily and weekly momentum criteria.</p>
           </div>
         </div>
 
@@ -16900,9 +16898,6 @@
               <div class="legend-item"><span class="legend-color-box legend-box-above-avg"></span> <span>Mild Inflow (0.95x - 1.15x)</span></div>
               <div class="legend-item"><span class="legend-color-box legend-box-high"></span> <span>Above Avg (1.15x - 1.40x)</span></div>
               <div class="legend-item"><span class="legend-color-box legend-box-surge"></span> <span>Volume Explosion (&gt;1.40x)</span></div>
-            </div>
-            <div style="font-size:11px;color:var(--mu);display:inline-flex;align-items:center;gap:6px;">
-              <span>Source: Official NSE Bhavcopy &amp; Index Trade Summary Archives</span>
             </div>
           </div>
 
@@ -30354,10 +30349,6 @@
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div class="methodology-explainer-card" style="margin-top:16px;">
-        <strong>Official NSE Valuation Methodology:</strong> Trailing Price-to-Earnings (P/E) is computed using trailing 12-month consolidated net earnings of all constituent companies weighted by market capitalization. Price-to-Book (P/B) is based on the most recent audited consolidated shareholder net worth. All metrics reflect official daily closing figures archived by the National Stock Exchange of India (NSE).
       </div>
     `;
   }
