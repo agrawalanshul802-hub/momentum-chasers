@@ -12704,117 +12704,41 @@
     ];
   };
 
-  // 30-day chart generator (falls back to procedural if offline, upgrades to live Yahoo data)
+  // Live-only chart data accessor (never fabricates procedural sine-wave candles)
+  const _inFlightChartSyncs = new Map();
   function getOrGenerateChartData(symbol) {
-    if (CHART_DATA[symbol] && CHART_DATA[symbol].candleData) return CHART_DATA[symbol];
-
-    // Trigger background sync from Yahoo Finance
-    if (typeof YahooFinanceLiveService !== "undefined") {
-      YahooFinanceLiveService.syncStock(symbol).then(live => {
-        if (live && State.view === "stock" && State.activeStock === symbol) {
-          renderNativeCandlestickChart(symbol);
-        }
-      });
+    if (CHART_DATA[symbol] && CHART_DATA[symbol].isLive && CHART_DATA[symbol].candleData) {
+      return CHART_DATA[symbol];
     }
 
-    const cleanSym = String(symbol || "").trim().toUpperCase();
-    const stock = getStockBySymbol(symbol);
-    const basePrice = stock[3];
-    const trend = stock[4] >= 0 ? 1 : -1;
-
-    // Check if this stock is an IPO from IPO_PERF or IPO_CURRENT
-    let ipoMatch = null;
-    if (typeof IPO_PERF !== "undefined") {
-      ipoMatch = IPO_PERF.find(r => (r[9] && r[9].toUpperCase() === cleanSym) || (r[0] && r[0].toUpperCase() === cleanSym));
-    }
-
-    const prices = [];
-    const ema10 = [];
-    const ema20 = [];
-    const ema50 = [];
-    const ema200 = [];
-    const volumes = [];
-    const candleData = [];
-    const volumeData = [];
-    const candleEma10 = [];
-    const candleEma20 = [];
-    const candleEma50 = [];
-    const candleEma200 = [];
-
-
-    const baseDate = new Date();
-    const numCandles = 60;
-    let priceCursor = basePrice * (1 - (trend * 0.12));
-
-    for (let i = 0; i < numCandles; i++) {
-      const d = new Date(baseDate.getTime() - (numCandles - 1 - i) * 86400 * 1000);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const dateStr = `${yyyy}-${mm}-${dd}`;
-
-      const jitter = (Math.sin(i * 0.35) * 0.018 + (Math.random() - 0.47) * 0.022) * priceCursor;
-      let open = Math.round(priceCursor * 100) / 100;
-      let close = Math.round(Math.max(priceCursor + jitter, basePrice * 0.65) * 100) / 100;
-      let high = Math.round((Math.max(open, close) + Math.random() * (basePrice * 0.012)) * 100) / 100;
-      let low = Math.round((Math.min(open, close) - Math.random() * (basePrice * 0.012)) * 100) / 100;
-      let vol = Math.round(2200000 + (Math.random() - 0.5) * 1200000 + (close >= open ? 400000 : -200000));
-
-      // Precise calibration for benchmark session (matching Image 2 & screenshot standards)
-      if (i === numCandles - 1) {
-        close = basePrice;
-        const dailyChg = (ipoMatch || Math.abs(stock[4]) > 10) ? (stock[4] >= 0 ? 0.35 : -0.15) : stock[4];
-        open = symbol === "INDUSINDBK" ? 891.00 : Math.round((basePrice / (1 + (dailyChg / 100))) * 100) / 100;
-        high = symbol === "INDUSINDBK" ? 925.00 : Math.round(Math.max(open, close) * 1.018 * 100) / 100;
-        low = symbol === "INDUSINDBK" ? 891.00 : Math.round(Math.min(open, close) * 0.985 * 100) / 100;
-        vol = symbol === "INDUSINDBK" ? 3490000 : Math.round((ipoMatch ? 680000 : 2800000) + Math.random() * 320000);
+    if (typeof YahooFinanceLiveService !== "undefined" && !_inFlightChartSyncs.has(symbol)) {
+      if (CHART_DATA[symbol] && CHART_DATA[symbol]._failed) {
+        return null;
       }
-
-      candleData.push({ time: dateStr, open, high, low, close });
-      volumeData.push({ time: dateStr, value: vol, color: close >= open ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)' });
-      prices.push(close);
-      volumes.push(vol);
-      priceCursor = close;
+      const p = YahooFinanceLiveService.syncStock(symbol)
+        .then(live => {
+          if (!live) {
+            CHART_DATA[symbol] = { isLive: false, _failed: true };
+          }
+          if (State.view === "stock" && State.activeStock === symbol) {
+            renderNativeCandlestickChart(symbol);
+          }
+          return live;
+        })
+        .catch(() => {
+          CHART_DATA[symbol] = { isLive: false, _failed: true };
+          if (State.view === "stock" && State.activeStock === symbol) {
+            renderNativeCandlestickChart(symbol);
+          }
+          return null;
+        })
+        .finally(() => {
+          _inFlightChartSyncs.delete(symbol);
+        });
+      _inFlightChartSyncs.set(symbol, p);
     }
 
-    // Compute EMAs over entire candle series
-    let ce10 = prices[0], ce20 = prices[0], ce50 = prices[0], ce200 = prices[0];
-    for (let i = 0; i < numCandles; i++) {
-      const p = prices[i];
-      const dateStr = candleData[i].time;
-      ce10 = ce10 + (p - ce10) * (2 / (10 + 1));
-      ce20 = ce20 + (p - ce20) * (2 / (20 + 1));
-      ce50 = ce50 + (p - ce50) * (2 / (50 + 1));
-      ce200 = ce200 + (p - ce200) * (2 / (200 + 1));
-
-      candleEma10.push({ time: dateStr, value: Math.round(ce10 * 100) / 100 });
-      candleEma20.push({ time: dateStr, value: Math.round(ce20 * 100) / 100 });
-      candleEma50.push({ time: dateStr, value: Math.round(ce50 * 100) / 100 });
-      candleEma200.push({ time: dateStr, value: Math.round(ce200 * 100) / 100 });
-
-      ema10.push(Math.round(ce10 * 10) / 10);
-      ema20.push(Math.round(ce20 * 10) / 10);
-      ema50.push(Math.round(ce50 * 10) / 10);
-      ema200.push(Math.round(ce200 * 10) / 10);
-    }
-
-    CHART_DATA[symbol] = {
-      isIpo: !!ipoMatch,
-      ipoDetails: ipoMatch,
-      prices,
-      ema10,
-      ema20,
-      ema50,
-      ema200,
-      volumes,
-      candleData,
-      volumeData,
-      ema10Data: candleEma10,
-      ema20Data: candleEma20,
-      ema50Data: candleEma50,
-      ema200Data: candleEma200
-    };
-    return CHART_DATA[symbol];
+    return null;
   }
 
   // Toast Notification System (with duplicate suppression)
@@ -19491,6 +19415,14 @@
     }
 
     const data = getOrGenerateChartData(symbol);
+    if (!data || !Array.isArray(data.candleData) || !data.candleData.length) {
+      const failed = Boolean(CHART_DATA[symbol] && CHART_DATA[symbol]._failed);
+      container.innerHTML = `<div style="height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mu);font-size:13px;background:var(--sf2);border-radius:10px;padding:24px;text-align:center;">
+        <div style="font-weight:700;color:var(--ink);">${failed ? `Live exchange candle feed unavailable for ${escapeHtml(symbol)}` : `Loading live NSE/BSE candlesticks for ${escapeHtml(symbol)}...`}</div>
+        ${failed ? `<button type="button" onclick="delete CHART_DATA['${escapeHtml(symbol)}']; renderNativeCandlestickChart('${escapeHtml(symbol)}');" style="padding:7px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;">↻ Retry Live Chart</button>` : `<div style="font-size:12px;color:var(--mu);">Fetching authentic 5-year OHLC &amp; EMAs...</div>`}
+      </div>`;
+      return;
+    }
     const isWhite = (State.theme === "white") || document.body.classList.contains("theme-white");
 
     const chart = window.LightweightCharts.createChart(container, {
@@ -19675,6 +19607,7 @@
 
   function drawAnimatedEmaChart(symbol) {
     const data = getOrGenerateChartData(symbol);
+    if (!data || !Array.isArray(data.prices) || !data.prices.length) return;
     const prices = data.prices;
     const ema10 = data.ema10;
     const ema20 = data.ema20;
@@ -20095,7 +20028,7 @@
     const ccEntry = ConcallCompanyService.getCached(s[0]);
     const cc = ccEntry ? ccEntry.data : null;
     const ccLoading = ConcallCompanyService.isLoading(s[0]);
-    const chart = (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]]) ? CHART_DATA[s[0]] : (typeof getOrGenerateChartData === "function" ? getOrGenerateChartData(s[0]) : {});
+    const chart = (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) ? CHART_DATA[s[0]] : ((typeof getOrGenerateChartData === "function" && getOrGenerateChartData(s[0])) || {});
     const isIpo = !!(chart.isIpo || meta.isIpo || s[2] === "Landmark IPO");
     const ipoDetails = chart.ipoDetails || meta.ipoData || (typeof IPO_PERF !== "undefined" ? IPO_PERF.find(r => (r[9] && r[9].toUpperCase() === s[0].toUpperCase()) || (r[0] && r[0].toUpperCase() === s[0].toUpperCase())) : null);
 
@@ -20781,6 +20714,7 @@
     if (!svg || !crosshairV || !tooltip) return;
 
     const data = getOrGenerateChartData(State.activeStock);
+    if (!data || !Array.isArray(data.prices) || !data.prices.length) return;
     const prices = data.prices;
     const ema10 = data.ema10;
     const ema20 = data.ema20;
