@@ -19466,7 +19466,9 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 .app-shell .screener-chip,
 .app-shell .badge,
 .app-shell .cap-badge,
-.app-shell .ema-pill {
+.app-shell .ema-pill,
+.app-shell .home-hero-eyebrow,
+.app-shell .dashboard-hero-alert-btn {
   border-radius: var(--mc-radius-pill);
 }
 
