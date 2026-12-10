@@ -708,7 +708,8 @@
     "watchlist": [
       "TONBO",
       "ABB",
-      "ADANIPORTS"
+      "ADANIPORTS",
+      "UNDEFINED"
     ],
     "alerts": [
       {
@@ -774,6 +775,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-10T13:26:04.357Z"
+    "updatedAt": "2026-12-10T13:26:15.757Z"
   }
 }
