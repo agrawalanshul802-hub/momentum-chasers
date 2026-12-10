@@ -729,23 +729,6 @@
         "lastTriggeredAt": null
       },
       {
-        "id": "alert_kano_2",
-        "symbol": "KANOHAR",
-        "name": "Kanohar Electricals",
-        "exchange": "NSE",
-        "alertType": "Price",
-        "timeframe": "1 Day",
-        "conditionText": "Price greater than 1068",
-        "type": "price_above",
-        "targetValue": 1068,
-        "note": "Breakout level pivot",
-        "createdAt": "2026-11-23T15:31:47.280Z",
-        "createdPrice": 1045,
-        "isActive": true,
-        "isTriggered": false,
-        "lastTriggeredAt": null
-      },
-      {
         "id": "alert_baj_4",
         "symbol": "BAJAJELEC",
         "name": "Bajaj Electricals",
@@ -791,6 +774,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-10T13:21:08.816Z"
+    "updatedAt": "2026-12-10T13:25:45.557Z"
   }
 }
