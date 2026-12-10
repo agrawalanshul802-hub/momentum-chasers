@@ -2408,7 +2408,7 @@
     "nextChange": 2.7
   },
   "ETERNAL": {
-    "date": null,
+    "date": "2027-01-21",
     "pastDate": "2026-10-21",
     "priorChange": -1.6,
     "dayChange": -2.5,
@@ -4564,7 +4564,7 @@
     "nextChange": 16.5
   },
   "EDELWEISS": {
-    "date": null,
+    "date": "2027-02-10",
     "pastDate": "2026-11-13",
     "priorChange": 1.2,
     "dayChange": 2.2,
@@ -4788,7 +4788,7 @@
     "nextChange": -3.5
   },
   "GUJENERGY": {
-    "date": null,
+    "date": "2027-01-20",
     "pastDate": "2026-11-05",
     "priorChange": 0.8,
     "dayChange": 1.6,
@@ -7301,7 +7301,7 @@
     "nextChange": 0.4
   },
   "HATSUN": {
-    "date": null,
+    "date": "2027-01-18",
     "pastDate": "2026-10-22",
     "priorChange": -0.9,
     "dayChange": -5.6,
@@ -7546,7 +7546,7 @@
     "nextChange": -1.4
   },
   "GRINFRA": {
-    "date": null,
+    "date": "2027-02-11",
     "pastDate": "2026-11-04",
     "priorChange": -0.6,
     "dayChange": 0.6,
@@ -8799,14 +8799,14 @@
     "nextChange": -4.1
   },
   "GRINDWELL": {
-    "date": null,
+    "date": "2027-02-05",
     "pastDate": "2026-10-29",
     "priorChange": 0.2,
     "dayChange": 5.6,
     "nextChange": -3.9
   },
   "HAPPSTMNDS": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-02",
     "priorChange": -2.5,
     "dayChange": 2.8,
