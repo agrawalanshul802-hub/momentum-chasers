@@ -8782,8 +8782,22 @@ const server = http.createServer(async (req, res) => {
     return [];
   };
   const writeStockDoubts = (list) => {
-    fs.writeFileSync(stockDoubtsPath, JSON.stringify(list.slice(0, 1000), null, 2), 'utf8');
+    const trimmed = Array.isArray(list) ? list.slice(0, 1000) : [];
+    fs.writeFileSync(stockDoubtsPath, JSON.stringify(trimmed, null, 2), 'utf8');
+    supabaseStore.syncKv('stock_doubts', trimmed).catch(() => { });
   };
+  if (supabaseStore.getSupabaseConfig().enabled && !global._stockDoubtsHydrated) {
+    global._stockDoubtsHydrated = true;
+    supabaseStore.selectAll('mc_kv_config').then(rows => {
+      if (!Array.isArray(rows)) return;
+      const entry = rows.find(r => r && r.key === 'stock_doubts' && Array.isArray(r.value));
+      if (!entry || !entry.value.length) return;
+      const local = readStockDoubts();
+      if (entry.value.length > local.length) {
+        fs.writeFileSync(stockDoubtsPath, JSON.stringify(entry.value.slice(0, 1000), null, 2), 'utf8');
+      }
+    }).catch(() => { });
+  }
   const getStockDoubtQuotaForRequest = (req, userEmail) => {
     const pin = (req.headers['x-owner-pin'] || '').toString().trim();
     const cookies = (req.headers.cookie || '').toString();
@@ -9779,6 +9793,7 @@ const server = http.createServer(async (req, res) => {
       await supabaseStore.syncKv('master_code', getStoredMasterCode());
       await supabaseStore.syncKv('owner_ideas', getStoredOwnerIdeas());
       await supabaseStore.syncKv('launch_settings', getStoredLaunchSettings());
+      await supabaseStore.syncKv('stock_doubts', readStockDoubts());
       const clerkUsers = await supabaseStore.fetchClerkUsers().catch(() => []);
       const prefsMap = getStoredUserPrefs();
       for (const uk of Object.keys(prefsMap)) {
