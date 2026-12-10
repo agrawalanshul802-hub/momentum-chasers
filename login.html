@@ -8533,7 +8533,7 @@
             localStorage.setItem("momentum_auth_user", JSON.stringify(guestUser));
           } catch (_) { }
           showMsg("Entering Guest Testing Session...", true);
-          window.location.href = "index.html#screener";
+          window.location.href = "index.html#home";
         });
       }
 
@@ -8617,7 +8617,7 @@
               AuthRateLimiter.reset();
               try { localStorage.removeItem("momentum_signed_out"); } catch (e) { }
               showMsg("Signed in successfully! Loading terminal...", true);
-              window.location.href = "index.html#screener";
+              window.location.href = "index.html#home";
             } else {
               const fail = AuthRateLimiter.recordFailure();
               if (fail.locked) {
@@ -8670,7 +8670,7 @@
                 );
               } else {
                 showMsg("Account created! Loading terminal...", true);
-                window.location.href = "index.html#screener";
+                window.location.href = "index.html#home";
               }
             } else {
               const err = res.error || "";
@@ -8741,7 +8741,7 @@
                   localStorage.setItem("momentum_auth_user", JSON.stringify(profile));
                   localStorage.removeItem("momentum_signed_out");
                   localStorage.removeItem("mc_clerk_oauth_pending");
-                  window.location.href = "index.html#screener";
+                  window.location.href = "index.html#home";
                   return;
                 }
               }
@@ -8769,7 +8769,7 @@
                 localStorage.setItem("momentum_auth_user", JSON.stringify(profile));
               } catch (_) { }
               showMsg(`Welcome back, ${profile.name}! Launching terminal...`, true);
-              window.location.href = "index.html#screener";
+              window.location.href = "index.html#home";
               return;
             }
           }
@@ -8798,7 +8798,7 @@
                     try { localStorage.removeItem('momentum_signed_out'); } catch (_) { }
                     history.replaceState(null, '', window.location.pathname);
                     showMsg(`Welcome, ${profile.name}! Launching terminal...`, true);
-                    window.location.href = "index.html#screener";
+                    window.location.href = "index.html#home";
                     return;
                   }
                 } catch (_) { }
@@ -8825,7 +8825,7 @@
                 try { localStorage.removeItem('momentum_signed_out'); } catch (_) { }
                 history.replaceState(null, '', window.location.pathname);
                 showMsg(`Welcome, ${profile.name}! Launching terminal...`, true);
-                window.location.href = "index.html#screener";
+                window.location.href = "index.html#home";
                 return;
               }
             }
@@ -9426,7 +9426,7 @@
     // Preloader animation removed per user request: immediate transition
     function triggerPreloader(options) {
       options = options || {};
-      var targetUrl = options.targetUrl || 'index.html#screener';
+      var targetUrl = options.targetUrl || 'index.html#home';
       if (typeof options.onComplete === 'function') {
         options.onComplete();
       } else if (targetUrl) {
