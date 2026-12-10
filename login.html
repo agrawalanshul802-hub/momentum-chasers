@@ -7955,6 +7955,73 @@
           font-weight: 600;
           text-decoration: underline;
         }
+
+        /* Classy Institutional Fintech Polish for Auth Modal */
+        .auth-box {
+          background: rgba(10, 15, 28, 0.96) !important;
+          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          border-radius: 20px !important;
+          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+        }
+        .auth-tabs {
+          background: rgba(255, 255, 255, 0.04) !important;
+          border: 1px solid rgba(255, 255, 255, 0.08) !important;
+          border-radius: 12px !important;
+          padding: 4px !important;
+        }
+        .auth-tab-btn {
+          border-radius: 9px !important;
+          color: #94a3b8 !important;
+          font-weight: 600 !important;
+          transition: all 0.2s ease !important;
+        }
+        .auth-tab-btn.active {
+          background: rgba(255, 255, 255, 0.1) !important;
+          color: #f8fafc !important;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        }
+        .google-btn {
+          background: #f8fafc !important;
+          color: #0f172a !important;
+          border-radius: 11px !important;
+          font-weight: 700 !important;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+          transition: transform 0.15s ease, background 0.15s ease !important;
+        }
+        .google-btn:hover {
+          background: #ffffff !important;
+          transform: translateY(-1px);
+        }
+        .auth-input {
+          background: rgba(255, 255, 255, 0.03) !important;
+          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          border-radius: 10px !important;
+          color: #f8fafc !important;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        .auth-input:focus {
+          border-color: rgba(34, 197, 94, 0.55) !important;
+          box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12) !important;
+          outline: none !important;
+        }
+        .auth-age-consent {
+          background: rgba(255, 255, 255, 0.025) !important;
+          border: 1px solid rgba(255, 255, 255, 0.08) !important;
+          border-radius: 11px !important;
+        }
+        .auth-submit-btn {
+          background: linear-gradient(135deg, #22c55e 0%, #10b981 100%) !important;
+          color: #04150c !important;
+          border-radius: 11px !important;
+          font-weight: 800 !important;
+          letter-spacing: -0.01em !important;
+          box-shadow: 0 8px 22px rgba(16, 185, 129, 0.26) !important;
+          transition: transform 0.15s ease, filter 0.15s ease !important;
+        }
+        .auth-submit-btn:hover {
+          filter: brightness(1.06);
+          transform: translateY(-1px);
+        }
       </style>
 
       <!-- 1-Click Continue with Google -->
@@ -7999,8 +8066,11 @@
               autocomplete="current-password" style="width:100%;padding-right:38px;box-sizing:border-box;">
             <button type="button" id="auth-toggle-pass-btn" aria-label="Toggle password visibility"
               title="Show or hide password"
-              style="position:absolute;right:10px;background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:color 0.2s;">
-              👁️
+              style="position:absolute;right:10px;background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;transition:color 0.2s;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
             </button>
           </div>
         </div>
@@ -8242,17 +8312,21 @@
           passWrap.style.display = "flex";
           submitBtn.textContent = "Sign in to Momentum Chasers →";
           document.getElementById("auth-tabs-bar").style.display = "grid";
+          var forgotEl = document.getElementById("auth-forgot-link");
+          if (forgotEl) forgotEl.style.display = "inline";
           if (backBtn) backBtn.style.display = "none";
           if (backArrow) backArrow.style.display = "none";
         } else if (mode === "signup") {
           title.textContent = "Create free account";
-          sub.textContent = "Get instant access to live screeners, momentum courses & alerts.";
+          sub.textContent = "Get instant access to live screeners, sector analytics & alerts.";
           tabSignin.classList.remove("active");
           tabSignup.classList.add("active");
           nameWrap.style.display = "flex";
           passWrap.style.display = "flex";
           submitBtn.textContent = "Create Free Account →";
           document.getElementById("auth-tabs-bar").style.display = "grid";
+          var forgotEl2 = document.getElementById("auth-forgot-link");
+          if (forgotEl2) forgotEl2.style.display = "none";
           if (backBtn) backBtn.style.display = "none";
           if (backArrow) backArrow.style.display = "none";
         } else if (mode === "forgot") {
