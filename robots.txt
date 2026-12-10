@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /login.html
+Allow: /landing.html
+Allow: /terms.html
+Allow: /privacy.html
+Disallow: /owner
+Disallow: /owner.html
+Disallow: /admin
+Disallow: /api/
+Disallow: /data/
+Disallow: /scripts/
+
+Sitemap: https://momentumchasers.in/sitemap.xml
