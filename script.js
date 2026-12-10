@@ -33469,7 +33469,16 @@
       });
     });
 
-    all.sort((a, b) => a.date.localeCompare(b.date));
+    const catOrder = { holidays: 0, actions: 1, earnings: 2, concall: 3, economic: 4 };
+    all.sort((a, b) => {
+      const catDiff = (catOrder[a.category] ?? 9) - (catOrder[b.category] ?? 9);
+      // Group corporate events (Holidays, Actions, Earnings, Concalls) at the top or before Economic on same date
+      const aCorp = a.category !== "economic" ? 0 : 1;
+      const bCorp = b.category !== "economic" ? 0 : 1;
+      if (aCorp !== bCorp) return aCorp - bCorp;
+      const dCmp = a.date.localeCompare(b.date);
+      return dCmp !== 0 ? dCmp : catDiff;
+    });
 
     let filtered = all.filter(item => {
       if (!q) return true;
