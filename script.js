@@ -20067,6 +20067,8 @@
 
     const dist10 = e10 != null ? ((s[3] - e10) / e10 * 100).toFixed(1) : null;
     const dist20 = e20 != null ? ((s[3] - e20) / e20 * 100).toFixed(1) : null;
+    const dist50 = e50 != null ? ((s[3] - e50) / e50 * 100).toFixed(1) : null;
+    const dist200 = e200 != null ? ((s[3] - e200) / e200 * 100).toFixed(1) : null;
     const dist52w = (meta.high52 && meta.high52 > 0)
       ? Math.max(0, (((meta.high52 - s[3]) / meta.high52) * 100)).toFixed(1)
       : (smRec && smRec.w52HighDist != null ? Math.abs(Number(smRec.w52HighDist)).toFixed(1) : null);
@@ -20313,12 +20315,12 @@
               <div class="stock-metric-card">
                 <span class="stock-metric-label">50 EMA (Intermediate)</span>
                 <span class="stock-metric-val">${e50 != null ? '₹' + formatNumber(e50) : 'NA'}</span>
-                <span class="stock-metric-sub ${e50 != null && e200 != null ? (e50 >= e200 ? 'val-green' : 'val-red') : (e50 != null ? (s[3] >= e50 ? 'val-green' : 'val-red') : '')}">${e50 != null && e200 != null ? (e50 >= e200 ? 'Bullish Alignment' : 'Bearish Pullback') : (e50 != null ? (s[3] >= e50 ? 'Above 50 EMA' : 'Below 50 EMA') : 'Insufficient History')}</span>
+                <span class="stock-metric-sub ${dist50 != null ? (dist50 >= 0 ? 'val-green' : 'val-red') : ''}">${dist50 != null ? (dist50 > 0 ? '+' : '') + dist50 + '% from LTP' : 'Insufficient History'}</span>
               </div>
               <div class="stock-metric-card">
                 <span class="stock-metric-label">200 EMA (Institutional)</span>
                 <span class="stock-metric-val">${e200 != null ? '₹' + formatNumber(e200) : 'NA'}</span>
-                <span class="stock-metric-sub ${e200 != null ? 'val-green' : ''}">${e200 != null ? 'Major Institutional Base' : 'Insufficient History'}</span>
+                <span class="stock-metric-sub ${dist200 != null ? (dist200 >= 0 ? 'val-green' : 'val-red') : ''}">${dist200 != null ? (dist200 > 0 ? '+' : '') + dist200 + '% from LTP' : 'Insufficient History'}</span>
               </div>
             </div>
 
