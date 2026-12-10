@@ -5457,16 +5457,23 @@ function fetchRssFeed(feedUrl, fallbackSource = 'Moneycontrol') {
             const linkHref = linkTag && (linkTag[1] || linkTag[3] || '').match(/href=["']([^"']+)["']/i);
             const link = decodeRssText(linkHref ? linkHref[1] : (linkTag ? linkTag[2] : ''));
             const pubDate = textTag(block, 'pubDate') || textTag(block, 'published') || textTag(block, 'updated') || textTag(block, 'date');
-            const source = 'Moneycontrol';
+            const parsedSource = textTag(block, 'source');
+            const source = (parsedSource || fallbackSource || 'Market News').trim();
+            const rawDesc = textTag(block, 'description').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            const summary = rawDesc && rawDesc.toLowerCase() !== title.toLowerCase() ? rawDesc.slice(0, 280) : '';
 
-            // Clean trailing Moneycontrol tag from title
+            // Clean trailing source name from title
             title = title.replace(/\s*[-–|]\s*Moneycontrol(?:\.com)?$/i, '').trim();
+            if (source) {
+              const escSrc = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              title = title.replace(new RegExp(`\\s*[-–|]\\s*${escSrc}$`, 'i'), '').trim();
+            }
 
             const timeValue = pubDate ? new Date(pubDate).getTime() : NaN;
             const ageMins = Number.isFinite(timeValue) ? Math.max(0, Math.floor((Date.now() - timeValue) / 60000)) : null;
             const timeAgo = ageMins === null ? 'Recently' : ageMins < 60 ? `${Math.max(1, ageMins)}m ago` : ageMins < 1440 ? `${Math.floor(ageMins / 60)}h ago` : ageMins < 2880 ? 'Yesterday' : `${Math.floor(ageMins / 1440)}d ago`;
             if (!title || !/^https:\/\//i.test(link)) return null;
-            return { title, link, pubDate, timeAgo, source };
+            return { title, link, pubDate, timeAgo, source, summary };
           }).filter(Boolean);
           resolve(items);
         } catch (err) {
@@ -5491,10 +5498,11 @@ async function fetchLiveIndianNews({ query = '', category = 'all' } = {}) {
   const cleanQ = (query || '').trim();
 
   if (cleanQ) {
+    const trustedDomains = '(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:financialexpress.com OR site:ndtvprofit.com)';
     const qMc = encodeURIComponent(`site:moneycontrol.com ${cleanQ}`);
-    const qBroad = encodeURIComponent(`${cleanQ} (NSE OR BSE OR stock OR share price)`);
+    const qTrusted = encodeURIComponent(`${cleanQ} ${trustedDomains}`);
     feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qMc}&hl=en-IN&gl=IN&ceid=IN:en`, 'Moneycontrol'));
-    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qBroad}&hl=en-IN&gl=IN&ceid=IN:en`, 'Market News'));
+    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qTrusted}&hl=en-IN&gl=IN&ceid=IN:en`, 'Indian Markets'));
   } else {
     // Comprehensive Moneycontrol feeds: General, Stock Markets, and Corporate Earnings
     feedTasks.push(fetchRssFeed('https://news.google.com/rss/search?q=site:moneycontrol.com&hl=en-IN&gl=IN&ceid=IN:en', 'Moneycontrol'));
@@ -6975,11 +6983,11 @@ const server = http.createServer(async (req, res) => {
     let searchTarget = queryParam;
     if (symbolParam && nameParam) {
       const shortName = nameParam.replace(/\b(limited|ltd\.?|inc\.?|corp\.?|industries|enterprises)\b/gi, '').replace(/\.\.\./g, '').trim();
-      searchTarget = (shortName && shortName.toUpperCase() !== symbolParam.toUpperCase())
-        ? `(${symbolParam} OR "${shortName}")`
-        : `${symbolParam}`;
+      searchTarget = (shortName && shortName.length >= 4 && shortName.toUpperCase() !== symbolParam.toUpperCase())
+        ? `"${shortName}"`
+        : `${symbolParam} NSE`;
     } else if (symbolParam) {
-      searchTarget = `${symbolParam}`;
+      searchTarget = `${symbolParam} NSE`;
     }
 
     const cacheKey = `mc_news_${categoryParam}_${searchTarget.toLowerCase()}`;

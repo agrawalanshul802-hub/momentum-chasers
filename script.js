@@ -35657,17 +35657,45 @@
 
       if (newsItems && newsItems.length > 0) {
         const topNews = newsItems.slice(0, 4);
-        container.innerHTML = topNews.map(item => {
-          const safeLink = (item.link && /^https?:\/\//i.test(item.link)) ? item.link : '#';
+        window._tvActiveNewsItems = topNews;
+        container.innerHTML = topNews.map((item, idx) => {
           return `
-          <div class="tv-news-item" style="cursor:pointer;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);transition:background 0.2s;" onclick="window.open('${escapeHtml(safeLink)}', '_blank', 'noopener,noreferrer')" title="Click to read full story on ${escapeHtml(item.source)}">
+          <div class="tv-news-item" style="cursor:pointer;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);transition:background 0.2s;" onclick="openStockNewsModal(${idx})" title="Click to read story summary">
             <div class="tv-news-time font-mono" style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mu);margin-bottom:3px;">
               <span>${escapeHtml(item.timeAgo)} · <strong style="color:var(--ink);">${escapeHtml(item.source)}</strong></span>
-              <span style="font-size:11px;opacity:0.6;">↗</span>
+              <span style="font-size:11px;opacity:0.6;">→</span>
             </div>
             <div class="tv-news-headline" style="font-size:12px;line-height:1.4;color:var(--ink);font-weight:500;">${escapeHtml(item.title)}</div>
           </div>
         `; }).join("");
+        if (!window.openStockNewsModal) {
+          window.openStockNewsModal = function (idx) {
+            const item = (window._tvActiveNewsItems || [])[idx];
+            if (!item) return;
+            const prev = document.getElementById("mc-news-reader-modal");
+            if (prev) prev.remove();
+            const safeLink = (item.link && /^https?:\/\//i.test(item.link)) ? item.link : "";
+            const modal = document.createElement("div");
+            modal.id = "mc-news-reader-modal";
+            modal.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(4,8,18,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+            modal.innerHTML = `
+              <div style="background:var(--sf);border:1px solid var(--bdr);border-radius:14px;max-width:520px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);color:var(--ink);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <span style="font-size:12px;font-weight:700;color:var(--g);">${escapeHtml(item.source || "Market News")} · ${escapeHtml(item.timeAgo || "Recent")}</span>
+                  <button type="button" onclick="document.getElementById('mc-news-reader-modal')?.remove()" style="background:none;border:none;color:var(--mu);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+                </div>
+                <h3 style="margin:0 0 12px 0;font-size:16px;font-weight:800;line-height:1.45;color:var(--ink);">${escapeHtml(item.title)}</h3>
+                <p style="margin:0 0 18px 0;font-size:13px;line-height:1.55;color:var(--mu);">${escapeHtml(item.summary || "Published via verified Indian financial news feed. Open the original source below if you want to read the full article.")}</p>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                  <button type="button" onclick="document.getElementById('mc-news-reader-modal')?.remove()" style="padding:8px 14px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;">Close</button>
+                  ${safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;border-radius:8px;background:var(--g);color:#052e16;font-size:12px;font-weight:800;text-decoration:none;">Read Full Article ↗</a>` : ""}
+                </div>
+              </div>
+            `;
+            modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+            document.body.appendChild(modal);
+          };
+        }
         if (statusEl) {
           statusEl.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);"></span> Live (${newsItems.length})`;
         }
