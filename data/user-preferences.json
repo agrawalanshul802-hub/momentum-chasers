@@ -705,7 +705,11 @@
     "updatedAt": "2026-12-06T05:19:55.031Z"
   },
   "guest@momentumchasers.in": {
-    "watchlist": [],
+    "watchlist": [
+      "TONBO",
+      "ABB",
+      "ADANIPORTS"
+    ],
     "alerts": [
       {
         "id": "alert_symb_1",
@@ -718,7 +722,7 @@
         "type": "ema_golden",
         "targetValue": 0,
         "note": "Golden cross confirmation",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 420,
         "isActive": true,
         "isTriggered": false,
@@ -735,7 +739,7 @@
         "type": "price_above",
         "targetValue": 1068,
         "note": "Breakout level pivot",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 1045,
         "isActive": true,
         "isTriggered": false,
@@ -752,7 +756,7 @@
         "type": "price_below",
         "targetValue": 258,
         "note": "Key support stop loss",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 265,
         "isActive": true,
         "isTriggered": false,
@@ -769,7 +773,7 @@
         "type": "price_below",
         "targetValue": 240,
         "note": "Support level retest",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 248,
         "isActive": true,
         "isTriggered": false,
@@ -786,7 +790,7 @@
         "type": "price_above",
         "targetValue": 660,
         "note": "Major swing resistance breakout",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 635,
         "isActive": true,
         "isTriggered": false,
@@ -803,31 +807,14 @@
         "type": "price_above",
         "targetValue": 615,
         "note": "Breakout pivot confirmation",
-        "createdAt": "2026-11-23T11:16:57.554Z",
+        "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 605,
-        "isActive": true,
-        "isTriggered": false,
-        "lastTriggeredAt": null
-      },
-      {
-        "id": "alert_bpl_7",
-        "symbol": "BPL",
-        "name": "BPL",
-        "exchange": "NSE",
-        "alertType": "Price",
-        "timeframe": "1 Day",
-        "conditionText": "Price greater than 120",
-        "type": "price_above",
-        "targetValue": 120,
-        "note": "Momentum continuation",
-        "createdAt": "2026-11-23T11:16:57.554Z",
-        "createdPrice": 114,
         "isActive": true,
         "isTriggered": false,
         "lastTriggeredAt": null
       }
     ],
-    "theme": "midnight",
+    "theme": "white",
     "screenerCols": {
       "cap": true,
       "sector": true,
@@ -838,6 +825,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-08T17:13:14.309Z"
+    "updatedAt": "2026-12-10T13:20:46.817Z"
   }
 }
