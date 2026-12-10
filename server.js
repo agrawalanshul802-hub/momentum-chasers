@@ -562,9 +562,9 @@ const quantEngine = new QuantEngine();
 // ------------------------------------------------------------------------------
 // 3. MULTI-KEY YAHOO FINANCE PROXY ENGINE
 // ------------------------------------------------------------------------------
-function fetchWithKeyPool(yahooPath) {
+function fetchWithKeyPool(yahooPath, depth = 0) {
   return new Promise((resolve, reject) => {
-    const key = keyPool.acquireKey('yahoo') || { host: 'query1.finance.yahoo.com', id: 'default' };
+    const key = keyPool.acquireKey('yahoo') || { host: depth % 2 === 0 ? 'query1.finance.yahoo.com' : 'query2.finance.yahoo.com', id: 'default' };
 
     const options = {
       hostname: key.host || 'query1.finance.yahoo.com',
@@ -585,24 +585,28 @@ function fetchWithKeyPool(yahooPath) {
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(data);
-        } else if (res.statusCode === 429) {
+        } else if (res.statusCode === 429 && depth < 2) {
           keyPool.markRateLimited(key.id, 60);
-          // Auto failover to secondary key
-          fetchWithKeyPool(yahooPath).then(resolve).catch(reject);
-        } else {
-          // If query1 failed, try query2 fallback
+          // Bounded failover to secondary host
           fallbackFetch(yahooPath).then(resolve).catch(reject);
+        } else if (depth < 1) {
+          // If query1 failed, try query2 fallback once
+          fallbackFetch(yahooPath).then(resolve).catch(reject);
+        } else {
+          reject(new Error(`Yahoo HTTP ${res.statusCode}`));
         }
       });
     });
 
     req.on('error', () => {
-      fallbackFetch(yahooPath).then(resolve).catch(reject);
+      if (depth < 1) fallbackFetch(yahooPath).then(resolve).catch(reject);
+      else reject(new Error('Yahoo request failed'));
     });
 
-    req.setTimeout(8000, () => {
+    req.setTimeout(7000, () => {
       req.destroy();
-      fallbackFetch(yahooPath).then(resolve).catch(reject);
+      if (depth < 1) fallbackFetch(yahooPath).then(resolve).catch(reject);
+      else reject(new Error('Yahoo timeout'));
     });
 
     req.end();
@@ -6036,8 +6040,10 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/v8/finance/')) {
     const yahooPath = req.url;
     const cacheKey = `direct_${yahooPath}`;
+    const isLongChart = /range=(5y|1y|max)/i.test(yahooPath);
+    const ttlMs = isLongChart ? 10 * 60 * 1000 : CACHE_TTL_MS;
     const cached = CACHE.get(cacheKey);
-    if (cached && (Date.now() - cached.time < CACHE_TTL_MS)) {
+    if (cached && (Date.now() - cached.time < ttlMs)) {
       res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'HIT' });
       res.end(cached.data);
       return;
@@ -6049,6 +6055,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'MISS' });
       res.end(data);
     } catch (err) {
+      if (cached && cached.data) {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'STALE' });
+        res.end(cached.data);
+        return;
+      }
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Failed to fetch from Yahoo Finance', details: err.message }));
     }

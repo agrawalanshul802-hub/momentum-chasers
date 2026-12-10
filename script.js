@@ -11274,7 +11274,7 @@
       if (localBase) {
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 8000);
+          const tId = setTimeout(() => ctrl.abort(), 15000);
           const localRes = await fetch(`${localBase}${urlPath}`, { cache: "no-store", signal: ctrl.signal });
           clearTimeout(tId);
           if (localRes.ok) {
@@ -11282,7 +11282,7 @@
             if (json?.chart?.result) return json;
           }
         } catch (e) {
-          // Local server not active, continue to browser proxies
+          // Fall through to /api/chart or browser proxies
         }
       }
 
@@ -11409,6 +11409,19 @@
             }
           }
           if (pts.length >= 1) {
+            // Ensure strictly ascending unique timestamps for LightweightCharts
+            pts.sort((a, b) => a.time - b.time);
+            const dedupPts = [];
+            for (let idx = 0; idx < pts.length; idx++) {
+              if (dedupPts.length && dedupPts[dedupPts.length - 1].time === pts[idx].time) {
+                dedupPts[dedupPts.length - 1] = pts[idx];
+              } else {
+                dedupPts.push(pts[idx]);
+              }
+            }
+            pts.length = 0;
+            pts.push(...dedupPts);
+
             // Normalize partial/unadjusted splits or demergers in Yahoo OHLC history
             if (interval === "1d" || interval === "1wk") {
               const splitEvents = Object.values(r0.events?.splits || {}).map(sp => ({
@@ -12712,13 +12725,13 @@
     }
 
     if (typeof YahooFinanceLiveService !== "undefined" && !_inFlightChartSyncs.has(symbol)) {
-      if (CHART_DATA[symbol] && CHART_DATA[symbol]._failed) {
+      if (CHART_DATA[symbol] && CHART_DATA[symbol]._failed && (Date.now() - (CHART_DATA[symbol]._failedAt || 0) < 12000)) {
         return null;
       }
       const p = YahooFinanceLiveService.syncStock(symbol)
         .then(live => {
           if (!live) {
-            CHART_DATA[symbol] = { isLive: false, _failed: true };
+            CHART_DATA[symbol] = { isLive: false, _failed: true, _failedAt: Date.now() };
           }
           if (State.view === "stock" && State.activeStock === symbol) {
             renderNativeCandlestickChart(symbol);
@@ -12726,7 +12739,7 @@
           return live;
         })
         .catch(() => {
-          CHART_DATA[symbol] = { isLive: false, _failed: true };
+          CHART_DATA[symbol] = { isLive: false, _failed: true, _failedAt: Date.now() };
           if (State.view === "stock" && State.activeStock === symbol) {
             renderNativeCandlestickChart(symbol);
           }
