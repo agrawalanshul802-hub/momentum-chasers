@@ -795,23 +795,6 @@
         "isActive": true,
         "isTriggered": false,
         "lastTriggeredAt": null
-      },
-      {
-        "id": "alert_ttk_6",
-        "symbol": "TTKPRESTIG",
-        "name": "TTK Prestige",
-        "exchange": "NSE",
-        "alertType": "Price",
-        "timeframe": "1 Day",
-        "conditionText": "Price greater than 615",
-        "type": "price_above",
-        "targetValue": 615,
-        "note": "Breakout pivot confirmation",
-        "createdAt": "2026-11-23T15:31:47.280Z",
-        "createdPrice": 605,
-        "isActive": true,
-        "isTriggered": false,
-        "lastTriggeredAt": null
       }
     ],
     "theme": "white",
@@ -825,6 +808,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-10T13:20:46.817Z"
+    "updatedAt": "2026-12-10T13:20:54.217Z"
   }
 }
