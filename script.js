@@ -20392,7 +20392,7 @@
 
               <div class="tv-market-status-row">
                 <span class="tv-status-badge closed">● Market closed</span>
-                <span style="font-size:11px;color:#818cf8;font-family:var(--font-mono);display:inline-flex;align-items:center;gap:4px;">⚡ Dhan Live Feed</span>
+                <span style="font-size:12px;color:#818cf8;font-family:var(--font-mono);display:inline-flex;align-items:center;gap:4px;">⚡ NSE/BSE EOD Feed</span>
               </div>
 
               <!-- Day's Range Visual Slider (Matching Image 2!) -->
