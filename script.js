@@ -11373,8 +11373,82 @@
       return Math.round((100 - (100 / (1 + rs))) * 10) / 10;
     },
 
-    // Fetch live chart and compute true 5y technical EMAs (with automatic .NS <-> .BO fallback)
+    // Fetch live chart and compute true 5y technical EMAs (instant pre-cached EOD primary + live Yahoo fallback)
     async fetchLiveChart(symbol, range = "5y", interval = "1d") {
+      if (range === "5y" && interval === "1d" && !String(symbol || "").startsWith("^")) {
+        try {
+          const cleanSym = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+          const localBase = getApiBase();
+          let eodChart = null;
+          if (localBase) {
+            const eodRes = await fetch(`${localBase}/api/eod-chart?symbol=${encodeURIComponent(cleanSym)}`, { cache: "no-store" });
+            if (eodRes.ok) {
+              const eodJson = await eodRes.json();
+              if (eodJson && eodJson.success && eodJson.chart) eodChart = eodJson.chart;
+            }
+          } else {
+            const ch = cleanSym.charAt(0);
+            const bucket = /^[A-Z]$/.test(ch) ? ch : "_";
+            const shardRes = await fetch(`./data/charts/${bucket}.json`, { cache: "no-store" });
+            if (shardRes.ok) {
+              const shard = await shardRes.json();
+              if (shard && shard[cleanSym]) eodChart = shard[cleanSym];
+            }
+          }
+          if (eodChart && Array.isArray(eodChart.c) && eodChart.c.length >= 1) {
+            const candleData = eodChart.c.map(row => ({ time: row[0], open: row[1], high: row[2], low: row[3], close: row[4] }));
+            const volumeData = eodChart.c.map(row => ({
+              time: row[0],
+              value: row[5] || 0,
+              color: row[4] >= row[1] ? "rgba(34, 197, 94, 0.45)" : "rgba(239, 68, 68, 0.45)"
+            }));
+            const mapEma = (arr) => Array.isArray(arr)
+              ? candleData.map((c, idx) => (arr[idx] != null ? { time: c.time, value: arr[idx] } : null)).filter(Boolean)
+              : [];
+            const ema10Data = mapEma(eodChart.e10);
+            const ema20Data = mapEma(eodChart.e20);
+            const ema50Data = mapEma(eodChart.e50);
+            const ema200Data = mapEma(eodChart.e200);
+            const allPrices = candleData.map(c => c.close);
+            const windowPoints = candleData.slice(-30);
+            const prices = windowPoints.map(c => c.close);
+            const rawVols = volumeData.slice(-30).map(v => v.value);
+            const maxRawVol = Math.max(...rawVols, 1);
+            const volumes = rawVols.map(v => Math.max(15, Math.round((v / maxRawVol) * 120)));
+            const currentPrice = allPrices[allPrices.length - 1];
+            const previousClose = allPrices.length >= 2 ? allPrices[allPrices.length - 2] : currentPrice;
+            const chgPercent = previousClose ? ((currentPrice - previousClose) / previousClose) * 100 : 0;
+            return {
+              symbol,
+              ySymbol: `${cleanSym}.NS`,
+              meta: { regularMarketPrice: currentPrice, fiftyTwoWeekHigh: eodChart.h52, fiftyTwoWeekLow: eodChart.l52 },
+              prices,
+              ema10: (eodChart.e10 || []).slice(-30),
+              ema20: (eodChart.e20 || []).slice(-30),
+              ema50: (eodChart.e50 || []).slice(-30),
+              ema200: (eodChart.e200 || []).slice(-30),
+              volumes,
+              candleData,
+              volumeData,
+              ema10Data,
+              ema20Data,
+              ema50Data,
+              ema200Data,
+              currentPrice: Math.round(currentPrice * 100) / 100,
+              previousClose: Math.round(previousClose * 100) / 100,
+              chgPercent: Math.round(chgPercent * 100) / 100,
+              rsi: this.calculateRSI(allPrices, 14),
+              high52: eodChart.h52 || Math.max(...allPrices),
+              low52: eodChart.l52 || Math.min(...allPrices),
+              isLive: true,
+              lastUpdated: new Date()
+            };
+          }
+        } catch (_) {
+          // Fall through seamlessly to live Yahoo Finance fetch
+        }
+      }
+
       const primary = this.getYahooSymbol(symbol);
       const candidates = [primary];
       if (primary.endsWith(".NS")) candidates.push(primary.slice(0, -3) + ".BO");

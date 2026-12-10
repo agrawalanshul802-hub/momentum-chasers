@@ -6066,6 +6066,41 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 2b. Instant Pre-Cached EOD Chart Endpoint (/api/eod-chart?symbol=ABB)
+  if (pathname === '/api/eod-chart' && req.method === 'GET') {
+    const rawSym = (parsedUrl.query.symbol || '').toString().trim().toUpperCase().replace(/\.(NS|BO)$/i, '');
+    if (!rawSym) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Missing symbol' }));
+      return;
+    }
+    const ch = rawSym.charAt(0);
+    const bucket = /^[A-Z]$/.test(ch) ? ch : '_';
+    const shardCacheKey = `eod_chart_shard_${bucket}`;
+    let shardMap = null;
+    const cachedShard = CACHE.get(shardCacheKey);
+    if (cachedShard && (Date.now() - cachedShard.time < 5 * 60 * 1000)) {
+      shardMap = cachedShard.data;
+    } else {
+      const shardPath = path.join(__dirname, 'data', 'charts', `${bucket}.json`);
+      if (fs.existsSync(shardPath)) {
+        try {
+          shardMap = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
+          CACHE.set(shardCacheKey, { time: Date.now(), data: shardMap });
+        } catch (_) { }
+      }
+    }
+    const entry = shardMap && shardMap[rawSym];
+    if (entry && Array.isArray(entry.c) && entry.c.length > 0) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' });
+      res.end(JSON.stringify({ success: true, symbol: rawSym, chart: entry }));
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'Not in EOD chart cache' }));
+    return;
+  }
+
   // 3. /api/chart endpoint
   if (pathname === '/api/chart') {
     const symbol = parsedUrl.query.symbol;

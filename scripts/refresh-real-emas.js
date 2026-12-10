@@ -66,19 +66,24 @@ async function fetchOne(sym) {
       const result = json?.chart?.result?.[0];
       if (!result) continue;
       const ts = result.timestamp || [];
+      const opensRaw = result.indicators?.quote?.[0]?.open || [];
       const closesRaw = result.indicators?.quote?.[0]?.close || [];
       const highsRaw = result.indicators?.quote?.[0]?.high || [];
       const lowsRaw = result.indicators?.quote?.[0]?.low || [];
+      const volsRaw = result.indicators?.quote?.[0]?.volume || [];
       const daily = [];
       for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
         const c = closesRaw[i];
         if (typeof c === 'number' && isFinite(c) && c > 0) {
-          const h = (typeof highsRaw[i] === 'number' && isFinite(highsRaw[i]) && highsRaw[i] > 0) ? highsRaw[i] : c;
-          const l = (typeof lowsRaw[i] === 'number' && isFinite(lowsRaw[i]) && lowsRaw[i] > 0) ? lowsRaw[i] : c;
-          daily.push({ t: ts[i], c, h, l });
+          const o = (typeof opensRaw[i] === 'number' && isFinite(opensRaw[i]) && opensRaw[i] > 0) ? opensRaw[i] : c;
+          const h = (typeof highsRaw[i] === 'number' && isFinite(highsRaw[i]) && highsRaw[i] > 0) ? highsRaw[i] : Math.max(o, c);
+          const l = (typeof lowsRaw[i] === 'number' && isFinite(lowsRaw[i]) && lowsRaw[i] > 0) ? lowsRaw[i] : Math.min(o, c);
+          const v = (typeof volsRaw[i] === 'number' && isFinite(volsRaw[i]) && volsRaw[i] >= 0) ? Math.round(volsRaw[i]) : 0;
+          daily.push({ t: ts[i], o, c, h, l, v });
         }
       }
       if (daily.length < 5) continue;
+      daily.sort((a, b) => a.t - b.t);
 
       // Normalize partial/unadjusted splits or demergers in Yahoo OHLC history
       const splitEvents = Object.values(result.events?.splits || {}).map(sp => ({
@@ -94,6 +99,7 @@ async function fetchOne(sym) {
           if (factor > 1) {
             hasRecentSplit = true;
             for (let k = 0; k < i; k++) {
+              daily[k].o /= factor;
               daily[k].c /= factor;
               daily[k].h /= factor;
               daily[k].l /= factor;
@@ -135,6 +141,12 @@ async function fetchOne(sym) {
 
       const lastVal = (s) => (s.length && s[s.length - 1] != null) ? Number(s[s.length - 1].toFixed(2)) : null;
 
+      const SHOW_CANDLES = 120;
+      const startIdx = Math.max(0, daily.length - SHOW_CANDLES);
+      const r2 = (n) => Math.round(n * 100) / 100;
+      const chartCandles = daily.slice(startIdx).map(pt => [pt.t, r2(pt.o), r2(Math.max(pt.h, pt.o, pt.c)), r2(Math.min(pt.l, pt.o, pt.c)), r2(pt.c), pt.v]);
+      const sliceEma = (arr) => arr.length ? arr.slice(startIdx).map(v => v != null ? r2(v) : null) : [];
+
       return {
         currentClose: cur,
         chg1d,
@@ -164,7 +176,16 @@ async function fetchOne(sym) {
         _high52: high52,
         _low52: low52,
         _ath5y: ath5y,
-        _hasRecentSplit: hasRecentSplit
+        _hasRecentSplit: hasRecentSplit,
+        _chartPayload: {
+          c: chartCandles,
+          e10: sliceEma(d10),
+          e20: sliceEma(d20),
+          e50: sliceEma(d50),
+          e200: sliceEma(d200),
+          h52: high52,
+          l52: low52
+        }
       };
     } catch (_) {
     } finally {
@@ -200,6 +221,7 @@ async function main() {
   }
 
   const BATCH = 30;
+  const chartBuckets = {};
   let updated = 0;
   for (let i = 0; i < syms.length; i += BATCH) {
     const slice = syms.slice(i, i + BATCH);
@@ -209,7 +231,13 @@ async function main() {
       if (!u) continue;
       const symKey = slice[j];
       const rec = map[symKey];
-      const { _high52, _low52, _ath5y, _hasRecentSplit, ...emaFields } = u;
+      const { _high52, _low52, _ath5y, _hasRecentSplit, _chartPayload, ...emaFields } = u;
+      if (_chartPayload && _chartPayload.c && _chartPayload.c.length) {
+        const ch = String(symKey || '').trim().toUpperCase().charAt(0);
+        const bucket = /^[A-Z]$/.test(ch) ? ch : '_';
+        if (!chartBuckets[bucket]) chartBuckets[bucket] = {};
+        chartBuckets[bucket][String(symKey).toUpperCase()] = _chartPayload;
+      }
       for (const [k, v] of Object.entries(emaFields)) {
         if (v !== undefined && v !== null) rec[k] = v;
         else if (k === 'ema200' || k === 'emaCross' || k === 'emaCrossCandles' || k === 'wEma200' || k === 'wEmaCross' || k === 'wEmaCrossCandles') {
@@ -244,7 +272,14 @@ async function main() {
   if (Array.isArray(uList) && uList.length > 0) fs.writeFileSync(uPath, JSON.stringify(uList), 'utf8');
   const jsPath = path.join(__dirname, '..', 'data', 'screeningmantis-emas.js');
   fs.writeFileSync(jsPath, `window._screeningMantisEmaMap = ${outStr};\n`, 'utf8');
-  console.log(`Done! Updated ${updated}/${syms.length} stocks.`);
+  const chartsDir = path.join(__dirname, '..', 'data', 'charts');
+  if (!fs.existsSync(chartsDir)) fs.mkdirSync(chartsDir, { recursive: true });
+  let chartBucketCount = 0;
+  for (const [bucket, payload] of Object.entries(chartBuckets)) {
+    fs.writeFileSync(path.join(chartsDir, `${bucket}.json`), JSON.stringify(payload), 'utf8');
+    chartBucketCount++;
+  }
+  console.log(`Done! Updated ${updated}/${syms.length} stocks and ${chartBucketCount} EOD chart shards.`);
 }
 
 main().catch(err => {
