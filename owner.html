@@ -1945,6 +1945,24 @@
       <div class="card-subtitle">
         Active subscriber VIP passes, secret PINs, hardware bindings, and manual pass generator.
       </div>
+      <div id="owner-revenue-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0;">
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Total Revenue</div>
+          <div id="kpi-sub-revenue" style="font-size:20px;font-weight:800;color:#34d399;margin-top:3px;">₹0</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Active VIP</div>
+          <div id="kpi-sub-active" style="font-size:20px;font-weight:800;color:#38bdf8;margin-top:3px;">0</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Pending</div>
+          <div id="kpi-sub-pending" style="font-size:20px;font-weight:800;color:#fbbf24;margin-top:3px;">0</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.22);">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">Expired / Revoked</div>
+          <div id="kpi-sub-expired" style="font-size:20px;font-weight:800;color:#f87171;margin-top:3px;">0</div>
+        </div>
+      </div>
 
       <!-- Quick Issue VIP Pass Box -->
       <div style="background:#090d14;border:1px solid var(--card-border);border-radius:8px;padding:16px;margin:16px 0;">
@@ -2124,6 +2142,11 @@
       </div>
       <div class="card-subtitle">User-submitted Stock Name, Entry Price, and Vision doubts. Reply directly inside each
         ticket — users see your reply inside their ticket thread.</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;" id="owner-doubts-filter-bar">
+        <button type="button" class="btn-outline" data-doubt-filter="all" onclick="setOwnerDoubtFilter('all')" style="padding:4px 12px;font-size:11.5px;border-color:#38bdf8;color:#38bdf8;">All (<span id="od-cnt-all">0</span>)</button>
+        <button type="button" class="btn-outline" data-doubt-filter="open" onclick="setOwnerDoubtFilter('open')" style="padding:4px 12px;font-size:11.5px;">Open (<span id="od-cnt-open">0</span>)</button>
+        <button type="button" class="btn-outline" data-doubt-filter="replied" onclick="setOwnerDoubtFilter('replied')" style="padding:4px 12px;font-size:11.5px;">Replied (<span id="od-cnt-replied">0</span>)</button>
+      </div>
       <div id="owner-doubts-list" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
         <div style="text-align:center;padding:24px;color:var(--text-muted);">Loading stock doubt tickets...</div>
       </div>
@@ -2314,6 +2337,27 @@
 
         <div id="pipeline-fii-console"
           style="display:none;margin-top:14px;padding:12px;border-radius:8px;background:#050914;border:1px solid rgba(255,255,255,0.1);font-family:monospace;font-size:12px;color:#38bdf8;max-height:160px;overflow-y:auto;white-space:pre-wrap;">
+        </div>
+      </div>
+
+      <!-- CACHE & SECURITY ACTIVITY LOG CARD -->
+      <div class="studio-card" style="margin-top:18px;">
+        <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span>🛡️</span> <span>Server Cache &amp; Owner Activity Log</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-outline" style="padding:5px 12px;font-size:12px;border-color:rgba(245,158,11,0.45);color:#fbbf24;" onclick="flushServerCache()">
+              ⚡ Flush Server Cache
+            </button>
+            <button type="button" class="btn-outline" style="padding:5px 12px;font-size:12px;" onclick="loadOwnerAuditLog()">
+              ↻ Refresh Log
+            </button>
+          </div>
+        </div>
+        <div class="card-subtitle">Instantly clear in-memory API/chart caches or inspect recent Owner Panel actions.</div>
+        <div id="owner-audit-log-list" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">
+          <div style="color:var(--text-muted);font-size:12.5px;">Loading activity log...</div>
         </div>
       </div>
 
@@ -3401,7 +3445,7 @@
       else if (tabName === 'coupons') fetchCoupons();
       else if (tabName === 'gateway') fetchGatewaySettings();
       else if (tabName === 'subscribers') { fetchMasterCode(); fetchPurchases(); }
-      else if (tabName === 'pipeline') { fetchPipelineStatus(); }
+      else if (tabName === 'pipeline') { fetchPipelineStatus(); loadOwnerAuditLog(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
       else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
@@ -3807,9 +3851,36 @@
           if (data && data.success && Array.isArray(data.purchases)) {
             allPurchases = data.purchases;
             updatePendingPurchasesBadge(allPurchases);
+            renderRevenueKpis(allPurchases);
             renderPurchasesTable(allPurchases);
           }
         });
+    }
+
+    function renderRevenueKpis(list) {
+      var rows = list || [];
+      var rev = 0, active = 0, pending = 0, expired = 0;
+      var now = Date.now();
+      rows.forEach(function (p) {
+        var st = String(p.status || '');
+        if (st === 'Active' || st === 'Active (Auto-Verified)') {
+          rev += Number(p.amount) || 0;
+          if (p.expiresAt && new Date(p.expiresAt).getTime() <= now) expired++;
+          else active++;
+        } else if (st === 'Pending Approval') {
+          pending++;
+        } else {
+          expired++;
+        }
+      });
+      var rEl = document.getElementById('kpi-sub-revenue');
+      var aEl = document.getElementById('kpi-sub-active');
+      var pEl = document.getElementById('kpi-sub-pending');
+      var eEl = document.getElementById('kpi-sub-expired');
+      if (rEl) rEl.textContent = '₹' + rev.toLocaleString('en-IN');
+      if (aEl) aEl.textContent = String(active);
+      if (pEl) pEl.textContent = String(pending);
+      if (eEl) eEl.textContent = String(expired);
     }
 
     function updatePendingPurchasesBadge(list) {
@@ -5020,6 +5091,18 @@
         });
     }
 
+    var ownerDoubtFilter = 'all';
+    var cachedOwnerDoubts = [];
+    function setOwnerDoubtFilter(f) {
+      ownerDoubtFilter = f || 'all';
+      document.querySelectorAll('#owner-doubts-filter-bar button').forEach(function (b) {
+        var isActive = b.getAttribute('data-doubt-filter') === ownerDoubtFilter;
+        b.style.borderColor = isActive ? '#38bdf8' : '';
+        b.style.color = isActive ? '#38bdf8' : '';
+      });
+      renderOwnerDoubtsList();
+    }
+
     function loadOwnerStockDoubts() {
       var listEl = document.getElementById('owner-doubts-list');
       if (!listEl) return;
@@ -5031,16 +5114,43 @@
             listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#f87171;">Could not load stock doubt tickets.</div>';
             return;
           }
-          if (data.doubts.length === 0) {
-            listEl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">No stock doubt tickets submitted yet.</div>';
-            return;
-          }
-          var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-          listEl.innerHTML = data.doubts.map(function (t) {
+          cachedOwnerDoubts = data.doubts;
+          renderOwnerDoubtsList();
+        })
+        .catch(function () {
+          listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#f87171;">Network error loading stock doubts.</div>';
+        });
+    }
+
+    function renderOwnerDoubtsList() {
+      var listEl = document.getElementById('owner-doubts-list');
+      if (!listEl) return;
+      var allList = cachedOwnerDoubts || [];
+      var openCnt = allList.filter(function (t) { return t.status !== 'Replied'; }).length;
+      var repCnt = allList.filter(function (t) { return t.status === 'Replied'; }).length;
+      var cAll = document.getElementById('od-cnt-all');
+      var cOpen = document.getElementById('od-cnt-open');
+      var cRep = document.getElementById('od-cnt-replied');
+      if (cAll) cAll.textContent = allList.length;
+      if (cOpen) cOpen.textContent = openCnt;
+      if (cRep) cRep.textContent = repCnt;
+
+      var filtered = allList.filter(function (t) {
+        if (ownerDoubtFilter === 'open') return t.status !== 'Replied';
+        if (ownerDoubtFilter === 'replied') return t.status === 'Replied';
+        return true;
+      });
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">No matching stock doubt tickets.</div>';
+        return;
+      }
+      var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      listEl.innerHTML = filtered.map(function (t) {
             var dt = t.createdAt ? new Date(t.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
             var isReplied = t.status === 'Replied';
             var badgeBg = isReplied ? 'rgba(16,185,129,0.16)' : 'rgba(245,158,11,0.16)';
             var badgeClr = isReplied ? '#34d399' : '#fbbf24';
+            var planTag = t.planLabel ? ('<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,0.14);color:#38bdf8;">' + esc(t.planLabel) + (t.quotaLimit ? ' (' + t.quotaLimit + ')' : '') + '</span>') : '';
             var repliesHtml = (t.replies || []).map(function (rep) {
               var rDt = rep.createdAt ? new Date(rep.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
               var repImgHtml = rep.image
@@ -5063,6 +5173,7 @@
               '<span style="font-family:monospace;font-size:11.5px;font-weight:800;color:#38bdf8;">' + esc(t.ticketNo || t.id) + '</span>' +
               '<strong style="font-size:14px;color:#f8fafc;">' + esc(t.stockName) + '</strong>' +
               '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + badgeBg + ';color:' + badgeClr + ';">' + esc(t.status || 'Open') + '</span>' +
+              planTag +
               '</div>' +
               '<span style="font-size:11.5px;color:#94a3b8;">' + esc(dt) + ' · ' + esc(t.userName || 'Trader') + (t.userEmail ? ' (' + esc(t.userEmail) + ')' : '') + '</span>' +
               '</div>' +
@@ -5083,9 +5194,43 @@
               '</div>' +
               '</div>';
           }).join('');
-        })
-        .catch(function () {
-          listEl.innerHTML = '<div style="text-align:center;padding:20px;color:#f87171;">Network error loading stock doubts.</div>';
+    }
+
+    function flushServerCache() {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/flush-cache', { method: 'POST', headers: { 'x-owner-pin': pin } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            showToast('Server cache flushed (' + d.cleared.apiCache + ' API + ' + d.cleared.staticCache + ' static)');
+            loadOwnerAuditLog();
+          } else {
+            showToast((d && d.error) || 'Failed to flush cache', true);
+          }
+        }).catch(function () { showToast('Network error flushing cache', true); });
+    }
+
+    function loadOwnerAuditLog() {
+      var el = document.getElementById('owner-audit-log-list');
+      if (!el) return;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/audit-log?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': pin } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.success || !Array.isArray(d.logs) || d.logs.length === 0) {
+            el.innerHTML = '<div style="color:var(--text-muted);font-size:12.5px;">No recent owner activity recorded yet.</div>';
+            return;
+          }
+          var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+          el.innerHTML = d.logs.map(function (item) {
+            var dt = item.at ? new Date(item.at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '';
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.14);font-size:12px;">' +
+              '<div><strong style="color:#f8fafc;">' + esc(item.action) + '</strong>' + (item.detail ? ' <span style="color:#94a3b8;">· ' + esc(item.detail) + '</span>' : '') + '</div>' +
+              '<span style="color:#64748b;font-family:monospace;white-space:nowrap;">' + esc(dt) + '</span>' +
+              '</div>';
+          }).join('');
+        }).catch(function () {
+          el.innerHTML = '<div style="color:#f87171;font-size:12.5px;">Could not load audit log.</div>';
         });
     }
 

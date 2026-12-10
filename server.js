@@ -7308,6 +7308,29 @@ const server = http.createServer(async (req, res) => {
   // 6g. Owner Trading Ideas & Curated Setups Engine: /api/owner-ideas
   const ownerIdeasPath = path.join(__dirname, 'data', 'owner-ideas.json');
   const OWNER_PIN = (process.env.OWNER_PIN || '264500').toString().trim();
+  const ownerAuditLog = [];
+  function recordOwnerAudit(action, detail = '') {
+    try {
+      ownerAuditLog.unshift({
+        id: 'aud_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        action: String(action || 'Event'),
+        detail: String(detail || '').slice(0, 200),
+        at: new Date().toISOString()
+      });
+      if (ownerAuditLog.length > 50) ownerAuditLog.length = 50;
+      supabaseStore.syncKv('owner_audit_log', ownerAuditLog).catch(() => { });
+    } catch (_) { }
+  }
+  if (supabaseStore.getSupabaseConfig().enabled && !global._ownerAuditHydrated) {
+    global._ownerAuditHydrated = true;
+    supabaseStore.selectAll('mc_kv_config').then(rows => {
+      if (!Array.isArray(rows)) return;
+      const entry = rows.find(r => r && r.key === 'owner_audit_log' && Array.isArray(r.value));
+      if (entry && entry.value.length && ownerAuditLog.length === 0) {
+        ownerAuditLog.push(...entry.value.slice(0, 50));
+      }
+    }).catch(() => { });
+  }
   function isAuthorizedOwnerPin(pin) {
     const p = (pin || '').toString().trim();
     if (!p || !OWNER_PIN) return false;
@@ -8930,8 +8953,12 @@ const server = http.createServer(async (req, res) => {
     const list = readStockDoubts();
 
     if (isOwner) {
+      const enriched = list.map(t => {
+        const q = getStockDoubtQuotaForRequest({ headers: {} }, t.userEmail || '');
+        return { ...t, planLabel: q.planLabel || 'Free Plan', quotaLimit: Number.isFinite(q.limit) ? q.limit : 0 };
+      });
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ success: true, count: list.length, doubts: list }));
+      res.end(JSON.stringify({ success: true, count: enriched.length, doubts: enriched }));
       return;
     }
 
@@ -9753,6 +9780,42 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ success: false, error: err.message }));
       return;
     }
+  }
+
+  if (pathname === '/api/owner/flush-cache' && req.method === 'POST') {
+    const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      recordOwnerAudit('Failed PIN (Flush Cache)', 'Unauthorized attempt');
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    const cacheEntries = CACHE.size;
+    const staticEntries = STATIC_FILE_CACHE.size;
+    CACHE.clear();
+    STATIC_FILE_CACHE.clear();
+    try {
+      ScreeningMantisService.lastSectorsTime = 0;
+      ScreeningMantisService.lastSnapshotTime = 0;
+      ScreeningMantisService.lastBreadthTime = 0;
+      ScreeningMantisService.lastSectorShareTime = 0;
+    } catch (_) { }
+    recordOwnerAudit('Server Cache Flushed', `Cleared ${cacheEntries} API + ${staticEntries} static cache entries`);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, cleared: { apiCache: cacheEntries, staticCache: staticEntries } }));
+    return;
+  }
+
+  if (pathname === '/api/owner/audit-log' && req.method === 'GET') {
+    const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ success: true, logs: ownerAuditLog.slice(0, 30) }));
+    return;
   }
 
   if (pathname === '/api/owner/db-status' && req.method === 'GET') {
