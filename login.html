@@ -9906,6 +9906,148 @@
     })();
   </script>
 
+  <!-- Owner-Controlled 3D GiftBox Offer Widget -->
+  <style>
+    @keyframes mcGiftFloat {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes mcGiftPop {
+      0% { opacity: 0; transform: scale(0.08); }
+      62% { opacity: 1; transform: scale(1.045); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    #mc-giftbox-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 9500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      animation: mcGiftFloat 3s ease-in-out infinite;
+    }
+    #mc-giftbox-fab:hover { filter: drop-shadow(0 12px 24px rgba(0,0,0,0.5)); transform: scale(1.06); }
+    .mc-gift-lid { transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); transform-origin: center bottom; }
+    #mc-giftbox-fab.is-opening .mc-gift-lid { transform: translateY(-16px) rotate(-14deg); }
+    .mc-gift-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+    #mc-gift-reveal-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10080;
+      background: rgba(4, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .mc-gift-card {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 24px;
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+      animation: mcGiftPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+  <button type="button" id="mc-giftbox-fab" aria-label="Open the gift">
+    <svg width="74" height="74" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="mc-gift-body">
+        <rect x="14" y="34" width="52" height="36" rx="6" fill="var(--gift-box, #c8102e)"/>
+        <rect x="35" y="34" width="10" height="36" fill="var(--gift-ribbon, #f5c518)"/>
+        <rect x="14" y="34" width="52" height="6" fill="rgba(0,0,0,0.18)"/>
+      </g>
+      <g class="mc-gift-lid">
+        <rect x="10" y="22" width="60" height="14" rx="5" fill="var(--gift-box, #c8102e)"/>
+        <rect x="35" y="22" width="10" height="14" fill="var(--gift-ribbon, #f5c518)"/>
+        <path d="M40 22 C30 10, 18 14, 24 22 C28 22, 35 22, 40 22 Z" fill="var(--gift-ribbon, #f5c518)"/>
+        <path d="M40 22 C50 10, 62 14, 56 22 C52 22, 45 22, 40 22 Z" fill="var(--gift-ribbon, #f5c518)"/>
+      </g>
+    </svg>
+    <span class="mc-gift-pill" id="mc-gift-fab-label">🎁 Open Gift Offer</span>
+  </button>
+  <div id="mc-gift-reveal-modal" role="dialog" aria-modal="true" aria-labelledby="mc-gift-modal-title">
+    <div class="mc-gift-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="mc-gift-modal-badge" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(245,197,24,0.16);color:#f5c518;border:1px solid rgba(245,197,24,0.35);">Limited Offer</span>
+        <button type="button" id="mc-gift-modal-close" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div style="font-size:34px;margin:4px 0 8px;">🎁</div>
+      <h3 id="mc-gift-modal-title" style="margin:0 0 8px;font-size:20px;font-weight:800;">Special Offer</h3>
+      <p id="mc-gift-modal-desc" style="margin:0 0 16px;font-size:13.5px;line-height:1.55;color:#cbd5e1;"></p>
+      <div id="mc-gift-coupon-box" style="display:none;margin-bottom:16px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,0.1);border:1px dashed rgba(34,197,94,0.45);align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:12px;color:#94a3b8;">Code: <strong id="mc-gift-coupon-code" style="color:#4ade80;font-family:monospace;font-size:14px;letter-spacing:0.06em;"></strong></span>
+        <button type="button" id="mc-gift-copy-btn" style="padding:5px 10px;border-radius:6px;border:none;background:#22c55e;color:#052e16;font-size:11.5px;font-weight:800;cursor:pointer;">Copy</button>
+      </div>
+      <a id="mc-gift-cta-btn" href="#pricing" style="display:inline-flex;align-items:center;justify-content:center;width:100%;padding:11px 16px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16;font-size:14px;font-weight:800;text-decoration:none;">Claim Offer →</a>
+    </div>
+  </div>
+  <script>
+    (function initLoginGiftBoxOffer() {
+      fetch('/api/gift-offer?_t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.success || !d.offer || !d.offer.enabled) return;
+          var o = d.offer;
+          var fab = document.getElementById('mc-giftbox-fab');
+          var modal = document.getElementById('mc-gift-reveal-modal');
+          if (!fab || !modal) return;
+          fab.style.setProperty('--gift-box', o.boxColor || '#c8102e');
+          fab.style.setProperty('--gift-ribbon', o.ribbonColor || '#f5c518');
+          document.getElementById('mc-gift-fab-label').textContent = '🎁 ' + (o.badge || 'Open Gift Offer');
+          document.getElementById('mc-gift-modal-badge').textContent = o.badge || 'Limited Offer';
+          document.getElementById('mc-gift-modal-title').textContent = o.title || 'Special Offer';
+          document.getElementById('mc-gift-modal-desc').textContent = o.description || '';
+          var cta = document.getElementById('mc-gift-cta-btn');
+          cta.textContent = o.ctaText || 'Claim Offer →';
+          cta.onclick = function () { modal.style.display = 'none'; };
+          var cBox = document.getElementById('mc-gift-coupon-box');
+          var cCode = document.getElementById('mc-gift-coupon-code');
+          if (o.couponCode) {
+            cCode.textContent = o.couponCode;
+            cBox.style.display = 'flex';
+            document.getElementById('mc-gift-copy-btn').onclick = function () {
+              if (navigator.clipboard) navigator.clipboard.writeText(o.couponCode);
+              this.textContent = 'Copied!';
+              var btn = this;
+              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+            };
+          }
+          fab.style.display = 'flex';
+          fab.onclick = function () {
+            fab.classList.add('is-opening');
+            setTimeout(function () {
+              modal.style.display = 'flex';
+              fab.classList.remove('is-opening');
+            }, 320);
+          };
+          document.getElementById('mc-gift-modal-close').onclick = function () { modal.style.display = 'none'; };
+          modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
+        })
+        .catch(function () { });
+    })();
+  </script>
+
 </body>
 
 </html>

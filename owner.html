@@ -2075,6 +2075,52 @@
         </div>
       </div>
 
+      <!-- Gift Box Offer Controller (Login Page) -->
+      <div class="studio-card">
+        <div class="card-title"><span>🎁</span> <span>Login Page Gift Box Offer</span></div>
+        <div class="card-subtitle">Show an interactive 3D Gift Box popup on <code>login.html</code> when you have a new offer, or turn it OFF to hide it completely.</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+          <label for="ctrl-gift-enabled" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#e2e8f0;">
+            <input type="checkbox" id="ctrl-gift-enabled" style="width:16px;height:16px;accent-color:#10b981;">
+            <span>Show Gift Box Offer on Login Page</span>
+          </label>
+          <span id="ctrl-gift-status" style="font-size:11px;font-weight:700;color:#94a3b8;">Hidden</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label class="form-label" style="font-size:12px;">Offer Badge</label>
+            <input type="text" id="ctrl-gift-badge" class="form-input" placeholder="e.g. Limited Offer" maxlength="40">
+          </div>
+          <div>
+            <label class="form-label" style="font-size:12px;">Coupon Code (Optional)</label>
+            <input type="text" id="ctrl-gift-coupon" class="form-input" placeholder="e.g. LAUNCH20" maxlength="30">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="font-size:12px;">Offer Title</label>
+          <input type="text" id="ctrl-gift-title" class="form-input" placeholder="e.g. Flat 20% Off Pro Terminal!" maxlength="80">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="font-size:12px;">Offer Description</label>
+          <textarea id="ctrl-gift-desc" class="form-input" rows="2" placeholder="Describe the special offer..." maxlength="280" style="resize:vertical;"></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 90px 90px;gap:10px;margin-bottom:12px;">
+          <div>
+            <label class="form-label" style="font-size:12px;">CTA Button Text</label>
+            <input type="text" id="ctrl-gift-cta" class="form-input" placeholder="Claim Offer →" maxlength="40">
+          </div>
+          <div>
+            <label class="form-label" style="font-size:12px;">Box Color</label>
+            <input type="color" id="ctrl-gift-boxcolor" value="#c8102e" style="width:100%;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;cursor:pointer;">
+          </div>
+          <div>
+            <label class="form-label" style="font-size:12px;">Ribbon</label>
+            <input type="color" id="ctrl-gift-ribbon" value="#f5c518" style="width:100%;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;cursor:pointer;">
+          </div>
+        </div>
+        <button type="button" class="btn-submit" onclick="saveGiftOfferSettings()" style="width:100%;">Save Gift Box Offer</button>
+      </div>
+
       <!-- Guest Login & Launch Switch -->
       <div class="studio-card">
         <div class="card-title"><span>🎛️</span> <span>Quick Launch &amp; Auth Switches</span></div>
@@ -4934,6 +4980,62 @@
           }
         })
         .catch(function () { });
+      fetch('/api/gift-offer?_t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (g) {
+          if (!g || !g.success || !g.offer) return;
+          var o = g.offer;
+          var cb = document.getElementById('ctrl-gift-enabled');
+          var st = document.getElementById('ctrl-gift-status');
+          if (cb) cb.checked = !!o.enabled;
+          if (st) {
+            st.textContent = o.enabled ? '● Live on Login' : 'Hidden';
+            st.style.color = o.enabled ? '#34d399' : '#94a3b8';
+          }
+          var setVal = function (id, val) { var el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+          setVal('ctrl-gift-badge', o.badge || '');
+          setVal('ctrl-gift-coupon', o.couponCode || '');
+          setVal('ctrl-gift-title', o.title || '');
+          setVal('ctrl-gift-desc', o.description || '');
+          setVal('ctrl-gift-cta', o.ctaText || '');
+          setVal('ctrl-gift-boxcolor', o.boxColor || '#c8102e');
+          setVal('ctrl-gift-ribbon', o.ribbonColor || '#f5c518');
+        })
+        .catch(function () { });
+    }
+
+    function saveGiftOfferSettings() {
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      var payload = {
+        pin: pin,
+        enabled: !!document.getElementById('ctrl-gift-enabled')?.checked,
+        badge: (document.getElementById('ctrl-gift-badge')?.value || '').trim(),
+        couponCode: (document.getElementById('ctrl-gift-coupon')?.value || '').trim().toUpperCase(),
+        title: (document.getElementById('ctrl-gift-title')?.value || '').trim(),
+        description: (document.getElementById('ctrl-gift-desc')?.value || '').trim(),
+        ctaText: (document.getElementById('ctrl-gift-cta')?.value || '').trim(),
+        boxColor: document.getElementById('ctrl-gift-boxcolor')?.value || '#c8102e',
+        ribbonColor: document.getElementById('ctrl-gift-ribbon')?.value || '#f5c518'
+      };
+      fetch('/api/owner/gift-offer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            var st = document.getElementById('ctrl-gift-status');
+            if (st) {
+              st.textContent = data.offer.enabled ? '● Live on Login' : 'Hidden';
+              st.style.color = data.offer.enabled ? '#34d399' : '#94a3b8';
+            }
+            showToast(data.offer.enabled ? '🎁 Gift Box Offer is now LIVE on Login page!' : '🎁 Gift Box Offer hidden from Login page', '🎁');
+          } else {
+            showToast((data && data.error) || 'Failed to save Gift Box Offer', '❌');
+          }
+        })
+        .catch(function () { showToast('Network error saving Gift Box Offer', '❌'); });
     }
 
     function toggleSiteLaunchLock() {

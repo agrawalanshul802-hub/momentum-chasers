@@ -9343,6 +9343,97 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 6h-2. Gift Box Offer Settings (Owner Panel Controlled -> Login Page)
+  const giftOfferPath = path.join(__dirname, 'data', 'gift-offer.json');
+  const DEFAULT_GIFT_OFFER = {
+    enabled: false,
+    badge: 'Limited Offer',
+    title: 'Special Launch Gift!',
+    description: 'Unlock Momentum Chasers Pro Terminal with an exclusive subscriber reward.',
+    couponCode: '',
+    ctaText: 'Claim Offer →',
+    ctaHref: '#pricing',
+    boxColor: '#c8102e',
+    ribbonColor: '#f5c518',
+    updatedAt: null
+  };
+  let _giftOfferMemory = null;
+  function getStoredGiftOffer() {
+    if (_giftOfferMemory !== null) return _giftOfferMemory;
+    try {
+      if (fs.existsSync(giftOfferPath)) {
+        const parsed = JSON.parse(fs.readFileSync(giftOfferPath, 'utf8'));
+        if (parsed && typeof parsed === 'object') {
+          _giftOfferMemory = { ...DEFAULT_GIFT_OFFER, ...parsed };
+          return _giftOfferMemory;
+        }
+      }
+    } catch (_) { }
+    _giftOfferMemory = { ...DEFAULT_GIFT_OFFER };
+    return _giftOfferMemory;
+  }
+  function saveStoredGiftOffer(obj) {
+    _giftOfferMemory = { ...DEFAULT_GIFT_OFFER, ...obj, updatedAt: new Date().toISOString() };
+    try {
+      const dir = path.dirname(giftOfferPath);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(giftOfferPath, JSON.stringify(_giftOfferMemory, null, 2), 'utf8');
+    } catch (_) { }
+    supabaseStore.syncKv('gift_offer', _giftOfferMemory).catch(() => { });
+    return _giftOfferMemory;
+  }
+  if (supabaseStore.getSupabaseConfig().enabled && !global._giftOfferHydrated) {
+    global._giftOfferHydrated = true;
+    supabaseStore.selectAll('mc_kv_config').then(rows => {
+      if (!Array.isArray(rows)) return;
+      const entry = rows.find(r => r && r.key === 'gift_offer' && r.value && typeof r.value === 'object');
+      if (entry && entry.value) {
+        _giftOfferMemory = { ...DEFAULT_GIFT_OFFER, ...entry.value };
+        try { fs.writeFileSync(giftOfferPath, JSON.stringify(_giftOfferMemory, null, 2), 'utf8'); } catch (_) { }
+      }
+    }).catch(() => { });
+  }
+
+  if (pathname === '/api/gift-offer' && req.method === 'GET') {
+    const offer = getStoredGiftOffer();
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ success: true, offer }));
+    return;
+  }
+
+  if (pathname === '/api/owner/gift-offer' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+      if (!isAuthorizedOwnerPin(pin)) {
+        recordOwnerAudit('Failed PIN (Gift Offer)', 'Unauthorized attempt');
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Unauthorized: Invalid Owner PIN' }));
+        return;
+      }
+      const hexOk = v => /^#[0-9a-fA-F]{6}$/.test(String(v || '').trim());
+      const next = saveStoredGiftOffer({
+        enabled: Boolean(body.enabled),
+        badge: (body.badge || DEFAULT_GIFT_OFFER.badge).toString().trim().slice(0, 40),
+        title: (body.title || DEFAULT_GIFT_OFFER.title).toString().trim().slice(0, 80),
+        description: (body.description || DEFAULT_GIFT_OFFER.description).toString().trim().slice(0, 280),
+        couponCode: (body.couponCode || '').toString().trim().toUpperCase().slice(0, 30),
+        ctaText: (body.ctaText || DEFAULT_GIFT_OFFER.ctaText).toString().trim().slice(0, 40),
+        ctaHref: '#pricing',
+        boxColor: hexOk(body.boxColor) ? body.boxColor.trim() : DEFAULT_GIFT_OFFER.boxColor,
+        ribbonColor: hexOk(body.ribbonColor) ? body.ribbonColor.trim() : DEFAULT_GIFT_OFFER.ribbonColor
+      });
+      recordOwnerAudit('Gift Box Offer Updated', next.enabled ? `Enabled: ${next.title}` : 'Hidden');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, offer: next }));
+      return;
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
   // 6i. Pre-Launch Gate / Coming Soon Settings (Owner Panel Controlled)
   const launchSettingsPath = path.join(__dirname, 'data', 'launch-settings.json');
   const DEFAULT_LAUNCH_SETTINGS = {
@@ -9858,6 +9949,7 @@ const server = http.createServer(async (req, res) => {
       await supabaseStore.syncKv('master_code', getStoredMasterCode());
       await supabaseStore.syncKv('owner_ideas', getStoredOwnerIdeas());
       await supabaseStore.syncKv('launch_settings', getStoredLaunchSettings());
+      await supabaseStore.syncKv('gift_offer', getStoredGiftOffer());
       await supabaseStore.syncKv('stock_doubts', readStockDoubts());
       const clerkUsers = await supabaseStore.fetchClerkUsers().catch(() => []);
       const prefsMap = getStoredUserPrefs();
