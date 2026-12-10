@@ -31634,7 +31634,11 @@
       </div>`;
 
     const toolbar = `
-      <div class="ipoguru-toolbar">
+      <div class="ipoguru-toolbar" style="justify-content:space-between;gap:12px;">
+        <div class="mc-search-wrap ipoguru-search-wrap" style="min-width:240px;max-width:300px;flex:0 1 280px;">
+          <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input id="ipoGuruSearchInput" type="search" class="mc-search-input ipoguru-search-input" placeholder="Search IPO name or exchange..." value="${escapeHtml(State.ipoSearchQuery || "")}" oninput="window.__onIpoSearchInput && window.__onIpoSearchInput(this)" />
+        </div>
         <div class="ipoguru-filter-groups">
           <div class="ipoguru-pill-group" role="group" aria-label="IPO Status Filter">
             <button type="button" class="ipoguru-pill ${statusFilter === "open" ? "active" : ""}" data-action="ipo-filter-status" data-status="open">Open (${openList.length})</button>
@@ -31647,10 +31651,6 @@
             <button type="button" class="ipoguru-pill ${typeFilter === "mainboard" ? "active" : ""}" data-action="ipo-filter-type" data-type="mainboard">Mainboard</button>
             <button type="button" class="ipoguru-pill ${typeFilter === "sme" ? "active" : ""}" data-action="ipo-filter-type" data-type="sme">SME</button>
           </div>
-        </div>
-        <div class="ipoguru-search-wrap">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="ipoGuruSearchInput" type="search" class="ipoguru-search-input" placeholder="Search IPO name or exchange..." value="${escapeHtml(State.ipoSearchQuery || "")}" oninput="window.__onIpoSearchInput && window.__onIpoSearchInput(this)" />
         </div>
       </div>`;
 
