@@ -14218,9 +14218,12 @@
 
   function getPortfolioHoldingsSymbols() {
     try {
-      if (typeof PortfolioManager !== "undefined" && typeof PortfolioManager.getHoldings === "function") {
-        const holdings = PortfolioManager.getHoldings() || [];
-        return Array.from(new Set(holdings.map(h => String((h && h.symbol) || "").trim().toUpperCase()).filter(Boolean)));
+      if (typeof DematPortfolioService !== "undefined" && typeof DematPortfolioService.getHoldings === "function") {
+        const holdings = DematPortfolioService.getHoldings() || [];
+        return Array.from(new Set(holdings.map(h => String((h && (h.symbol || h.sym)) || "").trim().toUpperCase()).filter(Boolean)));
+      }
+      if (typeof PF !== "undefined" && Array.isArray(PF)) {
+        return Array.from(new Set(PF.map(p => String((p && p[1]) || "").trim().toUpperCase()).filter(Boolean)));
       }
     } catch (e) {}
     return [];
