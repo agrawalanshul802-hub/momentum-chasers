@@ -782,13 +782,13 @@
       {
         "id": "alert_ttk_5",
         "symbol": "TTKPRESTIG",
-        "name": "TTK Prestige",
+        "name": "TTK PRESTIGE LTD",
         "exchange": "NSE",
         "alertType": "Price",
         "timeframe": "1 Day",
-        "conditionText": "Price greater than 660",
+        "conditionText": "Price greater than 513",
         "type": "price_above",
-        "targetValue": 660,
+        "targetValue": 513,
         "note": "Major swing resistance breakout",
         "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 635,
@@ -808,6 +808,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-10T13:20:54.217Z"
+    "updatedAt": "2026-12-10T13:21:06.315Z"
   }
 }
