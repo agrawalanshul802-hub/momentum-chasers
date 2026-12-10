@@ -10500,7 +10500,7 @@ body.theme-white .tv-stat-lbl {
     color: #64748b !important;
 }
 
-body.theme-white .tv-stat-val {
+body.theme-white .tv-stat-val:not(.val-green):not(.val-red):not(.val-amber) {
     color: #0f172a !important;
 }
 
