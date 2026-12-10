@@ -16619,6 +16619,15 @@
   }
 
   function fireConfettiEffect() {
+    try {
+      if (typeof window.firePaperConfetti === 'function' && window.firePaperConfetti({
+        colors: ['#22c55e', '#fbbf24', '#38bdf8', '#b066ff', '#ffffff'],
+        finish: 'mixed',
+        count: 180
+      })) {
+        return;
+      }
+    } catch (_) { }
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999999;';
     document.body.appendChild(canvas);
