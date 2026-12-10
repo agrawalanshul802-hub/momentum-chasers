@@ -2,7 +2,7 @@
   "locked": true,
   "launchDateLabel": "1st January 2027",
   "launchIso": "2027-01-01T09:15:00+05:30",
-  "guestLoginEnabled": false,
+  "guestLoginEnabled": true,
   "announcementEnabled": true,
   "announcementText": "",
   "announcementTone": "warning",
