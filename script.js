@@ -5174,7 +5174,7 @@
 
   // Technical Presets (Feature 07)
   const PR = [
-    ["a", "EMA Gathbandhan", "10 EMA > 20 EMA > 50 EMA > 200 EMA with expanding bullish trend."],
+    ["a", "EMA Gathbandhan", "All 4 EMAs (10, 20, 50, 200) converging / crossing over together within a tight 2.5% band."],
     ["b", "Breakout Stocks", "Trading at or within 3% of 52-Week High across all stocks."],
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
     ["c", "EMA Milan", "Spread between 10, 20, and 50 EMA is under 2% and contracting (VCP compression)."],
@@ -14072,24 +14072,21 @@
 
     switch (k) {
       // --- Technical Presets (PRICE & MOMENTUM SETUPS) ---
-      case "a": { // All EMAs Aligned: 10 > 20 > 50 > 200 EMA & Price above all 4 EMAs
+      case "a": { // EMA Gathbandhan: All 4 EMAs (10, 20, 50, 200) converging / crossing over together (<= 2.5% spread)
         if (sm) {
-          const above10 = isW ? sm.wAboveEma10 : sm.aboveEma10;
-          const above20 = isW ? sm.wAboveEma20 : sm.aboveEma20;
-          const above50 = isW ? sm.wAboveEma50 : sm.aboveEma50;
-          const above200 = isW ? sm.wAboveEma200 : sm.aboveEma200;
-          const e10 = isW ? sm.wEma10 : sm.ema10;
-          const e20 = isW ? sm.wEma20 : sm.ema20;
-          const e50 = isW ? sm.wEma50 : sm.ema50;
-          const e200 = isW ? sm.wEma200 : sm.ema200;
-          const priceAbove = Boolean(above10 && above20 && above50 && above200);
-          const orderBullish = (e10 !== undefined && e20 !== undefined && e50 !== undefined && e200 !== undefined)
-            ? (e10 >= e20 && e20 >= e50 && e50 >= e200)
-            : true;
-          return priceAbove && orderBullish;
+          const e10 = Number(isW ? sm.wEma10 : sm.ema10);
+          const e20 = Number(isW ? sm.wEma20 : sm.ema20);
+          const e50 = Number(isW ? sm.wEma50 : sm.ema50);
+          const e200 = Number(isW ? sm.wEma200 : sm.ema200);
+          if (e10 > 0 && e20 > 0 && e50 > 0 && e200 > 0) {
+            const maxEma = Math.max(e10, e20, e50, e200);
+            const minEma = Math.min(e10, e20, e50, e200);
+            const spreadPct = ((maxEma - minEma) / minEma) * 100;
+            return spreadPct <= 2.5;
+          }
+          return false;
         }
-        const emas = typeof getStockEmaStatus === "function" ? getStockEmaStatus(stock) : null;
-        return Array.isArray(emas) && emas.length === 4 && emas[0] && emas[1] && emas[2] && emas[3];
+        return false;
       }
 
       case "b": { // Breakout Stocks: Trading at or within 3% of 52-Week High across all stocks
