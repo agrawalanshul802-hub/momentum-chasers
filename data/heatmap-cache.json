@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-10T00:57:04.917Z",
+  "timestamp": "2026-12-10T01:00:52.424Z",
   "asOfDate": "8 Dec 2026 (3:30 pm Closing)",
   "isLive": false,
   "dateLabel": "EOD Close (8 Dec EOD)",
@@ -11035,7 +11035,7 @@
         "price": 82.37,
         "chg": -3.37,
         "mcap": 530,
-        "volume": "21.2 L",
+        "volume": "8.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BCS"
@@ -11095,7 +11095,7 @@
         "price": 472.4,
         "chg": 4.16,
         "mcap": 4147,
-        "volume": "2.8 L",
+        "volume": "7.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SFC"
@@ -11167,7 +11167,7 @@
         "price": 194.54,
         "chg": -0.09,
         "mcap": 28242,
-        "volume": "27.8 L",
+        "volume": "32.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ZET"
@@ -11179,7 +11179,7 @@
         "price": 529.75,
         "chg": 0.09,
         "mcap": 5558,
-        "volume": "4.4 L",
+        "volume": "1.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SMT"
@@ -11191,7 +11191,7 @@
         "price": 1493,
         "chg": -0.3,
         "mcap": 8448,
-        "volume": "5.3 L",
+        "volume": "3.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TON"
@@ -11215,7 +11215,7 @@
         "price": 777.95,
         "chg": -2.73,
         "mcap": 15041,
-        "volume": "3.8 L",
+        "volume": "3.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BON"
@@ -11239,7 +11239,7 @@
         "price": 265,
         "chg": -2.09,
         "mcap": 4005,
-        "volume": "2.3 L",
+        "volume": "0.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "FUS"
@@ -11371,7 +11371,7 @@
         "price": 63.31,
         "chg": 0.91,
         "mcap": 358,
-        "volume": "1.5 L",
+        "volume": "0.8 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "NIT"
@@ -11575,7 +11575,7 @@
         "price": 18.35,
         "chg": -1.92,
         "mcap": 1107,
-        "volume": "24.3 L",
+        "volume": "26.2 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ACE"
@@ -11587,7 +11587,7 @@
         "price": 107.87,
         "chg": -1.63,
         "mcap": 826,
-        "volume": "1.7 L",
+        "volume": "1.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "GER"
@@ -11611,7 +11611,7 @@
         "price": 354.85,
         "chg": 2.9,
         "mcap": 4433,
-        "volume": "1.7 L",
+        "volume": "2.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ORI"
@@ -11635,7 +11635,7 @@
         "price": 565.45,
         "chg": 4.26,
         "mcap": 3622,
-        "volume": "11.6 L",
+        "volume": "11.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AON"
@@ -11731,7 +11731,7 @@
         "price": 305.9,
         "chg": -0.89,
         "mcap": 5329,
-        "volume": "1.2 L",
+        "volume": "1.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ELE"
