@@ -11385,7 +11385,17 @@
       for (const ySymbol of candidates) {
         try {
           const path = `/v8/finance/chart/${encodeURIComponent(ySymbol)}?range=${range}&interval=${interval}&includePrePost=false&events=split`;
-          const resp = await this.fetchYahooApi(path);
+          let resp = null;
+          try {
+            resp = await this.fetchYahooApi(path);
+          } catch (primaryErr) {
+            const localBase = getApiBase();
+            if (localBase) {
+              const apiRes = await fetch(`${localBase}/api/chart?symbol=${encodeURIComponent(ySymbol)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`, { cache: "no-store" });
+              if (apiRes.ok) resp = await apiRes.json();
+            }
+            if (!resp) throw primaryErr;
+          }
           const r0 = resp && resp.chart && resp.chart.result && resp.chart.result[0];
           if (!r0) continue;
           const q0 = r0.indicators?.quote?.[0] || {};
@@ -11555,16 +11565,18 @@
         };
 
         if (State.view === "stock" && State.activeStock === symbol) {
-          renderNativeCandlestickChart(symbol);
-          const ltpEl = document.querySelector(".tv-quote-ltp");
-          const chgEl = document.querySelector(".tv-quote-chg");
-          if (ltpEl) ltpEl.textContent = `₹${formatNumber(live.currentPrice)}`;
-          if (chgEl) {
-            const chgVal = (live.previousClose ? (live.currentPrice - live.previousClose) : (live.currentPrice - (live.currentPrice / (1 + (live.chgPercent / 100))))).toFixed(2);
-            const chgSign = live.chgPercent >= 0 ? "+" : "";
-            chgEl.className = `tv-quote-chg font-mono ${getColorClass(live.chgPercent)}`;
-            chgEl.textContent = `${chgSign}${chgVal} (${formatPercent(live.chgPercent)})`;
-          }
+          try { renderNativeCandlestickChart(symbol); } catch (renderErr) { console.warn("[ChartRender]", renderErr); }
+          try {
+            const ltpEl = document.querySelector(".tv-quote-ltp");
+            const chgEl = document.querySelector(".tv-quote-chg");
+            if (ltpEl) ltpEl.textContent = `₹${formatNumber(live.currentPrice)}`;
+            if (chgEl) {
+              const chgVal = (live.previousClose ? (live.currentPrice - live.previousClose) : (live.currentPrice - (live.currentPrice / (1 + (live.chgPercent / 100))))).toFixed(2);
+              const chgSign = live.chgPercent >= 0 ? "+" : "";
+              chgEl.className = `tv-quote-chg font-mono ${getColorClass(live.chgPercent)}`;
+              chgEl.textContent = `${chgSign}${chgVal} (${formatPercent(live.chgPercent)})`;
+            }
+          } catch (_) { }
         }
 
         // Update ST catalog entry
@@ -11597,6 +11609,7 @@
         return live;
       } catch (err) {
         console.warn(`[YahooFinanceLive] Sync skipped for ${symbol}:`, err.message);
+        CHART_DATA[symbol] = { isLive: false, _failed: true, _err: err.message, _failedAt: Date.now() };
         return null;
       }
     },
@@ -12730,16 +12743,18 @@
       }
       const p = YahooFinanceLiveService.syncStock(symbol)
         .then(live => {
-          if (!live) {
-            CHART_DATA[symbol] = { isLive: false, _failed: true, _failedAt: Date.now() };
+          if (!live && !(CHART_DATA[symbol] && CHART_DATA[symbol].isLive)) {
+            CHART_DATA[symbol] = Object.assign({ isLive: false, _failed: true, _failedAt: Date.now() }, CHART_DATA[symbol] || {});
           }
           if (State.view === "stock" && State.activeStock === symbol) {
             renderNativeCandlestickChart(symbol);
           }
           return live;
         })
-        .catch(() => {
-          CHART_DATA[symbol] = { isLive: false, _failed: true, _failedAt: Date.now() };
+        .catch((err) => {
+          if (!(CHART_DATA[symbol] && CHART_DATA[symbol].isLive)) {
+            CHART_DATA[symbol] = { isLive: false, _failed: true, _err: err && err.message ? err.message : "Network error", _failedAt: Date.now() };
+          }
           if (State.view === "stock" && State.activeStock === symbol) {
             renderNativeCandlestickChart(symbol);
           }
@@ -19430,9 +19445,10 @@
     const data = getOrGenerateChartData(symbol);
     if (!data || !Array.isArray(data.candleData) || !data.candleData.length) {
       const failed = Boolean(CHART_DATA[symbol] && CHART_DATA[symbol]._failed);
+      const errDetail = (CHART_DATA[symbol] && CHART_DATA[symbol]._err) ? String(CHART_DATA[symbol]._err) : "";
       container.innerHTML = `<div style="height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mu);font-size:13px;background:var(--sf2);border-radius:10px;padding:24px;text-align:center;">
         <div style="font-weight:700;color:var(--ink);">${failed ? `Live exchange candle feed unavailable for ${escapeHtml(symbol)}` : `Loading live NSE/BSE candlesticks for ${escapeHtml(symbol)}...`}</div>
-        ${failed ? `<button type="button" onclick="delete CHART_DATA['${escapeHtml(symbol)}']; renderNativeCandlestickChart('${escapeHtml(symbol)}');" style="padding:7px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;">↻ Retry Live Chart</button>` : `<div style="font-size:12px;color:var(--mu);">Fetching authentic 5-year OHLC &amp; EMAs...</div>`}
+        ${failed ? `<button type="button" onclick="delete CHART_DATA['${escapeHtml(symbol)}']; renderNativeCandlestickChart('${escapeHtml(symbol)}');" style="padding:7px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;">↻ Retry Live Chart</button>${errDetail ? `<div style="font-size:11px;color:var(--mu);opacity:0.75;">${escapeHtml(errDetail)}</div>` : ''}` : `<div style="font-size:12px;color:var(--mu);">Fetching authentic 5-year OHLC &amp; EMAs...</div>`}
       </div>`;
       return;
     }
