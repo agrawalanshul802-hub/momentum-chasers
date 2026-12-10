@@ -38973,33 +38973,65 @@
         State.screenerPage = 1;
         renderActiveView();
       }
-      else if (action === "wl-create") {
+      else if (action === "wl-create" || action === "wl-rename") {
         e.stopPropagation();
+        const isRename = action === "wl-rename";
         const lists = ensureScreenerWatchlists();
-        const name = prompt("Enter new watchlist name:", `Watchlist ${lists.length + 1}`);
-        if (name && name.trim()) {
-          const newWl = { id: "wl_" + Date.now().toString(36), name: name.trim(), symbols: [] };
-          lists.push(newWl);
-          State.activeWatchlistId = newWl.id;
-          State.watchlistFilterOn = true;
-          State.screenerPage = 1;
-          saveScreenerWatchlists();
-          renderActiveView();
-          showToast(`Created ${newWl.name}`, "★");
-        }
-      }
-      else if (action === "wl-rename") {
-        e.stopPropagation();
-        const wl = ensureScreenerWatchlists().find(w => w.id === target.dataset.wlId);
-        if (wl && wl.isPortfolioSync) return;
-        if (wl) {
-          const nextName = prompt("Rename watchlist:", wl.name);
-          if (nextName && nextName.trim()) {
-            wl.name = nextName.trim();
+        const wl = isRename ? lists.find(w => w.id === target.dataset.wlId) : null;
+        if (isRename && (!wl || wl.isPortfolioSync)) return;
+        const prevModal = document.getElementById("mc-wl-name-modal");
+        if (prevModal) prevModal.remove();
+        const defaultName = isRename ? wl.name : `Watchlist ${lists.filter(w => !w.isPortfolioSync).length + 1}`;
+        const modal = document.createElement("div");
+        modal.id = "mc-wl-name-modal";
+        modal.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(4,8,18,0.72);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;";
+        modal.innerHTML = `
+          <div style="background:var(--sf);border:1px solid var(--bdr);border-radius:14px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);color:var(--ink);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;font-size:15px;font-weight:800;">${isRename ? "Rename Watchlist" : "Create New Watchlist"}</h3>
+              <button type="button" id="mc-wl-name-close" style="background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+            </div>
+            <form id="mc-wl-name-form" style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <label for="mc-wl-name-input" style="display:block;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:6px;">Watchlist Name</label>
+                <input type="text" id="mc-wl-name-input" required maxlength="36" value="${escapeHtml(defaultName)}" placeholder="e.g. Swing Picks" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" id="mc-wl-name-cancel" style="padding:8px 14px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+                <button type="submit" style="padding:8px 16px;border-radius:8px;border:none;background:var(--g);color:#052e16;font-size:12px;font-weight:800;cursor:pointer;">${isRename ? "Save Name" : "Create"}</button>
+              </div>
+            </form>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        const nameInput = document.getElementById("mc-wl-name-input");
+        if (nameInput) { nameInput.focus(); nameInput.select(); }
+        const closeModal = () => modal.remove();
+        modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+        document.getElementById("mc-wl-name-close").onclick = closeModal;
+        document.getElementById("mc-wl-name-cancel").onclick = closeModal;
+        document.getElementById("mc-wl-name-form").onsubmit = (ev) => {
+          ev.preventDefault();
+          const val = (nameInput ? nameInput.value : "").trim();
+          if (!val) return;
+          if (isRename) {
+            wl.name = val;
             saveScreenerWatchlists();
+            closeModal();
             renderActiveView();
+            showToast(`Renamed to ${wl.name}`, "★");
+          } else {
+            const newWl = { id: "wl_" + Date.now().toString(36), name: val, symbols: [] };
+            lists.push(newWl);
+            State.activeWatchlistId = newWl.id;
+            State.watchlistFilterOn = true;
+            State.screenerPage = 1;
+            saveScreenerWatchlists();
+            closeModal();
+            renderActiveView();
+            showToast(`Created ${newWl.name}`, "★");
           }
-        }
+        };
       }
       else if (action === "wl-share-link") {
         e.stopPropagation();
@@ -39066,7 +39098,7 @@
           showToast(`Stock "${raw}" not found`, "⚠️");
           return;
         }
-        const sym = String(match[0]).toUpperCase();
+        const sym = String(Array.isArray(match) ? match[0] : (match.symbol || raw)).toUpperCase();
         const activeWl = getActiveScreenerWatchlist();
         if (!activeWl.symbols.includes(sym)) activeWl.symbols.push(sym);
         if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
