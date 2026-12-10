@@ -15728,6 +15728,12 @@
   })();
 
   function getVipSubscription() {
+    const curUser = (typeof State !== "undefined" && State.user) ? State.user : null;
+    const curEmail = (curUser && curUser.email ? String(curUser.email) : "").trim().toLowerCase();
+    if (curUser && (curUser.isGuest || curUser.id === "guest_backtest_trader" || curEmail === "guest@momentumchasers.in")) {
+      return null;
+    }
+
     let sub = null;
     try {
       const raw = localStorage.getItem("mc_vip_subscription");
@@ -15735,6 +15741,9 @@
     } catch (_) { }
 
     if (!sub || !sub.verifiedSource || sub.revoked) {
+      return null;
+    }
+    if (sub.email && curEmail && String(sub.email).trim().toLowerCase() !== curEmail) {
       return null;
     }
 
