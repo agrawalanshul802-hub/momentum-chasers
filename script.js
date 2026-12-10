@@ -39042,7 +39042,8 @@
           return;
         }
         const encoded = encodeMomentumWatchlist(syms);
-        const shareUrl = `${window.location.origin}/?wl=${encodeURIComponent(encoded)}`;
+        const wlNameParam = encodeURIComponent(wl.name || "Shared Watchlist");
+        const shareUrl = `${window.location.origin}/index.html?wl=${encodeURIComponent(encoded)}&wlname=${wlNameParam}#screener`;
         copyWatchlistText(shareUrl, `Copied ${wl.name} link (${syms.length} stocks)`);
         return;
       }
@@ -40334,9 +40335,30 @@
     }
 
     // Expose decoder for startup ?wl= link import
-    window.__mcImportWatchlistFromUrl = function (wlParam) {
+    window.__mcImportWatchlistFromUrl = function (wlParam, wlName) {
       const parsed = parseMomentumChasersWatchlistInput("MCWL:" + wlParam);
       if (parsed.valid) {
+        const lists = typeof ensureScreenerWatchlists === "function" ? ensureScreenerWatchlists() : null;
+        if (lists) {
+          const cleanName = (wlName && String(wlName).trim()) ? String(wlName).trim().slice(0, 36) : "Shared Watchlist";
+          let sharedWl = lists.find(w => w.id === "wl_shared");
+          if (!sharedWl) {
+            sharedWl = { id: "wl_shared", name: cleanName, symbols: [...parsed.symbols] };
+            lists.push(sharedWl);
+          } else {
+            sharedWl.name = cleanName;
+            sharedWl.symbols = [...parsed.symbols];
+          }
+          State.activeWatchlistId = "wl_shared";
+          State.watchlistFilterOn = true;
+          State.view = "screener";
+          State.screenerPage = 1;
+          if (typeof saveScreenerWatchlists === "function") saveScreenerWatchlists();
+          window.location.hash = "screener";
+          renderActiveView();
+          showToast(`Loaded shared "${cleanName}" (${parsed.symbols.length} stocks)`, "★");
+          return;
+        }
         applyImportedWatchlist(parsed.symbols, true);
       }
     };
@@ -42485,9 +42507,11 @@
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const wlParam = urlParams.get("wl");
+      const wlNameParam = urlParams.get("wlname");
       if (wlParam && typeof window.__mcImportWatchlistFromUrl === "function") {
-        window.__mcImportWatchlistFromUrl(wlParam);
+        window.__mcImportWatchlistFromUrl(wlParam, wlNameParam);
         urlParams.delete("wl");
+        urlParams.delete("wlname");
         const remaining = urlParams.toString();
         const cleanUrl = window.location.pathname + (remaining ? "?" + remaining : "") + window.location.hash;
         window.history.replaceState({}, document.title, cleanUrl);
