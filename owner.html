@@ -2849,9 +2849,12 @@
           return;
         }
 
-        if (btn) btn.textContent = '🔒 Locked (' + remaining + 's)';
+        var mins = Math.floor(remaining / 60);
+        var secs = remaining % 60;
+        var timeLabel = mins > 0 ? (mins + 'm ' + (secs < 10 ? '0' : '') + secs + 's') : (remaining + 's');
+        if (btn) btn.textContent = '🔒 Blocked (' + timeLabel + ')';
         if (errEl) {
-          errEl.innerHTML = '🔒 <strong>Security Lockout:</strong> Too many failed PIN attempts.<br>Please wait <strong>' + remaining + 's</strong> before trying again.';
+          errEl.innerHTML = '🔒 <strong>Security Block:</strong> Too many failed PIN attempts (&gt;3).<br>Please wait <strong>' + timeLabel + '</strong> before trying again.';
           errEl.style.display = 'block';
         }
         remaining--;
@@ -2908,13 +2911,13 @@
         } else {
           pinFailedAttempts++;
           if (res && res.locked) {
-            startPinLockout(res.retryAfterSec || 60);
-          } else if (pinFailedAttempts >= 4) {
-            startPinLockout(60);
+            startPinLockout(res.retryAfterSec || 900);
+          } else if (pinFailedAttempts > 3) {
+            startPinLockout(900);
           } else {
             if (errEl) {
-              var rem = res && typeof res.attemptsRemaining === 'number' ? res.attemptsRemaining : Math.max(0, 4 - pinFailedAttempts);
-              errEl.textContent = 'Incorrect PIN. (' + rem + ' attempt' + (rem === 1 ? '' : 's') + ' remaining before temporary lockout)';
+              var rem = res && typeof res.attemptsRemaining === 'number' ? res.attemptsRemaining : Math.max(0, 3 - pinFailedAttempts);
+              errEl.textContent = (res && res.error) ? res.error : ('Incorrect PIN. (' + rem + ' attempt' + (rem === 1 ? '' : 's') + ' remaining before block)');
               errEl.style.display = 'block';
             }
           }

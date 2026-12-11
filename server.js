@@ -5808,6 +5808,9 @@ function getClientIp(req) {
   return (req.socket && req.socket.remoteAddress) || (req.connection && req.connection.remoteAddress) || 'unknown';
 }
 
+const OWNER_PIN_MAX_FAILS = 3; // Block after > 3 wrong attempts (on 4th wrong attempt)
+const OWNER_PIN_LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes block
+
 function checkPinRateLimit(ip) {
   const now = Date.now();
   const record = _pinAttemptMap.get(ip);
@@ -5822,7 +5825,7 @@ function checkPinRateLimit(ip) {
     record.count = 0;
     record.lockedUntil = 0;
   }
-  if (now - record.firstAttempt > 10 * 60 * 1000) {
+  if (now - record.firstAttempt > 15 * 60 * 1000) {
     record.count = 0;
     record.firstAttempt = now;
   }
@@ -5832,12 +5835,12 @@ function checkPinRateLimit(ip) {
 function recordFailedPinAttempt(ip) {
   const now = Date.now();
   let record = _pinAttemptMap.get(ip);
-  if (!record || (now - record.firstAttempt > 10 * 60 * 1000)) {
+  if (!record || (now - record.firstAttempt > 15 * 60 * 1000)) {
     record = { count: 0, lockedUntil: 0, firstAttempt: now };
   }
   record.count += 1;
-  if (record.count >= 5) {
-    record.lockedUntil = now + 60 * 1000; // 60s cooldown
+  if (record.count > OWNER_PIN_MAX_FAILS) {
+    record.lockedUntil = now + OWNER_PIN_LOCKOUT_MS;
   }
   _pinAttemptMap.set(ip, record);
   return record;
@@ -7913,21 +7916,25 @@ const server = http.createServer(async (req, res) => {
     } else {
       const rec = recordFailedPinAttempt(clientIp);
       const isLocked = rec.lockedUntil > Date.now();
-      const remainingAttempts = Math.max(0, 5 - rec.count);
+      const remainingAttempts = Math.max(0, OWNER_PIN_MAX_FAILS - rec.count);
+      const lockSec = Math.round(OWNER_PIN_LOCKOUT_MS / 1000);
+      if (isLocked) {
+        recordOwnerAudit('Security Lockout', `IP ${clientIp} blocked for 15m after >3 failed PINs`);
+      }
       const statusCode = isLocked ? 429 : 200;
       res.writeHead(statusCode, {
         'Content-Type': 'application/json',
-        ...(isLocked ? { 'Retry-After': '60' } : {})
+        ...(isLocked ? { 'Retry-After': String(lockSec) } : {})
       });
       res.end(JSON.stringify({
         success: false,
         valid: false,
         locked: isLocked,
-        retryAfterSec: isLocked ? 60 : 0,
+        retryAfterSec: isLocked ? lockSec : 0,
         attemptsRemaining: remainingAttempts,
         error: isLocked
-          ? 'Too many failed PIN attempts. Locked for 60 seconds.'
-          : `Incorrect PIN. ${remainingAttempts} attempts remaining before temporary lockout.`
+          ? 'Too many failed PIN attempts (>3). Access blocked for 15 minutes.'
+          : `Incorrect PIN. ${remainingAttempts} attempt${remainingAttempts === 1 ? '' : 's'} remaining before block.`
       }));
     }
     return;
