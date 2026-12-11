@@ -104,11 +104,11 @@ async function fetchOne(sym) {
       const splitEvents = Object.values(result.events?.splits || {}).map(sp => ({
         date: Number(sp.date) || 0,
         factor: (Number(sp.numerator) > 0 && Number(sp.denominator) > 0) ? (Number(sp.numerator) / Number(sp.denominator)) : 1
-      })).filter(sp => sp.factor >= 1.4);
+      })).filter(sp => sp.factor >= 1.15);
       let hasRecentSplit = splitEvents.length > 0;
       for (let i = daily.length - 1; i >= 1; i--) {
         const cliff = daily[i - 1].c / daily[i].c;
-        if (cliff >= 1.45) {
+        if (cliff >= 1.15) {
           const matchedSplit = splitEvents.find(sp => Math.abs(cliff - sp.factor) / sp.factor <= 0.18);
           const factor = matchedSplit ? matchedSplit.factor : (cliff >= 2.2 ? Number(cliff.toFixed(4)) : 0);
           if (factor > 1) {

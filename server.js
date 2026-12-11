@@ -5714,11 +5714,14 @@ function handleStaticFile(req, res, filePath, pathname) {
     const isHtml = ext === '.html' || pathname === '/' || pathname === '/index.html' || pathname === '/login' || pathname === '/owner' || pathname === '/admin' || pathname.startsWith('/order-flow');
     const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
     const isVersionedCode = !isHtml && (ext === '.js' || ext === '.css');
+    const isMarketDataJson = pathname.startsWith('/data/') && ext === '.json';
     const cacheControl = isHtml
       ? 'no-cache, no-store, must-revalidate'
-      : isVersionedCode
-        ? 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'
-        : 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600';
+      : isMarketDataJson
+        ? 'no-cache, must-revalidate'
+        : isVersionedCode
+          ? 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'
+          : 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600';
 
     const headers = {
       'Content-Type': contentType,
