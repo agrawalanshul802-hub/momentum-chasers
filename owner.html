@@ -2160,6 +2160,28 @@
       </div>
     </div>
 
+    <!-- Publish & Controls History -->
+    <div class="studio-card" id="owner-publish-history-card" style="margin-bottom:20px;">
+      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Publish &amp; Controls History</span>
+          <span id="owner-history-count" style="font-size:11px;font-weight:700;color:#94a3b8;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.12);">0</span>
+        </div>
+        <button type="button" class="btn-outline" onclick="loadOwnerPublishHistory()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+      </div>
+      <div class="card-subtitle">Live audit trail of everything published or updated from Owner Panel (Ideas, Announcements, Gift Box, Pricing, Coupons, Guest/Site switches).</div>
+      <div id="owner-history-filter-bar" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-outline" data-hist-filter="all" onclick="setOwnerHistoryFilter('all')" style="padding:4px 12px;font-size:11.5px;border-color:#38bdf8;color:#38bdf8;">All</button>
+        <button type="button" class="btn-outline" data-hist-filter="ideas" onclick="setOwnerHistoryFilter('ideas')" style="padding:4px 12px;font-size:11.5px;">Ideas</button>
+        <button type="button" class="btn-outline" data-hist-filter="controls" onclick="setOwnerHistoryFilter('controls')" style="padding:4px 12px;font-size:11.5px;">Controls &amp; Banners</button>
+        <button type="button" class="btn-outline" data-hist-filter="offers" onclick="setOwnerHistoryFilter('offers')" style="padding:4px 12px;font-size:11.5px;">Offers &amp; Pricing</button>
+      </div>
+      <div id="owner-publish-history-list" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;">
+        <div style="color:var(--text-muted);font-size:12.5px;">Loading publish history...</div>
+      </div>
+    </div>
+
     <!-- User Feedback Inbox -->
     <div class="studio-card">
       <div class="card-title" style="justify-content:space-between;">
@@ -3504,7 +3526,7 @@
       else if (tabName === 'pipeline') { fetchPipelineStatus(); loadOwnerAuditLog(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
-      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
+      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerPublishHistory(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
       else if (tabName === 'pricing') { loadOwnerPricingTab(); }
     }
 
@@ -5042,6 +5064,7 @@
               st.style.color = data.offer.enabled ? '#34d399' : '#94a3b8';
             }
             showToast(data.offer.enabled ? '🎁 Gift Box Offer is now LIVE on Login page!' : '🎁 Gift Box Offer hidden from Login page', '🎁');
+            loadOwnerPublishHistory();
           } else {
             showToast((data && data.error) || 'Failed to save Gift Box Offer', '❌');
           }
@@ -5066,6 +5089,7 @@
           if (data && data.success) {
             renderLaunchGateButton(data.locked);
             showToast(data.locked ? '🔒 Maintenance Mode enabled' : '🚀 Website is now LIVE!', data.locked ? '🔒' : '🚀');
+            loadOwnerPublishHistory();
           } else {
             showToast((data && data.error) || 'Failed to update site mode', '❌');
           }
@@ -5085,6 +5109,7 @@
           if (data && data.success) {
             renderGuestLoginButton(data.guestLoginEnabled !== false);
             showToast(data.guestLoginEnabled !== false ? '👤 Guest Login enabled on login.html' : '🔒 Guest Login disabled for launch', data.guestLoginEnabled !== false ? '👤' : '🔒');
+            loadOwnerPublishHistory();
           } else {
             showToast((data && data.error) || 'Failed to update guest login setting', '❌');
           }
@@ -5106,6 +5131,7 @@
           if (data && data.success) {
             renderAnnouncementHistory(data.announcementHistory || []);
             showToast(enabled ? '📢 Announcement banner saved & live!' : 'Announcement banner turned off', '📢');
+            loadOwnerPublishHistory();
           } else {
             showToast((data && data.error) || 'Failed to save announcement', '❌');
           }
@@ -5344,6 +5370,77 @@
           }).join('');
         }).catch(function () {
           el.innerHTML = '<div style="color:#f87171;font-size:12.5px;">Could not load audit log.</div>';
+        });
+    }
+
+    var _ownerHistoryLogs = [];
+    var _ownerHistoryFilter = 'all';
+
+    function setOwnerHistoryFilter(cat) {
+      _ownerHistoryFilter = cat || 'all';
+      var btns = document.querySelectorAll('#owner-history-filter-bar [data-hist-filter]');
+      btns.forEach(function (b) {
+        var active = b.getAttribute('data-hist-filter') === _ownerHistoryFilter;
+        b.style.borderColor = active ? '#38bdf8' : '';
+        b.style.color = active ? '#38bdf8' : '';
+      });
+      renderOwnerPublishHistory();
+    }
+
+    function renderOwnerPublishHistory() {
+      var el = document.getElementById('owner-publish-history-list');
+      var cntEl = document.getElementById('owner-history-count');
+      if (!el) return;
+      var filtered = _ownerHistoryLogs.filter(function (item) {
+        if (_ownerHistoryFilter === 'all') return true;
+        var a = String((item && item.action) || '').toLowerCase();
+        if (_ownerHistoryFilter === 'ideas') return a.indexOf('idea') !== -1;
+        if (_ownerHistoryFilter === 'controls') return a.indexOf('announcement') !== -1 || a.indexOf('site access') !== -1 || a.indexOf('guest') !== -1 || a.indexOf('cache') !== -1;
+        if (_ownerHistoryFilter === 'offers') return a.indexOf('gift') !== -1 || a.indexOf('pricing') !== -1 || a.indexOf('coupon') !== -1;
+        return true;
+      });
+      if (cntEl) cntEl.textContent = filtered.length + ' items';
+      if (filtered.length === 0) {
+        el.innerHTML = '<div style="color:var(--text-muted);font-size:12.5px;padding:10px 0;">No published updates recorded in this category yet.</div>';
+        return;
+      }
+      var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      el.innerHTML = filtered.map(function (item) {
+        var action = String((item && item.action) || 'Update');
+        var low = action.toLowerCase();
+        var badge = low.indexOf('delete') !== -1 || low.indexOf('failed') !== -1
+          ? { bg: 'rgba(239,68,68,0.14)', border: 'rgba(239,68,68,0.35)', color: '#f87171' }
+          : low.indexOf('idea') !== -1
+            ? { bg: 'rgba(34,197,94,0.14)', border: 'rgba(34,197,94,0.35)', color: '#4ade80' }
+            : (low.indexOf('gift') !== -1 || low.indexOf('pricing') !== -1 || low.indexOf('coupon') !== -1)
+              ? { bg: 'rgba(245,158,11,0.14)', border: 'rgba(245,158,11,0.35)', color: '#fbbf24' }
+              : { bg: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.35)', color: '#38bdf8' };
+        var dt = item.at ? new Date(item.at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.14);font-size:12px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;">' +
+            '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;background:' + badge.bg + ';border:1px solid ' + badge.border + ';color:' + badge.color + ';">' + esc(action) + '</span>' +
+            (item.detail ? '<span style="color:#e2e8f0;word-break:break-word;">' + esc(item.detail) + '</span>' : '') +
+          '</div>' +
+          '<span style="color:#64748b;font-family:monospace;white-space:nowrap;font-size:11px;">' + esc(dt) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function loadOwnerPublishHistory() {
+      var el = document.getElementById('owner-publish-history-list');
+      if (!el) return;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/audit-log?_t=' + Date.now(), { cache: 'no-store', headers: { 'x-owner-pin': pin } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.success || !Array.isArray(d.logs)) {
+            el.innerHTML = '<div style="color:var(--text-muted);font-size:12.5px;">No publish history recorded yet.</div>';
+            return;
+          }
+          _ownerHistoryLogs = d.logs;
+          renderOwnerPublishHistory();
+        }).catch(function () {
+          el.innerHTML = '<div style="color:#f87171;font-size:12.5px;">Could not load publish history.</div>';
         });
     }
 

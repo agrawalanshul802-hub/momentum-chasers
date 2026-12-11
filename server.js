@@ -8005,6 +8005,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       saveStoredOwnerIdeas(ideas);
+      recordOwnerAudit(existingIdx >= 0 ? 'Idea Updated' : 'Idea Published', `${newIdea.title}${symbolsList.length ? ' (' + symbolsList.slice(0, 4).join(', ') + ')' : ''}`);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, idea: newIdea, ideas }));
       return;
@@ -8031,6 +8032,7 @@ const server = http.createServer(async (req, res) => {
       const { pin: _p, ...cleanBody } = body;
       ideas[idx] = { ...ideas[idx], ...cleanBody, id: ideas[idx].id };
       saveStoredOwnerIdeas(ideas);
+      recordOwnerAudit('Idea Updated', ideas[idx].title || targetId);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, ideas }));
       return;
@@ -8053,8 +8055,10 @@ const server = http.createServer(async (req, res) => {
       }
 
       let ideas = getStoredOwnerIdeas();
+      const removedIdea = ideas.find(i => i.id === id);
       ideas = ideas.filter(i => i.id !== id);
       saveStoredOwnerIdeas(ideas);
+      recordOwnerAudit('Idea Deleted', (removedIdea && removedIdea.title) || id);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, ideas }));
       return;
@@ -8128,6 +8132,15 @@ const server = http.createServer(async (req, res) => {
         coupons.unshift(newCoupon);
       }
       saveStoredCoupons(coupons);
+      if (body.action === 'toggle') {
+        recordOwnerAudit('Coupon Toggled', code || body.id || 'Coupon');
+      } else if (body.action === 'delete') {
+        recordOwnerAudit('Coupon Deleted', code || body.id || 'Coupon');
+      } else if (body.action === 'restore') {
+        recordOwnerAudit('Coupons Restored', `${coupons.length} coupons`);
+      } else {
+        recordOwnerAudit('Coupon Published', `${code} (${body.type === 'percent' ? (parseFloat(body.amount) || 0) + '%' : '₹' + (parseFloat(body.amount) || 0)} off)`);
+      }
       res.writeHead(200, {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store, no-cache, must-revalidate'
@@ -9518,6 +9531,15 @@ const server = http.createServer(async (req, res) => {
         announcementHistory: history
       };
       saveStoredLaunchSettings(updated);
+      if (body.announcementText !== undefined) {
+        recordOwnerAudit('Announcement Banner', updated.announcementEnabled ? `Live: ${updated.announcementText.slice(0, 70)}` : 'Turned OFF');
+      }
+      if (typeof body.locked === 'boolean') {
+        recordOwnerAudit('Site Access Mode', updated.locked ? 'Maintenance Gate (Locked)' : 'Live Terminal (Unlocked)');
+      }
+      if (typeof body.guestLoginEnabled === 'boolean') {
+        recordOwnerAudit('Guest Login Mode', updated.guestLoginEnabled ? 'Enabled (ON)' : 'Disabled (OFF)');
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, ...updated }));
       return;
@@ -9742,6 +9764,7 @@ const server = http.createServer(async (req, res) => {
         const jsonStr = JSON.stringify(nextCfg, null, 2);
         fs.writeFileSync(PRICING_PLANS_FILE, jsonStr, 'utf8');
         queueGitHubSync('data/pricing-plans.json', jsonStr);
+        recordOwnerAudit('Pricing Plans Published', `${sanitizedPlans.length} plans updated`);
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, error: err.message || 'Failed to save pricing plans' }));
@@ -9905,7 +9928,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ success: true, logs: ownerAuditLog.slice(0, 30) }));
+    res.end(JSON.stringify({ success: true, logs: ownerAuditLog.slice(0, 50) }));
     return;
   }
 
