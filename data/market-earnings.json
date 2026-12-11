@@ -2975,7 +2975,7 @@
     "nextChange": 3.4
   },
   "KANSAINER": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-04",
     "priorChange": 4,
     "dayChange": 4.4,
@@ -2989,7 +2989,7 @@
     "nextChange": 4.9
   },
   "LMW": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-21",
     "priorChange": 1.4,
     "dayChange": -1.8,
@@ -4732,7 +4732,7 @@
     "nextChange": -5.5
   },
   "METROPOLIS": {
-    "date": null,
+    "date": "2027-02-03",
     "pastDate": "2026-11-03",
     "priorChange": 2.6,
     "dayChange": 1.6,
@@ -6874,7 +6874,7 @@
     "nextChange": -0.6
   },
   "JUBLPHARMA": {
-    "date": null,
+    "date": "2027-02-05",
     "pastDate": "2026-11-13",
     "priorChange": -0.5,
     "dayChange": -1.9,
@@ -9366,7 +9366,7 @@
     "nextChange": -2.2
   },
   "JSWHL": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-10-29",
     "priorChange": -0.5,
     "dayChange": 1.1,
@@ -10780,7 +10780,7 @@
     "nextChange": -2.6
   },
   "MASTEK": {
-    "date": null,
+    "date": "2027-01-19",
     "pastDate": "2026-10-23",
     "priorChange": -0.7,
     "dayChange": -4,
