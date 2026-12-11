@@ -2100,7 +2100,7 @@
         <div class="card-subtitle">Show an interactive 3D Gift Box popup on <code>login.html</code> when you have a new offer, or turn it OFF to hide it completely.</div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
           <label for="ctrl-gift-enabled" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#e2e8f0;">
-            <input type="checkbox" id="ctrl-gift-enabled" style="width:16px;height:16px;accent-color:#10b981;">
+            <input type="checkbox" id="ctrl-gift-enabled" onchange="saveGiftOfferSettings()" style="width:16px;height:16px;accent-color:#10b981;">
             <span>Show Gift Box Offer on Login Page</span>
           </label>
           <span id="ctrl-gift-status" style="font-size:11px;font-weight:700;color:#94a3b8;">Hidden</span>
@@ -5154,6 +5154,8 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data && data.success) {
+            var cb = document.getElementById('ctrl-gift-enabled');
+            if (cb) cb.checked = !!data.offer.enabled;
             var st = document.getElementById('ctrl-gift-status');
             if (st) {
               st.textContent = data.offer.enabled ? '● Live on Login' : 'Hidden';

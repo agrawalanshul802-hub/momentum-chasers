@@ -10079,47 +10079,67 @@
   </div>
   <script>
     (function initLoginGiftBoxOffer() {
-      fetch('/api/gift-offer?_t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || !d.success || !d.offer || !d.offer.enabled) return;
-          var o = d.offer;
-          var fab = document.getElementById('mc-giftbox-fab');
-          var modal = document.getElementById('mc-gift-reveal-modal');
-          if (!fab || !modal) return;
-          fab.style.setProperty('--gift-box', o.boxColor || '#c8102e');
-          fab.style.setProperty('--gift-ribbon', o.ribbonColor || '#f5c518');
-          document.getElementById('mc-gift-fab-label').textContent = '🎁 ' + (o.badge || 'Open Gift Offer');
-          document.getElementById('mc-gift-modal-badge').textContent = o.badge || 'Limited Offer';
-          document.getElementById('mc-gift-modal-title').textContent = o.title || 'Special Offer';
-          document.getElementById('mc-gift-modal-desc').textContent = o.description || '';
-          var cta = document.getElementById('mc-gift-cta-btn');
-          cta.textContent = o.ctaText || 'Claim Offer →';
-          cta.onclick = function () { modal.style.display = 'none'; };
-          var cBox = document.getElementById('mc-gift-coupon-box');
-          var cCode = document.getElementById('mc-gift-coupon-code');
-          if (o.couponCode) {
-            cCode.textContent = o.couponCode;
-            cBox.style.display = 'flex';
-            document.getElementById('mc-gift-copy-btn').onclick = function () {
-              if (navigator.clipboard) navigator.clipboard.writeText(o.couponCode);
-              this.textContent = 'Copied!';
-              var btn = this;
-              setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      var lastSyncAt = 0;
+      function syncGiftOffer(force) {
+        var now = Date.now();
+        if (!force && now - lastSyncAt < 2000) return;
+        lastSyncAt = now;
+        fetch('/api/gift-offer?_t=' + now, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var fab = document.getElementById('mc-giftbox-fab');
+            var modal = document.getElementById('mc-gift-reveal-modal');
+            if (!fab || !modal) return;
+            if (!d || !d.success || !d.offer || !d.offer.enabled) {
+              fab.style.display = 'none';
+              modal.style.display = 'none';
+              return;
+            }
+            var o = d.offer;
+            fab.style.setProperty('--gift-box', o.boxColor || '#c8102e');
+            fab.style.setProperty('--gift-ribbon', o.ribbonColor || '#f5c518');
+            document.getElementById('mc-gift-fab-label').textContent = '🎁 ' + (o.badge || 'Open Gift Offer');
+            document.getElementById('mc-gift-modal-badge').textContent = o.badge || 'Limited Offer';
+            document.getElementById('mc-gift-modal-title').textContent = o.title || 'Special Offer';
+            document.getElementById('mc-gift-modal-desc').textContent = o.description || '';
+            var cta = document.getElementById('mc-gift-cta-btn');
+            cta.textContent = o.ctaText || 'Claim Offer →';
+            cta.onclick = function () { modal.style.display = 'none'; };
+            var cBox = document.getElementById('mc-gift-coupon-box');
+            var cCode = document.getElementById('mc-gift-coupon-code');
+            if (o.couponCode) {
+              cCode.textContent = o.couponCode;
+              cBox.style.display = 'flex';
+              document.getElementById('mc-gift-copy-btn').onclick = function () {
+                if (navigator.clipboard) navigator.clipboard.writeText(o.couponCode);
+                this.textContent = 'Copied!';
+                var btn = this;
+                setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+              };
+            } else {
+              cBox.style.display = 'none';
+            }
+            fab.style.display = 'flex';
+            fab.onclick = function () {
+              fab.classList.add('is-opening');
+              setTimeout(function () {
+                modal.style.display = 'flex';
+                fab.classList.remove('is-opening');
+              }, 320);
             };
-          }
-          fab.style.display = 'flex';
-          fab.onclick = function () {
-            fab.classList.add('is-opening');
-            setTimeout(function () {
-              modal.style.display = 'flex';
-              fab.classList.remove('is-opening');
-            }, 320);
-          };
-          document.getElementById('mc-gift-modal-close').onclick = function () { modal.style.display = 'none'; };
-          modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
-        })
-        .catch(function () { });
+            document.getElementById('mc-gift-modal-close').onclick = function () { modal.style.display = 'none'; };
+            modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
+          })
+          .catch(function () { });
+      }
+      syncGiftOffer(true);
+      window.addEventListener('focus', function () { syncGiftOffer(false); });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) syncGiftOffer(false);
+      });
+      setInterval(function () {
+        if (!document.hidden) syncGiftOffer(false);
+      }, 20000);
     })();
   </script>
 
