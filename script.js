@@ -42539,43 +42539,75 @@
       }
     } catch (e) { }
 
-    // Load Owner Panel Live Announcement Banner (if enabled)
-    try {
-      const apiBase = (typeof getApiBase === "function" ? getApiBase() : "") || "";
-      fetch(apiBase + "/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
-        .then(r => r.json())
-        .then(d => {
-          const existingBar = document.getElementById("mc-owner-announcement-bar");
-          if (!d || !d.success || !d.announcementEnabled || !d.announcementText) {
+    // Live-sync Owner Panel updates (Announcement Banner + VIP/Subscription status) without requiring manual refresh
+    let _lastSyncOwnerAt = 0;
+    let _lastAnnouncementSig = "";
+    let _dismissedAnnouncementSig = "";
+    const syncOwnerLiveChanges = (force = false) => {
+      const now = Date.now();
+      if (!force && now - _lastSyncOwnerAt < 2000) return;
+      _lastSyncOwnerAt = now;
+
+      try {
+        const apiBase = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+        fetch(apiBase + "/api/owner/launch-settings?_t=" + now, { cache: "no-store" })
+          .then(r => r.json())
+          .then(d => {
+            const existingBar = document.getElementById("mc-owner-announcement-bar");
+            if (!d || !d.success || !d.announcementEnabled || !d.announcementText) {
+              _lastAnnouncementSig = "";
+              if (existingBar) existingBar.remove();
+              return;
+            }
+            const tone = d.announcementTone || "info";
+            const sig = `${tone}::${d.announcementText}`;
+            if (_dismissedAnnouncementSig === sig) return;
+            if (existingBar && _lastAnnouncementSig === sig) return;
+
+            const vc = document.getElementById("view-container");
+            if (!vc || !vc.parentNode) return;
             if (existingBar) existingBar.remove();
-            return;
-          }
-          const vc = document.getElementById("view-container");
-          if (!vc) return;
-          if (existingBar) existingBar.remove();
-          const tone = d.announcementTone || "info";
-          const palette = tone === "success"
-            ? { bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.35)", color: "#22c55e" }
-            : tone === "warning"
-              ? { bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.4)", color: "#f59e0b" }
-              : { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.35)", color: "#38bdf8" };
-          const bar = document.createElement("div");
-          bar.id = "mc-owner-announcement-bar";
-          bar.style.cssText = `position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:${palette.bg};border:1px solid ${palette.border};color:var(--ink);font-size:12.5px;font-weight:600;`;
-          const msgSpan = document.createElement("span");
-          msgSpan.innerHTML = `<strong style="color:${palette.color};margin-right:6px;">Notice:</strong>${escapeHtml(d.announcementText)}`;
-          const closeBtn = document.createElement("button");
-          closeBtn.type = "button";
-          closeBtn.textContent = "✕";
-          closeBtn.title = "Dismiss";
-          closeBtn.style.cssText = "background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:2px 4px;";
-          closeBtn.onclick = () => bar.remove();
-          bar.appendChild(msgSpan);
-          bar.appendChild(closeBtn);
-          vc.parentNode.insertBefore(bar, vc);
-        })
-        .catch(() => { });
-    } catch (e) { }
+
+            const palette = tone === "success"
+              ? { bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.35)", color: "#22c55e" }
+              : tone === "warning"
+                ? { bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.4)", color: "#f59e0b" }
+                : { bg: "rgba(56,189,248,0.12)", border: "rgba(56,189,248,0.35)", color: "#38bdf8" };
+            const bar = document.createElement("div");
+            bar.id = "mc-owner-announcement-bar";
+            bar.style.cssText = `position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:${palette.bg};border:1px solid ${palette.border};color:var(--ink);font-size:12.5px;font-weight:600;`;
+            const msgSpan = document.createElement("span");
+            msgSpan.innerHTML = `<strong style="color:${palette.color};margin-right:6px;">Notice:</strong>${escapeHtml(d.announcementText)}`;
+            const closeBtn = document.createElement("button");
+            closeBtn.type = "button";
+            closeBtn.textContent = "✕";
+            closeBtn.title = "Dismiss";
+            closeBtn.style.cssText = "background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:2px 4px;";
+            closeBtn.onclick = () => {
+              _dismissedAnnouncementSig = sig;
+              bar.remove();
+            };
+            bar.appendChild(msgSpan);
+            bar.appendChild(closeBtn);
+            vc.parentNode.insertBefore(bar, vc);
+            _lastAnnouncementSig = sig;
+          })
+          .catch(() => { });
+      } catch (e) { }
+
+      if (!force && typeof window.syncVipSubscriptionFromServer === "function") {
+        try { window.syncVipSubscriptionFromServer(); } catch (e) { }
+      }
+    };
+
+    syncOwnerLiveChanges(true);
+    window.addEventListener("focus", () => syncOwnerLiveChanges(false));
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncOwnerLiveChanges(false);
+    });
+    setInterval(() => {
+      if (!document.hidden) syncOwnerLiveChanges(false);
+    }, 20000);
 
     console.log("Momentum Chasers v2.5 initialized with Yahoo Finance Live Data Engine & BananaPatterns architecture.");
   }
