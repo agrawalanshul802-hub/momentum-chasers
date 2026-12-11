@@ -4028,7 +4028,7 @@
           '<button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;background:rgba(239,68,68,0.14);color:#ef4444;border-color:rgba(239,68,68,0.4);font-weight:700;" onclick="rejectPass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">❌ Reject</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>'
           : '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#38bdf8;border-color:rgba(56,189,248,0.35);" title="Edit or Renew VIP Pass" onclick="openEditPassModal(\'' + escapeHtml(p.id) + '\')">✏️ Edit / Renew</button>' +
-          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#a78bfa;border-color:rgba(167,139,250,0.35);" title="Copy 1-Click Renewal Reminder Message" onclick="copyRenewalReminder(\'' + escapeHtml(p.id) + '\')">📩 Renewal Msg</button>' +
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#a78bfa;border-color:rgba(167,139,250,0.35);" title="Send Renewal Email directly to subscriber" onclick="sendRenewalEmailToUser(\'' + escapeHtml(p.id) + '\')">📩 Renewal Email</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;" title="Reset device binding for user" onclick="resetDeviceLock(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🔄 Reset Device</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:' + (p.status === 'Revoked' ? '#22c55e' : '#f59e0b') + ';" onclick="revokePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">' +
           (p.status === 'Revoked' ? 'Activate' : 'Revoke') +
@@ -4292,19 +4292,46 @@
       renderPurchasesTable(filtered);
     }
 
-    function copyRenewalReminder(id) {
+    function sendRenewalEmailToUser(id) {
       var p = (allPurchases || []).find(function (x) { return x.id === id; });
       if (!p) return;
-      var name = p.userName || 'Trader';
-      var exp = p.expiresAt || 'soon';
-      var msg = 'Hi ' + name + ', your Momentum Chasers ' + (p.planTier || 'VIP Pass') + ' is valid till ' + exp + '. Renew now to keep uninterrupted access to Live Screener, AI Market Scans & Stock Doubts: https://momentum-chasers.onrender.com/index.html#pricing';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).then(function () {
-          showToast('📩 Renewal reminder copied for ' + (p.mobile || p.email || name));
-        }).catch(function () { prompt('Copy Renewal Reminder:', msg); });
-      } else {
-        prompt('Copy Renewal Reminder:', msg);
+      var targetEmail = (p.email || '').trim();
+      if (!targetEmail) {
+        targetEmail = (prompt('No email saved for ' + (p.mobile || 'this subscriber') + '. Enter email to send renewal reminder:') || '').trim();
+        if (!targetEmail) return;
       }
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      showToast('📤 Sending renewal email to ' + targetEmail + '...');
+      fetch('/api/owner/send-renewal-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({
+          pin: pin,
+          id: p.id,
+          email: targetEmail,
+          userName: p.userName || 'Trader',
+          planTier: p.planTier || 'VIP Pass',
+          expiresAt: p.expiresAt || 'soon'
+        })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            showToast('✅ Renewal email sent to ' + (data.toEmail || targetEmail) + '!');
+            if (typeof loadOwnerPublishHistory === 'function') loadOwnerPublishHistory();
+          } else if (data && data.emailNotConfigured && data.fallbackText) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(data.fallbackText).catch(function () {});
+            }
+            showToast('Email server not configured — script copied & opening mail app...', true);
+            window.open('mailto:' + encodeURIComponent(targetEmail) + '?subject=' + encodeURIComponent(data.subject || 'Momentum Chasers VIP Renewal') + '&body=' + encodeURIComponent(data.fallbackText), '_blank');
+          } else {
+            showToast((data && data.error) || 'Failed to send renewal email', true);
+          }
+        })
+        .catch(function () {
+          showToast('Network error sending renewal email', true);
+        });
     }
 
     function exportPurchasesCSV() {
