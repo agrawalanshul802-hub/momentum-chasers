@@ -760,8 +760,9 @@
         "createdAt": "2026-11-23T15:31:47.280Z",
         "createdPrice": 635,
         "isActive": true,
-        "isTriggered": false,
-        "lastTriggeredAt": null
+        "isTriggered": true,
+        "lastTriggeredAt": "2026-12-11T10:23:14.707Z",
+        "triggeredPrice": 518.25
       }
     ],
     "theme": "white",
@@ -775,6 +776,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-10T13:26:15.757Z"
+    "updatedAt": "2026-12-11T10:23:15.444Z"
   }
 }
