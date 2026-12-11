@@ -10247,30 +10247,30 @@ const server = http.createServer(async (req, res) => {
 
     const renewUrl = 'https://momentum-chasers.onrender.com/index.html#pricing';
     const subject = isExpired
-      ? `Your Momentum Chasers ${planTier} Has Expired — Renew & Resume Access`
-      : `Action Needed: Your Momentum Chasers ${planTier} Renewal Reminder`;
+      ? `Subscription Expired: Renewal Notice for Your Momentum Chasers ${planTier}`
+      : `Subscription Renewal Notice: Momentum Chasers ${planTier}`;
 
     const text = [
-      `Hi ${userName},`,
+      `Dear ${userName},`,
       ``,
-      `Hope your trading week is going strong!`,
+      `We trust this message finds you well.`,
       ``,
-      `This is a quick reminder from Momentum Chasers that your ${planTier} ${statusLine}.`,
+      `Please accept this notice that your Momentum Chasers ${planTier} ${statusLine}.`,
       ``,
-      `Renewing keeps your uninterrupted access to:`,
+      `To ensure uninterrupted access to the following platform features, we recommend renewing your subscription:`,
       `• Live 2,700+ NSE/BSE Multi-EMA & ATH Screener`,
-      `• Owner Curated High-Conviction Market Scans`,
-      `• Direct Stock Doubt Tickets (24h Priority Reply)`,
+      `• Curated High-Conviction Market Scans`,
+      `• Priority Stock Doubt Tickets (24-Hour Response)`,
       `• IPO Research Notes, Sector Breadth & Institutional Flow`,
       ``,
-      `Renew your VIP Pass in 30 seconds here:`,
+      `You may complete your renewal directly via the link below:`,
       `${renewUrl}`,
       ``,
-      `Need help or want a custom renewal plan? Simply reply to this email or write to chasersmomentum@gmail.com.`,
+      `Should you require any assistance or wish to inquire about an extended plan, please reply to this email or contact our support desk at chasersmomentum@gmail.com.`,
       ``,
-      `Warm regards,`,
-      `Team Momentum Chasers`,
-      `Note: Educational & market analytics platform only — not SEBI-registered investment advice.`
+      `Sincerely,`,
+      `Momentum Chasers Support Team`,
+      `Disclaimer: Momentum Chasers provides market analytics and educational tools only and is not a SEBI-registered investment advisor.`
     ].join('\n');
 
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -10278,39 +10278,39 @@ const server = http.createServer(async (req, res) => {
       <div style="font-family:'Segoe UI',Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:28px 16px;">
         <div style="max-width:560px;margin:0 auto;background:#111827;border:1px solid #1f2937;border-radius:14px;overflow:hidden;">
           <div style="background:linear-gradient(135deg,#064e3b 0%,#0f172a 100%);padding:22px 24px;border-bottom:1px solid #1f2937;">
-            <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#34d399;text-transform:uppercase;">Momentum Chasers · VIP Desk</div>
-            <h2 style="margin:6px 0 0;font-size:20px;color:#ffffff;">${isExpired ? 'Your VIP Pass Has Expired' : 'VIP Pass Renewal Reminder'}</h2>
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#34d399;text-transform:uppercase;">Momentum Chasers · Subscription Desk</div>
+            <h2 style="margin:6px 0 0;font-size:20px;color:#ffffff;">${isExpired ? 'Subscription Expiration Notice' : 'Subscription Renewal Notice'}</h2>
           </div>
           <div style="padding:24px;">
-            <p style="margin:0 0 14px;font-size:14.5px;line-height:1.6;">Hi <strong>${esc(userName)}</strong>,</p>
+            <p style="margin:0 0 14px;font-size:14.5px;line-height:1.6;">Dear <strong>${esc(userName)}</strong>,</p>
             <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#cbd5e1;">
-              Hope your market prep is going strong! This is a quick heads-up that your <strong>${esc(planTier)}</strong> ${esc(statusLine)}.
+              We trust this message finds you well. Please accept this notice that your <strong>${esc(planTier)}</strong> ${esc(statusLine)}.
             </p>
             <div style="background:#0b1220;border:1px solid ${isExpired ? 'rgba(239,68,68,0.4)' : 'rgba(245,158,11,0.4)'};border-radius:10px;padding:14px 16px;margin-bottom:18px;">
-              <div style="font-size:12px;color:#94a3b8;">Current Plan</div>
+              <div style="font-size:12px;color:#94a3b8;">Subscription Plan</div>
               <div style="font-size:15px;font-weight:700;color:#f8fafc;margin-top:2px;">${esc(planTier)}</div>
               <div style="font-size:12.5px;color:${isExpired ? '#f87171' : '#fbbf24'};margin-top:4px;font-weight:600;">
-                ${isExpired ? 'Expired on: ' : 'Valid till: '}${esc(expiresAt)}
+                ${isExpired ? 'Expired on: ' : 'Valid through: '}${esc(expiresAt)}
               </div>
             </div>
-            <p style="margin:0 0 10px;font-size:13.5px;font-weight:700;color:#f8fafc;">Renewing keeps your uninterrupted access to:</p>
+            <p style="margin:0 0 10px;font-size:13.5px;font-weight:700;color:#f8fafc;">Renewing your subscription maintains uninterrupted access to:</p>
             <ul style="margin:0 0 22px;padding-left:18px;font-size:13.5px;line-height:1.75;color:#cbd5e1;">
               <li>Live 2,700+ NSE/BSE Multi-EMA &amp; ATH Screener</li>
-              <li>Owner Curated High-Conviction Market Scans</li>
-              <li>Direct Stock Doubt Tickets (24h Priority Reply)</li>
+              <li>Curated High-Conviction Market Scans</li>
+              <li>Priority Stock Doubt Tickets (24-Hour Response)</li>
               <li>IPO Research Notes, Sector Breadth &amp; Institutional Flow</li>
             </ul>
             <div style="text-align:center;margin:24px 0;">
               <a href="${renewUrl}" style="display:inline-block;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;text-decoration:none;font-weight:700;font-size:14.5px;padding:12px 26px;border-radius:10px;">
-                Renew VIP Pass Now →
+                Renew Subscription →
               </a>
             </div>
             <p style="margin:0;font-size:12.5px;line-height:1.6;color:#94a3b8;">
-              Need any assistance or a custom renewal plan? Reply to this email or contact <a href="mailto:chasersmomentum@gmail.com" style="color:#38bdf8;">chasersmomentum@gmail.com</a>.
+              Should you require any assistance or wish to inquire about an extended plan, please reply to this email or contact our support desk at <a href="mailto:chasersmomentum@gmail.com" style="color:#38bdf8;">chasersmomentum@gmail.com</a>.
             </p>
           </div>
           <div style="padding:14px 24px;background:#090d16;border-top:1px solid #1f2937;font-size:11px;color:#64748b;text-align:center;">
-            Team Momentum Chasers · Educational &amp; market analytics tools only — not SEBI-registered investment advice.
+            Momentum Chasers Support Team · Educational &amp; market analytics tools only — not SEBI-registered investment advice.
           </div>
         </div>
       </div>`;
