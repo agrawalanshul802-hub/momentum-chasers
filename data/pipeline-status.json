@@ -1,13 +1,13 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-11T03:34:29.273Z",
+    "lastRun": "2026-12-11T03:41:47.403Z",
     "status": "success",
     "date": "2026-12-10",
     "dateLabel": "10 Dec 2026 (3:30 pm Closing)",
     "shortEodLabel": "10 Dec EOD",
     "quoteMatches": 2705,
     "updatedSectors": 46,
-    "updatedHeatmapStocks": 956,
+    "updatedHeatmapStocks": 982,
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
