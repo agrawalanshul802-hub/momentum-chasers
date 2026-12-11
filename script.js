@@ -35864,7 +35864,7 @@
 
   function renderHomeView() {
     // Quick chip stocks
-    const quickChips = ["BAJAJ-AUTO", "RELIANCE", "HDFCBANK", "TCS", "SUNPHARMA", "BSE", "INFY"].map(sym => `
+    const quickChips = ["BAJAJ-AUTO", "RELIANCE", "HDFCBANK", "TCS", "SUNPHARMA", "BSE"].map(sym => `
           <button class="home-quick-chip" data-action="home-chip-search" data-symbol="${sym}">
             <span class="home-chip-dot" aria-hidden="true"></span>
             <span>${sym}</span>
