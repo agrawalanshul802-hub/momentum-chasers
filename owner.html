@@ -1373,6 +1373,8 @@
     <button class="owner-tab-btn" id="btn-tab-site-controls" onclick="switchOwnerTab('site-controls')" style="display:inline-flex;align-items:center;gap:7px;">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       <span>Feedback &amp; Controls</span>
+      <span id="open-doubts-badge"
+        style="display:none;background:#38bdf8;color:#0b1120;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span>
     </button>
     <button class="owner-tab-btn" id="btn-tab-pricing" onclick="switchOwnerTab('pricing')" style="display:inline-flex;align-items:center;gap:7px;">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -2011,11 +2013,18 @@
         </form>
       </div>
 
-      <!-- Search purchases -->
-      <div style="margin:14px 0 8px;">
-        <input type="text" id="purchases-search-input" class="form-input"
+      <!-- Search & Filter purchases -->
+      <div style="margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <input type="text" id="purchases-search-input" class="form-input" style="flex:1;min-width:240px;"
           placeholder="🔍 Search purchases by Mobile Number, PIN, Passcode, or UTR..."
           oninput="handlePurchasesSearch(this.value)">
+        <div id="purchases-filter-bar" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" data-pur-filter="all" onclick="setPurchasesFilter('all')" style="padding:5px 10px;font-size:11px;border-color:#38bdf8;color:#38bdf8;">All</button>
+          <button type="button" class="btn-outline" data-pur-filter="active" onclick="setPurchasesFilter('active')" style="padding:5px 10px;font-size:11px;">Active</button>
+          <button type="button" class="btn-outline" data-pur-filter="pending" onclick="setPurchasesFilter('pending')" style="padding:5px 10px;font-size:11px;">Pending</button>
+          <button type="button" class="btn-outline" data-pur-filter="expiring" onclick="setPurchasesFilter('expiring')" style="padding:5px 10px;font-size:11px;">⏳ Expiring ≤ 3d (<span id="kpi-sub-expiring">0</span>)</button>
+          <button type="button" class="btn-outline" data-pur-filter="expired" onclick="setPurchasesFilter('expired')" style="padding:5px 10px;font-size:11px;">Expired</button>
+        </div>
       </div>
 
       <!-- Table -->
@@ -2168,7 +2177,10 @@
           <span>Publish &amp; Controls History</span>
           <span id="owner-history-count" style="font-size:11px;font-weight:700;color:#94a3b8;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.12);">0</span>
         </div>
-        <button type="button" class="btn-outline" onclick="loadOwnerPublishHistory()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="exportOwnerPublishHistoryCSV()" style="padding:5px 12px;font-size:12px;">⬇ Export CSV</button>
+          <button type="button" class="btn-outline" onclick="loadOwnerPublishHistory()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+        </div>
       </div>
       <div class="card-subtitle">Live audit trail of everything published or updated from Owner Panel (Ideas, Announcements, Gift Box, Pricing, Coupons, Guest/Site switches).</div>
       <div id="owner-history-filter-bar" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
@@ -3930,7 +3942,7 @@
             allPurchases = data.purchases;
             updatePendingPurchasesBadge(allPurchases);
             renderRevenueKpis(allPurchases);
-            renderPurchasesTable(allPurchases);
+            applyPurchasesFilters();
           }
         });
     }
@@ -4016,6 +4028,7 @@
           '<button type="button" class="btn-outline" style="padding:3px 9px;font-size:11px;margin-right:4px;background:rgba(239,68,68,0.14);color:#ef4444;border-color:rgba(239,68,68,0.4);font-weight:700;" onclick="rejectPass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">❌ Reject</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;color:#ef4444;border-color:rgba(239,68,68,0.3);" onclick="deletePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🗑️</button>'
           : '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#38bdf8;border-color:rgba(56,189,248,0.35);" title="Edit or Renew VIP Pass" onclick="openEditPassModal(\'' + escapeHtml(p.id) + '\')">✏️ Edit / Renew</button>' +
+          '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:#a78bfa;border-color:rgba(167,139,250,0.35);" title="Copy 1-Click Renewal Reminder Message" onclick="copyRenewalReminder(\'' + escapeHtml(p.id) + '\')">📩 Renewal Msg</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;" title="Reset device binding for user" onclick="resetDeviceLock(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">🔄 Reset Device</button>' +
           '<button type="button" class="btn-outline" style="padding:2px 7px;font-size:10.5px;margin-right:4px;color:' + (p.status === 'Revoked' ? '#22c55e' : '#f59e0b') + ';" onclick="revokePass(\'' + escapeHtml(p.id) + '\', \'' + escapeHtml(p.mobile) + '\')">' +
           (p.status === 'Revoked' ? 'Activate' : 'Revoke') +
@@ -4223,19 +4236,75 @@
         });
     }
 
+    var _purchasesStatusFilter = 'all';
+    var _purchasesSearchQuery = '';
+
+    function setPurchasesFilter(f) {
+      _purchasesStatusFilter = f || 'all';
+      document.querySelectorAll('#purchases-filter-bar [data-pur-filter]').forEach(function (b) {
+        var active = b.getAttribute('data-pur-filter') === _purchasesStatusFilter;
+        b.style.borderColor = active ? '#38bdf8' : '';
+        b.style.color = active ? '#38bdf8' : '';
+      });
+      applyPurchasesFilters();
+    }
+
     function handlePurchasesSearch(query) {
-      var q = (query || '').toLowerCase().trim();
-      if (!q) {
-        renderPurchasesTable(allPurchases);
-        return;
-      }
-      var filtered = allPurchases.filter(function (p) {
-        return (p.mobile && p.mobile.includes(q)) ||
-          (p.secretPin && p.secretPin.toLowerCase().includes(q)) ||
-          (p.planTier && p.planTier.toLowerCase().includes(q)) ||
-          (p.deviceLock && p.deviceLock.toLowerCase().includes(q));
+      _purchasesSearchQuery = (query || '').toLowerCase().trim();
+      applyPurchasesFilters();
+    }
+
+    function applyPurchasesFilters() {
+      var now = Date.now();
+      var expSoonCnt = 0;
+      (allPurchases || []).forEach(function (p) {
+        var expDate = p.expiresAt ? new Date(p.expiresAt).getTime() : 0;
+        var diffDays = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : -1;
+        var isActive = (p.status === 'Active' || p.status === 'Active (Auto-Verified)') && !(p.planTier && p.planTier.indexOf('Lifetime') !== -1);
+        if (isActive && diffDays > 0 && diffDays <= 3) expSoonCnt++;
+      });
+      var expEl = document.getElementById('kpi-sub-expiring');
+      if (expEl) expEl.textContent = expSoonCnt;
+
+      var q = _purchasesSearchQuery;
+      var filtered = (allPurchases || []).filter(function (p) {
+        if (q) {
+          var hit = (p.mobile && p.mobile.toLowerCase().includes(q)) ||
+            (p.email && p.email.toLowerCase().includes(q)) ||
+            (p.userName && p.userName.toLowerCase().includes(q)) ||
+            (p.utr && p.utr.toLowerCase().includes(q)) ||
+            (p.secretPin && p.secretPin.toLowerCase().includes(q)) ||
+            (p.planTier && p.planTier.toLowerCase().includes(q)) ||
+            (p.deviceLock && p.deviceLock.toLowerCase().includes(q));
+          if (!hit) return false;
+        }
+        if (_purchasesStatusFilter === 'all') return true;
+        var expDate = p.expiresAt ? new Date(p.expiresAt).getTime() : 0;
+        var diffDays = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : -1;
+        var isLife = p.planTier && p.planTier.indexOf('Lifetime') !== -1;
+        var isActiveStatus = (p.status === 'Active' || p.status === 'Active (Auto-Verified)');
+        if (_purchasesStatusFilter === 'pending') return p.status === 'Pending Approval';
+        if (_purchasesStatusFilter === 'active') return isActiveStatus && (isLife || diffDays > 0);
+        if (_purchasesStatusFilter === 'expiring') return isActiveStatus && !isLife && diffDays > 0 && diffDays <= 3;
+        if (_purchasesStatusFilter === 'expired') return p.status === 'Revoked' || p.status === 'Rejected' || (!isLife && p.status !== 'Pending Approval' && diffDays <= 0);
+        return true;
       });
       renderPurchasesTable(filtered);
+    }
+
+    function copyRenewalReminder(id) {
+      var p = (allPurchases || []).find(function (x) { return x.id === id; });
+      if (!p) return;
+      var name = p.userName || 'Trader';
+      var exp = p.expiresAt || 'soon';
+      var msg = 'Hi ' + name + ', your Momentum Chasers ' + (p.planTier || 'VIP Pass') + ' is valid till ' + exp + '. Renew now to keep uninterrupted access to Live Screener, AI Market Scans & Stock Doubts: https://momentum-chasers.onrender.com/index.html#pricing';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(function () {
+          showToast('📩 Renewal reminder copied for ' + (p.mobile || p.email || name));
+        }).catch(function () { prompt('Copy Renewal Reminder:', msg); });
+      } else {
+        prompt('Copy Renewal Reminder:', msg);
+      }
     }
 
     function exportPurchasesCSV() {
@@ -5273,6 +5342,15 @@
       if (cAll) cAll.textContent = allList.length;
       if (cOpen) cOpen.textContent = openCnt;
       if (cRep) cRep.textContent = repCnt;
+      var tabBadge = document.getElementById('open-doubts-badge');
+      if (tabBadge) {
+        if (openCnt > 0) {
+          tabBadge.textContent = openCnt;
+          tabBadge.style.display = 'inline-block';
+        } else {
+          tabBadge.style.display = 'none';
+        }
+      }
 
       var filtered = allList.filter(function (t) {
         if (ownerDoubtFilter === 'open') return t.status !== 'Replied';
@@ -5443,6 +5521,33 @@
           el.innerHTML = '<div style="color:#f87171;font-size:12.5px;">Could not load publish history.</div>';
         });
     }
+
+    function exportOwnerPublishHistoryCSV() {
+      if (!_ownerHistoryLogs || _ownerHistoryLogs.length === 0) {
+        showToast('No publish history available to export.', true);
+        return;
+      }
+      var rows = [['Timestamp', 'Action', 'Detail']];
+      _ownerHistoryLogs.forEach(function (item) {
+        rows.push([
+          '"' + String(item.at || '').replace(/"/g, '""') + '"',
+          '"' + String(item.action || '').replace(/"/g, '""') + '"',
+          '"' + String(item.detail || '').replace(/"/g, '""') + '"'
+        ]);
+      });
+      var csv = rows.map(function (r) { return r.join(','); }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'owner-publish-history-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('⬇ Exported ' + _ownerHistoryLogs.length + ' history items to CSV');
+    }
+
+    setTimeout(loadOwnerStockDoubts, 1100);
+    setInterval(loadOwnerStockDoubts, 30000);
 
     var ownerDoubtPhotos = {};
     function readDoubtPhotoCompressed(file, cb) {
