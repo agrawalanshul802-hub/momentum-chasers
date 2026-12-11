@@ -1304,19 +1304,23 @@
     <div class="studio-header-actions">
       <button type="button" id="btn-guest-login-toggle" class="btn-outline" onclick="toggleGuestLoginMode()"
         title="Enable or disable temporary Guest Login on login.html"
-        style="border-color:rgba(34,197,94,0.45);color:#4ade80;">
-        <span>👤 Guest Login: ON</span>
+        style="border-color:rgba(34,197,94,0.45);color:#4ade80;display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Guest Login: ON</span>
       </button>
       <button type="button" id="btn-launch-gate-toggle" class="btn-outline" onclick="toggleSiteLaunchLock()"
-        title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;">
-        <span>🔒 Site Mode: Maintenance</span>
+        title="Toggle Live / Maintenance Mode" style="border-color:rgba(245,158,11,0.45);color:#fbbf24;display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Site Mode: Maintenance</span>
       </button>
       <button type="button" class="btn-outline" onclick="openOwnerPreviewTab()"
-        title="Open Live Screener in new tab (Owner Preview)">
-        <span>📊 Live Screener ↗</span>
+        title="Open Live Screener in new tab (Owner Preview)" style="display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Live Screener ↗</span>
       </button>
-      <button class="btn-outline btn-danger" onclick="lockStudio()" title="Lock studio session">
-        <span>🔒 Lock Panel</span>
+      <button class="btn-outline btn-danger" onclick="lockStudio()" title="Lock studio session" style="display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Lock Panel</span>
       </button>
     </div>
   </header>
@@ -1325,7 +1329,7 @@
   <div id="owner-pending-banner"
     style="display:none;max-width:1380px;margin:12px auto 0;padding:12px 18px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
     <div style="display:flex;align-items:center;gap:10px;color:#fbbf24;font-weight:700;font-size:13px;">
-      <span>🔔</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span id="owner-pending-banner-text">1 VIP Payment Request waiting for your approval</span>
     </div>
     <button type="button" onclick="switchOwnerTab('subscribers');fetchPurchases();"
@@ -1336,34 +1340,43 @@
 
   <!-- OWNER NAVIGATION TABS -->
   <nav class="owner-nav-tabs">
-    <button class="owner-tab-btn active" id="btn-tab-ideas" onclick="switchOwnerTab('ideas')">
-      <span>💡</span> <span>Market Scans Studio</span>
+    <button class="owner-tab-btn active" id="btn-tab-ideas" onclick="switchOwnerTab('ideas')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+      <span>Market Scans Studio</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-coupons" onclick="switchOwnerTab('coupons')">
-      <span>🎟️</span> <span>Promo & Coupons</span>
+    <button class="owner-tab-btn" id="btn-tab-coupons" onclick="switchOwnerTab('coupons')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+      <span>Promo &amp; Coupons</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-gateway" onclick="switchOwnerTab('gateway')">
-      <span>🛡️</span> <span>Payment Privacy & Gateway</span>
+    <button class="owner-tab-btn" id="btn-tab-gateway" onclick="switchOwnerTab('gateway')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Payment Privacy &amp; Gateway</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-subscribers" onclick="switchOwnerTab('subscribers')">
-      <span>👥</span> <span>VIP Passes & Customer Log</span>
+    <button class="owner-tab-btn" id="btn-tab-subscribers" onclick="switchOwnerTab('subscribers')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>VIP Passes &amp; Customer Log</span>
       <span id="pending-purchases-badge"
         style="display:none;background:#f59e0b;color:#0b1120;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-left:4px;">0</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-pipeline" onclick="switchOwnerTab('pipeline')">
-      <span>⚡</span> <span>Daily Market Pipeline</span>
+    <button class="owner-tab-btn" id="btn-tab-pipeline" onclick="switchOwnerTab('pipeline')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Daily Market Pipeline</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-ipo-pdfs" onclick="switchOwnerTab('ipo-pdfs')">
-      <span>📄</span> <span>IPO PDFs</span>
+    <button class="owner-tab-btn" id="btn-tab-ipo-pdfs" onclick="switchOwnerTab('ipo-pdfs')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>IPO PDFs</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-users-db" onclick="switchOwnerTab('users-db')">
-      <span>🗄️</span> <span>Users &amp; Cloud DB</span>
+    <button class="owner-tab-btn" id="btn-tab-users-db" onclick="switchOwnerTab('users-db')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+      <span>Users &amp; Cloud DB</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-site-controls" onclick="switchOwnerTab('site-controls')">
-      <span>📬</span> <span>Feedback &amp; Controls</span>
+    <button class="owner-tab-btn" id="btn-tab-site-controls" onclick="switchOwnerTab('site-controls')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Feedback &amp; Controls</span>
     </button>
-    <button class="owner-tab-btn" id="btn-tab-pricing" onclick="switchOwnerTab('pricing')">
-      <span>💰</span> <span>Pricing Plans</span>
+    <button class="owner-tab-btn" id="btn-tab-pricing" onclick="switchOwnerTab('pricing')" style="display:inline-flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Pricing Plans</span>
     </button>
   </nav>
 
@@ -4920,12 +4933,12 @@
           btn.style.borderColor = 'rgba(245,158,11,0.5)';
           btn.style.color = '#fbbf24';
           btn.style.background = 'rgba(245,158,11,0.08)';
-          btn.innerHTML = '<span>🔒 Site Mode: Maintenance</span>';
+          btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Site Mode: Maintenance</span>';
         } else {
           btn.style.borderColor = 'rgba(34,197,94,0.5)';
           btn.style.color = '#4ade80';
           btn.style.background = 'rgba(34,197,94,0.08)';
-          btn.innerHTML = '<span>🚀 Site Mode: LIVE</span>';
+          btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Site Mode: LIVE</span>';
         }
       }
       if (ctrlBtn) {
@@ -4943,7 +4956,8 @@
         btn.style.borderColor = _currentGuestEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.35)';
         btn.style.color = _currentGuestEnabled ? '#4ade80' : '#94a3b8';
         btn.style.background = _currentGuestEnabled ? 'rgba(34,197,94,0.08)' : 'transparent';
-        btn.innerHTML = _currentGuestEnabled ? '<span>👤 Guest Login: ON</span>' : '<span>👤 Guest Login: OFF</span>';
+        var guestSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+        btn.innerHTML = _currentGuestEnabled ? (guestSvg + '<span>Guest Login: ON</span>') : (guestSvg + '<span>Guest Login: OFF</span>');
       }
       if (ctrlBtn) {
         ctrlBtn.textContent = _currentGuestEnabled ? 'ON' : 'OFF';
