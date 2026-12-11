@@ -13976,38 +13976,57 @@
 
   // Authentic Recent 3-Year IPOs Lookup Cache for O(1) matching
   let _recentIpoCache = null;
+  let _matchedIpoRealSyms = new Set();
   function mergeIpoPerfIntoUniverse() {
     _recentIpoCache = null;
-    if (typeof IPO_PERF === "undefined" || !Array.isArray(IPO_PERF) || !Array.isArray(ST)) return;
-    let added = 0;
-    for (const r of IPO_PERF) {
-      const sym = String(r && r[9] || "").trim().toUpperCase();
-      if (!sym || ST_MAP[sym]) continue;
-      const cmp = Number(r[6]) || Number(r[2]) || 0;
-      const chg = Number(r[7]) || 0;
-      const name = String(r[0] || sym).trim();
-      const row = [sym, "MC", "Recent IPOs", cmp, chg, "i", "a", 7, { name, listingDate: r[1] || "", issuePrice: Number(r[2]) || 0 }];
-      ST.push(row);
-      ST_MAP[sym] = {
-        symbol: sym,
-        cap: "MC",
-        sector: "Recent IPOs",
-        price: cmp,
-        chg,
-        pat: "i",
-        tech: "a",
-        stars: 7,
-        name,
-        ...row[8]
-      };
-      added++;
+    _matchedIpoRealSyms = new Set();
+    if (typeof IPO_PERF === "undefined" || !Array.isArray(IPO_PERF) || !Array.isArray(ST)) return 0;
+
+    const normName = (s) => String(s || "").toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, "").replace(/[^A-Z0-9]/g, "");
+    const stNameMap = new Map();
+    const stSyms = [];
+    for (const row of ST) {
+      if (!row || !row[0]) continue;
+      const ticker = String(row[0]).trim().toUpperCase();
+      stSyms.push(ticker);
+      const n = normName(row[8] && row[8].name ? row[8].name : ticker);
+      if (n && !stNameMap.has(n)) stNameMap.set(n, ticker);
     }
-    return added;
+
+    let updated = 0;
+    for (const r of IPO_PERF) {
+      const sym = String((r && r[9]) || "").trim().toUpperCase();
+      const rawName = String((r && r[0]) || sym).trim();
+      if (!sym) continue;
+
+      // Resolve to an existing real stock in ST (prevents ghost duplicates like TONBOIMAGINGIN vs TONBO)
+      let realSym = ST_MAP[sym] ? sym : (stNameMap.get(normName(rawName)) || "");
+      if (!realSym) {
+        const n = normName(rawName);
+        realSym = stSyms.find(s => s.length >= 4 && (sym.startsWith(s) || n.startsWith(s))) || "";
+      }
+
+      if (realSym && ST_MAP[realSym]) {
+        const target = ST_MAP[realSym];
+        if (!target.listingDate && r[1]) target.listingDate = r[1];
+        if (!target.issuePrice && Number(r[2]) > 0) target.issuePrice = Number(r[2]);
+        const rowObj = ST.find(x => x && x[0] === realSym);
+        if (rowObj && rowObj[8] && typeof rowObj[8] === "object") {
+          if (!rowObj[8].listingDate && r[1]) rowObj[8].listingDate = r[1];
+          if (!rowObj[8].issuePrice && Number(r[2]) > 0) rowObj[8].issuePrice = Number(r[2]);
+        }
+        _matchedIpoRealSyms.add(realSym);
+        updated++;
+      }
+      // Never inject synthetic/slugified IPO rows without real EOD quotes/EMAs into ST
+    }
+    return updated;
   }
 
   function getRecentIpoCache() {
     if (_recentIpoCache) return _recentIpoCache;
     _recentIpoCache = new Set();
+    _matchedIpoRealSyms.forEach(s => _recentIpoCache.add(s));
     // 1. All IPOs in IPO_PERF from the recent 3 years (2024, 2025, 2026, and 2023)
     if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
       IPO_PERF.forEach(r => {
