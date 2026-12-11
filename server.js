@@ -9081,10 +9081,18 @@ const server = http.createServer(async (req, res) => {
 
         if (mode === 'eod' || mode === 'all') {
           result.eod = await pipelineModule.runEodMarketUpdate();
+          try {
+            const { refreshAllRealEmas } = require('./scripts/refresh-real-emas');
+            await refreshAllRealEmas();
+            result.realEmasRefreshed = true;
+          } catch (emaErr) {
+            result.realEmasError = emaErr.message;
+          }
         }
         if (mode === 'fii' || mode === 'all') {
           result.fii = await pipelineModule.runFiiDiiUpdate(payload.customFiiData);
         }
+        clearAllServerDataCaches();
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true, mode, result }));
@@ -9129,22 +9137,19 @@ const server = http.createServer(async (req, res) => {
         const result = {};
         if (mode === 'eod' || mode === 'all') {
           result.eod = await pipelineModule.runEodMarketUpdate();
+          try {
+            const { refreshAllRealEmas } = require('./scripts/refresh-real-emas');
+            await refreshAllRealEmas();
+            result.realEmasRefreshed = true;
+          } catch (emaErr) {
+            result.realEmasError = emaErr.message;
+          }
         }
         if (mode === 'fii' || mode === 'all') {
           result.fii = await pipelineModule.runFiiDiiUpdate();
           await fetchLiveDealsData().catch(() => { });
         }
-        CACHE.clear();
-        if (typeof MomentumMarketEngine !== 'undefined') {
-          MomentumMarketEngine.cachedSectors = null;
-          MomentumMarketEngine.cachedSnapshot = null;
-          MomentumMarketEngine.cachedBreadth = null;
-          MomentumMarketEngine.cachedSectorShare = null;
-          MomentumMarketEngine.lastSectorsTime = 0;
-          MomentumMarketEngine.lastSnapshotTime = 0;
-          MomentumMarketEngine.lastBreadthTime = 0;
-          MomentumMarketEngine.lastSectorShareTime = 0;
-        }
+        clearAllServerDataCaches();
         return result;
       } finally {
         global._cronPipelineRunning = false;
@@ -10585,6 +10590,21 @@ server.listen(PORT, async () => {
   ScreeningMantisService.getScannerSnapshot().catch(() => { });
   ScreeningMantisService.getBreadthHistory().catch(() => { });
 
+  function clearAllServerDataCaches() {
+    CACHE.clear();
+    STATIC_FILE_CACHE.clear();
+    if (typeof MomentumMarketEngine !== 'undefined') {
+      MomentumMarketEngine.cachedSectors = null;
+      MomentumMarketEngine.cachedSnapshot = null;
+      MomentumMarketEngine.cachedBreadth = null;
+      MomentumMarketEngine.cachedSectorShare = null;
+      MomentumMarketEngine.lastSectorsTime = 0;
+      MomentumMarketEngine.lastSnapshotTime = 0;
+      MomentumMarketEngine.lastBreadthTime = 0;
+      MomentumMarketEngine.lastSectorShareTime = 0;
+    }
+  }
+
   // Built-in Self-Healing Auto-Pipeline Catchup (runs 12s after boot + every 15m)
   // Guarantees 3:45 PM EOD & 7:00 PM FII/DII/Turnover update even if GitHub Actions cron is delayed/skipped
   let _autoPipelineRunning = false;
@@ -10605,8 +10625,14 @@ server.listen(PORT, async () => {
 
       let updatedAny = false;
       if (targetDate && (!status.eodMarket || status.eodMarket.date < targetDate)) {
-        console.log(`⏰ Auto-Catchup: Running Stage 1 EOD Market Update for ${targetDate}...`);
+        console.log(`⏰ Auto-Catchup: Running Stage 1 EOD + Real EMAs/Charts for ${targetDate}...`);
         await pipeline.runEodMarketUpdate();
+        try {
+          const { refreshAllRealEmas } = require('./scripts/refresh-real-emas');
+          await refreshAllRealEmas();
+        } catch (emaErr) {
+          console.warn('Auto-Catchup refreshAllRealEmas warning:', emaErr.message);
+        }
         updatedAny = true;
       }
 
@@ -10618,18 +10644,8 @@ server.listen(PORT, async () => {
       }
 
       if (updatedAny) {
-        CACHE.clear();
-        if (typeof MomentumMarketEngine !== 'undefined') {
-          MomentumMarketEngine.cachedSectors = null;
-          MomentumMarketEngine.cachedSnapshot = null;
-          MomentumMarketEngine.cachedBreadth = null;
-          MomentumMarketEngine.cachedSectorShare = null;
-          MomentumMarketEngine.lastSectorsTime = 0;
-          MomentumMarketEngine.lastSnapshotTime = 0;
-          MomentumMarketEngine.lastBreadthTime = 0;
-          MomentumMarketEngine.lastSectorShareTime = 0;
-        }
-        console.log('✓ Auto-Catchup pipeline sync completed & server + engine caches cleared.');
+        clearAllServerDataCaches();
+        console.log('✓ Auto-Catchup pipeline sync completed & all API + static + engine caches cleared.');
       }
     } catch (e) {
       console.warn('Auto-Catchup pipeline warning:', e.message);

@@ -1,6 +1,16 @@
 const fs = require('fs');
 const path = require('path');
 
+function getIstSessionInfo() {
+  const ist = new Date(Date.now() + 19800 * 1000);
+  const todayIst = ist.toISOString().slice(0, 10);
+  const day = ist.getUTCDay();
+  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const isWeekday = day >= 1 && day <= 5;
+  const isBeforeEodCutoff = isWeekday && mins < (15 * 60 + 40);
+  return { todayIst, isBeforeEodCutoff };
+}
+
 function calcEmaSeries(arr, period) {
   if (!Array.isArray(arr) || arr.length < 5) return [];
   const k = 2 / (period + 1);
@@ -71,10 +81,15 @@ async function fetchOne(sym) {
       const highsRaw = result.indicators?.quote?.[0]?.high || [];
       const lowsRaw = result.indicators?.quote?.[0]?.low || [];
       const volsRaw = result.indicators?.quote?.[0]?.volume || [];
+      const { todayIst, isBeforeEodCutoff } = getIstSessionInfo();
       const daily = [];
       for (let i = 0; i < Math.min(ts.length, closesRaw.length); i++) {
         const c = closesRaw[i];
         if (typeof c === 'number' && isFinite(c) && c > 0) {
+          if (isBeforeEodCutoff) {
+            const cDate = new Date((ts[i] + 19800) * 1000).toISOString().slice(0, 10);
+            if (cDate >= todayIst) continue;
+          }
           const o = (typeof opensRaw[i] === 'number' && isFinite(opensRaw[i]) && opensRaw[i] > 0) ? opensRaw[i] : c;
           const h = (typeof highsRaw[i] === 'number' && isFinite(highsRaw[i]) && highsRaw[i] > 0) ? highsRaw[i] : Math.max(o, c);
           const l = (typeof lowsRaw[i] === 'number' && isFinite(lowsRaw[i]) && lowsRaw[i] > 0) ? lowsRaw[i] : Math.min(o, c);
@@ -282,7 +297,11 @@ async function main() {
   console.log(`Done! Updated ${updated}/${syms.length} stocks and ${chartBucketCount} EOD chart shards.`);
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { refreshAllRealEmas: main };
