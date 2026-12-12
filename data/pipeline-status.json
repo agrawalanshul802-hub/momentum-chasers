@@ -32,7 +32,11 @@
     "errors": []
   },
   "fiiDii": {
+<<<<<<< Updated upstream
     "lastRun": "2026-12-12T07:21:01.071Z",
+=======
+    "lastRun": "2026-12-12T08:32:23.890Z",
+>>>>>>> Stashed changes
     "status": "success",
     "date": "2026-12-11",
     "source": "Groww + ScreeningMantis Official Feeds",
