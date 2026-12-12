@@ -1,6 +1,6 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-12T06:11:22.103Z",
+    "lastRun": "2026-12-12T08:37:50.291Z",
     "status": "success",
     "date": "2026-12-11",
     "dateLabel": "11 Dec 2026 (3:30 pm Closing)",
@@ -11,10 +11,10 @@
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 906,
+      "advances": 907,
       "declines": 1718,
-      "unchanged": 73,
-      "netAD": -812,
+      "unchanged": 72,
+      "netAD": -811,
       "adRatio": 0.53
     },
     "nifty50": {
@@ -32,11 +32,7 @@
     "errors": []
   },
   "fiiDii": {
-<<<<<<< Updated upstream
-    "lastRun": "2026-12-12T07:21:01.071Z",
-=======
-    "lastRun": "2026-12-12T08:32:23.890Z",
->>>>>>> Stashed changes
+    "lastRun": "2026-12-12T08:38:22.202Z",
     "status": "success",
     "date": "2026-12-11",
     "source": "Groww + ScreeningMantis Official Feeds",
