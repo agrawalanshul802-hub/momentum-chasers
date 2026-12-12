@@ -3899,7 +3899,7 @@
     "nextChange": -0.8
   },
   "QUESS": {
-    "date": null,
+    "date": "2027-01-27",
     "pastDate": "2026-10-30",
     "priorChange": -0.3,
     "dayChange": -5.7,
@@ -5306,7 +5306,7 @@
     "nextChange": 2.1
   },
   "PFIZER": {
-    "date": null,
+    "date": "2027-02-09",
     "pastDate": "2026-11-03",
     "priorChange": -1.3,
     "dayChange": 5,
@@ -5726,7 +5726,7 @@
     "nextChange": 1.6
   },
   "SKFINDIA": {
-    "date": null,
+    "date": "2027-02-04",
     "pastDate": "2026-11-03",
     "priorChange": 4.3,
     "dayChange": 1.2,
@@ -5992,7 +5992,7 @@
     "nextChange": -0.8
   },
   "PGHH": {
-    "date": null,
+    "date": "2027-01-28",
     "pastDate": "2026-11-12",
     "priorChange": 0.9,
     "dayChange": -0.2,
@@ -7567,7 +7567,7 @@
     "nextChange": 0
   },
   "RATNAMANI": {
-    "date": null,
+    "date": "2027-02-12",
     "pastDate": "2026-11-06",
     "priorChange": 0.2,
     "dayChange": 0.1,
@@ -7931,14 +7931,14 @@
     "nextChange": -2.1
   },
   "RELAXO": {
-    "date": null,
+    "date": "2027-01-29",
     "pastDate": "2026-11-13",
     "priorChange": 0.7,
     "dayChange": -1.9,
     "nextChange": -4.5
   },
   "SONATSOFTW": {
-    "date": null,
+    "date": "2027-02-05",
     "pastDate": "2026-11-05",
     "priorChange": -0.1,
     "dayChange": 4.7,
