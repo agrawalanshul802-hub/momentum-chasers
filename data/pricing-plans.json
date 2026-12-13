@@ -37,7 +37,7 @@
       "description": "Ideal for active momentum & swing traders",
       "buttonText": "Get Started",
       "href": "#signup",
-      "isPopular": true
+      "isPopular": false
     },
     {
       "name": "ELITE DESK",
@@ -57,5 +57,5 @@
       "isPopular": false
     }
   ],
-  "updatedAt": "2026-12-13T15:53:15.081Z"
+  "updatedAt": "2026-12-13T15:53:52.536Z"
 }
