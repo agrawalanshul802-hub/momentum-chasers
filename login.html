@@ -7868,9 +7868,35 @@
   </div>
 
   <div class="auth-backdrop" id="auth-modal" aria-hidden="true">
-    <div class="auth-card" role="dialog" aria-labelledby="auth-card-title">
-      <button class="auth-back-arrow" id="auth-back-arrow" type="button" aria-label="Back to sign in">&#8592;</button>
-      <button class="auth-close" id="auth-close-btn" aria-label="Close dialog">&times;</button>
+    <div class="auth-split-shell">
+      <div class="auth-split-topbar">
+        <button class="auth-back-home-btn" id="auth-close-btn" type="button" aria-label="Back to home">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back to home</span>
+        </button>
+      </div>
+
+      <div class="auth-split-grid">
+        <!-- Left Column: WealthLab-style Value Prop -->
+        <div class="auth-split-info">
+          <div class="auth-early-pill">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f5b544" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>India Equities Suite</span>
+          </div>
+          <h2 class="auth-split-headline">Get Access to Momentum Chasers</h2>
+          <p class="auth-split-lead">Track 2,600+ NSE/BSE stocks, spot sector rotation early, and manage your multi-demat portfolio in one clean workspace.</p>
+          <ul class="auth-split-perks">
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>2,600+ NSE/BSE Smart Screener</span></li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Sector Rotation &amp; Market Breadth</span></li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Multi-Demat Portfolio Tracker</span></li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Daily Market Mood &amp; IPO Performance</span></li>
+            <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Custom Price &amp; EMA Crossover Alerts</span></li>
+          </ul>
+        </div>
+
+        <!-- Right Column: Clean Auth Card -->
+        <div class="auth-card" role="dialog" aria-labelledby="auth-card-title">
+          <button class="auth-back-arrow" id="auth-back-arrow" type="button" aria-label="Back to sign in">&#8592;</button>
 
       <div class="auth-header" style="margin-bottom:16px;">
         <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;">
@@ -7954,20 +7980,142 @@
           text-decoration: underline;
         }
 
-        /* Minimalist WealthLab-Inspired Auth Modal (PC & Mobile) */
+        /* Full-Page Split Auth Layout (WealthLab-style PC & Mobile) */
+        .auth-backdrop {
+          display: block !important;
+          background: radial-gradient(ellipse 80% 55% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 65%), #060a14 !important;
+          padding: 0 !important;
+          overflow-y: auto !important;
+        }
+        .auth-split-shell {
+          max-width: 960px;
+          min-height: 100dvh;
+          margin: 0 auto;
+          padding: 24px 24px 48px;
+          display: flex;
+          flex-direction: column;
+          box-sizing: border-box;
+        }
+        .auth-split-topbar {
+          margin-bottom: 24px;
+        }
+        .auth-back-home-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: transparent;
+          border: none;
+          color: #94a3b8;
+          font-family: inherit;
+          font-size: 13.5px;
+          font-weight: 600;
+          cursor: pointer;
+          padding: 6px 2px;
+          transition: color 0.15s ease, transform 0.15s ease;
+        }
+        .auth-back-home-btn:hover {
+          color: #f8fafc;
+          transform: translateX(-2px);
+        }
+        .auth-split-grid {
+          flex: 1;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 410px;
+          gap: 56px;
+          align-items: center;
+        }
+        .auth-split-info {
+          text-align: left;
+        }
+        .auth-early-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 5px 12px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          font-size: 12px;
+          font-weight: 600;
+          color: #e2e8f0;
+          margin-bottom: 18px;
+        }
+        .auth-split-headline {
+          font-size: 36px;
+          font-weight: 800;
+          line-height: 1.16;
+          letter-spacing: -0.025em;
+          color: #ffffff;
+          margin: 0 0 14px;
+        }
+        .auth-split-lead {
+          font-size: 15px;
+          line-height: 1.6;
+          color: #94a3b8;
+          margin: 0 0 24px;
+          max-width: 440px;
+        }
+        .auth-split-perks {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 13px;
+        }
+        .auth-split-perks li {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          font-size: 14px;
+          font-weight: 500;
+          color: #cbd5e1;
+        }
+        .auth-split-perks svg {
+          flex-shrink: 0;
+          background: rgba(34, 197, 94, 0.12);
+          border-radius: 999px;
+          padding: 3px;
+          box-sizing: content-box;
+        }
+
+        /* Minimalist Auth Card */
         .auth-card {
-          max-width: 400px !important;
-          background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(9, 13, 24, 0.99) 100%) !important;
+          width: 100% !important;
+          max-width: 410px !important;
+          max-height: none !important;
+          overflow-y: visible !important;
+          background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 24, 0.99) 100%) !important;
           border: 1px solid rgba(255, 255, 255, 0.1) !important;
           border-radius: 20px !important;
-          padding: 28px 26px 22px !important;
+          padding: 26px 26px 22px !important;
           box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
         }
-        @media (max-width: 480px) {
+        @media (max-width: 860px) {
+          .auth-split-shell {
+            padding: 16px 14px 32px;
+          }
+          .auth-split-topbar {
+            margin-bottom: 14px;
+          }
+          .auth-split-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+          }
           .auth-card {
-            max-width: 100% !important;
+            order: -1;
+            max-width: 440px !important;
+            margin: 0 auto;
             padding: 22px 18px 18px !important;
             border-radius: 18px !important;
+          }
+          .auth-split-info {
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 0 4px;
+          }
+          .auth-split-headline {
+            font-size: 24px;
           }
         }
         .auth-tabs {
@@ -8147,7 +8295,9 @@
         <span class="Clerk-pill" id="auth-Clerk-config-btn" style="display:none;" title="View or edit Clerk project configuration">
           <span>●</span> Clerk Auth Ready
         </span>
-        <span style="font-size:11px;color:#64748b;">256-bit SSL Encrypted &middot; Momentum Chasers India</span>
+        <span style="font-size:11px;color:#64748b;">We respect your privacy. No spam, ever.</span>
+      </div>
+        </div>
       </div>
     </div>
   </div>
