@@ -6117,6 +6117,113 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Helper: Resolve slugified IPO / company symbols (e.g. INTEGRISMEDTEC -> INTEGRIS.BO, TONBOIMAGINGIN -> TONBO.NS)
+  const _resolvedYahooSymbolCache = new Map();
+  let _ipoSlugNameMap = null;
+  function getIpoCompanyNameBySlug(slug) {
+    if (!_ipoSlugNameMap) {
+      _ipoSlugNameMap = new Map();
+      try {
+        const ipoPath = path.join(__dirname, 'data', 'ipo-live-cache.json');
+        if (fs.existsSync(ipoPath)) {
+          const j = JSON.parse(fs.readFileSync(ipoPath, 'utf8'));
+          const arr = j.ipoPerformance || j.performance || [];
+          for (const r of arr) {
+            if (r && r[9] && r[0]) _ipoSlugNameMap.set(String(r[9]).trim().toUpperCase(), String(r[0]).trim());
+          }
+        }
+      } catch (_) { }
+    }
+    return _ipoSlugNameMap.get(String(slug || '').replace(/\.(NS|BO)$/i, '').toUpperCase()) || '';
+  }
+
+  async function resolveRealIndianYahooSymbol(rawSymbol) {
+    const clean = String(rawSymbol || '').trim().toUpperCase();
+    const base = clean.replace(/\.(NS|BO)$/i, '');
+    if (!base) return null;
+    if (_resolvedYahooSymbolCache.has(base)) return _resolvedYahooSymbolCache.get(base);
+
+    const companyName = getIpoCompanyNameBySlug(base);
+    // 1. Check stocks-universe.json by normalized name or ticker prefix
+    try {
+      const uPath = path.join(__dirname, 'data', 'stocks-universe.json');
+      if (fs.existsSync(uPath)) {
+        const uList = JSON.parse(fs.readFileSync(uPath, 'utf8'));
+        const norm = s => String(s || '').toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, '').replace(/[^A-Z0-9]/g, '');
+        const targetNorm = norm(companyName || base);
+        for (const row of uList) {
+          if (!row || !row[0]) continue;
+          const tk = String(row[0]).toUpperCase();
+          const rn = norm(row[8] && row[8].name ? row[8].name : tk);
+          if ((targetNorm && rn === targetNorm) || (tk.length >= 4 && base.startsWith(tk))) {
+            const resolved = `${tk}.NS`;
+            _resolvedYahooSymbolCache.set(base, resolved);
+            return resolved;
+          }
+        }
+      }
+    } catch (_) { }
+
+    // 2. Fallback: Yahoo Finance search API by company name or slug
+    const searchQ = companyName || base;
+    try {
+      const sUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(searchQ)}&quotesCount=8&newsCount=0`;
+      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (sRes.ok) {
+        const sJson = await sRes.json();
+        const quotes = Array.isArray(sJson.quotes) ? sJson.quotes : [];
+        const indian = quotes.find(q => q && q.symbol && /\.NS$/i.test(q.symbol))
+          || quotes.find(q => q && q.symbol && /\.BO$/i.test(q.symbol));
+        if (indian && indian.symbol) {
+          _resolvedYahooSymbolCache.set(base, indian.symbol);
+          return indian.symbol;
+        }
+      }
+    } catch (_) { }
+
+    _resolvedYahooSymbolCache.set(base, null);
+    return null;
+  }
+
+  // 2b. Fast proxy for /v8/finance/chart/<symbol> (used by YahooFinanceLiveService in script.js)
+  if (pathname.startsWith('/v8/finance/chart/')) {
+    const rawSym = decodeURIComponent(pathname.slice('/v8/finance/chart/'.length)).trim();
+    const qs = parsedUrl.search || '?range=5y&interval=1d&includePrePost=false';
+    const cacheKey = `v8chart_${rawSym}_${qs}`;
+    const cached = CACHE.get(cacheKey);
+    if (cached && (Date.now() - cached.time < CACHE_TTL_MS)) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'HIT' });
+      res.end(cached.data);
+      return;
+    }
+    try {
+      let data = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(rawSym)}${qs}`);
+      CACHE.set(cacheKey, { time: Date.now(), data });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'MISS' });
+      res.end(data);
+      return;
+    } catch (err) {
+      // If slugified/missing symbol fails, try .BO or resolve real NSE/BSE ticker via company name
+      const base = rawSym.replace(/\.(NS|BO)$/i, '');
+      const candidates = [];
+      if (/\.NS$/i.test(rawSym)) candidates.push(`${base}.BO`);
+      const resolved = await resolveRealIndianYahooSymbol(rawSym);
+      if (resolved && !candidates.includes(resolved) && resolved !== rawSym) candidates.unshift(resolved);
+      for (const altSym of candidates) {
+        try {
+          const altData = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(altSym)}${qs}`);
+          CACHE.set(cacheKey, { time: Date.now(), data: altData });
+          res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'RESOLVED' });
+          res.end(altData);
+          return;
+        } catch (_) { }
+      }
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Failed to fetch chart', details: err.message }));
+      return;
+    }
+  }
+
   // 3. /api/chart endpoint
   if (pathname === '/api/chart') {
     const symbol = parsedUrl.query.symbol;
@@ -6149,6 +6256,17 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'MISS' });
       res.end(data);
     } catch (err) {
+      const resolved = await resolveRealIndianYahooSymbol(symbol);
+      if (resolved && resolved !== symbol) {
+        try {
+          const altPath = `/v8/finance/chart/${encodeURIComponent(resolved)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}&includePrePost=false`;
+          const altData = await fetchWithKeyPool(altPath);
+          CACHE.set(cacheKey, { time: Date.now(), data: altData });
+          res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'RESOLVED' });
+          res.end(altData);
+          return;
+        } catch (_) { }
+      }
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Failed to fetch chart', details: err.message }));
     }
