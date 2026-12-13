@@ -6180,8 +6180,9 @@ body.theme-white .heatmap-treemap-tile {
 
 .heatmap-treemap-tile:hover {
     z-index: 25;
-    filter: brightness(1.22);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    outline: 2px solid rgba(255, 255, 255, 0.9);
+    outline-offset: -2px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .heatmap-tile-inner {
