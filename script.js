@@ -12888,7 +12888,9 @@
         if (typeof parsed.tickerShowPriceChange === "boolean") State.tickerShowPriceChange = parsed.tickerShowPriceChange;
         if (typeof parsed.tickerShowPercentChange === "boolean") State.tickerShowPercentChange = parsed.tickerShowPercentChange;
         if (typeof parsed.tickerPaused === "boolean") State.tickerPaused = parsed.tickerPaused;
-        if (Array.isArray(parsed.watchlist)) State.watchlist = parsed.watchlist;
+        if (Array.isArray(parsed.watchlist)) {
+          State.watchlist = Array.from(new Set(parsed.watchlist.map(s => String(s || "").trim().toUpperCase()).filter(s => s && s !== "UNDEFINED" && s !== "NULL")));
+        }
       }
     } catch (e) {
       console.warn("Could not load ticker prefs", e);
@@ -12934,16 +12936,18 @@
       const cu = window.currentClerkUser || (window.Clerk && window.Clerk.user);
       const em = (cu && (cu.email || (cu.primaryEmailAddress && cu.primaryEmailAddress.emailAddress))) ||
         (typeof State !== "undefined" && State.user && State.user.email) || "";
-      return String(em || "").trim().toLowerCase();
+      const norm = String(em || "").trim().toLowerCase();
+      if (!norm || norm === "guest@momentumchasers.in" || norm.startsWith("guest@")) return "";
+      return norm;
     } catch (_) { return ""; }
   }
 
   let _cloudPrefTimer = null;
-  function syncUserPreferencesToCloud() {
+  function syncUserPreferencesToCloud(immediate = false) {
     const userKey = getActiveCloudUserKey();
     if (!userKey) return;
     clearTimeout(_cloudPrefTimer);
-    _cloudPrefTimer = setTimeout(() => {
+    const runSync = () => {
       try {
         const theme = localStorage.getItem("momentum_theme_pref") || "midnight";
         fetch("/api/user/preferences", {
@@ -12958,7 +12962,9 @@
           })
         }).catch(() => { });
       } catch (_) { }
-    }, 600);
+    };
+    if (immediate) runSync();
+    else _cloudPrefTimer = setTimeout(runSync, 600);
   }
 
   async function loadUserPreferencesFromCloud() {
@@ -12973,8 +12979,13 @@
         syncUserPreferencesToCloud();
         return;
       }
-      if (Array.isArray(prefs.watchlist) && prefs.watchlist.length > 0) {
-        State.watchlist = Array.from(new Set([...(State.watchlist || []), ...prefs.watchlist]));
+      if (Array.isArray(prefs.watchlist)) {
+        const cleanCloud = prefs.watchlist.map(s => String(s || "").trim().toUpperCase()).filter(s => s && s !== "UNDEFINED" && s !== "NULL");
+        if (!State.watchlist || State.watchlist.length === 0) {
+          State.watchlist = Array.from(new Set(cleanCloud));
+        } else {
+          State.watchlist = Array.from(new Set(State.watchlist.map(s => String(s || "").trim().toUpperCase()).filter(s => s && s !== "UNDEFINED" && s !== "NULL")));
+        }
         renderSidebarWatchlist();
       }
       if (Array.isArray(prefs.alerts) && prefs.alerts.length > 0 && (!State.stockAlerts || State.stockAlerts.length === 0)) {
@@ -13590,16 +13601,28 @@
     const countBadge = $("#watchlist-count");
     if (!container) return;
 
-    if (countBadge) countBadge.textContent = (State.watchlist || []).length;
+    const seenSyms = new Set();
+    const cleanList = [];
+    for (const rawSym of (State.watchlist || [])) {
+      const clean = String(rawSym || "").trim().toUpperCase();
+      if (!clean || clean === "UNDEFINED" || clean === "NULL") continue;
+      const s = getStockBySymbol(clean);
+      const canonical = (s && s[0]) ? s[0] : clean;
+      if (!seenSyms.has(canonical)) {
+        seenSyms.add(canonical);
+        cleanList.push(canonical);
+      }
+    }
+    State.watchlist = cleanList;
+    if (countBadge) countBadge.textContent = cleanList.length;
 
-    if (!State.watchlist || State.watchlist.length === 0) {
+    if (cleanList.length === 0) {
       container.innerHTML = `<div style="font-size:11px;color:var(--mu);padding:6px 10px;">No starred stocks yet. Click ＋ above or ★ in screener to add.</div>`;
       return;
     }
 
-    container.innerHTML = State.watchlist.map(sym => {
-      const s = getStockBySymbol(sym);
-      const symbol = (s && s[0]) ? s[0] : sym;
+    container.innerHTML = cleanList.map(symbol => {
+      const s = getStockBySymbol(symbol);
       const chg = (s && s[4] !== undefined) ? s[4] : 0;
       const tvSym = getTradingViewSymbol(symbol);
       return `
@@ -13625,6 +13648,7 @@
     if (!sym) return;
     State.watchlist = (State.watchlist || []).filter(s => s !== sym);
     saveTickerPreferences();
+    if (typeof syncUserPreferencesToCloud === "function") syncUserPreferencesToCloud(true);
     renderTicker();
     renderSidebarWatchlist();
     if (typeof renderTickerModal === "function") renderTickerModal();
