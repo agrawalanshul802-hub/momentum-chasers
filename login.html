@@ -6930,7 +6930,7 @@
       var banner = document.getElementById("auth-tool-banner");
       if (banner) banner.style.display = "none";
       if (isUserLoggedIn()) {
-        window.location.href = "index.html";
+        window.location.href = "index.html#home";
         return;
       }
       var m = mode || "signin";
@@ -7080,7 +7080,7 @@
         if (!x) return;
         close();
         if (typeof isUserLoggedIn === "function" && isUserLoggedIn()) {
-          window.location.href = "index.html";
+          window.location.href = "index.html#home";
           return;
         }
         if (typeof handleCtaClick === "function") {

@@ -42412,7 +42412,7 @@
     } else if (validViews.includes(hash)) {
       State.view = hash;
     } else {
-      State.view = "screener";
+      State.view = "home";
     }
 
     renderTicker();
