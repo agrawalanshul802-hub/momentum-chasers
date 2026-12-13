@@ -29605,23 +29605,13 @@
   }
 
   function getHeatmapTileBg(chg) {
-    const isLight = State.theme === "white" || (typeof document !== "undefined" && document.body && document.body.classList.contains("theme-white"));
-    if (isLight) {
-      if (chg <= -2.5) return "#7f1d1d"; // -3% deep dark crimson
-      if (chg <= -1.5) return "#991b1b"; // -2% dark red
-      if (chg < -0.4) return "#b91c1c";  // -1% rich red
-      if (chg <= 0.4) return "#475569";  // 0% dark slate
-      if (chg <= 1.5) return "#15803d";  // 1% rich forest green
-      if (chg <= 2.5) return "#166534";  // 2% deep green
-      return "#14532d";                  // 3%+ darkest emerald
-    }
-    if (chg <= -2.5) return "#b91c1c"; // -3% deep crimson
-    if (chg <= -1.5) return "#ef4444"; // -2% red
-    if (chg < -0.4) return "#f87171";  // -1% soft red
-    if (chg <= 0.4) return "#94a3b8";  // 0% neutral gray (TCS, JSW Steel, BEL, Cipla)
-    if (chg <= 1.5) return "#22c55e";  // 1% bright green (Reliance, Maruti, HUL)
-    if (chg <= 2.5) return "#16a34a";  // 2% rich green (Bharti Airtel, Sun Pharma, LT)
-    return "#15803d";                  // 3%+ deep emerald (HDFC Bank, ICICI Bank, M&M, NTPC)
+    if (chg <= -2.5) return "#b91c1c"; // -3% deep crimson (matches .seg-r3)
+    if (chg <= -1.5) return "#ef4444"; // -2% red (matches .seg-r2)
+    if (chg < -0.4) return "#f87171";  // -1% soft red (matches .seg-r1)
+    if (chg <= 0.4) return "#94a3b8";  // 0% neutral gray (matches .seg-n0)
+    if (chg <= 1.5) return "#4ade80";  // 1% light green (matches .seg-g1)
+    if (chg <= 2.5) return "#22c55e";  // 2% bright green (matches .seg-g2)
+    return "#15803d";                  // 3%+ deep emerald (matches .seg-g3)
   }
 
   function getHeatmapAsOfDateText() {
