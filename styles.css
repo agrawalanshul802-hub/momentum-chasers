@@ -19456,7 +19456,7 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 
 /* 1 & 4. Consistent button styles & corner radii across app shell */
 .app-shell .btn,
-.app-shell button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn):not(.home-dock-card):not(.dashboard-hero-alert-btn) {
+.app-shell button:not(.nav-section-header):not(.nav-item):not(.pill-btn):not(.filter-pill):not(.screener-chip):not(.col-close-btn):not(.star-btn):not(.home-dock-card):not(.dashboard-hero-alert-btn):not(.pill-segment-btn) {
   border-radius: var(--mc-radius-control);
   font-size: 13px;
   font-weight: 600;
@@ -19521,8 +19521,8 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   border-radius: 999px;
 }
 
-.portfolio-filter-bar .pill-segment-btn,
-.portfolio-toolbar .pill-segment-btn {
+.app-shell .portfolio-filter-bar .pill-segment-btn,
+.app-shell .portfolio-toolbar .pill-segment-btn {
   border-radius: 999px;
   font-size: 12px;
 }
