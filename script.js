@@ -30895,7 +30895,7 @@
             <span class="back-arrow">←</span> <span>Back</span>
           </button>
           <div>
-            <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg> Multi-Demat Portfolio Tracker</h2>
+            <h1 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg> Multi-Demat Portfolio Tracker</h1>
           </div>
         </div>
       </div>
@@ -30907,8 +30907,9 @@
           <div class="net-worth-header">
             <div class="net-worth-header-left">
               <span class="net-worth-label">${isFilteredAccount ? `${escapeHtml(State.portfolioAccount)} Net Worth` : "Total Net Worth (Consolidated)"}</span>
-              <button type="button" class="privacy-eye-btn" data-action="toggle-portfolio-privacy" title="${isPrivate ? 'Show monetary amounts' : 'Hide balance for privacy'}">
-                ${isPrivate ? '👁️‍🗨️' : '👁'}
+              <button type="button" class="privacy-eye-btn" data-action="toggle-portfolio-privacy" title="${isPrivate ? 'Show monetary amounts' : 'Hide balance for privacy'}" aria-label="${isPrivate ? 'Show Values' : 'Hide Values'}" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>${isPrivate ? 'Show Values' : 'Hide Values'}</span>
               </button>
             </div>
             <span class="live-updates-pill"><span class="live-dot-pulse"></span>LIVE UPDATES</span>
@@ -30955,13 +30956,18 @@
 
         <!-- Right Side: Today's P&L -->
         <div class="stats-grid-side" style="grid-template-columns:1fr;">
-          <div class="stat-card-modern" style="display:flex;flex-direction:column;justify-content:center;">
-            <span class="card-label">Today's P&amp;L</span>
-            <div class="stat-value ${totalTodayPL >= 0 ? 'val-green' : 'val-red'}">
-              ${formatSignedMoney(totalTodayPL, 0)}
+          <div class="stat-card-modern" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="card-label">Today's P&amp;L</span>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Intraday change across ${scopeHoldings.length} position${scopeHoldings.length === 1 ? '' : 's'}</div>
             </div>
-            <div class="sub ${totalTodayPL >= 0 ? 'val-green' : 'val-red'}">
-              ${todayGainPct >= 0 ? '+' : ''}${formatNumber(todayGainPct, 2)}%
+            <div>
+              <div class="stat-value ${totalTodayPL >= 0 ? 'val-green' : 'val-red'}">
+                ${formatSignedMoney(totalTodayPL, 0)}
+              </div>
+              <div class="sub ${totalTodayPL >= 0 ? 'val-green' : 'val-red'}">
+                ${todayGainPct >= 0 ? '+' : ''}${formatNumber(todayGainPct, 2)}% today
+              </div>
             </div>
           </div>
         </div>
@@ -30969,8 +30975,10 @@
 
       <!-- Live Sync Status Row -->
       <div class="portfolio-status-bar" style="justify-content:flex-end;">
-        <div class="portfolio-status-right">
-          <span style="color:var(--g)">●</span> ${scopeHoldings.length}/${scopeHoldings.length} prices
+        <div class="portfolio-status-right" style="font-size:12px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+          <span style="color:var(--g)">●</span>
+          <span>${scopeHoldings.length}/${scopeHoldings.length} live prices</span>
+          <span style="color:var(--mu);font-weight:500;">&middot; Updated ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       </div>
 
@@ -31190,7 +31198,7 @@
                   <span>Overall P&amp;L: <strong style="color:${overallPnl >= 0 ? 'var(--g)' : 'var(--r)'};font-weight:800;">${formatSignedMoney(overallPnl, 0)} (${overallPnlPct >= 0 ? '+' : ''}${overallPnlPct.toFixed(1)}%)</strong></span>
                 </div>
               </div>
-              <span style="font-size:11px;color:var(--mu);background:var(--sf);border:1px solid var(--ln);padding:3px 10px;border-radius:999px;">${secEntries.length} sector${secEntries.length > 1 ? 's' : ''} &middot; ${scopeHoldings.length} positions</span>
+              <span style="font-size:12px;color:var(--mu);background:var(--sf);border:1px solid var(--ln);padding:4px 12px;border-radius:999px;">${secEntries.length} sector${secEntries.length > 1 ? 's' : ''} &middot; ${scopeHoldings.length} positions</span>
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px;align-items:stretch;">
@@ -31227,7 +31235,7 @@
                     const pnlRs = s.curVal - s.buyVal;
                     return `
                     <div class="pf-interactive-row" onclick="State.portfolioSector=(State.portfolioSector==='${safeSec}'?'':'${safeSec}');renderActiveView();" onmouseenter="document.querySelectorAll('#pf-sector-donut .pf-donut-slice').forEach(el=>{const hit=Number(el.dataset.secIdx)===${idx};el.style.opacity=hit?'1':'0.28';el.style.strokeWidth=hit?'15':'11';});" onmouseleave="document.querySelectorAll('#pf-sector-donut .pf-donut-slice').forEach(el=>{el.style.opacity='1';el.style.strokeWidth='12';});" title="Click to filter holdings by ${escapeHtml(s.name)}" style="min-width:0;cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveSec ? 'background:rgba(56,189,248,0.12);outline:1px solid rgba(56,189,248,0.35);' : ''}">
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px;">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:4px;">
                         <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
                           <span style="width:7px;height:7px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
                           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
@@ -31286,7 +31294,7 @@
                       const brkInit = escapeHtml(String(brk || 'O').trim().charAt(0).toUpperCase());
                       return `
                         <div class="pf-interactive-row" onclick="State.portfolioAccount=(State.portfolioAccount==='${safeBrk}'?'All':'${safeBrk}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(brk)}" style="cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveBrk ? 'background:rgba(34,197,94,0.12);outline:1px solid rgba(34,197,94,0.35);' : ''}">
-                          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:4px;">
                             <span style="color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">
                               <span style="width:19px;height:19px;border-radius:50%;background:${bCol};color:#ffffff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${brkInit}</span>
                               ${escapeHtml(brk)}

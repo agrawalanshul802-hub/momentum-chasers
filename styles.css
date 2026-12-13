@@ -19515,6 +19515,28 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   transition: opacity 0.16s ease, stroke-width 0.16s ease;
 }
 
+/* Portfolio Usability Polish: consistent pill segments + low-noise row actions */
+.portfolio-filter-bar .pill-segmented-control,
+.portfolio-toolbar .pill-segmented-control {
+  border-radius: 999px;
+}
+
+.portfolio-filter-bar .pill-segment-btn,
+.portfolio-toolbar .pill-segment-btn {
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+#portfolio-holdings-table .holding-actions-cell {
+  opacity: 0.28;
+  transition: opacity 0.15s ease;
+}
+
+#portfolio-holdings-table tbody tr:hover .holding-actions-cell,
+#portfolio-holdings-table tbody tr:focus-within .holding-actions-cell {
+  opacity: 1;
+}
+
 .app-shell .card,
 .app-shell .screener-card,
 .app-shell .table-card-container,
