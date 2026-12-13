@@ -6182,24 +6182,36 @@ const server = http.createServer(async (req, res) => {
       }
     } catch (_) { }
 
-    // 2. Fallback: Yahoo Finance search API by company name or slug
-    const searchQ = companyName || base;
-    try {
-      const sUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(searchQ)}&quotesCount=8&newsCount=0`;
-      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (sRes.ok) {
-        const sJson = await sRes.json();
-        const quotes = Array.isArray(sJson.quotes) ? sJson.quotes : [];
-        const indian = quotes.find(q => q && q.symbol && /\.NS$/i.test(q.symbol))
-          || quotes.find(q => q && q.symbol && /\.BO$/i.test(q.symbol));
-        if (indian && indian.symbol) {
-          _resolvedYahooSymbolCache.set(base, indian.symbol);
-          return indian.symbol;
-        }
-      }
-    } catch (_) { }
+    // 2. Fallback: Yahoo Finance search API (via KeyPool/Cookie) by company name or slug prefixes
+    const searchCandidates = [];
+    if (companyName) searchCandidates.push(companyName);
+    searchCandidates.push(base);
+    if (base.length > 8) searchCandidates.push(base.slice(0, 8));
+    if (base.length > 6) searchCandidates.push(base.slice(0, 6));
 
-    _resolvedYahooSymbolCache.set(base, null);
+    for (const qStr of searchCandidates) {
+      try {
+        const sPath = `/v1/finance/search?q=${encodeURIComponent(qStr)}&quotesCount=8&newsCount=0`;
+        let rawText = '';
+        try {
+          rawText = await fetchWithKeyPool(sPath);
+        } catch (_) {
+          const sRes = await fetch(`https://query2.finance.yahoo.com${sPath}`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+          if (sRes.ok) rawText = await sRes.text();
+        }
+        if (rawText) {
+          const sJson = JSON.parse(rawText);
+          const quotes = Array.isArray(sJson.quotes) ? sJson.quotes : [];
+          const indian = quotes.find(q => q && q.symbol && /\.NS$/i.test(q.symbol))
+            || quotes.find(q => q && q.symbol && /\.BO$/i.test(q.symbol));
+          if (indian && indian.symbol) {
+            _resolvedYahooSymbolCache.set(base, indian.symbol);
+            return indian.symbol;
+          }
+        }
+      } catch (_) { }
+    }
+
     return null;
   }
 
