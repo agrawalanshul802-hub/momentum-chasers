@@ -19470,6 +19470,12 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 .app-shell .home-hero-eyebrow,
 .app-shell .dashboard-hero-alert-btn {
   border-radius: var(--mc-radius-pill);
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 14px 0 10px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .app-shell .card,
