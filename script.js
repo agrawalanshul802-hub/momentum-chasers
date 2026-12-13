@@ -30666,6 +30666,16 @@
       list = list.filter(h => (h.dayChangePct || 0) < 0);
     }
 
+    if (State.portfolioSector) {
+      list = list.filter(h => {
+        const sym = String(h.symbol || "").toUpperCase();
+        const cat = (typeof ST_MAP !== "undefined" && ST_MAP[sym]) ? ST_MAP[sym] : null;
+        const hm = (typeof HM_STOCKS_MAP !== "undefined" && HM_STOCKS_MAP[sym]) ? HM_STOCKS_MAP[sym] : null;
+        const secName = (cat && cat.sector) ? cat.sector : (hm && hm.sector ? hm.sector : "Other Equities");
+        return secName === State.portfolioSector;
+      });
+    }
+
     // Comprehensive 2-Way Sorting Engine
     const sortMode = State.portfolioSort || "default";
     const sortDir = State.portfolioSortDir || "desc";
@@ -30905,6 +30915,12 @@
             <span>📈 Stocks &amp; Equities (NSE/BSE)</span>
             <span class="portfolio-sec-badge-count">${allHoldings.length}</span>
           </span>
+          ${State.portfolioSector ? `
+            <button type="button" onclick="State.portfolioSector=''; renderActiveView();" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;cursor:pointer;" title="Clear sector filter">
+              <span>Sector: ${escapeHtml(State.portfolioSector)}</span>
+              <span>✕</span>
+            </button>
+          ` : ''}
         </div>
         <div class="pill-segmented-control" role="group" aria-label="Demat Broker Filter">
           ${accountButtons}
@@ -31098,11 +31114,14 @@
                     <div class="font-mono" style="font-size:11.5px;color:${topSec ? topSec.color : 'var(--mu)'};font-weight:700;margin-top:2px;">${topSec ? `${topSec.pct.toFixed(1)}% &middot; ${formatMoney(topSec.curVal, 0)}` : ''}</div>
                   </div>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center;">
-                  ${secEntries.slice(0, 6).map(s => `
-                    <div style="min-width:0;">
+                <div style="display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center;">
+                  ${secEntries.slice(0, 6).map(s => {
+                    const isActiveSec = State.portfolioSector === s.name;
+                    const safeSec = escapeHtml(s.name).replace(/'/g, "&#39;");
+                    return `
+                    <div onclick="State.portfolioSector=(State.portfolioSector==='${safeSec}'?'':'${safeSec}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(s.name)}" style="min-width:0;cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveSec ? 'background:rgba(56,189,248,0.12);outline:1px solid rgba(56,189,248,0.35);' : ''}">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;margin-bottom:4px;">
-                        <span title="${escapeHtml(s.name)}" style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
+                        <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
                           <span style="width:7px;height:7px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
                           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
                         </span>
@@ -31112,7 +31131,8 @@
                         <div style="height:100%;width:${Math.min(100, s.pct).toFixed(1)}%;background:${s.color};border-radius:999px;"></div>
                       </div>
                     </div>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
               </div>
 
@@ -31131,6 +31151,7 @@
                       <div style="background:var(--sf);border:1px solid var(--ln);border-top:2px solid ${c.color};border-radius:8px;padding:7px 9px;">
                         <div style="font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;">${c.label}</div>
                         <div class="font-mono" style="font-size:12.5px;font-weight:700;color:var(--ink);">${((c.val / denom) * 100).toFixed(1)}%</div>
+                        <div class="font-mono" style="font-size:10px;color:var(--mu);margin-top:2px;">${formatMoney(c.val, 0)}</div>
                       </div>
                     `).join('')}
                   </div>
@@ -31140,12 +31161,14 @@
                     <span style="font-size:12.5px;font-weight:700;color:var(--ink);">Demat Broker Split</span>
                     <span style="font-size:10.5px;color:var(--mu);">${brokerList.length} broker${brokerList.length > 1 ? 's' : ''}</span>
                   </div>
-                  <div style="display:flex;flex-direction:column;gap:9px;">
+                  <div style="display:flex;flex-direction:column;gap:7px;">
                     ${brokerList.map(([brk, val], idx) => {
                       const bPct = (val / denom) * 100;
                       const bCol = ['#22c55e', '#38bdf8', '#a855f7', '#f59e0b', '#ec4899'][idx % 5];
+                      const isActiveBrk = (State.portfolioAccount || '').toLowerCase() === brk.toLowerCase();
+                      const safeBrk = escapeHtml(brk).replace(/'/g, "&#39;");
                       return `
-                        <div>
+                        <div onclick="State.portfolioAccount=(State.portfolioAccount==='${safeBrk}'?'All':'${safeBrk}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(brk)}" style="cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveBrk ? 'background:rgba(34,197,94,0.12);outline:1px solid rgba(34,197,94,0.35);' : ''}">
                           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px;">
                             <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
                               <span style="width:7px;height:7px;border-radius:50%;background:${bCol};flex-shrink:0;"></span>
@@ -31182,10 +31205,24 @@
                     <span style="color:var(--mu);">Largest Holding Weight</span>
                     <strong class="font-mono" style="color:var(--ink);font-size:11.5px;">${maxStock ? `${escapeHtml(maxStock.sym)} &middot; ${maxStockPct.toFixed(1)}%` : '—'}</strong>
                   </div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);">
-                    <span style="color:var(--mu);">Top Sector Exposure</span>
-                    <strong class="font-mono" style="color:var(--ink);font-size:11.5px;">${topSec ? `${topSec.pct.toFixed(1)}%` : '—'}</strong>
-                  </div>
+                  ${(topGainer || topLoser) ? `
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                      <div style="padding:8px 10px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);">
+                        <div style="font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:0.3px;">Top Gainer</div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:3px;">
+                          <strong style="font-size:11.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topGainer ? escapeHtml(topGainer.symbol) : '—'}</strong>
+                          <span class="font-mono val-green" style="font-size:11px;font-weight:700;">${topGainer ? `+${formatNumber(topGainer.gPct, 1)}%` : ''}</span>
+                        </div>
+                      </div>
+                      <div style="padding:8px 10px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);">
+                        <div style="font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:0.3px;">Top Drag</div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:3px;">
+                          <strong style="font-size:11.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topLoser ? escapeHtml(topLoser.symbol) : '—'}</strong>
+                          <span class="font-mono ${topLoser && topLoser.gPct >= 0 ? 'val-green' : 'val-red'}" style="font-size:11px;font-weight:700;">${topLoser ? `${topLoser.gPct >= 0 ? '+' : ''}${formatNumber(topLoser.gPct, 1)}%` : ''}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
                   <div style="margin-top:auto;padding:10px 12px;border-radius:8px;line-height:1.45;background:${maxStockPct > 25 ? 'rgba(245,158,11,0.1)' : 'rgba(34,197,94,0.08)'};border:1px solid ${maxStockPct > 25 ? 'rgba(245,158,11,0.32)' : 'rgba(34,197,94,0.28)'};font-size:11.5px;color:var(--ink);">
                     ${maxStockPct > 25
                       ? `<strong style="color:#fbbf24;">Concentration Alert:</strong> ${escapeHtml(maxStock.sym)} is <strong>${maxStockPct.toFixed(1)}%</strong> of your portfolio (above 25% threshold).`
