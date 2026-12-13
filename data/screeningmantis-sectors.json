@@ -1108,7 +1108,7 @@
     "wAboveEma200": true,
     "emaDistPct": -1.12,
     "emaCross": "bear",
-    "emaCrossCandles": 2,
+    "emaCrossCandles": 1,
     "wEmaCross": "bull",
     "wEmaCrossCandles": 300,
     "dailyZone": "R1-PP",
@@ -1120,7 +1120,7 @@
     "rsRankTrend": "down",
     "ath": 13931.35,
     "w52High": 12854.5,
-    "emaCrossDate": "2025-05-26",
+    "emaCrossDate": "2026-12-11",
     "atl": 1450.4,
     "wEmaCrossDate": "2021-03-08"
   },
