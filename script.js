@@ -36331,6 +36331,11 @@
             panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">No Stock Doubt tickets yet. Submit your first question in "Ask a Doubt"!</div>`;
             return;
           }
+          try {
+            const seenMap = JSON.parse(localStorage.getItem("mc_seen_doubt_replies") || "{}") || {};
+            list.forEach(t => { if (t && t.id) seenMap[t.id] = Array.isArray(t.replies) ? t.replies.length : 0; });
+            localStorage.setItem("mc_seen_doubt_replies", JSON.stringify(seenMap));
+          } catch (_) { }
           panelEl.innerHTML = list.map(t => {
             const isRep = t.status === "Replied";
             const badgeBg = isRep ? "rgba(16,185,129,0.16)" : "rgba(245,158,11,0.16)";
@@ -42728,6 +42733,43 @@
       if (!force && typeof window.syncVipSubscriptionFromServer === "function") {
         try { window.syncVipSubscriptionFromServer(); } catch (e) { }
       }
+
+      // Check for new Owner replies on user's Stock Doubt tickets & notify in-app
+      try {
+        const uEmail = (typeof State !== "undefined" && State.user && State.user.email) ? State.user.email : "";
+        const cid = typeof getStockDoubtClientId === "function" ? getStockDoubtClientId() : "";
+        const ids = typeof getSavedStockDoubtIds === "function" ? getSavedStockDoubtIds().join(",") : "";
+        if (uEmail || cid || ids) {
+          const apiBase = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+          fetch(`${apiBase}/api/stock-doubts?email=${encodeURIComponent(uEmail)}&clientId=${encodeURIComponent(cid)}&ids=${encodeURIComponent(ids)}&_t=${now}`, { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+              const list = (d && d.success && Array.isArray(d.doubts)) ? d.doubts : [];
+              if (!list.length) return;
+              let seenMap = {};
+              try { seenMap = JSON.parse(localStorage.getItem("mc_seen_doubt_replies") || "{}") || {}; } catch (_) { seenMap = {}; }
+              let changed = false;
+              list.forEach(t => {
+                if (!t || !t.id) return;
+                const repCount = Array.isArray(t.replies) ? t.replies.length : 0;
+                if (repCount > 0 && seenMap[t.id] !== undefined && repCount > Number(seenMap[t.id])) {
+                  if (typeof showToast === "function") {
+                    showToast(`💬 Owner replied to your Stock Doubt (${t.stockName}${t.ticketNo ? " · " + t.ticketNo : ""}) — Check My Tickets!`, "💬");
+                  }
+                  seenMap[t.id] = repCount;
+                  changed = true;
+                } else if (seenMap[t.id] === undefined) {
+                  seenMap[t.id] = repCount;
+                  changed = true;
+                }
+              });
+              if (changed) {
+                try { localStorage.setItem("mc_seen_doubt_replies", JSON.stringify(seenMap)); } catch (_) { }
+              }
+            })
+            .catch(() => { });
+        }
+      } catch (e) { }
     };
 
     syncOwnerLiveChanges(true);

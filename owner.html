@@ -5640,12 +5640,14 @@
         .then(function (data) {
           if (data && data.success) {
             delete ownerDoubtPhotos[ticketId];
+            showToast(data.emailNotified ? '✅ Reply sent & user notified by email!' : '✅ Reply saved! User will see it in My Tickets.');
             loadOwnerStockDoubts();
+            if (typeof loadOwnerPublishHistory === 'function') loadOwnerPublishHistory();
           } else {
-            alert((data && data.error) || 'Failed to send reply');
+            showToast((data && data.error) || 'Failed to send reply', true);
           }
         })
-        .catch(function () { alert('Network error sending reply'); });
+        .catch(function () { showToast('Network error sending reply', true); });
     }
 
   </script>

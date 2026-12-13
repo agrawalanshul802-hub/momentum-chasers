@@ -7760,7 +7760,7 @@ const server = http.createServer(async (req, res) => {
       request.on('data', chunk => {
         if (aborted) return;
         data += chunk;
-        if (data.length > 2 * 1024 * 1024) {
+        if (data.length > 6 * 1024 * 1024) {
           aborted = true;
           request.destroy();
           resolve({});
@@ -9136,9 +9136,35 @@ const server = http.createServer(async (req, res) => {
       ticket.status = 'Replied';
       ticket.updatedAt = new Date().toISOString();
       writeStockDoubts(list);
+      recordOwnerAudit('Stock Doubt Replied', `${ticket.ticketNo || ticket.id} · ${ticket.stockName}`);
+
+      let emailNotified = false;
+      const recipient = String(ticket.userEmail || '').trim();
+      if (recipient && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) && !recipient.startsWith('guest@')) {
+        try {
+          const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const subj = `Reply to Your Stock Doubt (${ticket.ticketNo || ticket.id} · ${ticket.stockName}) — Momentum Chasers`;
+          const textBody = [
+            `Dear ${ticket.userName || 'Trader'},`,
+            ``,
+            `Our desk has replied to your Stock Doubt ticket ${ticket.ticketNo || ticket.id} (${ticket.stockName}).`,
+            ``,
+            message ? `Reply:\n${message}\n` : 'A chart/image attachment has been added to your ticket.',
+            `View the full thread inside your Momentum Chasers terminal under Stock Doubt → My Tickets:`,
+            `https://momentum-chasers.onrender.com/index.html#stock`,
+            ``,
+            `Sincerely,`,
+            `Momentum Chasers Support Team`,
+            `Disclaimer: Educational & market analytics tools only — not SEBI-registered investment advice.`
+          ].join('\n');
+          const htmlBody = `<div style="font-family:'Segoe UI',Arial,sans-serif;background:#0b1120;color:#e2e8f0;padding:24px 16px;"><div style="max-width:540px;margin:0 auto;background:#111827;border:1px solid #1f2937;border-radius:12px;padding:22px;"><div style="font-size:11.5px;font-weight:700;color:#34d399;text-transform:uppercase;letter-spacing:0.06em;">Stock Doubt Update · ${esc(ticket.ticketNo || ticket.id)}</div><h2 style="margin:6px 0 12px;font-size:18px;color:#fff;">Reply for ${esc(ticket.stockName)}</h2><p style="font-size:14px;color:#cbd5e1;">Dear <strong>${esc(ticket.userName || 'Trader')}</strong>,</p><p style="font-size:13.5px;color:#cbd5e1;line-height:1.6;">Our desk has posted a response to your Stock Doubt ticket:</p><div style="background:#0b1220;border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:12px 14px;margin:14px 0;font-size:13.5px;color:#f8fafc;white-space:pre-wrap;">${esc(message || 'Chart/Image attachment added — open My Tickets to view.')}</div><a href="https://momentum-chasers.onrender.com/index.html#stock" style="display:inline-block;margin-top:8px;background:#10b981;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 20px;border-radius:8px;">View in My Tickets →</a></div></div>`;
+          const mailRes = await sendTransactionalEmail({ to: recipient, subject: subj, text: textBody, html: htmlBody });
+          emailNotified = Boolean(mailRes && mailRes.sent);
+        } catch (_) { }
+      }
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, ticket }));
+      res.end(JSON.stringify({ success: true, ticket, emailNotified }));
       return;
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
