@@ -28948,11 +28948,25 @@
       "NIFTY CHEMICALS": { name: "Specialty Chemicals", category: "Chemicals", weight: 54000, logoBg: "#6366f1", logoText: "CH" },
       "NIFTY CORE HOUSING": { name: "Core Housing Ecosystem", category: "Housing", weight: 48000, logoBg: "#10b981", logoText: "CH" },
       "NIFTY TRANSPORTATION & LOGISTICS": { name: "Logistics & Supply Chain", category: "Logistics", weight: 50000, logoBg: "#0284c7", logoText: "TL" },
-      "NIFTY CAPITAL MARKETS": { name: "Capital Markets & Exchanges", category: "Banking", weight: 53000, logoBg: "#2563eb", logoText: "CM" },
+      "NIFTY TRANS LOGIS": { name: "Logistics & Supply Chain", category: "Logistics", weight: 50000, logoBg: "#0284c7", logoText: "TL" },
+      "NIFTY CAPITAL MARKETS": { name: "Capital Markets & Exchanges", category: "Capital Markets", weight: 53000, logoBg: "#2563eb", logoText: "CM" },
+      "NIFTY CAPITAL MKT": { name: "Capital Markets & Exchanges", category: "Capital Markets", weight: 53000, logoBg: "#2563eb", logoText: "CM" },
+      "NIFTY PVT BANK": { name: "Private Sector Banks", category: "Banking", weight: 98000, logoBg: "#2563eb", logoText: "PV" },
+      "NIFTY OIL AND GAS": { name: "Oil & Gas Exploration", category: "Energy", weight: 85000, logoBg: "#c2410c", logoText: "OG" },
+      "NIFTY CONSR DURBL": { name: "Consumer Durables", category: "Durables", weight: 58000, logoBg: "#ca8a04", logoText: "CD" },
+      "NIFTY IND DIGITAL": { name: "India Digital Ecosystem", category: "Digital & Tech", weight: 54000, logoBg: "#4f46e5", logoText: "DG" },
+      "NIFTY IND DEFENCE": { name: "India Aerospace & Defence", category: "Defence", weight: 58000, logoBg: "#166534", logoText: "DF" },
+      "NIFTY IND TOURISM": { name: "Tourism & Hospitality", category: "Hospitality", weight: 42000, logoBg: "#f59e0b", logoText: "TR" },
+      "NIFTY MS FIN SERV": { name: "MidSmall Financials", category: "Banking", weight: 52000, logoBg: "#3b82f6", logoText: "MF" },
+      "NIFTY MIDSML HLTH": { name: "MidSmall Healthcare", category: "Healthcare", weight: 48000, logoBg: "#f43f5e", logoText: "MH" },
+      "NIFTY MS IT TELCM": { name: "MidSmall IT & Telecom", category: "Technology", weight: 50000, logoBg: "#60a5fa", logoText: "MT" },
+      "NIFTY MS IND CONS": { name: "MidSmall India Consumption", category: "Consumption", weight: 50000, logoBg: "#d97706", logoText: "MC" },
+      "NIFTY RAILWAYS PSU": { name: "Railways & Infra PSU", category: "Railways", weight: 48000, logoBg: "#0284c7", logoText: "RW" },
       "NIFTY NON-CYCLICAL CONSUMER": { name: "Non-Cyclical Consumer", category: "FMCG", weight: 56000, logoBg: "#b45309", logoText: "NC" },
       "NIFTY TOURISM": { name: "Tourism & Hospitality", category: "Hospitality", weight: 42000, logoBg: "#f59e0b", logoText: "TR" },
       "NIFTY RURAL": { name: "Rural Economy & Agri", category: "Rural", weight: 49000, logoBg: "#65a30d", logoText: "RR" },
       "NIFTY EV & NEW AGE AUTOMOTIVE": { name: "EV & Green Tech", category: "Auto", weight: 55000, logoBg: "#10b981", logoText: "EV" },
+      "NIFTY EV": { name: "EV & Green Tech", category: "Auto", weight: 55000, logoBg: "#10b981", logoText: "EV" },
       "NIFTY SHARIAH 25": { name: "Shariah Compliant 25", category: "Diversified", weight: 50000, logoBg: "#0f766e", logoText: "SH" },
       "NIFTY50 SHARIAH": { name: "Nifty 50 Shariah", category: "Diversified", weight: 52000, logoBg: "#0f766e", logoText: "S5" },
       "NIFTY500 SHARIAH": { name: "Nifty 500 Shariah", category: "Diversified", weight: 55000, logoBg: "#0f766e", logoText: "SM" }
@@ -28962,7 +28976,8 @@
     for (const k in META_MAP) {
       const kNorm = k.replace(/^NIFTY\s+/, "").trim();
       const sNorm = s.replace(/^NIFTY\s+/, "").trim();
-      if (kNorm === sNorm || s.includes(kNorm)) return META_MAP[k];
+      if (kNorm === sNorm) return META_MAP[k];
+      if (kNorm.length >= 4 && new RegExp('\\b' + kNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(sNorm)) return META_MAP[k];
     }
     const clean = s.replace(/^NIFTY\s+/, "").trim();
     const initials = clean.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase() || "SC";
