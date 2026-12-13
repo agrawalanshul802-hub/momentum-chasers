@@ -7,7 +7,7 @@
     {
       "name": "STARTER",
       "price": "249",
-      "yearlyPrice": "399",
+      "yearlyPrice": "0",
       "period": "per 14 days",
       "features": [
         "Smart Screener (2,600+ NSE Stocks)",
@@ -24,7 +24,7 @@
     {
       "name": "PRO TERMINAL",
       "price": "449",
-      "yearlyPrice": "799",
+      "yearlyPrice": "0",
       "period": "per month",
       "features": [
         "Everything in Starter",
@@ -42,7 +42,7 @@
     {
       "name": "ELITE DESK",
       "price": "999",
-      "yearlyPrice": "1599",
+      "yearlyPrice": "0",
       "period": "per quarter",
       "features": [
         "Everything in Pro Terminal",
@@ -57,5 +57,5 @@
       "isPopular": false
     }
   ],
-  "updatedAt": "2026-12-13T15:51:14.622Z"
+  "updatedAt": "2026-12-13T15:53:15.081Z"
 }
