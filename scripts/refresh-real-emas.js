@@ -100,6 +100,18 @@ async function fetchOne(sym) {
       if (daily.length < 5) continue;
       daily.sort((a, b) => a.t - b.t);
 
+      // If Yahoo range=5y candle array lags behind meta.regularMarketTime after market close, append settled meta price
+      if (!isBeforeEodCutoff && result.meta && typeof result.meta.regularMarketPrice === 'number' && result.meta.regularMarketPrice > 0 && result.meta.regularMarketTime) {
+        const lastDateIst = new Date((daily[daily.length - 1].t + 19800) * 1000).toISOString().slice(0, 10);
+        const metaDateIst = new Date((result.meta.regularMarketTime + 19800) * 1000).toISOString().slice(0, 10);
+        if (metaDateIst > lastDateIst) {
+          const mp = result.meta.regularMarketPrice;
+          const mh = (typeof result.meta.regularMarketDayHigh === 'number' && result.meta.regularMarketDayHigh > 0) ? result.meta.regularMarketDayHigh : mp;
+          const ml = (typeof result.meta.regularMarketDayLow === 'number' && result.meta.regularMarketDayLow > 0) ? result.meta.regularMarketDayLow : mp;
+          daily.push({ t: result.meta.regularMarketTime, o: mp, c: mp, h: Math.max(mh, mp), l: Math.min(ml, mp), v: Number(result.meta.regularMarketVolume) || 0 });
+        }
+      }
+
       // Normalize partial/unadjusted splits or demergers in Yahoo OHLC history
       const splitEvents = Object.values(result.events?.splits || {}).map(sp => ({
         date: Number(sp.date) || 0,
