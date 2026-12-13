@@ -7872,13 +7872,13 @@
       <button class="auth-back-arrow" id="auth-back-arrow" type="button" aria-label="Back to sign in">&#8592;</button>
       <button class="auth-close" id="auth-close-btn" aria-label="Close dialog">&times;</button>
 
-      <div class="auth-header">
-        <div class="auth-logo-badge">
-          <img src="logo-icon.png?v=2" alt="Momentum Chasers Logo" class="auth-badge-logo">
-          <span>MOMENTUM CHASERS</span>
+      <div class="auth-header" style="margin-bottom:16px;">
+        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <img src="logo-icon.png?v=2" alt="Momentum Chasers" width="24" height="24" style="border-radius:6px;object-fit:contain;">
+          <span style="font-size:13px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">Momentum Chasers</span>
         </div>
-        <h2 class="auth-title" id="auth-card-title">Welcome back</h2>
-        <p class="auth-sub" id="auth-card-sub">Log in to sync your watchlists, alerts, and lessons.</p>
+        <h2 class="auth-title" id="auth-card-title" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Welcome back</h2>
+        <p class="auth-sub" id="auth-card-sub" style="font-size:13px;color:#94a3b8;margin:0;">Sign in to access your screener, watchlists &amp; alerts.</p>
       </div>
 
       <!-- Mode Tabs -->
@@ -7954,66 +7954,105 @@
           text-decoration: underline;
         }
 
-        /* Classy Institutional Fintech Polish for Auth Modal */
-        .auth-box {
-          background: rgba(10, 15, 28, 0.96) !important;
+        /* Minimalist WealthLab-Inspired Auth Modal (PC & Mobile) */
+        .auth-card {
+          max-width: 400px !important;
+          background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(9, 13, 24, 0.99) 100%) !important;
           border: 1px solid rgba(255, 255, 255, 0.1) !important;
           border-radius: 20px !important;
-          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+          padding: 28px 26px 22px !important;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+        }
+        @media (max-width: 480px) {
+          .auth-card {
+            max-width: 100% !important;
+            padding: 22px 18px 18px !important;
+            border-radius: 18px !important;
+          }
         }
         .auth-tabs {
           background: rgba(255, 255, 255, 0.04) !important;
-          border: 1px solid rgba(255, 255, 255, 0.08) !important;
-          border-radius: 12px !important;
-          padding: 4px !important;
+          border: 1px solid rgba(255, 255, 255, 0.07) !important;
+          border-radius: 10px !important;
+          padding: 3px !important;
+          margin-bottom: 14px !important;
         }
         .auth-tab-btn {
-          border-radius: 9px !important;
+          border-radius: 8px !important;
           color: #94a3b8 !important;
+          font-size: 13px !important;
           font-weight: 600 !important;
-          transition: all 0.2s ease !important;
+          padding: 8px 10px !important;
+          transition: all 0.18s ease !important;
         }
         .auth-tab-btn.active {
-          background: rgba(255, 255, 255, 0.1) !important;
-          color: #f8fafc !important;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+          background: rgba(255, 255, 255, 0.11) !important;
+          color: #ffffff !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
         }
         .google-btn {
-          background: #f8fafc !important;
+          background: #ffffff !important;
           color: #0f172a !important;
-          border-radius: 11px !important;
-          font-weight: 700 !important;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+          border: none !important;
+          border-radius: 10px !important;
+          height: 44px !important;
+          font-size: 13.5px !important;
+          font-weight: 600 !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
           transition: transform 0.15s ease, background 0.15s ease !important;
         }
         .google-btn:hover {
-          background: #ffffff !important;
+          background: #f1f5f9 !important;
           transform: translateY(-1px);
         }
+        .auth-divider {
+          margin: 12px 0 !important;
+          font-size: 11px !important;
+          color: #64748b !important;
+        }
+        .auth-form {
+          gap: 11px !important;
+        }
         .auth-input {
-          background: rgba(255, 255, 255, 0.03) !important;
-          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          background: rgba(255, 255, 255, 0.04) !important;
+          border: 1px solid rgba(255, 255, 255, 0.11) !important;
           border-radius: 10px !important;
           color: #f8fafc !important;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+          height: 42px !important;
+          padding: 0 12px !important;
+          font-size: 13.5px !important;
+          transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+        }
+        @media (max-width: 480px) {
+          .auth-input {
+            height: 44px !important;
+            font-size: 16px !important;
+          }
         }
         .auth-input:focus {
-          border-color: rgba(34, 197, 94, 0.55) !important;
-          box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12) !important;
+          border-color: rgba(34, 197, 94, 0.6) !important;
+          box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14) !important;
           outline: none !important;
         }
         .auth-age-consent {
-          background: rgba(255, 255, 255, 0.025) !important;
+          background: transparent !important;
           border: 1px solid rgba(255, 255, 255, 0.08) !important;
-          border-radius: 11px !important;
+          border-radius: 9px !important;
+          padding: 8px 10px !important;
+          font-size: 11px !important;
+          line-height: 1.4 !important;
+          color: #94a3b8 !important;
         }
         .auth-submit-btn {
           background: linear-gradient(135deg, #22c55e 0%, #10b981 100%) !important;
-          color: #04150c !important;
-          border-radius: 11px !important;
-          font-weight: 800 !important;
+          color: #03150b !important;
+          border: none !important;
+          border-radius: 10px !important;
+          height: 44px !important;
+          font-size: 14px !important;
+          font-weight: 700 !important;
           letter-spacing: -0.01em !important;
-          box-shadow: 0 8px 22px rgba(16, 185, 129, 0.26) !important;
+          box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25) !important;
           transition: transform 0.15s ease, filter 0.15s ease !important;
         }
         .auth-submit-btn:hover {
@@ -8074,32 +8113,29 @@
         </div>
 
         <label class="auth-age-consent" id="auth-age-consent-box" for="auth-age-consent-checkbox"
-          style="margin-top:4px;margin-bottom:4px;">
+          style="margin-top:2px;margin-bottom:2px;">
           <input type="checkbox" id="auth-age-consent-checkbox" />
           <span>
-            <strong>I confirm I am 18+ years old</strong> and agree to the
-            <a href="/terms.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms
-              &amp; Conditions</a>
+            I am <strong>18+</strong> and agree to the
+            <a href="/terms.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Terms</a>
             &amp;
-            <a href="/privacy.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy
-              Policy</a>.
-            I understand Momentum Chasers is <strong>not SEBI-registered</strong> and provides market analytics &amp;
-            educational tools only &mdash; not investment advice.
+            <a href="/privacy.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Privacy Policy</a>
+            (not SEBI-registered; educational tools only).
           </span>
         </label>
 
         <button class="auth-submit-btn" id="auth-submit-btn" type="submit">
-          Sign in to Momentum Chasers &rarr;
+          Sign In &rarr;
         </button>
 
         <button type="button" id="auth-guest-btn"
-          style="width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px dashed rgba(34,197,94,0.45);background:rgba(34,197,94,0.08);color:#4ade80;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+          style="width:100%;margin-top:2px;height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#cbd5e1;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s,border-color 0.15s;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
-          <span>Continue as Guest (Free Preview)</span>
+          <span>Continue as Guest</span>
         </button>
 
         <button class="auth-back-btn" id="auth-back-btn" type="button">
@@ -8107,11 +8143,11 @@
         </button>
       </form>
 
-      <div class="auth-footer-bar">
-        <span class="Clerk-pill" id="auth-Clerk-config-btn" title="View or edit Clerk project configuration">
+      <div class="auth-footer-bar" style="justify-content:center;margin-top:14px;padding-top:12px;">
+        <span class="Clerk-pill" id="auth-Clerk-config-btn" style="display:none;" title="View or edit Clerk project configuration">
           <span>●</span> Clerk Auth Ready
         </span>
-        <span>256-bit SSL Encrypted</span>
+        <span style="font-size:11px;color:#64748b;">256-bit SSL Encrypted &middot; Momentum Chasers India</span>
       </div>
     </div>
   </div>
