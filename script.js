@@ -30809,9 +30809,15 @@
           </td>
           <td style="text-align:center">
             <div class="holding-actions-cell" style="justify-content:center">
-              <button class="holding-btn" data-action="open-holding-chart" data-symbol="${escapeHtml(h.symbol)}" title="Open ${escapeHtml(h.symbol)} Candlestick Chart">📈</button>
-              <button class="holding-btn" data-action="edit-holding" data-id="${escapeHtml(h.id || '')}" data-symbol="${escapeHtml(h.symbol)}" title="Edit ${escapeHtml(h.symbol)} holding">✏️</button>
-              <button class="holding-btn holding-btn-delete" data-action="delete-holding" data-id="${escapeHtml(h.id || '')}" data-symbol="${escapeHtml(h.symbol)}" title="Delete ${escapeHtml(h.symbol)} holding">🗑️</button>
+              <button class="holding-btn" data-action="open-holding-chart" data-symbol="${escapeHtml(h.symbol)}" title="Open ${escapeHtml(h.symbol)} Candlestick Chart" aria-label="Open Chart">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </button>
+              <button class="holding-btn" data-action="edit-holding" data-id="${escapeHtml(h.id || '')}" data-symbol="${escapeHtml(h.symbol)}" title="Edit ${escapeHtml(h.symbol)} holding" aria-label="Edit Holding">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button class="holding-btn holding-btn-delete" data-action="delete-holding" data-id="${escapeHtml(h.id || '')}" data-symbol="${escapeHtml(h.symbol)}" title="Delete ${escapeHtml(h.symbol)} holding" aria-label="Delete Holding">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              </button>
             </div>
           </td>
         </tr>`;
