@@ -30431,7 +30431,6 @@
           </button>
           <div>
             <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> Live Market Valuation Dashboard</h2>
-            <p class="view-subheading">Official Price-to-Earnings (P/E), Price-to-Book (P/B), and Dividend Yield across Indian Benchmark & Sectoral Indices directly from National Stock Exchange (NSE) Daily Archives.</p>
           </div>
         </div>
 
@@ -30802,7 +30801,6 @@
           </button>
           <div>
             <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg> Multi-Demat Portfolio Tracker</h2>
-            <p class="view-subheading">Consolidated Indian Equities Portfolio manager with live multi-broker sync (NSE / BSE).</p>
           </div>
         </div>
       </div>
