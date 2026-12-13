@@ -6076,6 +6076,24 @@ const server = http.createServer(async (req, res) => {
         res.end(cached.data);
         return;
       }
+      if (pathname.startsWith('/v8/finance/chart/')) {
+        const rawSym = decodeURIComponent(pathname.slice('/v8/finance/chart/'.length)).trim();
+        const qs = parsedUrl.search || '';
+        const base = rawSym.replace(/\.(NS|BO)$/i, '');
+        const candidates = [];
+        if (/\.NS$/i.test(rawSym)) candidates.push(`${base}.BO`);
+        const resolved = await resolveRealIndianYahooSymbol(rawSym);
+        if (resolved && !candidates.includes(resolved) && resolved !== rawSym) candidates.unshift(resolved);
+        for (const altSym of candidates) {
+          try {
+            const altData = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(altSym)}${qs}`);
+            CACHE.set(cacheKey, { time: Date.now(), data: altData });
+            res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'RESOLVED' });
+            res.end(altData);
+            return;
+          } catch (_) { }
+        }
+      }
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Failed to fetch from Yahoo Finance', details: err.message }));
     }
@@ -6118,26 +6136,26 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Helper: Resolve slugified IPO / company symbols (e.g. INTEGRISMEDTEC -> INTEGRIS.BO, TONBOIMAGINGIN -> TONBO.NS)
-  const _resolvedYahooSymbolCache = new Map();
-  let _ipoSlugNameMap = null;
   function getIpoCompanyNameBySlug(slug) {
-    if (!_ipoSlugNameMap) {
-      _ipoSlugNameMap = new Map();
+    if (!global._ipoSlugNameMap) {
+      global._ipoSlugNameMap = new Map();
       try {
         const ipoPath = path.join(__dirname, 'data', 'ipo-live-cache.json');
         if (fs.existsSync(ipoPath)) {
           const j = JSON.parse(fs.readFileSync(ipoPath, 'utf8'));
           const arr = j.ipoPerformance || j.performance || [];
           for (const r of arr) {
-            if (r && r[9] && r[0]) _ipoSlugNameMap.set(String(r[9]).trim().toUpperCase(), String(r[0]).trim());
+            if (r && r[9] && r[0]) global._ipoSlugNameMap.set(String(r[9]).trim().toUpperCase(), String(r[0]).trim());
           }
         }
       } catch (_) { }
     }
-    return _ipoSlugNameMap.get(String(slug || '').replace(/\.(NS|BO)$/i, '').toUpperCase()) || '';
+    return global._ipoSlugNameMap.get(String(slug || '').replace(/\.(NS|BO)$/i, '').toUpperCase()) || '';
   }
 
   async function resolveRealIndianYahooSymbol(rawSymbol) {
+    if (!global._resolvedYahooSymbolCache) global._resolvedYahooSymbolCache = new Map();
+    const _resolvedYahooSymbolCache = global._resolvedYahooSymbolCache;
     const clean = String(rawSymbol || '').trim().toUpperCase();
     const base = clean.replace(/\.(NS|BO)$/i, '');
     if (!base) return null;
@@ -6183,45 +6201,6 @@ const server = http.createServer(async (req, res) => {
 
     _resolvedYahooSymbolCache.set(base, null);
     return null;
-  }
-
-  // 2b. Fast proxy for /v8/finance/chart/<symbol> (used by YahooFinanceLiveService in script.js)
-  if (pathname.startsWith('/v8/finance/chart/')) {
-    const rawSym = decodeURIComponent(pathname.slice('/v8/finance/chart/'.length)).trim();
-    const qs = parsedUrl.search || '?range=5y&interval=1d&includePrePost=false';
-    const cacheKey = `v8chart_${rawSym}_${qs}`;
-    const cached = CACHE.get(cacheKey);
-    if (cached && (Date.now() - cached.time < CACHE_TTL_MS)) {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'HIT' });
-      res.end(cached.data);
-      return;
-    }
-    try {
-      let data = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(rawSym)}${qs}`);
-      CACHE.set(cacheKey, { time: Date.now(), data });
-      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'MISS' });
-      res.end(data);
-      return;
-    } catch (err) {
-      // If slugified/missing symbol fails, try .BO or resolve real NSE/BSE ticker via company name
-      const base = rawSym.replace(/\.(NS|BO)$/i, '');
-      const candidates = [];
-      if (/\.NS$/i.test(rawSym)) candidates.push(`${base}.BO`);
-      const resolved = await resolveRealIndianYahooSymbol(rawSym);
-      if (resolved && !candidates.includes(resolved) && resolved !== rawSym) candidates.unshift(resolved);
-      for (const altSym of candidates) {
-        try {
-          const altData = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(altSym)}${qs}`);
-          CACHE.set(cacheKey, { time: Date.now(), data: altData });
-          res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'RESOLVED' });
-          res.end(altData);
-          return;
-        } catch (_) { }
-      }
-      res.writeHead(502, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Failed to fetch chart', details: err.message }));
-      return;
-    }
   }
 
   // 3. /api/chart endpoint
