@@ -7898,13 +7898,13 @@
         <div class="auth-card" role="dialog" aria-labelledby="auth-card-title">
           <button class="auth-back-arrow" id="auth-back-arrow" type="button" aria-label="Back to sign in">&#8592;</button>
 
-      <div class="auth-header" style="margin-bottom:16px;">
-        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;">
-          <img src="logo-icon.png?v=2" alt="Momentum Chasers" width="24" height="24" style="border-radius:6px;object-fit:contain;">
-          <span style="font-size:13px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">Momentum Chasers</span>
+      <div class="auth-header" style="margin-bottom:10px;">
+        <div style="display:inline-flex;align-items:center;gap:7px;margin-bottom:6px;">
+          <img src="logo-icon.png?v=2" alt="Momentum Chasers" width="22" height="22" style="border-radius:6px;object-fit:contain;">
+          <span style="font-size:12.5px;font-weight:700;letter-spacing:-0.01em;color:#f8fafc;">Momentum Chasers</span>
         </div>
-        <h2 class="auth-title" id="auth-card-title" style="font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:0 0 4px;">Welcome back</h2>
-        <p class="auth-sub" id="auth-card-sub" style="font-size:13px;color:#94a3b8;margin:0;">Sign in to access your screener, watchlists &amp; alerts.</p>
+        <h2 class="auth-title" id="auth-card-title" style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:0 0 2px;">Welcome back</h2>
+        <p class="auth-sub" id="auth-card-sub" style="font-size:12px;color:#94a3b8;margin:0;">Sign in to access your screener, watchlists &amp; alerts.</p>
       </div>
 
       <!-- Mode Tabs -->
@@ -7991,13 +7991,13 @@
           max-width: 960px;
           min-height: 100dvh;
           margin: 0 auto;
-          padding: 24px 24px 48px;
+          padding: 14px 24px 18px;
           display: flex;
           flex-direction: column;
           box-sizing: border-box;
         }
         .auth-split-topbar {
-          margin-bottom: 24px;
+          margin-bottom: 8px;
         }
         .auth-back-home-btn {
           display: inline-flex;
@@ -8082,13 +8082,13 @@
         /* Minimalist Auth Card */
         .auth-card {
           width: 100% !important;
-          max-width: 410px !important;
+          max-width: 400px !important;
           max-height: none !important;
           overflow-y: visible !important;
           background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 24, 0.99) 100%) !important;
           border: 1px solid rgba(255, 255, 255, 0.1) !important;
-          border-radius: 20px !important;
-          padding: 26px 26px 22px !important;
+          border-radius: 18px !important;
+          padding: 18px 22px 14px !important;
           box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
         }
         @media (max-width: 860px) {
@@ -8123,14 +8123,14 @@
           border: 1px solid rgba(255, 255, 255, 0.07) !important;
           border-radius: 10px !important;
           padding: 3px !important;
-          margin-bottom: 14px !important;
+          margin-bottom: 10px !important;
         }
         .auth-tab-btn {
           border-radius: 8px !important;
           color: #94a3b8 !important;
-          font-size: 13px !important;
+          font-size: 12.5px !important;
           font-weight: 600 !important;
-          padding: 8px 10px !important;
+          padding: 6px 10px !important;
           transition: all 0.18s ease !important;
         }
         .auth-tab-btn.active {
@@ -8143,8 +8143,9 @@
           color: #0f172a !important;
           border: none !important;
           border-radius: 10px !important;
-          height: 44px !important;
-          font-size: 13.5px !important;
+          height: 38px !important;
+          min-height: 38px !important;
+          font-size: 13px !important;
           font-weight: 600 !important;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
           transition: transform 0.15s ease, background 0.15s ease !important;
@@ -8154,26 +8155,30 @@
           transform: translateY(-1px);
         }
         .auth-divider {
-          margin: 12px 0 !important;
-          font-size: 11px !important;
+          margin: 8px 0 !important;
+          font-size: 10.5px !important;
           color: #64748b !important;
         }
         .auth-form {
-          gap: 11px !important;
+          gap: 8px !important;
+        }
+        .auth-label {
+          font-size: 11.5px !important;
+          margin-bottom: 3px !important;
         }
         .auth-input {
           background: rgba(255, 255, 255, 0.04) !important;
           border: 1px solid rgba(255, 255, 255, 0.11) !important;
-          border-radius: 10px !important;
+          border-radius: 9px !important;
           color: #f8fafc !important;
-          height: 42px !important;
-          padding: 0 12px !important;
-          font-size: 13.5px !important;
+          height: 37px !important;
+          padding: 0 11px !important;
+          font-size: 13px !important;
           transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
         }
         @media (max-width: 480px) {
           .auth-input {
-            height: 44px !important;
+            height: 42px !important;
             font-size: 16px !important;
           }
         }
@@ -8186,9 +8191,9 @@
           background: transparent !important;
           border: 1px solid rgba(255, 255, 255, 0.08) !important;
           border-radius: 9px !important;
-          padding: 8px 10px !important;
-          font-size: 11px !important;
-          line-height: 1.4 !important;
+          padding: 6px 9px !important;
+          font-size: 10.5px !important;
+          line-height: 1.32 !important;
           color: #94a3b8 !important;
         }
         .auth-submit-btn {
@@ -8196,8 +8201,8 @@
           color: #03150b !important;
           border: none !important;
           border-radius: 10px !important;
-          height: 44px !important;
-          font-size: 14px !important;
+          height: 40px !important;
+          font-size: 13.5px !important;
           font-weight: 700 !important;
           letter-spacing: -0.01em !important;
           box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25) !important;
@@ -8277,7 +8282,7 @@
         </button>
 
         <button type="button" id="auth-guest-btn"
-          style="width:100%;margin-top:2px;height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#cbd5e1;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s,border-color 0.15s;">
+          style="width:100%;margin-top:0;height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#cbd5e1;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s,border-color 0.15s;">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -8291,7 +8296,7 @@
         </button>
       </form>
 
-      <div class="auth-footer-bar" style="justify-content:center;margin-top:14px;padding-top:12px;">
+      <div class="auth-footer-bar" style="justify-content:center;margin-top:10px;padding-top:8px;">
         <span class="Clerk-pill" id="auth-Clerk-config-btn" style="display:none;" title="View or edit Clerk project configuration">
           <span>●</span> Clerk Auth Ready
         </span>
