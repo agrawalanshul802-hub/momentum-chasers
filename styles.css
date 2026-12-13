@@ -19478,6 +19478,10 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   align-items: center;
 }
 
+.pf-interactive-row:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
 .app-shell .card,
 .app-shell .screener-card,
 .app-shell .table-card-container,

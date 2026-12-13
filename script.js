@@ -31080,6 +31080,10 @@
         const topSec = secEntries[0];
         const maxStockPct = maxStock ? (maxStock.curVal / denom) * 100 : 0;
         const winRate = Math.round((winners / scopeHoldings.length) * 100);
+        const trendPct = ((above20Count + above200Count) / (2 * Math.max(1, scopeHoldings.length))) * 100;
+        const healthScore = Math.min(100, Math.max(0, Math.round((winRate * 0.35) + (trendPct * 0.35) + Math.max(0, 30 - Math.max(0, maxStockPct - 20) * 1.2))));
+        const healthColor = healthScore >= 70 ? '#22c55e' : (healthScore >= 45 ? '#f59e0b' : '#ef4444');
+        const healthLabel = healthScore >= 70 ? 'Strong' : (healthScore >= 45 ? 'Moderate' : 'Needs Review');
         const capList = [
           { label: "Large Cap", val: capTotals.LC, color: "#38bdf8" },
           { label: "Mid Cap", val: capTotals.MC, color: "#a855f7" },
@@ -31102,8 +31106,11 @@
               <!-- 1. Sector Allocation Card -->
               <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
-                  <span style="font-size:12.5px;font-weight:700;color:var(--ink);">Sector Allocation</span>
-                  <span style="font-size:10.5px;color:var(--mu);">Capital Weight</span>
+                  <span style="font-size:12.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.5"/></svg>
+                    <span>Sector Allocation</span>
+                  </span>
+                  <span style="font-size:10.5px;color:var(--mu);">Capital Weight &amp; P&amp;L</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);">
                   <div style="width:68px;height:68px;border-radius:50%;flex-shrink:0;background:conic-gradient(${conicStops || '#334155 0% 100%'});position:relative;display:flex;align-items:center;justify-content:center;">
@@ -31123,13 +31130,16 @@
                     const isActiveSec = State.portfolioSector === s.name;
                     const safeSec = escapeHtml(s.name).replace(/'/g, "&#39;");
                     return `
-                    <div onclick="State.portfolioSector=(State.portfolioSector==='${safeSec}'?'':'${safeSec}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(s.name)}" style="min-width:0;cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveSec ? 'background:rgba(56,189,248,0.12);outline:1px solid rgba(56,189,248,0.35);' : ''}">
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;margin-bottom:4px;">
+                    <div class="pf-interactive-row" onclick="State.portfolioSector=(State.portfolioSector==='${safeSec}'?'':'${safeSec}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(s.name)}" style="min-width:0;cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveSec ? 'background:rgba(56,189,248,0.12);outline:1px solid rgba(56,189,248,0.35);' : ''}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px;">
                         <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
                           <span style="width:7px;height:7px;border-radius:50%;background:${s.color};flex-shrink:0;"></span>
                           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
                         </span>
-                        <span class="font-mono" style="color:var(--mu);font-size:11px;white-space:nowrap;flex-shrink:0;">${s.pct.toFixed(1)}% &middot; ${formatMoney(s.curVal, 0)}</span>
+                        <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+                          <span class="font-mono" style="color:var(--mu);font-size:11px;white-space:nowrap;">${s.pct.toFixed(1)}% &middot; ${formatMoney(s.curVal, 0)}</span>
+                          <span class="font-mono" style="font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:${s.pnlPct >= 0 ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)'};color:${s.pnlPct >= 0 ? 'var(--g)' : 'var(--r)'};">${s.pnlPct >= 0 ? '+' : ''}${s.pnlPct.toFixed(1)}%</span>
+                        </span>
                       </div>
                       <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.14);overflow:hidden;">
                         <div style="height:100%;width:${Math.min(100, s.pct).toFixed(1)}%;background:${s.color};border-radius:999px;"></div>
@@ -31144,7 +31154,10 @@
               <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
                 <div>
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                    <span style="font-size:12.5px;font-weight:700;color:var(--ink);">Market Cap Allocation</span>
+                    <span style="font-size:12.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+                      <span>Market Cap Allocation</span>
+                    </span>
                     <span style="font-size:10.5px;color:var(--mu);">Cap Mix</span>
                   </div>
                   <div style="display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,0.14);margin-bottom:10px;">
@@ -31162,7 +31175,10 @@
                 </div>
                 <div style="border-top:1px solid var(--ln);padding-top:12px;flex:1;display:flex;flex-direction:column;">
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                    <span style="font-size:12.5px;font-weight:700;color:var(--ink);">Demat Broker Split</span>
+                    <span style="font-size:12.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                      <span>Demat Broker Split</span>
+                    </span>
                     <span style="font-size:10.5px;color:var(--mu);">${brokerList.length} broker${brokerList.length > 1 ? 's' : ''}</span>
                   </div>
                   <div style="display:flex;flex-direction:column;gap:7px;">
@@ -31172,7 +31188,7 @@
                       const isActiveBrk = (State.portfolioAccount || '').toLowerCase() === brk.toLowerCase();
                       const safeBrk = escapeHtml(brk).replace(/'/g, "&#39;");
                       return `
-                        <div onclick="State.portfolioAccount=(State.portfolioAccount==='${safeBrk}'?'All':'${safeBrk}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(brk)}" style="cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveBrk ? 'background:rgba(34,197,94,0.12);outline:1px solid rgba(34,197,94,0.35);' : ''}">
+                        <div class="pf-interactive-row" onclick="State.portfolioAccount=(State.portfolioAccount==='${safeBrk}'?'All':'${safeBrk}');renderActiveView();" title="Click to filter holdings by ${escapeHtml(brk)}" style="cursor:pointer;padding:4px 6px;margin:0 -6px;border-radius:7px;transition:background 0.15s;${isActiveBrk ? 'background:rgba(34,197,94,0.12);outline:1px solid rgba(34,197,94,0.35);' : ''}">
                           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px;">
                             <span style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
                               <span style="width:7px;height:7px;border-radius:50%;background:${bCol};flex-shrink:0;"></span>
@@ -31193,8 +31209,20 @@
               <!-- 3. Portfolio Health & Risk Insights -->
               <div style="background:var(--sf2);border:1px solid var(--ln);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
-                  <span style="font-size:12.5px;font-weight:700;color:var(--ink);">Portfolio Health &amp; Risk Signals</span>
-                  <span style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:${winRate >= 50 ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.12)'};color:${winRate >= 50 ? 'var(--g)' : '#f59e0b'};font-weight:700;">${winRate >= 50 ? 'Healthy' : 'Watch'}</span>
+                  <span style="font-size:12.5px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="${healthColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Portfolio Health &amp; Risk</span>
+                  </span>
+                  <span class="font-mono" style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.14);color:${healthColor};font-weight:700;">${healthScore}/100 &middot; ${healthLabel}</span>
+                </div>
+                <div style="padding:8px 10px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--mu);margin-bottom:5px;">
+                    <span>Overall Health Meter</span>
+                    <strong class="font-mono" style="color:${healthColor};">${healthScore}%</strong>
+                  </div>
+                  <div style="height:6px;border-radius:999px;background:rgba(148,163,184,0.16);overflow:hidden;">
+                    <div style="height:100%;width:${healthScore}%;background:${healthColor};border-radius:999px;transition:width 0.3s ease;"></div>
+                  </div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;flex:1;">
                   <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);">

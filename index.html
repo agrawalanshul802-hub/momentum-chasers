@@ -37,7 +37,7 @@
     <!-- Main Stylesheet & Favicon -->
     <link rel="icon" type="image/png" href="logo-icon.png">
     <link rel="apple-touch-icon" href="logo-icon.png">
-    <link rel="stylesheet" href="styles.css?v=7.6.0">
+    <link rel="stylesheet" href="styles.css?v=7.6.1">
 
     <!-- TradingView Lightweight Charts Engine (Official Open-Source Engine for Indian Equities) -->
     <script src="lightweight-charts.js" defer></script>
@@ -219,9 +219,11 @@
                                         <circle cx="12" cy="12" r="9" />
                                         <path d="m14.8 9.2-1.8 5.6-5.6 1.8 1.8-5.6z" />
                                     </svg></span>
-                                <span style="white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;" title="Market Mood Index (MMI)">Market Mood</span>
+                                <span style="white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;"
+                                    title="Market Mood Index (MMI)">Market Mood</span>
                                 <span class="nav-badge-pill" id="mmi-nav-pill"
-                                    style="background:rgba(34,197,94,0.12);color:#22c55e;font-size:9.5px;padding:2px 6px;white-space:nowrap">Greed 58</span>
+                                    style="background:rgba(34,197,94,0.12);color:#22c55e;font-size:9.5px;padding:2px 6px;white-space:nowrap">Greed
+                                    58</span>
                             </button>
                         </div>
                     </div>
@@ -364,21 +366,25 @@
                         <div style="display:flex;align-items:center;gap:4px">
                             <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-copy-btn"
                                 title="Copy watchlist code (Momentum Chasers only)">
-                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
                             </button>
                             <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-paste-btn"
                                 title="Paste Momentum Chasers watchlist code or link">
-                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2">
+                                    </path>
                                     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
                                 </svg>
                             </button>
                             <button type="button" class="sidebar-watchlist-icon-btn" id="sidebar-watchlist-link-btn"
                                 title="Copy shareable Momentum Chasers watchlist link">
-                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2.2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                                     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                                 </svg>
@@ -396,9 +402,10 @@
                         <!-- Paste / Import Momentum Chasers Watchlist Box (collapsible) -->
                         <div class="sidebar-watchlist-paste-box" id="sidebar-watchlist-paste-box" style="display:none">
                             <div style="display:flex;gap:4px;align-items:center">
-                                <input type="text" id="sidebar-watchlist-paste-input" placeholder="Paste MCWL:... or MC link"
-                                    autocomplete="off">
-                                <button type="button" id="sidebar-watchlist-import-btn" class="sidebar-watchlist-import-btn" title="Import watchlist">Add</button>
+                                <input type="text" id="sidebar-watchlist-paste-input"
+                                    placeholder="Paste MCWL:... or MC link" autocomplete="off">
+                                <button type="button" id="sidebar-watchlist-import-btn"
+                                    class="sidebar-watchlist-import-btn" title="Import watchlist">Add</button>
                             </div>
                         </div>
                         <!-- Quick Add Dropdown / Search Box (collapsible) -->
@@ -717,7 +724,12 @@
         aria-labelledby="modal-symbol-search-title" style="display:none;">
         <div class="modal-content-window symbol-search-window">
             <div class="symbol-search-topbar">
-                <span class="symbol-search-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                <span class="symbol-search-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="display:block">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg></span>
                 <input type="text" id="symbol-search-input" class="symbol-search-input"
                     placeholder="Search symbol or company name... (e.g. RELIANCE, TCS, IRFC)" autocomplete="off"
                     spellcheck="false">
@@ -1320,7 +1332,7 @@
     <script src="paper-confetti.js?v=1.0" defer></script>
 
     <!-- Main JavaScript File -->
-    <script src="script.js?v=8.0.2" defer></script>
+    <script src="script.js?v=8.0.3" defer></script>
 </body>
 
 </html>
