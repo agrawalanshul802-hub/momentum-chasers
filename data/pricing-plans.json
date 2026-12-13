@@ -6,9 +6,9 @@
   "plans": [
     {
       "name": "STARTER",
-      "price": "499",
+      "price": "249",
       "yearlyPrice": "399",
-      "period": "per month",
+      "period": "per 14 days",
       "features": [
         "Smart Screener (2,600+ NSE Stocks)",
         "Sector Indices & Turnover Flow",
@@ -17,13 +17,13 @@
         "Bulk & Block Deals Feed"
       ],
       "description": "Perfect for individual traders exploring NSE momentum setups",
-      "buttonText": "Start Exploring",
+      "buttonText": "Get Started",
       "href": "#signup",
       "isPopular": false
     },
     {
       "name": "PRO TERMINAL",
-      "price": "999",
+      "price": "449",
       "yearlyPrice": "799",
       "period": "per month",
       "features": [
@@ -41,9 +41,9 @@
     },
     {
       "name": "ELITE DESK",
-      "price": "1999",
+      "price": "999",
       "yearlyPrice": "1599",
-      "period": "per month",
+      "period": "per quarter",
       "features": [
         "Everything in Pro Terminal",
         "Unlimited Custom Watchlists",
@@ -52,10 +52,10 @@
         "Direct Priority Doubt Resolution"
       ],
       "description": "Built for full-time traders & serious market researchers",
-      "buttonText": "Join Elite",
+      "buttonText": "Get Started",
       "href": "#signup",
       "isPopular": false
     }
   ],
-  "updatedAt": "2026-12-08T18:47:37.913Z"
+  "updatedAt": "2026-12-13T15:51:14.622Z"
 }
