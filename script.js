@@ -14385,9 +14385,12 @@
             Auto-synced from <strong style="color:var(--ink);">Multi-Demat Portfolio Tracker</strong>. Stocks added there appear here automatically.
           </div>
           ` : `
-          <div class="mc-wl-add-form">
-            <input type="text" id="mc-wl-add-input" class="mc-wl-add-input" placeholder="Add symbol (e.g. RELIANCE)..." autocomplete="off" />
-            <button type="button" class="mc-wl-add-submit" data-action="wl-add-symbol">Add</button>
+          <div style="position:relative;">
+            <div class="mc-wl-add-form">
+              <input type="text" id="mc-wl-add-input" class="mc-wl-add-input" placeholder="Add symbol (e.g. RELIANCE)..." autocomplete="off" oninput="window.updateWlAddSuggestions && window.updateWlAddSuggestions(this.value)" onfocus="window.updateWlAddSuggestions && window.updateWlAddSuggestions(this.value)" />
+              <button type="button" class="mc-wl-add-submit" data-action="wl-add-symbol">Add</button>
+            </div>
+            <div id="mc-wl-add-suggest" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:80;max-height:190px;overflow-y:auto;background:var(--sf);border:1px solid var(--ln);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,0.35);"></div>
           </div>
           <button type="button" class="mc-wl-action-btn" data-action="wl-add-visible">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -14408,6 +14411,50 @@
       </div>
     `;
   }
+
+  window.updateWlAddSuggestions = function (val) {
+    const box = document.getElementById("mc-wl-add-suggest");
+    if (!box) return;
+    const q = String(val || "").trim().toUpperCase();
+    if (!q) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+    const list = Array.isArray(ST) ? ST : [];
+    const prefix = [];
+    const rest = [];
+    for (const s of list) {
+      if (!s || !s[0]) continue;
+      const sym = String(s[0]).toUpperCase();
+      const nm = String((s[8] && s[8].name) || "").toUpperCase();
+      if (sym.startsWith(q)) prefix.push(s);
+      else if (sym.includes(q) || nm.includes(q)) rest.push(s);
+      if (prefix.length >= 8) break;
+    }
+    const hits = prefix.concat(rest).slice(0, 8);
+    if (!hits.length) {
+      box.innerHTML = `<div style="padding:8px 10px;font-size:11.5px;color:var(--mu);">No matching stock found</div>`;
+      box.style.display = "block";
+      return;
+    }
+    box.innerHTML = hits.map(s => {
+      const sym = String(s[0]).toUpperCase();
+      const nm = (s[8] && s[8].name) ? String(s[8].name) : "";
+      const cmp = Number(s[3]) || 0;
+      const chg = Number(s[4]) || 0;
+      return `
+        <button type="button" data-action="wl-pick-suggest" data-symbol="${escapeHtml(sym)}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:transparent;border:none;border-bottom:1px solid var(--ln);cursor:pointer;text-align:left;color:var(--ink);font-size:12px;" onmouseenter="this.style.background='rgba(56,189,248,0.1)'" onmouseleave="this.style.background='transparent'">
+          <span style="min-width:0;flex:1;">
+            <strong style="display:block;font-size:12px;">${escapeHtml(sym)}</strong>
+            ${nm ? `<span style="display:block;font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(nm)}</span>` : ""}
+          </span>
+          <span class="font-mono" style="font-size:11px;white-space:nowrap;color:${chg >= 0 ? 'var(--g)' : 'var(--r)'};">₹${formatNumber(cmp, 2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span>
+        </button>
+      `;
+    }).join("");
+    box.style.display = "block";
+  };
 
   function getFilteredScreenerStocks() {
     const activeWl = getActiveScreenerWatchlist();
@@ -39250,12 +39297,23 @@
         const inp = document.getElementById("mc-wl-add-input");
         const raw = inp ? inp.value.trim().toUpperCase() : "";
         if (!raw) return;
-        const match = (typeof ST_MAP !== "undefined" && ST_MAP[raw]) ? ST_MAP[raw] : ST.find(s => s[0].toUpperCase() === raw || s[0].toUpperCase().startsWith(raw));
+        const match = (typeof ST_MAP !== "undefined" && ST_MAP[raw]) ? ST_MAP[raw] : ST.find(s => s[0].toUpperCase() === raw || s[0].toUpperCase().startsWith(raw) || (s[8] && s[8].name && s[8].name.toUpperCase().includes(raw)));
         if (!match) {
           showToast(`Stock "${raw}" not found`, "⚠️");
           return;
         }
         const sym = String(Array.isArray(match) ? match[0] : (match.symbol || raw)).toUpperCase();
+        const activeWl = getActiveScreenerWatchlist();
+        if (!activeWl.symbols.includes(sym)) activeWl.symbols.push(sym);
+        if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
+        saveScreenerWatchlists();
+        renderActiveView();
+        showToast(`Added ${sym} to ${activeWl.name}`, "★");
+      }
+      else if (action === "wl-pick-suggest") {
+        e.stopPropagation();
+        const sym = String(target.dataset.symbol || "").trim().toUpperCase();
+        if (!sym) return;
         const activeWl = getActiveScreenerWatchlist();
         if (!activeWl.symbols.includes(sym)) activeWl.symbols.push(sym);
         if (!State.watchlist.includes(sym)) State.watchlist.push(sym);
