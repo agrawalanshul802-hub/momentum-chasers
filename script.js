@@ -6602,9 +6602,9 @@
       try {
         if (typeof window !== "undefined" && window.localStorage) {
           const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (raw) {
+          if (raw !== null) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               let needsRepair = false;
               parsed.forEach((h, idx) => {
                 if (!h.id) h.id = "h_" + (h.symbol || "stock").toLowerCase() + "_" + idx;
@@ -6626,9 +6626,7 @@
           }
         }
       } catch (e) { }
-      const def = this.getDefaultHoldings();
-      this.saveHoldings(def);
-      return def;
+      return [];
     },
     saveHoldings(list) {
       try {
