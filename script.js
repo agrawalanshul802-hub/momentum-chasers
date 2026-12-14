@@ -32050,8 +32050,9 @@
         <tr data-action="open-stock" data-symbol="${escapeHtml(r[9] || "")}" data-ipo-performance-symbol="${escapeHtml(r[9] || "")}" title="Open quote and charts" style="cursor:pointer">
           <td style="max-width:260px">
             <div style="font-weight:700;font-size:12px;color:var(--t)">${escapeHtml(r[0])}</div>
-            <div style="display:inline-flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap">
+            <div style="display:inline-flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap">
               ${r[9] ? `<span class="ipo-symbol-tag">${exLabel}: ${escapeHtml(r[9])}</span>` : ""}
+              ${r[9] ? `<a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(r[9])}" target="_blank" rel="noopener noreferrer" class="stock-tv-pill" title="Open ${escapeHtml(r[9])} chart on TradingView" aria-label="Open ${escapeHtml(r[9])} TradingView chart" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></a>` : ""}
             </div>
           </td>
           <td style="white-space:nowrap">${escapeHtml(formatDateDDMMYY(r[1]))}</td>
