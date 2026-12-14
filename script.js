@@ -14718,8 +14718,8 @@
               </span>
               ${isSmeStock(s) ? `<span class="sme-ticker-badge" title="SME Listed Stock" style="font-size:9px;font-weight:700;letter-spacing:0.4px;color:#f59e0b;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);padding:1px 5px;border-radius:4px;line-height:1.2;">SME</span>` : ""}
               ${(() => { const yr = getStockIpoListingYear(s[0], s); return yr ? `<span class="ipo-year-badge" title="IPO Listed in ${yr}" style="font-size:9px;font-weight:700;color:#6366f1;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.28);padding:1px 5px;border-radius:4px;line-height:1.2;">${yr}</span>` : ""; })()}
-              <a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(s[0])}" target="_blank" rel="noopener noreferrer" class="stock-tv-pill" title="Open ${s[0]} live chart directly on TradingView" onclick="event.stopPropagation()">
-                <span>📈</span>
+              <a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(s[0])}" target="_blank" rel="noopener noreferrer" class="stock-tv-pill" title="Open ${s[0]} live chart directly on TradingView" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
               </a>
             </div>
             <div class="screener-stock-subname" style="font-size:11px;color:var(--mu);cursor:pointer" data-action="open-stock" data-symbol="${s[0]}" title="${escapeHtml(s[8].name)}">${s[8].name}</div>
@@ -15373,7 +15373,7 @@
             <!-- Column Customization & Filter Button -->
             <div class="screener-cols-menu-container" style="position:relative;display:inline-block">
               <button class="screener-cols-toggle-btn ${State.screenerColsOpen ? 'active' : ''}" id="screener-cols-toggle-btn" data-action="toggle-screener-cols" title="Manage visible columns & filters (Add back removed filters)">
-                <span>🎛 Filters</span>
+                <span style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Filters</span>
                 <span style="font-size:9px">▼</span>
               </button>
               <div class="screener-cols-dropdown ${State.screenerColsOpen ? 'show' : ''}" id="screener-cols-dropdown">
@@ -15399,11 +15399,11 @@
                 </label>
                 <label class="screener-col-item">
                   <input type="checkbox" data-action="toggle-screener-col-check" data-col="athDist" ${State.screenerCols.athDist !== false ? 'checked' : ''} />
-                  <span>Distance from ATH 📈</span>
+                  <span>Distance from ATH</span>
                 </label>
                 <label class="screener-col-item">
                   <input type="checkbox" data-action="toggle-screener-col-check" data-col="earnings" ${State.screenerCols.earnings !== false ? 'checked' : ''} />
-                  <span>Earnings 📅</span>
+                  <span>Earnings</span>
                 </label>
                 <label class="screener-col-item">
                   <input type="checkbox" data-action="toggle-screener-col-check" data-col="ema" ${State.screenerCols.ema !== false ? 'checked' : ''} />
@@ -17459,7 +17459,7 @@
             <span style="display:inline-flex;align-items:center;gap:6px;position:relative;">
               <span>Ticker &amp; Name${rankBadge('ticker')}</span>
               <button type="button" class="tv-copy-header-btn" onclick="copyScreenerTickersForTV('page', event)" title="Copy current page tickers in TradingView Watchlist format (NSE:SYMBOL)" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:11.5px;font-weight:700;border-radius:5px;border:1px solid rgba(34,197,94,0.35);background:rgba(34,197,94,0.1);color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;line-height:1.2;">
-                <span>📋 Copy</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</span>
               </button>
             </span>
           </th>
@@ -17476,11 +17476,11 @@
             <button class="col-close-btn" data-action="hide-screener-col" data-col="chg" title="Remove Day Chg column" onclick="hideScreenerCol(event, 'chg')">✕</button>
           </th>` : ''}
           ${State.screenerCols.athDist !== false ? `<th class="${getThClass('athDist')}" style="text-align:right" data-action="sort-screener" data-col="athDist" title="Sort by Distance from ATH (Click to combine multiple sorts)">
-            <span>% From ATH 📈${rankBadge('athDist')}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">% From ATH <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>${rankBadge('athDist')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="athDist" title="Remove % From ATH column" onclick="hideScreenerCol(event, 'athDist')">✕</button>
           </th>` : ''}
           ${State.screenerCols.earnings !== false ? `<th class="${getThClass('earnings')}" style="text-align:center" data-action="sort-screener" data-col="earnings" title="Sort by Upcoming Earnings Date (Click to combine multiple sorts)">
-            <span>Earnings 📅${rankBadge('earnings')}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">Earnings <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${rankBadge('earnings')}</span>
             <button class="col-close-btn" data-action="hide-screener-col" data-col="earnings" title="Remove Earnings column" onclick="hideScreenerCol(event, 'earnings')">✕</button>
           </th>` : ''}
           ${State.screenerCols.ema !== false ? `<th class="${getThClass('ema')}" style="text-align:center" data-action="sort-screener" data-col="ema" title="Sort by EMA Alignment (Click to combine multiple sorts)">
@@ -17577,7 +17577,7 @@
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <input type="text" id="sector-stocks-search" placeholder="Search ${mappedStocks.length} stocks..." style="background:var(--sf2);border:1px solid var(--ln);border-radius:6px;padding:8px 14px;color:var(--ink);font-size:13px;min-width:200px;outline:none;" />
             <button class="row-action-btn" data-action="open-stock" data-symbol="${escapeHtml(sectorIndex)}" title="Open ${escapeHtml(sectorIndex)} interactive candlestick chart workstation" style="padding:7px 14px;background:#38bdf8;color:#0f172a;font-weight:700;border:none;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-              <span>📈</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
               <span>View Sector Chart</span>
             </button>
           </div>
@@ -17682,8 +17682,8 @@
       <div class="sector-turnover-view">
         <div class="turnover-header-row">
           <div>
-            <div class="turnover-badge" style="color:#f59e0b;">
-              <span>📈</span> RELATIVE STRENGTH (RS)
+            <div class="turnover-badge" style="color:#f59e0b;display:inline-flex;align-items:center;gap:6px;">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> RELATIVE STRENGTH (RS)
             </div>
             <h2 class="turnover-title">Mansfield Relative Strength vs Nifty 50</h2>
             <p class="turnover-subtitle">Identifying true market outperformance before breakout candles</p>
