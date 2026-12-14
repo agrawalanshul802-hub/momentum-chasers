@@ -5177,7 +5177,7 @@
     ["a", "EMA Gathbandhan", "Bullish EMA alignment where 10 EMA > 20 EMA > 50 EMA > 200 EMA."],
     ["b", "Breakout Stocks", "Trading at or within 3% of 52-Week High (within 25% of ATH)."],
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
-    ["c", "EMA Milan", "Spread between 10, 20, and 50 EMA is under 2% and contracting (VCP compression)."],
+    ["c", "EMA Milan", "Bullish alignment (10 > 20 > 50 > 200 EMA) within a tight 2.5% band."],
     ["i", "IPO Stocks", "All recent IPO stocks listed on Indian exchanges within the past 3 years (2024–2026)."]
   ];
 
@@ -14156,21 +14156,19 @@
         return false;
       }
 
-      case "c": { // EMA Milan: Tight 10/20/50 EMA compression (spread <= 2.0%) holding above 50 EMA
+      case "c": { // EMA Milan: 10 > 20 > 50 > 200 EMA within a tight 2.5% band
         if (sm) {
-          const e10 = isW ? sm.wEma10 : sm.ema10;
-          const e20 = isW ? sm.wEma20 : sm.ema20;
-          const e50 = isW ? sm.wEma50 : sm.ema50;
-          const above50 = isW ? sm.wAboveEma50 : sm.aboveEma50;
-          if (e10 && e20 && e50 && e10 > 0 && e20 > 0 && e50 > 0 && above50) {
-            const maxEma = Math.max(e10, e20, e50);
-            const minEma = Math.min(e10, e20, e50);
-            const spreadPct = ((maxEma - minEma) / minEma) * 100;
-            return spreadPct <= 2.0;
+          const e10 = Number(isW ? sm.wEma10 : sm.ema10);
+          const e20 = Number(isW ? sm.wEma20 : sm.ema20);
+          const e50 = Number(isW ? sm.wEma50 : sm.ema50);
+          const e200 = Number(isW ? sm.wEma200 : sm.ema200);
+          if (e10 > 0 && e20 > 0 && e50 > 0 && e200 > 0 && e10 > e20 && e20 > e50 && e50 > e200) {
+            const spreadPct = ((e10 - e200) / e200) * 100;
+            return spreadPct <= 2.5;
           }
           return false;
         }
-        return Boolean(stock[5] && stock[5].includes("c"));
+        return false;
       }
 
       case "p": { // Crossed Pivot: Fresh bullish 10x20 crossover within last 5 candles or active breakout
