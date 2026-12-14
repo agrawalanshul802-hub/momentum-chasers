@@ -36403,16 +36403,45 @@
     const formEl = document.getElementById("sd-ask-form");
     const panelEl = document.getElementById("sd-tickets-panel");
 
-    const loadMyTickets = () => {
-      panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">Loading your tickets...</div>`;
+    const quotaRemEl = document.getElementById("sd-quota-remaining");
+    const updateSdQuotaDisplay = (usedCount) => {
+      if (!quotaRemEl) return;
+      const used = Math.max(0, Number(usedCount) || 0);
+      if (quota.isOwner) {
+        quotaRemEl.textContent = `Unlimited Doubts (${used} Used)`;
+        quotaRemEl.style.color = "var(--g)";
+        return;
+      }
+      const left = Math.max(0, quota.limit - used);
+      quotaRemEl.textContent = `${used}/${quota.limit} Used · ${left} Left`;
+      quotaRemEl.style.color = left > 0 ? "var(--g)" : "#ef4444";
+    };
+
+    const getSdQueryString = () => {
       const email = (State.user && State.user.email) ? State.user.email : "";
       const cid = getStockDoubtClientId();
       const ids = getSavedStockDoubtIds().join(",");
-      const qs = `email=${encodeURIComponent(email)}&clientId=${encodeURIComponent(cid)}&ids=${encodeURIComponent(ids)}&_t=${Date.now()}`;
-      fetch(`/api/stock-doubts?${qs}`, { cache: "no-store" })
+      return `email=${encodeURIComponent(email)}&clientId=${encodeURIComponent(cid)}&ids=${encodeURIComponent(ids)}&_t=${Date.now()}`;
+    };
+
+    // Immediately load used/left quota count when modal opens
+    if (quotaRemEl) {
+      fetch(`/api/stock-doubts?${getSdQueryString()}`, { cache: "no-store" })
         .then(r => r.json())
         .then(data => {
           const list = (data && data.success && Array.isArray(data.doubts)) ? data.doubts : [];
+          updateSdQuotaDisplay(list.length);
+        })
+        .catch(() => { });
+    }
+
+    const loadMyTickets = () => {
+      panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">Loading your tickets...</div>`;
+      fetch(`/api/stock-doubts?${getSdQueryString()}`, { cache: "no-store" })
+        .then(r => r.json())
+        .then(data => {
+          const list = (data && data.success && Array.isArray(data.doubts)) ? data.doubts : [];
+          updateSdQuotaDisplay(list.length);
           if (!list.length) {
             panelEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mu);font-size:12.5px;">No Stock Doubt tickets yet. Submit your first question in "Ask a Doubt"!</div>`;
             return;
