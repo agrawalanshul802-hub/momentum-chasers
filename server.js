@@ -6224,7 +6224,7 @@ const server = http.createServer(async (req, res) => {
           if (!row || !row[0]) continue;
           const tk = String(row[0]).toUpperCase();
           const rn = norm(row[8] && row[8].name ? row[8].name : tk);
-          if ((targetNorm && rn === targetNorm) || (tk.length >= 4 && base.startsWith(tk))) {
+          if ((targetNorm && rn === targetNorm) || tk === base) {
             const resolved = `${tk}.NS`;
             _resolvedYahooSymbolCache.set(base, resolved);
             return resolved;
@@ -6233,12 +6233,17 @@ const server = http.createServer(async (req, res) => {
       }
     } catch (_) { }
 
-    // 2. Fallback: Yahoo Finance search API (via KeyPool/Cookie) by company name or slug prefixes
+    // 2. Fallback: Yahoo Finance search API (via KeyPool/Cookie) by verified company name or exact ticker
     const searchCandidates = [];
     if (companyName) searchCandidates.push(companyName);
     searchCandidates.push(base);
-    if (base.length > 8) searchCandidates.push(base.slice(0, 8));
-    if (base.length > 6) searchCandidates.push(base.slice(0, 6));
+
+    const companyWords = String(companyName || '')
+      .toUpperCase()
+      .replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME|CORP|INC)\b/g, '')
+      .trim()
+      .split(/\s+/)
+      .filter(w => w.length >= 3);
 
     for (const qStr of searchCandidates) {
       try {
@@ -6253,8 +6258,19 @@ const server = http.createServer(async (req, res) => {
         if (rawText) {
           const sJson = JSON.parse(rawText);
           const quotes = Array.isArray(sJson.quotes) ? sJson.quotes : [];
-          const indian = quotes.find(q => q && q.symbol && /\.NS$/i.test(q.symbol))
-            || quotes.find(q => q && q.symbol && /\.BO$/i.test(q.symbol));
+          const indian = quotes.find(q => {
+            if (!q || !q.symbol || !/\.(NS|BO)$/i.test(q.symbol)) return false;
+            const qBase = String(q.symbol).toUpperCase().replace(/\.(NS|BO)$/i, '');
+            if (qBase === base) return true;
+            const qName = `${q.shortname || ''} ${q.longname || ''}`.toUpperCase();
+            if (companyWords.length >= 2) {
+              return companyWords.slice(0, 2).every(w => qName.includes(w));
+            }
+            if (companyWords.length === 1) {
+              return qName.includes(companyWords[0]);
+            }
+            return qBase.startsWith(base);
+          });
           if (indian && indian.symbol) {
             _resolvedYahooSymbolCache.set(base, indian.symbol);
             return indian.symbol;
