@@ -5144,7 +5144,7 @@
   // Fast Lookup Map for Stock Catalog & Watchlists
   const ST_MAP = {};
   for (const s of ST) {
-    if (typeof AUTHENTIC_CANONICAL_PRICES !== "undefined" && AUTHENTIC_CANONICAL_PRICES[s[0]]) {
+    if (typeof AUTHENTIC_CANONICAL_PRICES !== "undefined" && AUTHENTIC_CANONICAL_PRICES[s[0]] && !(Number(s[3]) > 0)) {
       const c = AUTHENTIC_CANONICAL_PRICES[s[0]];
       s[3] = c.price;
       if (typeof c.chg === "number") s[4] = c.chg;
@@ -13297,6 +13297,69 @@
         if (s) updateRow(row, s);
       });
     });
+  }
+
+  // Live batch quote sync for whichever Screener / Sector Stocks rows are currently visible (max 50/page)
+  async function syncVisibleScreenerQuotes() {
+    try {
+      const localBase = typeof getApiBase === "function" ? getApiBase() : null;
+      if (!localBase || (typeof isStaticHost === "function" && isStaticHost())) return;
+      const tbody = document.querySelector(".data-table-main tbody");
+      if (!tbody) return;
+      const now = Date.now();
+      window._mcQuoteSyncedAt = window._mcQuoteSyncedAt || {};
+      const visibleSyms = Array.from(tbody.querySelectorAll("tr[data-symbol]"))
+        .map(r => String(r.dataset.symbol || "").trim().toUpperCase())
+        .filter(sym => sym && (!window._mcQuoteSyncedAt[sym] || (now - window._mcQuoteSyncedAt[sym] > 3 * 60 * 1000)));
+      const uniqueSyms = [...new Set(visibleSyms)].slice(0, 60);
+      if (!uniqueSyms.length) return;
+      uniqueSyms.forEach(sym => { window._mcQuoteSyncedAt[sym] = now; });
+
+      const yToClean = new Map();
+      const ySyms = uniqueSyms.map(sym => {
+        const y = (typeof YahooFinanceService !== "undefined" && YahooFinanceService.getYahooSymbol)
+          ? YahooFinanceService.getYahooSymbol(sym)
+          : `${sym}.NS`;
+        yToClean.set(y.toUpperCase(), sym);
+        return y;
+      });
+
+      const res = await fetch(`${localBase}/api/quote?symbols=${encodeURIComponent(ySyms.join(","))}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      const results = json?.quoteResponse?.result || [];
+      for (const q of results) {
+        const qSymUpper = String(q.symbol || "").toUpperCase();
+        const sym = yToClean.get(qSymUpper) || qSymUpper.replace(/\.(NS|BO)$/i, "");
+        const price = Number(q.regularMarketPrice);
+        if (!Number.isFinite(price) || price <= 0) continue;
+        const roundedPrice = Math.round(price * 100) / 100;
+        const chgPct = Number.isFinite(Number(q.regularMarketChangePercent))
+          ? Math.round(Number(q.regularMarketChangePercent) * 100) / 100
+          : null;
+        const h52 = Number(q.fiftyTwoWeekHigh);
+        const l52 = Number(q.fiftyTwoWeekLow);
+
+        const stRow = typeof ST !== "undefined" ? ST.find(x => x[0] === sym) : null;
+        if (stRow) {
+          stRow[3] = roundedPrice;
+          if (chgPct !== null) stRow[4] = chgPct;
+          if (stRow[8]) {
+            if (Number.isFinite(h52) && h52 > 0) stRow[8].high52 = h52;
+            if (Number.isFinite(l52) && l52 > 0) stRow[8].low52 = l52;
+            const maxAth = Math.max(Number(stRow[8].ath) || 0, Number.isFinite(h52) ? h52 : 0, roundedPrice);
+            if (maxAth > 0) stRow[8].ath = maxAth;
+          }
+        }
+        if (typeof ST_MAP !== "undefined" && ST_MAP[sym]) {
+          ST_MAP[sym].price = roundedPrice;
+          if (chgPct !== null) ST_MAP[sym].chg = chgPct;
+          if (Number.isFinite(h52) && h52 > 0) ST_MAP[sym].high52 = h52;
+          if (Number.isFinite(l52) && l52 > 0) ST_MAP[sym].low52 = l52;
+        }
+        updateScreenerLiveQuotes(sym);
+      }
+    } catch (_) { }
   }
 
   // Ticker Customizer Manager Modal Renderer matching Image 1
@@ -37996,7 +38059,7 @@
       case "screener":
         container.innerHTML = renderScreenerView();
         if (typeof initScreenerChipsStarBorder === "function") initScreenerChipsStarBorder();
-    if (State.view === "heatmap" && typeof renderActiveView === "function") renderActiveView();
+        if (typeof syncVisibleScreenerQuotes === "function") syncVisibleScreenerQuotes();
         break;
       case "breadth":
         container.innerHTML = renderBreadthView();
@@ -38016,6 +38079,7 @@
       case "sector-stocks":
         container.innerHTML = renderSectorStocksView();
         setupSectorStocksEvents();
+        if (typeof syncVisibleScreenerQuotes === "function") syncVisibleScreenerQuotes();
         break;
       case "mmi":
         container.innerHTML = renderMMIView();
