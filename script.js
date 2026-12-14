@@ -36353,9 +36353,10 @@
           <span id="sd-quota-remaining" style="color:var(--g);">${quota.isOwner ? 'Unlimited Doubts' : `Limit: ${quota.limit} Doubts`}</span>
         </div>
         <form id="sd-ask-form" style="display:flex;flex-direction:column;gap:12px;">
-          <div>
+          <div style="position:relative;">
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Stock Name *</label>
-            <input type="text" id="sd-stock-name" required placeholder="e.g. RELIANCE, BAJAJ-AUTO, TCS" value="${escapeHtml(prefillStock || "")}" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
+            <input type="text" id="sd-stock-name" autocomplete="off" required placeholder="e.g. RELIANCE, BAJAJ-AUTO, TCS" value="${escapeHtml(prefillStock || "")}" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
+            <div id="sd-stock-dropdown" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow-y:auto;background:var(--sf);border:1px solid var(--bdr);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,0.28);z-index:100;"></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div>
@@ -36475,6 +36476,57 @@
       panelEl.style.display = "flex";
       loadMyTickets();
     };
+
+    const sdStockInput = document.getElementById("sd-stock-name");
+    const sdStockDrop = document.getElementById("sd-stock-dropdown");
+    if (sdStockInput && sdStockDrop) {
+      const renderSdSuggest = () => {
+        const q = (sdStockInput.value || "").trim().toUpperCase();
+        if (!q || typeof ST === "undefined" || !Array.isArray(ST)) {
+          sdStockDrop.style.display = "none";
+          return;
+        }
+        const matches = [];
+        for (let i = 0; i < ST.length && matches.length < 16; i++) {
+          const st = ST[i];
+          const sym = String(st[0] || "").toUpperCase();
+          const nm = String(st[8]?.name || "").toUpperCase();
+          if (sym.startsWith(q)) matches.unshift(st);
+          else if (sym.includes(q) || nm.includes(q)) matches.push(st);
+        }
+        const top = matches.slice(0, 8);
+        if (!top.length) {
+          sdStockDrop.style.display = "none";
+          return;
+        }
+        sdStockDrop.innerHTML = top.map(st => {
+          const sym = escapeHtml(st[0] || "");
+          const nm = escapeHtml(st[8]?.name || "");
+          const cmp = Number(st[3]) > 0 ? `₹${formatNumber(Number(st[3]), 2)}` : "";
+          return `<div class="sd-suggest-item" data-sym="${sym}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--bdr);font-size:12.5px;">
+            <div style="min-width:0;overflow:hidden;">
+              <div style="font-weight:700;color:var(--ink);">${sym}</div>
+              ${nm ? `<div style="font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nm}</div>` : ""}
+            </div>
+            ${cmp ? `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--g);flex-shrink:0;">${cmp}</span>` : ""}
+          </div>`;
+        }).join("");
+        sdStockDrop.style.display = "block";
+        sdStockDrop.querySelectorAll(".sd-suggest-item").forEach(item => {
+          item.addEventListener("mouseenter", () => { item.style.background = "var(--sf2)"; });
+          item.addEventListener("mouseleave", () => { item.style.background = ""; });
+          item.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            sdStockInput.value = item.getAttribute("data-sym") || "";
+            sdStockDrop.style.display = "none";
+          });
+        });
+      };
+      sdStockInput.addEventListener("input", renderSdSuggest);
+      sdStockInput.addEventListener("focus", renderSdSuggest);
+      sdStockInput.addEventListener("blur", () => { setTimeout(() => { sdStockDrop.style.display = "none"; }, 140); });
+      sdStockInput.addEventListener("keydown", (e) => { if (e.key === "Escape") sdStockDrop.style.display = "none"; });
+    }
 
     let selectedDoubtPhoto = "";
     const sdPhotoInput = document.getElementById("sd-photo");
