@@ -35877,6 +35877,7 @@
         statusEl.innerHTML = `<span style="font-size:10px;color:var(--mu);">⏳ Updating...</span>`;
       }
       let newsItems = [];
+      let apiResponded = false;
       const localBase = getApiBase();
       if (localBase && !isStaticHost()) {
         try {
@@ -35889,12 +35890,13 @@
           const cType = res.headers.get("content-type") || "";
           if (res.ok && cType.includes("json")) {
             const data = await res.json();
+            apiResponded = Boolean(data && data.success);
             if (data && Array.isArray(data.news) && data.news.length > 0) newsItems = data.news;
           }
         } catch (e) { }
       }
 
-      if (newsItems.length === 0) {
+      if (!apiResponded && newsItems.length === 0) {
         newsItems = getFallbackMoneycontrolNews(symbol || name);
       }
 

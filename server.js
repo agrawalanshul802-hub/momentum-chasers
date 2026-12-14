@@ -5493,16 +5493,18 @@ function fetchRssFeed(feedUrl, fallbackSource = 'Moneycontrol') {
   });
 }
 
-async function fetchLiveIndianNews({ query = '', category = 'all' } = {}) {
+async function fetchLiveIndianNews({ query = '', category = 'all', relevanceTerms = [] } = {}) {
   const feedTasks = [];
   const cleanQ = (query || '').trim();
 
   if (cleanQ) {
-    const trustedDomains = '(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:financialexpress.com OR site:ndtvprofit.com)';
-    const qMc = encodeURIComponent(`site:moneycontrol.com ${cleanQ}`);
-    const qTrusted = encodeURIComponent(`${cleanQ} ${trustedDomains}`);
+    const trustedDomains = '(site:moneycontrol.com OR site:economictimes.indiatimes.com OR site:livemint.com OR site:business-standard.com OR site:financialexpress.com OR site:ndtvprofit.com OR site:bseindia.com OR site:nseindia.com)';
+    const qMc = encodeURIComponent(`site:moneycontrol.com ${cleanQ} when:30d`);
+    const qTrusted = encodeURIComponent(`${cleanQ} ${trustedDomains} when:30d`);
+    const qBroad = encodeURIComponent(`${cleanQ} (stock OR share OR NSE OR BSE OR results) when:14d`);
     feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qMc}&hl=en-IN&gl=IN&ceid=IN:en`, 'Moneycontrol'));
     feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qTrusted}&hl=en-IN&gl=IN&ceid=IN:en`, 'Indian Markets'));
+    feedTasks.push(fetchRssFeed(`https://news.google.com/rss/search?q=${qBroad}&hl=en-IN&gl=IN&ceid=IN:en`, 'Market Wire'));
   } else {
     // Comprehensive Moneycontrol feeds: General, Stock Markets, and Corporate Earnings
     feedTasks.push(fetchRssFeed('https://news.google.com/rss/search?q=site:moneycontrol.com&hl=en-IN&gl=IN&ceid=IN:en', 'Moneycontrol'));
@@ -5526,7 +5528,20 @@ async function fetchLiveIndianNews({ query = '', category = 'all' } = {}) {
     const publishedAt = new Date(item.pubDate).getTime();
     return !Number.isFinite(publishedAt) || publishedAt >= freshAfter;
   });
-  if (!items.length) throw new Error('No current headlines are available from Moneycontrol');
+
+  // For stock-specific queries, ensure the headline actually mentions the stock/company
+  if (Array.isArray(relevanceTerms) && relevanceTerms.length > 0) {
+    items = items.filter(item => {
+      const titleLower = String(item.title || '').toLowerCase();
+      if (!titleLower || titleLower.length < 18) return false;
+      return relevanceTerms.some(term => titleLower.includes(term));
+    });
+  }
+
+  if (!items.length) {
+    if (Array.isArray(relevanceTerms) && relevanceTerms.length > 0) return [];
+    throw new Error('No current headlines are available from Moneycontrol');
+  }
 
   const seen = new Set();
   return items
@@ -7104,16 +7119,30 @@ const server = http.createServer(async (req, res) => {
     const nameParam = (parsedUrl.query.name || '').trim();
 
     let searchTarget = queryParam;
-    if (symbolParam && nameParam) {
-      const shortName = nameParam.replace(/\b(limited|ltd\.?|inc\.?|corp\.?|industries|enterprises)\b/gi, '').replace(/\.\.\./g, '').trim();
-      searchTarget = (shortName && shortName.length >= 4 && shortName.toUpperCase() !== symbolParam.toUpperCase())
+    let relevanceTerms = [];
+    if (symbolParam || nameParam) {
+      const shortName = (nameParam || '')
+        .replace(/\b(limited|ltd\.?|inc\.?|corp\.?|industries|enterprises|india|private|pvt\.?)\b/gi, '')
+        .replace(/\.\.\./g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const symClean = symbolParam.replace(/\.(NS|BO)$/i, '').trim();
+      searchTarget = (shortName && shortName.length >= 4 && shortName.toUpperCase() !== symClean.toUpperCase())
         ? `"${shortName}"`
-        : `${symbolParam} NSE`;
-    } else if (symbolParam) {
-      searchTarget = `${symbolParam} NSE`;
+        : `${symClean} NSE`;
+
+      const terms = new Set();
+      if (symClean.length >= 3) terms.add(symClean.toLowerCase());
+      if (shortName.length >= 3) {
+        terms.add(shortName.toLowerCase());
+        const words = shortName.toLowerCase().split(/\s+/).filter(w => w.length >= 4);
+        if (words.length >= 2) terms.add(`${words[0]} ${words[1]}`);
+        else if (words.length === 1) terms.add(words[0]);
+      }
+      relevanceTerms = Array.from(terms);
     }
 
-    const cacheKey = `mc_news_${categoryParam}_${searchTarget.toLowerCase()}`;
+    const cacheKey = `mc_news_v2_${categoryParam}_${searchTarget.toLowerCase()}`;
     const cached = CACHE.get(cacheKey);
     const forceRefresh = parsedUrl.query.refresh === '1';
     if (!forceRefresh && cached && (Date.now() - cached.time < 60 * 1000)) {
@@ -7123,7 +7152,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      const newsItems = await fetchLiveIndianNews({ query: searchTarget, category: categoryParam });
+      const newsItems = await fetchLiveIndianNews({ query: searchTarget, category: categoryParam, relevanceTerms });
       const payload = {
         success: true,
         query: searchTarget || 'Moneycontrol All',
