@@ -11488,6 +11488,25 @@
             }
           }
           if (pts.length >= 1) {
+            // If Yahoo's latest session candle had null close in quote[0] while meta.regularMarketPrice is present,
+            // append today's live session candle from r0.meta so chart, price & % change match NSE/Groww/Dhan.
+            const mPrice = Number(r0.meta && r0.meta.regularMarketPrice);
+            const mTime = Number(r0.meta && r0.meta.regularMarketTime);
+            const lastPt = pts[pts.length - 1];
+            if (Number.isFinite(mPrice) && mPrice > 0 && Number.isFinite(mTime) && mTime > 0 && (!lastPt || (mTime - lastPt.time) > 10 * 3600)) {
+              const mOpen = Number(r0.meta.regularMarketOpen) || (lastPt ? lastPt.close : mPrice);
+              const mHigh = Math.max(Number(r0.meta.regularMarketDayHigh) || mPrice, mOpen, mPrice);
+              const mLow = Math.min(Number(r0.meta.regularMarketDayLow) || mPrice, mOpen, mPrice);
+              const mVol = Number(r0.meta.regularMarketVolume) || 0;
+              pts.push({
+                time: mTime,
+                open: Math.round(mOpen * 100) / 100,
+                high: Math.round(mHigh * 100) / 100,
+                low: Math.round(mLow * 100) / 100,
+                close: Math.round(mPrice * 100) / 100,
+                volume: mVol
+              });
+            }
             // Ensure strictly ascending unique timestamps for LightweightCharts
             pts.sort((a, b) => a.time - b.time);
             const dedupPts = [];
