@@ -6763,7 +6763,7 @@ const server = http.createServer(async (req, res) => {
 
   // 6b. Live Bulk, Block & Insider Deals Endpoint: /api/deals (NSE Archives Live + SEBI PIT + Persistent History)
   if (pathname === '/api/deals') {
-    const isForce = parsedUrl.query.force === 'true';
+    const isForce = parsedUrl.query.force === 'true' || parsedUrl.query.refresh === '1';
     const cacheKey = 'deals_live';
     const cached = CACHE.get(cacheKey);
     if (!isForce && cached && (Date.now() - cached.time < 5 * 60 * 1000)) { // 5-minute cache
@@ -6803,12 +6803,43 @@ const server = http.createServer(async (req, res) => {
             const isWeekdayEvening = istDay >= 1 && istDay <= 5 && istHour >= 17;
             const latestDealDate = (histDeals[0] && histDeals[0].date) ? String(histDeals[0].date).toUpperCase() : '';
             const needsRefresh = (Date.now() - stat.mtimeMs > 30 * 60 * 1000) || (isWeekdayEvening && latestDealDate !== todayDDMMMYYYY);
-            CACHE.set(cacheKey, { time: Date.now(), data: outStr });
-            res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
-            res.end(outStr);
-            if (needsRefresh) {
-              fetchLiveDealsData().then(() => CACHE.delete(cacheKey)).catch(() => { });
+            const isVeryStale = (Date.now() - stat.mtimeMs > 4 * 60 * 60 * 1000) || (isWeekdayEvening && latestDealDate !== todayDDMMMYYYY);
+            if (!isVeryStale) {
+              CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+              res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
+              res.end(outStr);
+              if (needsRefresh) {
+                fetchLiveDealsData().then(() => CACHE.delete(cacheKey)).catch(() => { });
+              }
+              return;
             }
+            const raceDeals = await Promise.race([
+              fetchLiveDealsData().catch(() => null),
+              new Promise(resolve => setTimeout(() => resolve(null), 4500))
+            ]);
+            if (raceDeals && raceDeals.length > 0) {
+              const livePayload = JSON.stringify({
+                status: "success",
+                source: "NSE Official Bulk, Block & Insider Deals Feed",
+                timestamp: new Date().toISOString(),
+                marketSession: "NSE Equities Trading Session",
+                totalDeals: raceDeals.length,
+                totalValueCr: Math.round(raceDeals.reduce((acc, d) => acc + (d.valueCr || 0), 0) * 100) / 100,
+                breakdown: {
+                  bulk: raceDeals.filter(d => d.type === 'Bulk').length,
+                  block: raceDeals.filter(d => d.type === 'Block').length,
+                  insider: raceDeals.filter(d => d.type === 'Insider').length
+                },
+                deals: raceDeals
+              });
+              CACHE.set(cacheKey, { time: Date.now(), data: livePayload });
+              res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'LIVE-SYNC' });
+              res.end(livePayload);
+              return;
+            }
+            CACHE.set(cacheKey, { time: Date.now(), data: outStr });
+            res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FALLBACK' });
+            res.end(outStr);
             return;
           }
         }
@@ -6873,7 +6904,7 @@ const server = http.createServer(async (req, res) => {
   // 6b-2. Live Market Heatmap Intelligence Endpoint: /api/heatmap
   if (pathname === '/api/heatmap') {
     const targetIdx = (parsedUrl.query.index || 'Nifty 50').trim();
-    const isForce = parsedUrl.query.force === 'true';
+    const isForce = parsedUrl.query.force === 'true' || parsedUrl.query.refresh === '1';
     const cacheKey = `heatmap_live_${targetIdx.toLowerCase()}`;
     const cached = CACHE.get(cacheKey);
     if (!isForce && cached && (Date.now() - cached.time < 60 * 1000)) { // 1-minute cache
@@ -7378,7 +7409,7 @@ const server = http.createServer(async (req, res) => {
   // 6e. Live Sector Turnover vs Own History Endpoint: /api/sector-turnover
   if (pathname === '/api/sector-turnover') {
     const baseline = parseInt(parsedUrl.query.baseline, 10) || 8;
-    const isForce = parsedUrl.query.force === 'true';
+    const isForce = parsedUrl.query.force === 'true' || parsedUrl.query.refresh === '1';
     const cacheKey = `sector_turnover_v3_${baseline}`;
     const cached = CACHE.get(cacheKey);
     if (!isForce && cached && (Date.now() - cached.time < 5 * 60 * 1000)) { // 5-minute cache
@@ -7412,7 +7443,7 @@ const server = http.createServer(async (req, res) => {
 
   // 6e-2. Official NSE 21-Day A/D Net Flow History Endpoint: /api/netflow-history
   if (pathname === '/api/netflow-history') {
-    const isForce = parsedUrl.query.force === 'true';
+    const isForce = parsedUrl.query.force === 'true' || parsedUrl.query.refresh === '1';
     const cacheKey = 'ad_netflow_history_v1';
     const cached = CACHE.get(cacheKey);
     if (!isForce && cached && (Date.now() - cached.time < 5 * 60 * 1000)) {

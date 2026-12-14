@@ -34652,7 +34652,7 @@
       } finally {
         if (syncBtn) {
           syncBtn.disabled = false;
-          syncBtn.innerHTML = '🔄 Sync Deals';
+          syncBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> <span>Sync Deals</span>';
         }
       }
     }
@@ -34845,8 +34845,9 @@
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-weight:700;color:var(--ink);">${d.stock}</span>
               <span class="deal-type-badge ${typeClass}">${d.type}</span>
-              <button class="deal-stock-filter-btn" data-action="filter-deal-stock" data-stock="${d.stock}" title="Filter all deals for ${d.stock}" style="background:rgba(255,255,255,0.05);border:1px solid var(--ln);border-radius:4px;color:var(--mu);padding:2px 6px;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;margin-left:auto;transition:all 0.15s;">
-                🔍 Filter
+              <button class="deal-stock-filter-btn" data-action="filter-deal-stock" data-stock="${d.stock}" title="Filter all deals for ${d.stock}" style="background:rgba(255,255,255,0.05);border:1px solid var(--ln);border-radius:4px;color:var(--mu);padding:2px 6px;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;transition:all 0.15s;">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span>Filter</span>
               </button>
             </div>
           </td>
@@ -34908,7 +34909,7 @@
     const activeStock = (State.dealsSelectedStock && State.dealsSelectedStock !== "all") ? State.dealsSelectedStock : "";
 
     return `
-      <option value="all" ${!activeStock ? 'selected' : ''}>🔍 All Companies (${uniqueStocks.length})</option>
+      <option value="all" ${!activeStock ? 'selected' : ''}>All Companies (${uniqueStocks.length})</option>
       ${uniqueStocks.map(s => `
         <option value="${s.stock}" ${(activeStock && activeStock.toLowerCase() === s.stock.toLowerCase()) ? 'selected' : ''}>${s.stock} (${s.count} deals · ₹${formatIndianCurrency(s.totalValueCr)} Cr)</option>
       `).join('')}
@@ -35113,10 +35114,12 @@
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <button id="deals-sync-btn" class="row-action-btn" style="padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer;border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:6px;">
-              🔄 Sync Deals
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Sync Deals</span>
             </button>
             <button id="deals-export-btn" class="row-action-btn" style="padding:7px 14px;border-color:var(--g);color:var(--g);font-weight:700;font-size:12px;cursor:pointer;border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:6px;">
-              📥 Export CSV
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export CSV</span>
             </button>
           </div>
         </div>
