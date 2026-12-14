@@ -41345,10 +41345,15 @@
 
     async syncSectorIndices() {
       try {
-        const urls = [
+        const localBase = typeof getApiBase === "function" ? getApiBase() : null;
+        const urls = [];
+        if (localBase && (typeof isStaticHost !== "function" || !isStaticHost())) {
+          urls.push(`${localBase}/api/market/sectors`);
+        }
+        urls.push(
           "./data/market-sectors.json?v=6.5.0",
           "./data/screeningmantis-sectors.json?v=6.5.0"
-        ];
+        );
 
         let data = null;
         for (const url of urls) {

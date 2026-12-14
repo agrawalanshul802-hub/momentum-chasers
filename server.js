@@ -3651,22 +3651,49 @@ const MomentumMarketEngine = {
         }
       } catch (_) { }
 
-      // 2. Live Yahoo Finance intraday overlay for mapped flagship indices
-      for (const [secName, ticker] of entries) {
-        try {
-          const raw = await fetchWithKeyPool(`/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`);
-          const json = JSON.parse(raw);
-          const meta = json?.chart?.result?.[0]?.meta;
-          if (meta && typeof meta.regularMarketPrice === 'number' && meta.regularMarketPrice > 0) {
-            const price = Math.round(meta.regularMarketPrice * 100) / 100;
-            const prev = meta.chartPreviousClose || meta.previousClose || price;
-            const chg = prev ? Math.round(((price - prev) / prev) * 10000) / 100 : 0;
+      // 2. Live Yahoo Finance batch quote overlay for all mapped sector & benchmark indices (~250ms)
+      try {
+        const session = await yahooSession.getSession();
+        const uniqueTickers = [...new Set(entries.map(([, ticker]) => ticker))];
+        if (session.cookie && session.crumb && uniqueTickers.length > 0) {
+          const batchUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(uniqueTickers.join(','))}&crumb=${encodeURIComponent(session.crumb)}`;
+          const quoteJson = await new Promise((resolve) => {
+            const qReq = https.get(batchUrl, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                'Cookie': session.cookie
+              },
+              timeout: 5000
+            }, qRes => {
+              let body = '';
+              qRes.on('data', c => { body += c; });
+              qRes.on('end', () => {
+                try { resolve(JSON.parse(body)); } catch (_) { resolve(null); }
+              });
+            });
+            qReq.on('error', () => resolve(null));
+            qReq.on('timeout', () => { qReq.destroy(); resolve(null); });
+          });
+
+          const byTicker = new Map();
+          for (const q of quoteJson?.quoteResponse?.result || []) {
+            if (q && q.symbol) byTicker.set(String(q.symbol).toUpperCase(), q);
+          }
+
+          for (const [secName, ticker] of entries) {
+            const q = byTicker.get(String(ticker).toUpperCase());
+            const rawPrice = Number(q && q.regularMarketPrice);
+            if (!Number.isFinite(rawPrice) || rawPrice <= 0) continue;
+            const price = Math.round(rawPrice * 100) / 100;
+            const chg = Number.isFinite(Number(q.regularMarketChangePercent))
+              ? Math.round(Number(q.regularMarketChangePercent) * 100) / 100
+              : 0;
             const target = sectors.find(s => s.symbol === secName || s.displayName === secName);
             if (target) {
               target.currentClose = price;
               target.chg1d = chg;
               target.candleDate = new Date().toISOString().split('T')[0];
-              const hi = Math.max(Number(target.ath) || 0, Number(meta.regularMarketDayHigh) || 0, Number(meta.fiftyTwoWeekHigh) || 0, price);
+              const hi = Math.max(Number(target.ath) || 0, Number(q.regularMarketDayHigh) || 0, Number(q.fiftyTwoWeekHigh) || 0, price);
               if (hi > 0) {
                 target.ath = Number(hi.toFixed(2));
                 target.w52High = Math.max(Number(target.w52High) || 0, target.ath);
@@ -3679,9 +3706,9 @@ const MomentumMarketEngine = {
               updatedCount++;
             }
           }
-        } catch (_) {
-          // Keep canonical baseline
         }
+      } catch (_) {
+        // Keep canonical baseline
       }
       this.lastSectorsTime = Date.now();
       if (updatedCount > 0) {
@@ -3700,8 +3727,11 @@ const MomentumMarketEngine = {
 
   async getSectorIndices(force = false) {
     if (!this.cachedSectors) this.loadLocalSectors();
-    if (force || (Date.now() - this.lastSectorsTime > this.CACHE_TTL_MS)) {
-      this.refreshLiveSectors().catch(() => { });
+    if (force || !this.lastSectorsTime || (Date.now() - this.lastSectorsTime > this.CACHE_TTL_MS)) {
+      await Promise.race([
+        this.refreshLiveSectors().catch(() => { }),
+        new Promise(resolve => setTimeout(resolve, 3500))
+      ]);
     }
     return this.cachedSectors || [];
   },
