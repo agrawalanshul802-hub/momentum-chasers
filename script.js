@@ -36304,18 +36304,22 @@
     const modal = document.createElement("div");
     modal.id = "mc-stock-doubt-modal";
     modal.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(4,8,18,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+    const isWhiteTheme = typeof document !== "undefined" && document.body && document.body.classList.contains("theme-white");
+    const amberText = isWhiteTheme ? "#b45309" : "#f59e0b";
+    const ctaTextColor = isWhiteTheme ? "#ffffff" : "#052e16";
+
     modal.innerHTML = `
       <div style="background:var(--sf);border:1px solid var(--bdr);border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);color:var(--ink);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;">${isLocked ? '🔒' : '💬'} Stock Doubt Ticket</h3>
-            <div style="font-size:11.5px;color:${isLocked ? '#f59e0b' : 'var(--g)'};font-weight:600;margin-top:2px;">${isLocked ? 'Locked on Free Plan (0 Doubts) · Upgrade to unlock' : `${quota.planLabel} · ${quota.isOwner ? 'Unlimited Doubts' : `Up to ${quota.limit} Doubts`} · Usually replies within 24h`}</div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;color:var(--ink);">${isLocked ? '🔒' : '💬'} Stock Doubt Ticket</h3>
+            <div style="font-size:11.5px;color:${isLocked ? amberText : 'var(--g)'};font-weight:600;margin-top:2px;">${isLocked ? 'Locked on Free Plan (0 Doubts) · Upgrade to unlock' : `${quota.planLabel} · ${quota.isOwner ? 'Unlimited Doubts' : `Up to ${quota.limit} Doubts`} · Usually replies within 24h`}</div>
           </div>
           <button type="button" id="sd-close-btn" style="background:none;border:none;color:var(--mu);font-size:22px;cursor:pointer;line-height:1;">&times;</button>
         </div>
 
-        <div style="padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;color:var(--mu);line-height:1.45;margin-bottom:14px;">
-          <strong style="color:#f59e0b;">SEBI Disclosure:</strong> Momentum Chasers is not a SEBI-registered investment advisor or research analyst. Responses shared on your ticket are strictly for educational and analytical discussion — not buy/sell recommendations. Consult a SEBI-registered advisor before investing.
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.32);font-size:11.5px;color:${isWhiteTheme ? '#475569' : 'var(--mu)'};line-height:1.45;margin-bottom:14px;">
+          <strong style="color:${amberText};">SEBI Disclosure:</strong> Momentum Chasers is not a SEBI-registered investment advisor or research analyst. Responses shared on your ticket are strictly for educational and analytical discussion — not buy/sell recommendations. Consult a SEBI-registered advisor before investing.
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--bdr);padding-bottom:10px;">
@@ -36342,7 +36346,7 @@
               <div style="font-size:14px;font-weight:800;color:var(--g);margin-top:2px;">30 Doubts</div>
             </div>
           </div>
-          <a href="/login#pricing" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;background:var(--g);color:#052e16;font-weight:800;font-size:13px;text-decoration:none;margin-top:4px;">Upgrade Plan to Unlock →</a>
+          <a href="/login#pricing" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;background:var(--g);color:${ctaTextColor};font-weight:800;font-size:13px;text-decoration:none;margin-top:4px;">Upgrade Plan to Unlock →</a>
         </div>
         ` : `
         <div id="sd-quota-bar" style="padding:8px 12px;border-radius:8px;background:var(--sf2);border:1px solid var(--bdr);font-size:12px;font-weight:600;color:var(--mu);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
@@ -36383,7 +36387,7 @@
               <span id="sd-photo-status" style="font-size:11.5px;color:var(--mu);">No file chosen</span>
             </div>
           </div>
-          <button type="submit" id="sd-submit-btn" style="padding:10px 16px;border-radius:8px;border:none;background:var(--g);color:#052e16;font-weight:800;font-size:13px;cursor:pointer;">Submit Stock Doubt Ticket</button>
+          <button type="submit" id="sd-submit-btn" style="padding:10px 16px;border-radius:8px;border:none;background:var(--g);color:${ctaTextColor};font-weight:800;font-size:13px;cursor:pointer;">Submit Stock Doubt Ticket</button>
         </form>`}
 
         <div id="sd-tickets-panel" style="display:none;flex-direction:column;gap:10px;"></div>
