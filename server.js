@@ -5714,14 +5714,20 @@ function handleStaticFile(req, res, filePath, pathname) {
     const isHtml = ext === '.html' || pathname === '/' || pathname === '/index.html' || pathname === '/login' || pathname === '/owner' || pathname === '/admin' || pathname.startsWith('/order-flow');
     const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
     const isVersionedCode = !isHtml && (ext === '.js' || ext === '.css');
+    const hasVersionQuery = /[?&]v=/.test(req.url || '') || pathname === '/lightweight-charts.js';
+    const isMediaAsset = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i.test(ext);
     const isMarketDataJson = pathname.startsWith('/data/') && ext === '.json';
     const cacheControl = isHtml
       ? 'no-cache, no-store, must-revalidate'
       : isMarketDataJson
         ? 'no-cache, must-revalidate'
         : isVersionedCode
-          ? 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'
-          : 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600';
+          ? (hasVersionQuery
+            ? 'public, max-age=2592000, s-maxage=2592000, immutable'
+            : 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400')
+          : isMediaAsset
+            ? 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400'
+            : 'public, max-age=600, s-maxage=3600, stale-while-revalidate=3600';
 
     const headers = {
       'Content-Type': contentType,
@@ -5771,7 +5777,7 @@ function handleStaticFile(req, res, filePath, pathname) {
       }
 
       if (compressible) {
-        zlib.gzip(content, (gzipErr, compressed) => {
+        zlib.gzip(content, { level: zlib.constants.Z_BEST_COMPRESSION }, (gzipErr, compressed) => {
           const gzipBuffer = gzipErr ? null : compressed;
           STATIC_FILE_CACHE.set(cacheKey, { content, gzip: gzipBuffer });
           if (STATIC_FILE_CACHE.size > 200) {
