@@ -10666,10 +10666,10 @@
           count++;
 
           const price = stock ? Number(stock[3]) : (sm ? Number(sm.currentClose) : 0);
-          const is10 = (sm && sm.aboveEma10 !== undefined) ? Boolean(sm.aboveEma10) : ((sm && sm.ema10) ? (price >= sm.ema10) : (stock && stock[8] && stock[8].ema10 ? price >= stock[8].ema10 : false));
-          const is20 = (sm && sm.aboveEma20 !== undefined) ? Boolean(sm.aboveEma20) : ((sm && sm.ema20) ? (price >= sm.ema20) : (stock && stock[8] && stock[8].ema20 ? price >= stock[8].ema20 : false));
-          const is50 = (sm && sm.aboveEma50 !== undefined) ? Boolean(sm.aboveEma50) : ((sm && sm.ema50) ? (price >= sm.ema50) : (stock && stock[8] && stock[8].ema50 ? price >= stock[8].ema50 : false));
-          const is200 = (sm && sm.aboveEma200 !== undefined) ? Boolean(sm.aboveEma200) : ((sm && sm.ema200) ? (price >= sm.ema200) : (stock && stock[8] && stock[8].ema200 ? price >= stock[8].ema200 : false));
+          const is10 = (price > 0 && sm && Number(sm.ema10) > 0) ? (price >= Number(sm.ema10)) : ((sm && sm.aboveEma10 !== undefined) ? Boolean(sm.aboveEma10) : (stock && stock[8] && stock[8].ema10 ? price >= stock[8].ema10 : false));
+          const is20 = (price > 0 && sm && Number(sm.ema20) > 0) ? (price >= Number(sm.ema20)) : ((sm && sm.aboveEma20 !== undefined) ? Boolean(sm.aboveEma20) : (stock && stock[8] && stock[8].ema20 ? price >= stock[8].ema20 : false));
+          const is50 = (price > 0 && sm && Number(sm.ema50) > 0) ? (price >= Number(sm.ema50)) : ((sm && sm.aboveEma50 !== undefined) ? Boolean(sm.aboveEma50) : (stock && stock[8] && stock[8].ema50 ? price >= stock[8].ema50 : false));
+          const is200 = (price > 0 && sm && Number(sm.ema200) > 0) ? (price >= Number(sm.ema200)) : ((sm && sm.aboveEma200 !== undefined) ? Boolean(sm.aboveEma200) : (stock && stock[8] && stock[8].ema200 ? price >= stock[8].ema200 : false));
 
           if (is10) a10++;
           if (is20) a20++;
