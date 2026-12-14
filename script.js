@@ -40340,22 +40340,29 @@
     document.addEventListener("input", e => {
       if (e.target && (e.target.id === "screener-search-input" || e.target.id === "screener-table-search-input")) {
         const activeId = e.target.id;
-        const selStart = e.target.selectionStart;
-        const selEnd = e.target.selectionEnd;
-        const val = e.target.value;
-        State.searchQuery = val;
+        State.searchQuery = e.target.value;
         State.screenerPage = 1;
         clearTimeout(window._screenerSearchTimer);
         window._screenerSearchTimer = setTimeout(() => {
+          const curInp = document.getElementById(activeId);
+          const wasFocused = curInp && document.activeElement === curInp;
+          const liveStart = curInp ? curInp.selectionStart : null;
+          const liveEnd = curInp ? curInp.selectionEnd : null;
+          if (curInp) State.searchQuery = curInp.value;
           renderActiveView();
-          const inp = document.getElementById(activeId);
-          if (inp) {
-            inp.focus();
-            if (selStart !== null && selEnd !== null) {
-              inp.setSelectionRange(selStart, selEnd);
-            }
+          if (wasFocused) {
+            const restoreCaret = () => {
+              const inp = document.getElementById(activeId);
+              if (!inp) return;
+              inp.focus({ preventScroll: true });
+              const pos = liveStart !== null ? liveStart : inp.value.length;
+              const end = liveEnd !== null ? liveEnd : pos;
+              try { inp.setSelectionRange(pos, end); } catch (_) { }
+            };
+            restoreCaret();
+            requestAnimationFrame(restoreCaret);
           }
-        }, 100);
+        }, 160);
         return;
       }
       if (e.target.id === "ipo-search-box") {
@@ -40369,12 +40376,25 @@
         if (query.length >= 2) {
           IPOLiveService.searchTimer = setTimeout(async () => {
             await IPOLiveService.searchLive(query);
-            if (State.view === "ipo" && State.ipoSearch.trim() === query) renderActiveView();
+            if (State.view === "ipo" && State.ipoSearch.trim() === query) {
+              const curIpo = document.getElementById("ipo-search-box");
+              const hadFocus = curIpo && document.activeElement === curIpo;
+              const sPos = curIpo ? curIpo.selectionStart : null;
+              const ePos = curIpo ? curIpo.selectionEnd : null;
+              renderActiveView();
+              if (hadFocus) {
+                const nextIpo = document.getElementById("ipo-search-box");
+                if (nextIpo) {
+                  nextIpo.focus({ preventScroll: true });
+                  try { nextIpo.setSelectionRange(sPos ?? nextIpo.value.length, ePos ?? nextIpo.value.length); } catch (_) { }
+                }
+              }
+            }
           }, 350);
         }
         const refreshedInput = document.getElementById("ipo-search-box");
         if (refreshedInput) {
-          refreshedInput.focus();
+          refreshedInput.focus({ preventScroll: true });
           if (selectionStart !== null && selectionEnd !== null) {
             refreshedInput.setSelectionRange(selectionStart, selectionEnd);
           }
