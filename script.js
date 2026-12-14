@@ -11452,7 +11452,7 @@
       if (primary.endsWith(".NS")) candidates.push(primary.slice(0, -3) + ".BO");
       else if (primary.endsWith(".BO")) candidates.push(primary.slice(0, -3) + ".NS");
 
-      let data = null, res = null, meta = null, validPoints = [];
+      let data = null, res = null, meta = null, validPoints = [], resolvedYSymbol = primary;
       let lastErr = null;
       for (const ySymbol of candidates) {
         try {
@@ -11525,7 +11525,7 @@
                 }
               }
             }
-            data = resp; res = r0; meta = r0.meta; validPoints = pts;
+            data = resp; res = r0; meta = r0.meta; validPoints = pts; resolvedYSymbol = ySymbol;
             break;
           }
         } catch (e) {
@@ -11588,7 +11588,7 @@
 
       return {
         symbol,
-        ySymbol,
+        ySymbol: resolvedYSymbol,
         meta,
         prices,
         ema10,
