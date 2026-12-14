@@ -11705,6 +11705,12 @@
                   if (fresh.low52) st[8].low52 = fresh.low52;
                 }
               }
+              if (typeof ST_MAP !== "undefined" && ST_MAP[symbol]) {
+                ST_MAP[symbol].price = fresh.currentPrice;
+                ST_MAP[symbol].chg = fresh.chgPercent;
+                if (fresh.high52) ST_MAP[symbol].high52 = fresh.high52;
+                if (fresh.low52) ST_MAP[symbol].low52 = fresh.low52;
+              }
               PF.forEach(p => { if (p[1] === symbol) p[4] = fresh.currentPrice; });
               if (State.view === "stock" && State.activeStock === symbol) {
                 renderActiveView();
@@ -20365,31 +20371,38 @@
     const cross15m = (rec15 && rec15.emaCross) ? rec15.emaCross : (smRec && smRec.ema15mCross ? smRec.ema15mCross : (e50_15m != null && e200_15m != null ? (e50_15m >= e200_15m ? "bull" : "bear") : null));
     const rsiVal = (smRec && smRec.rsi != null) ? Number(smRec.rsi) : ((hasLiveChart && chart.rsi != null) ? Number(chart.rsi) : null);
 
-    const dist10 = e10 != null ? ((s[3] - e10) / e10 * 100).toFixed(1) : null;
-    const dist20 = e20 != null ? ((s[3] - e20) / e20 * 100).toFixed(1) : null;
-    const dist50 = e50 != null ? ((s[3] - e50) / e50 * 100).toFixed(1) : null;
-    const dist200 = e200 != null ? ((s[3] - e200) / e200 * 100).toFixed(1) : null;
+    // Sync right-panel quote price & % change directly with live candle close when available
+    const latestCandle = chart.candleData && chart.candleData.length > 0 ? chart.candleData[chart.candleData.length - 1] : null;
+    const prevCandle = chart.candleData && chart.candleData.length >= 2 ? chart.candleData[chart.candleData.length - 2] : null;
+    const displayPrice = (hasLiveChart && latestCandle && Number(latestCandle.close) > 0) ? Number(latestCandle.close) : Number(s[3]);
+    const displayChgPct = (hasLiveChart && prevCandle && Number(prevCandle.close) > 0)
+      ? ((displayPrice - Number(prevCandle.close)) / Number(prevCandle.close)) * 100
+      : Number(s[4]);
+
+    const dist10 = e10 != null ? ((displayPrice - e10) / e10 * 100).toFixed(1) : null;
+    const dist20 = e20 != null ? ((displayPrice - e20) / e20 * 100).toFixed(1) : null;
+    const dist50 = e50 != null ? ((displayPrice - e50) / e50 * 100).toFixed(1) : null;
+    const dist200 = e200 != null ? ((displayPrice - e200) / e200 * 100).toFixed(1) : null;
     const dist52w = (meta.high52 && meta.high52 > 0)
-      ? Math.max(0, (((meta.high52 - s[3]) / meta.high52) * 100)).toFixed(1)
+      ? Math.max(0, (((meta.high52 - displayPrice) / meta.high52) * 100)).toFixed(1)
       : (smRec && smRec.w52HighDist != null ? Math.abs(Number(smRec.w52HighDist)).toFixed(1) : null);
 
     // Day's range and 52W range calculations
-    const latestCandle = chart.candleData && chart.candleData.length > 0 ? chart.candleData[chart.candleData.length - 1] : null;
-    const dayLow = s[0] === "INDUSINDBK" ? 881.35 : (latestCandle ? latestCandle.low : Math.round((s[3] * 0.985) * 100) / 100);
-    const dayHigh = s[0] === "INDUSINDBK" ? 928.40 : (latestCandle ? latestCandle.high : Math.round((s[3] * 1.018) * 100) / 100);
-    const dayPct = Math.min(100, Math.max(0, ((s[3] - dayLow) / (dayHigh - dayLow || 1)) * 100)).toFixed(1);
+    const dayLow = s[0] === "INDUSINDBK" ? 881.35 : (latestCandle ? latestCandle.low : Math.round((displayPrice * 0.985) * 100) / 100);
+    const dayHigh = s[0] === "INDUSINDBK" ? 928.40 : (latestCandle ? latestCandle.high : Math.round((displayPrice * 1.018) * 100) / 100);
+    const dayPct = Math.min(100, Math.max(0, ((displayPrice - dayLow) / (dayHigh - dayLow || 1)) * 100)).toFixed(1);
 
-    const w52Low = meta.low52 || Math.round((s[3] * 0.75) * 100) / 100;
-    const w52High = meta.high52 || Math.round((s[3] * 1.25) * 100) / 100;
-    const w52Pct = Math.min(100, Math.max(0, ((s[3] - w52Low) / (w52High - w52Low || 1)) * 100)).toFixed(1);
+    const w52Low = meta.low52 || Math.round((displayPrice * 0.75) * 100) / 100;
+    const w52High = meta.high52 || Math.round((displayPrice * 1.25) * 100) / 100;
+    const w52Pct = Math.min(100, Math.max(0, ((displayPrice - w52Low) / (w52High - w52Low || 1)) * 100)).toFixed(1);
 
     const earnInfo = getStockEarningsDates(s);
 
     // Initial default OHLC values for header
-    const defaultOpen = s[0] === "INDUSINDBK" ? "891.00" : (latestCandle ? latestCandle.open.toFixed(2) : (s[3] * (1 - (s[4] / 100))).toFixed(2));
+    const defaultOpen = s[0] === "INDUSINDBK" ? "891.00" : (latestCandle ? latestCandle.open.toFixed(2) : (displayPrice * (1 - (displayChgPct / 100))).toFixed(2));
     const defaultHigh = s[0] === "INDUSINDBK" ? "925.00" : dayHigh.toFixed(2);
     const defaultLow = s[0] === "INDUSINDBK" ? "891.00" : dayLow.toFixed(2);
-    const defaultClose = s[3].toFixed(2);
+    const defaultClose = displayPrice.toFixed(2);
     const candleChgNum = latestCandle && latestCandle.open ? (((latestCandle.close - latestCandle.open) / latestCandle.open) * 100) : s[4];
     const defaultChg = (candleChgNum >= 0 ? "+" : "") + candleChgNum.toFixed(2) + "%";
     const defaultChgClass = candleChgNum >= 0 ? "val-green" : "val-red";
@@ -20668,9 +20681,9 @@
               </div>
 
               <div class="tv-quote-big-price">
-                <div class="tv-quote-ltp font-mono">₹${formatNumber(s[3])}</div>
-                <div class="tv-quote-chg font-mono ${getColorClass(s[4])}">
-                  ${s[4] >= 0 ? "+" : ""}${(s[3] - (s[3] / (1 + (s[4] / 100)))).toFixed(2)} (${formatPercent(s[4])})
+                <div class="tv-quote-ltp font-mono">₹${formatNumber(displayPrice)}</div>
+                <div class="tv-quote-chg font-mono ${getColorClass(displayChgPct)}">
+                  ${displayChgPct >= 0 ? "+" : ""}${(displayPrice - (displayPrice / (1 + (displayChgPct / 100)))).toFixed(2)} (${formatPercent(displayChgPct)})
                 </div>
               </div>
 
