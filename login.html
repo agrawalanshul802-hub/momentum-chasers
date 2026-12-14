@@ -5942,7 +5942,7 @@
               + '<span class="mc-plan-price" data-val="' + targetPrice + '">' + formatPrice(initialDisplay) + '</span>'
               + (plan.period !== 'Next 3 months' ? '<span class="mc-plan-period">/ ' + esc(plan.period) + '</span>' : '')
               + '</div>'
-              + '<p class="mc-plan-billing-note">' + (isMonthly ? 'billed monthly' : 'billed annually') + '</p>'
+              + (!isMonthly ? '<p class="mc-plan-billing-note">billed annually</p>' : '')
               + '<ul class="mc-plan-features">' + feats + '</ul>'
               + '<hr class="mc-plan-divider">'
               + '<a class="mc-plan-cta" ' + ctaAttr + '>' + esc(plan.buttonText || 'Get Started') + '</a>'
