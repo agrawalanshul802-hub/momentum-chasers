@@ -20362,10 +20362,10 @@
       ensure15mEmasForSymbols([s[0]]);
     }
     const hasLiveChart = Boolean(chart && chart.isLive);
-    const e10 = (smRec && smRec.ema10 != null) ? smRec.ema10 : ((hasLiveChart && chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : null);
-    const e20 = (smRec && smRec.ema20 != null) ? smRec.ema20 : ((hasLiveChart && chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : null);
-    const e50 = (smRec && smRec.ema50 != null) ? smRec.ema50 : ((hasLiveChart && chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : null);
-    const e200 = (smRec && smRec.ema200 != null) ? smRec.ema200 : ((hasLiveChart && chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : null);
+    const e10 = (hasLiveChart && chart.ema10 && chart.ema10.length > 0) ? chart.ema10[chart.ema10.length - 1] : ((smRec && smRec.ema10 != null) ? smRec.ema10 : null);
+    const e20 = (hasLiveChart && chart.ema20 && chart.ema20.length > 0) ? chart.ema20[chart.ema20.length - 1] : ((smRec && smRec.ema20 != null) ? smRec.ema20 : null);
+    const e50 = (hasLiveChart && chart.ema50 && chart.ema50.length > 0) ? chart.ema50[chart.ema50.length - 1] : ((smRec && smRec.ema50 != null) ? smRec.ema50 : null);
+    const e200 = (hasLiveChart && chart.ema200 && chart.ema200.length > 0) ? chart.ema200[chart.ema200.length - 1] : ((smRec && smRec.ema200 != null) ? smRec.ema200 : null);
     const e50_15m = (rec15 && rec15.ema50 != null) ? rec15.ema50 : (smRec && smRec.ema15m50 != null ? smRec.ema15m50 : null);
     const e200_15m = (rec15 && rec15.ema200 != null) ? rec15.ema200 : (smRec && smRec.ema15m200 != null ? smRec.ema15m200 : null);
     const cross15m = (rec15 && rec15.emaCross) ? rec15.emaCross : (smRec && smRec.ema15mCross ? smRec.ema15mCross : (e50_15m != null && e200_15m != null ? (e50_15m >= e200_15m ? "bull" : "bear") : null));
