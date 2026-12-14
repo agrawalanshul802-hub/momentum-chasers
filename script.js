@@ -38855,11 +38855,16 @@
     }
     _lastNavigateBackTime = now;
 
-    // Always navigate directly to the main Dashboard (home) page
-    if (Array.isArray(viewHistoryStack)) {
-      viewHistoryStack.length = 0;
+    // Step back 1 view using navigation history stack (fallback to previousView or home)
+    let targetView = "home";
+    if (Array.isArray(viewHistoryStack) && viewHistoryStack.length > 0) {
+      targetView = viewHistoryStack.pop();
+    } else if (State.previousView && State.previousView !== State.view && State.previousView !== "login") {
+      targetView = State.previousView;
     }
-    const targetView = "home";
+    if (!targetView || targetView === State.view || targetView === "login") {
+      targetView = "home";
+    }
 
     State.previousView = State.view;
     State.view = targetView;
@@ -39345,12 +39350,18 @@
         const tgt = target.dataset.target;
         const sym = target.dataset.symbol;
         if (tgt === "stock" && sym) {
-          if (State.view !== "stock" && State.view !== "login") State.previousView = State.view;
+          if (State.view !== "stock" && State.view !== "login") {
+            recordViewNavigation(State.view);
+            State.previousView = State.view;
+          }
           State.activeStock = sym;
           State.view = "stock";
           window.location.hash = "stock";
         } else if (tgt === "sectors") {
-          if (State.view !== "sectors" && State.view !== "login") State.previousView = State.view;
+          if (State.view !== "sectors" && State.view !== "login") {
+            recordViewNavigation(State.view);
+            State.previousView = State.view;
+          }
           State.view = "sectors";
           window.location.hash = "sectors";
         }
