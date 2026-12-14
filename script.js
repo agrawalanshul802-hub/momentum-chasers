@@ -2756,7 +2756,6 @@
     "INDOMIM": "INDO-MIM",
     "TTKPRETIG": "TTKPRESTIG",
     "TTK": "TTKPRESTIG",
-    "PRESTIGE": "TTKPRESTIG",
     "TTKPRESTIGE": "TTKPRESTIG",
     "SURAKSH": "SURAKSHA",
     "SURAKSHADIAG": "SURAKSHA",
@@ -2790,7 +2789,6 @@
     "BAJAJFIN": "BAJFINANCE",
     "WAAREE": "WAAREEENER",
     "WAARE": "WAAREEENER",
-    "PREMIER": "PREMIERENE",
     "SOLARA": "SOLARA",
     "SOLARAPHARMA": "SOLARA",
     "SOLARA ACTIVE": "SOLARA",
@@ -2805,7 +2803,6 @@
     "METROPOL": "METROPOLIS",
     "VIJAY": "VIJAYA",
     "THYRO": "THYROCARE",
-    "APOLLO": "APOLLOHOSP",
     "PIDILITE": "PIDILITIND",
     "EICHER": "EICHERMOT",
     "EICHERMOT": "EICHERMOT",
@@ -19548,7 +19545,6 @@
       "HOTEL": "NSE:INDHOTEL",
       "TTKPRETIG": "NSE:TTKPRESTIG",
       "TTK": "NSE:TTKPRESTIG",
-      "PRESTIGE": "NSE:TTKPRESTIG",
       "EICHER": "NSE:EICHERMOT",
       "EICHERMOT": "NSE:EICHERMOT",
       "ROYALENFIELD": "NSE:EICHERMOT",
@@ -32372,9 +32368,8 @@
     const clean = String(q).trim().toUpperCase().replace(/[^A-Z0-9&-]/g, '');
     if (!clean) return null;
 
-    if (STOCK_TYPO_ALIASES[clean]) return STOCK_TYPO_ALIASES[clean];
-
-    // O(1) Check exact symbol match in ST catalog and fast lookup map!
+    // O(1) Check exact symbol match in ST catalog and fast lookup map FIRST
+    // so no alias or fuzzy match can ever hijack a real NSE/BSE ticker!
     if (typeof ST_MAP !== "undefined" && ST_MAP[clean]) return clean;
 
     // Check exact symbol match in master catalogs
@@ -32385,6 +32380,8 @@
       ? INDIAN_POPULAR_STOCKS.find(s => s.symbol === clean)
       : null;
     if (exactPopular) return exactPopular.symbol;
+
+    if (STOCK_TYPO_ALIASES[clean]) return STOCK_TYPO_ALIASES[clean];
 
     // Fuzzy distance <= 2 across known tickers
     const allKnown = [
