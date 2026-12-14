@@ -36360,7 +36360,7 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div>
-              <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Entry Price (₹) *</label>
+              <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Your Avg (₹) *</label>
               <input type="number" step="any" min="0.01" id="sd-entry-price" required placeholder="e.g. 1250" value="${escapeHtml(prefillPrice || "")}" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--sf2);color:var(--ink);font-size:13px;" />
             </div>
             <div>
