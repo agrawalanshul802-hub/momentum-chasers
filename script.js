@@ -11369,8 +11369,8 @@
     },
 
     // Fetch live chart and compute true 5y technical EMAs (instant pre-cached EOD primary + live Yahoo fallback)
-    async fetchLiveChart(symbol, range = "5y", interval = "1d") {
-      if (range === "5y" && interval === "1d" && !String(symbol || "").startsWith("^")) {
+    async fetchLiveChart(symbol, range = "5y", interval = "1d", opts = {}) {
+      if (!opts.skipEodCache && range === "5y" && interval === "1d" && !String(symbol || "").startsWith("^")) {
         try {
           const cleanSym = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
           const localBase = getApiBase();
@@ -11665,6 +11665,54 @@
         PF.forEach(p => {
           if (p[1] === symbol) p[4] = live.currentPrice;
         });
+
+        // If pre-cached EOD chart is older than 12h (e.g., today's post-market or intraday session not yet in EOD cache),
+        // silently refresh from live /api/chart so price, day range, 52W range, and latest candle stay 100% current.
+        const lastCandleTs = (live.candleData && live.candleData.length) ? live.candleData[live.candleData.length - 1].time : 0;
+        const isStaleEod = lastCandleTs > 0 && ((Date.now() / 1000) - lastCandleTs > 12 * 3600);
+        if (isStaleEod && !this._liveRefreshInFlight?.[symbol]) {
+          this._liveRefreshInFlight = this._liveRefreshInFlight || {};
+          this._liveRefreshInFlight[symbol] = true;
+          this.fetchLiveChart(symbol, "5y", "1d", { skipEodCache: true })
+            .then(fresh => {
+              if (!fresh || !fresh.candleData || !fresh.candleData.length) return;
+              const freshTs = fresh.candleData[fresh.candleData.length - 1].time || 0;
+              if (freshTs < lastCandleTs) return;
+              CHART_DATA[symbol] = {
+                prices: fresh.prices,
+                ema10: fresh.ema10,
+                ema20: fresh.ema20,
+                ema50: fresh.ema50,
+                ema200: fresh.ema200,
+                volumes: fresh.volumes,
+                candleData: fresh.candleData,
+                volumeData: fresh.volumeData,
+                ema10Data: fresh.ema10Data,
+                ema20Data: fresh.ema20Data,
+                ema50Data: fresh.ema50Data,
+                ema200Data: fresh.ema200Data,
+                isLive: true,
+                rsi: fresh.rsi,
+                high52: fresh.high52,
+                low52: fresh.low52
+              };
+              const st = ST.find(s => s[0] === symbol);
+              if (st) {
+                st[3] = fresh.currentPrice;
+                st[4] = fresh.chgPercent;
+                if (st[8]) {
+                  if (fresh.high52) st[8].high52 = fresh.high52;
+                  if (fresh.low52) st[8].low52 = fresh.low52;
+                }
+              }
+              PF.forEach(p => { if (p[1] === symbol) p[4] = fresh.currentPrice; });
+              if (State.view === "stock" && State.activeStock === symbol) {
+                renderActiveView();
+              }
+            })
+            .catch(() => { })
+            .finally(() => { delete this._liveRefreshInFlight[symbol]; });
+        }
 
         // Update Heatmap stock entry if matched
         if (typeof window !== "undefined" && Array.isArray(window.HEATMAP_NIFTY50_DATA)) {
