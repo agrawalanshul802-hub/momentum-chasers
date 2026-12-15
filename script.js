@@ -41438,6 +41438,64 @@
           }
         }
       } catch (_) { }
+
+      // 4. Overlay official NSE Bhavcopy EOD across all 2,600+ stocks, IPOs & Portfolio in 1 request
+      try {
+        const localBase = typeof getApiBase === "function" ? getApiBase() : null;
+        if (localBase && (typeof isStaticHost !== "function" || !isStaticHost())) {
+          const nseRes = await fetch(`${localBase}/api/nse-eod`, { cache: "no-store" });
+          if (nseRes.ok) {
+            const nseJson = await nseRes.json();
+            const qMap = nseJson && nseJson.quotes;
+            if (qMap && typeof qMap === "object") {
+              if (typeof ST !== "undefined" && Array.isArray(ST)) {
+                ST.forEach(s => {
+                  const row = qMap[s[0]];
+                  if (row && Number(row[0]) > 0) {
+                    s[3] = row[0];
+                    s[4] = row[1];
+                    if (s[8]) {
+                      if (Number(row[3]) > (Number(s[8].high52) || 0)) s[8].high52 = row[3];
+                      if (Number(row[3]) > (Number(s[8].ath) || 0)) s[8].ath = row[3];
+                    }
+                    if (typeof ST_MAP !== "undefined" && ST_MAP[s[0]]) {
+                      ST_MAP[s[0]].price = row[0];
+                      ST_MAP[s[0]].chg = row[1];
+                    }
+                  }
+                });
+              }
+              if (typeof PF !== "undefined" && Array.isArray(PF)) {
+                PF.forEach(p => {
+                  const row = qMap[p[1]];
+                  if (row && Number(row[0]) > 0) p[4] = row[0];
+                });
+              }
+              if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+                IPO_PERF.forEach(r => {
+                  const sym = String(r[9] || "").toUpperCase();
+                  const row = qMap[sym];
+                  if (row && Number(row[0]) > 0) {
+                    r[6] = row[0];
+                    if (Number(r[2]) > 0) r[7] = Math.round(((row[0] - Number(r[2])) / Number(r[2])) * 10000) / 100;
+                    r[10] = true;
+                  }
+                });
+              }
+              if (nseJson.date) {
+                const dt = new Date(nseJson.date + "T10:00:00Z");
+                if (!isNaN(dt.getTime())) {
+                  const shortLbl = dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + " NSE EOD";
+                  const timerEl = document.getElementById("live-feed-timer");
+                  if (timerEl) timerEl.textContent = shortLbl;
+                }
+              }
+              if (State.view === "screener") updateScreenerLiveQuotes();
+              else if (State.view === "breadth" || State.view === "portfolio" || State.view === "ipo") renderActiveView();
+            }
+          }
+        }
+      } catch (_) { }
     },
 
     async syncSectorIndices() {

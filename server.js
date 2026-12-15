@@ -3614,16 +3614,19 @@ const MomentumMarketEngine = {
       const entries = Object.entries(this.SECTOR_TICKER_MAP);
       let updatedCount = 0;
 
-      // 1. Official NSE ind_close_all.csv (covers all 46 NSE sector & benchmark indices)
+      // 1. Official NSE dated ind_close_all_DDMMYYYY.csv (covers all 46 NSE sector & benchmark indices)
       try {
-        const csvText = await fetchCSVFromNSE('https://archives.nseindia.com/content/indices/ind_close_all.csv');
+        const csvResult = await fetchLatestNseDatedCsv(
+          (dd, mm, yyyy) => `https://nsearchives.nseindia.com/content/indices/ind_close_all_${dd}${mm}${yyyy}.csv`
+        );
+        const csvText = csvResult && csvResult.text;
         if (csvText) {
           const nseMap = new Map();
           for (const line of csvText.trim().split(/\r?\n/).slice(1)) {
             const p = line.split(',');
             if (p.length >= 8) {
               nseMap.set(p[0].trim().toUpperCase(), {
-                date: p[1].trim(),
+                date: csvResult.isoDate || p[1].trim(),
                 high: parseFloat(p[3]) || 0,
                 close: parseFloat(p[5]) || 0,
                 chgPct: parseFloat(p[7])
@@ -3635,6 +3638,7 @@ const MomentumMarketEngine = {
             const nseRow = nseMap.get(symKey) || nseMap.get(symKey.replace('CONSR DURBL', 'CONSUMER DURABLES').replace('IND DEFENCE', 'INDIA DEFENCE').replace('IND TOURISM', 'INDIA TOURISM').replace('CAPITAL MKT', 'CAPITAL MARKETS'));
             if (nseRow && nseRow.close > 0) {
               target.currentClose = nseRow.close;
+              if (nseRow.date) target.candleDate = nseRow.date;
               if (Number.isFinite(nseRow.chgPct)) target.chg1d = nseRow.chgPct;
               if (nseRow.high > 0) {
                 target.ath = Math.max(Number(target.ath) || 0, nseRow.high, nseRow.close);
@@ -3922,6 +3926,99 @@ function fetchCSVFromNSE(urlStr) {
     req.setTimeout(8000, () => req.destroy(new Error('Timeout')));
   });
 }
+
+async function fetchLatestNseDatedCsv(buildUrl) {
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const istHour = istNow.getUTCHours();
+  const istMin = istNow.getUTCMinutes();
+  const afterCutoff = (istHour > 15 || (istHour === 15 && istMin >= 40));
+  const startOffset = afterCutoff ? 0 : 1;
+
+  for (let offset = startOffset; offset <= startOffset + 6; offset++) {
+    const d = new Date(istNow.getTime() - offset * 86400000);
+    const dow = d.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = String(d.getUTCFullYear());
+    const isoDate = `${yyyy}-${mm}-${dd}`;
+    const url = buildUrl(dd, mm, yyyy);
+    try {
+      const text = await fetchCSVFromNSE(url);
+      if (text && text.length > 200 && !text.trim().startsWith('<')) {
+        return { text, isoDate, epoch: Math.floor(Date.UTC(Number(yyyy), Number(mm) - 1, Number(dd), 10, 0, 0) / 1000) };
+      }
+    } catch (_) { }
+  }
+  return null;
+}
+
+const nseEodStore = {
+  data: null,
+  lastFetch: 0,
+  inFlight: null,
+  async getLatest(force = false) {
+    if (!force && this.data && (Date.now() - this.lastFetch < 30 * 60 * 1000)) {
+      return this.data;
+    }
+    if (this.inFlight) return this.inFlight;
+    this.inFlight = (async () => {
+      try {
+        const res = await fetchLatestNseDatedCsv(
+          (dd, mm, yyyy) => `https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${dd}${mm}${yyyy}.csv`
+        );
+        if (!res || !res.text) return this.data;
+        const seriesRank = { EQ: 5, BE: 4, SM: 3, ST: 2, BZ: 1 };
+        const quotes = new Map();
+        const lines = res.text.trim().split(/\r?\n/);
+        for (let i = 1; i < lines.length; i++) {
+          const p = lines[i].split(',');
+          if (p.length < 11) continue;
+          const sym = p[0].trim().toUpperCase();
+          const series = p[1].trim().toUpperCase();
+          const rank = seriesRank[series] || 0;
+          if (!sym || rank === 0) continue;
+          const prevEntry = quotes.get(sym);
+          if (prevEntry && prevEntry._rank > rank) continue;
+          const prevClose = parseFloat(p[3]);
+          const open = parseFloat(p[4]);
+          const high = parseFloat(p[5]);
+          const low = parseFloat(p[6]);
+          const close = parseFloat(p[8]);
+          const vol = parseInt(p[10], 10) || 0;
+          if (!Number.isFinite(close) || close <= 0) continue;
+          const chgPct = (Number.isFinite(prevClose) && prevClose > 0)
+            ? Math.round(((close - prevClose) / prevClose) * 10000) / 100
+            : 0;
+          quotes.set(sym, {
+            _rank: rank,
+            close: Math.round(close * 100) / 100,
+            open: Number.isFinite(open) && open > 0 ? Math.round(open * 100) / 100 : close,
+            high: Number.isFinite(high) && high > 0 ? Math.round(high * 100) / 100 : close,
+            low: Number.isFinite(low) && low > 0 ? Math.round(low * 100) / 100 : close,
+            prevClose: Number.isFinite(prevClose) && prevClose > 0 ? Math.round(prevClose * 100) / 100 : close,
+            chgPct,
+            vol
+          });
+        }
+        const compactObj = {};
+        for (const [sym, q] of quotes.entries()) {
+          compactObj[sym] = [q.close, q.chgPct, q.open, q.high, q.low, q.prevClose, q.vol];
+        }
+        this.data = { date: res.isoDate, epoch: res.epoch, count: quotes.size, quotes, compactJson: JSON.stringify({ success: true, date: res.isoDate, epoch: res.epoch, count: quotes.size, quotes: compactObj }) };
+        this.lastFetch = Date.now();
+        console.log(`[NSE-EOD] Loaded ${quotes.size} official NSE stocks for ${res.isoDate}`);
+        return this.data;
+      } catch (e) {
+        console.warn('[NSE-EOD] Fetch warning:', e.message);
+        return this.data;
+      } finally {
+        this.inFlight = null;
+      }
+    })();
+    return this.inFlight;
+  }
+};
 
 // ==============================================================================
 // 5.5 CONCALL.IN GATEWAY & REAL-TIME INDIAN EARNINGS/CONCALL SERVICE
@@ -6152,6 +6249,19 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 2b. Instant Pre-Cached EOD Chart Endpoint (/api/eod-chart?symbol=ABB)
+  if (pathname === '/api/nse-eod' && req.method === 'GET') {
+    const force = parsedUrl.query.refresh === '1';
+    const eod = await nseEodStore.getLatest(force);
+    if (eod && eod.compactJson) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' });
+      res.end(eod.compactJson);
+      return;
+    }
+    res.writeHead(502, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: 'NSE EOD Bhavcopy unavailable' }));
+    return;
+  }
+
   if (pathname === '/api/eod-chart' && req.method === 'GET') {
     const rawSym = (parsedUrl.query.symbol || '').toString().trim().toUpperCase().replace(/\.(NS|BO)$/i, '');
     if (!rawSym) {
@@ -6175,7 +6285,28 @@ const server = http.createServer(async (req, res) => {
         } catch (_) { }
       }
     }
-    const entry = shardMap && shardMap[rawSym];
+    let entry = shardMap && shardMap[rawSym];
+    try {
+      const nseEod = await Promise.race([nseEodStore.getLatest(false), new Promise(r => setTimeout(() => r(null), 2500))]);
+      const nq = nseEod && nseEod.quotes && nseEod.quotes.get(rawSym);
+      if (nq) {
+        if (entry && Array.isArray(entry.c) && entry.c.length > 0) {
+          const lastC = entry.c[entry.c.length - 1];
+          if (nseEod.epoch > lastC[0] + 10 * 3600) {
+            entry = Object.assign({}, entry, {
+              c: [...entry.c, [nseEod.epoch, nq.open, nq.high, nq.low, nq.close, nq.vol]]
+            });
+          }
+        } else {
+          entry = {
+            c: [[nseEod.epoch, nq.open, nq.high, nq.low, nq.close, nq.vol]],
+            h52: nq.high,
+            l52: nq.low
+          };
+        }
+      }
+    } catch (_) { }
+
     if (entry && Array.isArray(entry.c) && entry.c.length > 0) {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' });
       res.end(JSON.stringify({ success: true, symbol: rawSym, chart: entry }));
