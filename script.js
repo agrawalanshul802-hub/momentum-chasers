@@ -20822,14 +20822,17 @@
 
       <!-- Tabbed Sub-Panels: Technical | Fundamentals | Results -->
       <div class="stock-view-tabs" role="tablist">
-        <button class="stock-tab-trigger ${State.stockTab === "technical" ? "active" : ""}" data-action="set-stock-tab" data-tab="technical">
-          ⚡ Technical & AI Signals
+        <button class="stock-tab-trigger ${State.stockTab === "technical" ? "active" : ""}" data-action="set-stock-tab" data-tab="technical" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Technical &amp; AI Signals</span>
         </button>
-        <button class="stock-tab-trigger ${State.stockTab === "fundamentals" ? "active" : ""}" data-action="set-stock-tab" data-tab="fundamentals">
-          📊 Fundamentals & Valuations
+        <button class="stock-tab-trigger ${State.stockTab === "fundamentals" ? "active" : ""}" data-action="set-stock-tab" data-tab="fundamentals" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Fundamentals &amp; Valuations</span>
         </button>
-        <button class="stock-tab-trigger ${State.stockTab === "results" ? "active" : ""}" data-action="set-stock-tab" data-tab="results">
-          📅 Earnings Calendar & Reactions
+        <button class="stock-tab-trigger ${State.stockTab === "results" ? "active" : ""}" data-action="set-stock-tab" data-tab="results" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Earnings Calendar &amp; Reactions</span>
         </button>
       </div>
 
