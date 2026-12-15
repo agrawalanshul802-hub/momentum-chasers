@@ -1,6 +1,6 @@
 {
   "status": "success",
-  "timestamp": "2026-12-15T07:43:34.069Z",
+  "timestamp": "2026-12-15T07:50:45.529Z",
   "asOfDate": "14 Dec 2026 (3:30 pm Closing)",
   "isLive": false,
   "dateLabel": "EOD Close (14 Dec EOD)",
@@ -37,37 +37,37 @@
     },
     "NIFTY CAPITAL MKT": {
       "price": "6,195.85",
-      "chg": "+0.33% ↗",
+      "chg": "+1.42% ↗",
       "isUp": true
     },
     "NIFTY CHEMICALS": {
       "price": "29,660.55",
-      "chg": "-0.43% ↘",
+      "chg": "-0.15% ↘",
       "isUp": false
     },
     "NIFTY COMMODITIES": {
-      "price": "9,242.95",
-      "chg": "+0.09% ↗",
+      "price": "9,245.20",
+      "chg": "+0.02% ↗",
       "isUp": true
     },
     "NIFTY CONSR DURBL": {
       "price": "38,152.75",
-      "chg": "-0.05% ↘",
+      "chg": "-0.19% ↘",
       "isUp": false
     },
     "NIFTY CONSUMPTION": {
-      "price": "12,434.55",
-      "chg": "+0.93% ↗",
-      "isUp": true
+      "price": "12,399.70",
+      "chg": "-0.28% ↘",
+      "isUp": false
     },
     "NIFTY CORE HOUSING": {
-      "price": "15,319.80",
-      "chg": "+0.50% ↗",
+      "price": "15,364.10",
+      "chg": "+0.29% ↗",
       "isUp": true
     },
     "NIFTY CPSE": {
       "price": "6,274.15",
-      "chg": "+0.39% ↗",
+      "chg": "+0.36% ↗",
       "isUp": true
     },
     "NIFTY ENERGY": {
@@ -77,12 +77,12 @@
     },
     "NIFTY EV": {
       "price": "3,283.90",
-      "chg": "+0.74% ↗",
-      "isUp": true
+      "chg": "-0.13% ↘",
+      "isUp": false
     },
     "NIFTY FIN SERVICE": {
-      "price": "30,766.60",
-      "chg": "+1.39% ↗",
+      "price": "28,977.75",
+      "chg": "+0.20% ↗",
       "isUp": true
     },
     "NIFTY FMCG": {
@@ -92,28 +92,28 @@
     },
     "NIFTY HEALTHCARE": {
       "price": "18,667.55",
-      "chg": "+0.07% ↗",
+      "chg": "+1.37% ↗",
       "isUp": true
     },
     "NIFTY HOUSING": {
       "price": "12,109.15",
-      "chg": "+0.66% ↗",
+      "chg": "+0.21% ↗",
       "isUp": true
     },
     "NIFTY IND DEFENCE": {
       "price": "9,752.25",
-      "chg": "-0.01% ↘",
+      "chg": "-0.20% ↘",
       "isUp": false
     },
     "NIFTY IND DIGITAL": {
       "price": "9,081.55",
-      "chg": "-0.05% ↘",
+      "chg": "-0.83% ↘",
       "isUp": false
     },
     "NIFTY IND TOURISM": {
       "price": "8,481.35",
-      "chg": "+1.18% ↗",
-      "isUp": true
+      "chg": "-0.99% ↘",
+      "isUp": false
     },
     "NIFTY INFRA": {
       "price": "9,367.75",
@@ -122,13 +122,13 @@
     },
     "NIFTY INTERNET": {
       "price": "1,501.75",
-      "chg": "+0.99% ↗",
-      "isUp": true
+      "chg": "-0.90% ↘",
+      "isUp": false
     },
     "NIFTY IPO": {
       "price": "2,493.75",
-      "chg": "+0.40% ↗",
-      "isUp": true
+      "chg": "-0.49% ↘",
+      "isUp": false
     },
     "NIFTY IT": {
       "price": "33,937.50",
@@ -137,8 +137,8 @@
     },
     "NIFTY MEDIA": {
       "price": "1,652.65",
-      "chg": "-0.40% ↘",
-      "isUp": false
+      "chg": "+0.76% ↗",
+      "isUp": true
     },
     "NIFTY METAL": {
       "price": "11,676.60",
@@ -147,8 +147,8 @@
     },
     "NIFTY MIDCAP 100": {
       "price": "62,346.75",
-      "chg": "+0.13% ↗",
-      "isUp": true
+      "chg": "-0.02% ↘",
+      "isUp": false
     },
     "NIFTY MIDCAP 150": {
       "price": "22,825.10",
@@ -157,7 +157,7 @@
     },
     "NIFTY MIDSML HLTH": {
       "price": "58,231.85",
-      "chg": "+0.02% ↗",
+      "chg": "+1.07% ↗",
       "isUp": true
     },
     "NIFTY MNC": {
@@ -167,28 +167,28 @@
     },
     "NIFTY MOBILITY": {
       "price": "23,981.15",
-      "chg": "+1.43% ↗",
-      "isUp": true
+      "chg": "-0.62% ↘",
+      "isUp": false
     },
     "NIFTY MS FIN SERV": {
       "price": "22,623.05",
-      "chg": "+0.04% ↗",
+      "chg": "+0.46% ↗",
       "isUp": true
     },
     "NIFTY MS IND CONS": {
       "price": "18,827.60",
-      "chg": "+0.98% ↗",
-      "isUp": true
+      "chg": "-0.11% ↘",
+      "isUp": false
     },
     "NIFTY MS IT TELCM": {
       "price": "10,389.40",
-      "chg": "-0.23% ↘",
-      "isUp": false
+      "chg": "+0.45% ↗",
+      "isUp": true
     },
     "NIFTY OIL AND GAS": {
       "price": "11,218.55",
-      "chg": "+0.53% ↗",
-      "isUp": true
+      "chg": "-0.38% ↘",
+      "isUp": false
     },
     "NIFTY PHARMA": {
       "price": "30,623.25",
@@ -207,13 +207,13 @@
     },
     "NIFTY PVT BANK": {
       "price": "32,039.75",
-      "chg": "+1.50% ↗",
+      "chg": "+0.33% ↗",
       "isUp": true
     },
     "NIFTY RAILWAYS PSU": {
-      "price": "2,513.65",
-      "chg": "+0.17% ↗",
-      "isUp": true
+      "price": "2,493.95",
+      "chg": "-0.78% ↘",
+      "isUp": false
     },
     "NIFTY REALTY": {
       "price": "960.35",
@@ -222,17 +222,17 @@
     },
     "NIFTY RURAL": {
       "price": "15,357.65",
-      "chg": "+0.85% ↗",
-      "isUp": true
+      "chg": "-0.35% ↘",
+      "isUp": false
     },
     "NIFTY SERV SECTOR": {
       "price": "33,860.65",
-      "chg": "+0.45% ↗",
-      "isUp": true
+      "chg": "-0.25% ↘",
+      "isUp": false
     },
     "NIFTY SMLCAP 100": {
       "price": "19,834.55",
-      "chg": "-0.40% ↘",
+      "chg": "-0.05% ↘",
       "isUp": false
     },
     "NIFTY SMLCAP 250": {
@@ -242,8 +242,8 @@
     },
     "NIFTY TRANS LOGIS": {
       "price": "26,931.00",
-      "chg": "+1.45% ↗",
-      "isUp": true
+      "chg": "-0.47% ↘",
+      "isUp": false
     }
   },
   "indices": {
@@ -11032,7 +11032,7 @@
         "symbol": "BCSSL",
         "name": "BOMBAY COATED N SPECL S L",
         "sector": "Metals & Mining",
-        "price": 80.07,
+        "price": 78.27,
         "chg": -2.96,
         "mcap": 530,
         "volume": "4.9 L",
@@ -11092,7 +11092,7 @@
         "symbol": "SFCTECH",
         "name": "SFC ENVIRONMENTAL TECH L",
         "sector": "Information Technology",
-        "price": 449.25,
+        "price": 461.45,
         "chg": 8.91,
         "mcap": 4147,
         "volume": "28.9 L",
@@ -11164,7 +11164,7 @@
         "symbol": "ZETWERK",
         "name": "ZETWERK MANUFACTURING B L",
         "sector": "Capital Goods & Engineering",
-        "price": 226.72,
+        "price": 226.93,
         "chg": 11.78,
         "mcap": 28242,
         "volume": "4.47 Cr",
@@ -11177,9 +11177,9 @@
         "name": "SAHAJANAND MEDICAL TECH L",
         "sector": "Pharmaceuticals & Healthcare",
         "price": 495.75,
-        "chg": -2.1,
+        "chg": -0.76,
         "mcap": 5558,
-        "volume": "2.6 L",
+        "volume": "2.4 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "SMT"
@@ -11189,9 +11189,9 @@
         "name": "TONBO IMAGING INDIA LTD",
         "sector": "Capital Goods & Engineering",
         "price": 1487.3,
-        "chg": -2.28,
+        "chg": -0.22,
         "mcap": 8448,
-        "volume": "4.3 L",
+        "volume": "7.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "TON"
@@ -11213,9 +11213,9 @@
         "name": "BONFIGLIOLI TRANS LIMITED",
         "sector": "Oil & Gas & Energy",
         "price": 777.85,
-        "chg": 0.76,
+        "chg": 0.59,
         "mcap": 15041,
-        "volume": "3.0 L",
+        "volume": "12.3 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "BON"
@@ -11236,7 +11236,7 @@
         "symbol": "FUSIONCX",
         "name": "FUSION CX LIMITED",
         "sector": "Capital Goods & Engineering",
-        "price": 285.05,
+        "price": 288.55,
         "chg": 2.25,
         "mcap": 4005,
         "volume": "11.1 L",
@@ -11368,7 +11368,7 @@
         "symbol": "NITYAS",
         "name": "NITYAS GEMS N JEWELLERY L",
         "sector": "Consumer Durables",
-        "price": 61.14,
+        "price": 61.13,
         "chg": -2.13,
         "mcap": 358,
         "volume": "0.8 L",
@@ -11416,7 +11416,7 @@
         "symbol": "VNL",
         "name": "VISHAL NIRMITI LIMITED",
         "sector": "Capital Goods & Engineering",
-        "price": 115.01,
+        "price": 113.78,
         "chg": 1.32,
         "mcap": 307,
         "volume": "0.7 L",
@@ -11573,9 +11573,9 @@
         "name": "ACEVECTOR LIMITED",
         "sector": "Capital Goods & Engineering",
         "price": 17.49,
-        "chg": -0.88,
+        "chg": -2.73,
         "mcap": 1107,
-        "volume": "14.1 L",
+        "volume": "7.5 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ACE"
@@ -11585,7 +11585,7 @@
         "name": "GERMAN GREEN STEEL N PW L",
         "sector": "Metals & Mining",
         "price": 104.97,
-        "chg": -2.18,
+        "chg": -0.8,
         "mcap": 826,
         "volume": "2.1 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
@@ -11609,9 +11609,9 @@
         "name": "ORIENT CABLES (INDIA) LTD",
         "sector": "Capital Goods & Engineering",
         "price": 342.1,
-        "chg": -1.27,
+        "chg": -0.28,
         "mcap": 4433,
-        "volume": "0.9 L",
+        "volume": "0.7 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ORI"
@@ -11633,9 +11633,9 @@
         "name": "A-ONE STEELS INDIA LTD",
         "sector": "Metals & Mining",
         "price": 550.9,
-        "chg": -0.61,
+        "chg": 0.13,
         "mcap": 3622,
-        "volume": "5.7 L",
+        "volume": "8.9 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "AON"
@@ -11716,7 +11716,7 @@
         "symbol": "SWASTIKAIN",
         "name": "SWASTIKA INFRA LIMITED",
         "sector": "Realty & Infrastructure",
-        "price": 189.45,
+        "price": 190.01,
         "chg": 0.96,
         "mcap": 653,
         "volume": "1.8 L",
@@ -11729,9 +11729,9 @@
         "name": "ELEVATE CAMPUSES LIMITED",
         "sector": "Capital Goods & Engineering",
         "price": 301.1,
-        "chg": -1.28,
+        "chg": -0.84,
         "mcap": 5329,
-        "volume": "1.5 L",
+        "volume": "1.6 L",
         "logoBg": "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         "logoColor": "#ffffff",
         "logoText": "ELE"
@@ -11932,7 +11932,7 @@
         "symbol": "SSRETAIL",
         "name": "SS RETAIL LIMITED",
         "sector": "Consumer Durables",
-        "price": 633,
+        "price": 640.8,
         "chg": -0.16,
         "mcap": 5026,
         "volume": "1.5 L",
