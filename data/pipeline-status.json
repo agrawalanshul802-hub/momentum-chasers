@@ -1,35 +1,37 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-13T05:12:49.934Z",
+    "lastRun": "2026-12-15T07:43:42.931Z",
     "status": "success",
-    "date": "2026-12-11",
-    "dateLabel": "11 Dec 2026 (3:30 pm Closing)",
-    "shortEodLabel": "11 Dec EOD",
+    "date": "2026-12-14",
+    "dateLabel": "14 Dec 2026 (3:30 pm Closing)",
+    "shortEodLabel": "14 Dec EOD",
     "quoteMatches": 2705,
-    "updatedSectors": 46,
-    "updatedHeatmapStocks": 983,
+    "updatedSectors": 42,
+    "updatedHeatmapStocks": 956,
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 1052,
-      "declines": 1576,
-      "unchanged": 69,
-      "netAD": -524,
-      "adRatio": 0.67
+      "advances": 995,
+      "declines": 1638,
+      "unchanged": 64,
+      "netAD": -643,
+      "adRatio": 0.61
     },
     "nifty50": {
-      "price": "25,921.80",
-      "chg": "202.35",
-      "pct": "0.79",
+      "price": "25,931.50",
+      "chg": "9.70",
+      "pct": "0.04",
       "isUp": true
     },
     "bankNifty": {
-      "price": "64,552.90",
-      "chg": "683.35",
-      "pct": "1.07",
-      "isUp": true
+      "price": "64,391.65",
+      "chg": "-161.25",
+      "pct": "-0.25",
+      "isUp": false
     },
-    "errors": []
+    "errors": [
+      "Failed updating ad-netflow-history.json: Only 0 Bhavcopy sessions fetched from NSE"
+    ]
   },
   "fiiDii": {
     "lastRun": "2026-12-12T08:38:22.202Z",
