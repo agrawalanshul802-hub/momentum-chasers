@@ -6249,6 +6249,34 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 2b. Instant Pre-Cached EOD Chart Endpoint (/api/eod-chart?symbol=ABB)
+  if (pathname === '/api/cron/eod-sync' && req.method === 'GET') {
+    const now = Date.now();
+    if (global._lastCronEodSync && (now - global._lastCronEodSync < 60 * 1000)) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, cached: true, date: nseEodStore.data?.date || null, count: nseEodStore.data?.count || 0 }));
+      return;
+    }
+    global._lastCronEodSync = now;
+    try {
+      const [eod, sectors] = await Promise.all([
+        nseEodStore.getLatest(true),
+        MomentumMarketEngine.refreshLiveSectors()
+      ]);
+      CACHE.clear();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        success: true,
+        date: eod?.date || null,
+        stocksCount: eod?.count || 0,
+        sectorsCount: Array.isArray(sectors) ? sectors.length : 0
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: e.message }));
+    }
+    return;
+  }
+
   if (pathname === '/api/nse-eod' && req.method === 'GET') {
     const force = parsedUrl.query.refresh === '1';
     const eod = await nseEodStore.getLatest(force);
@@ -10981,6 +11009,10 @@ server.listen(PORT, async () => {
   function clearAllServerDataCaches() {
     CACHE.clear();
     STATIC_FILE_CACHE.clear();
+    if (typeof nseEodStore !== 'undefined') {
+      nseEodStore.lastFetch = 0;
+      nseEodStore.getLatest(true).catch(() => { });
+    }
     if (typeof MomentumMarketEngine !== 'undefined') {
       MomentumMarketEngine.cachedSectors = null;
       MomentumMarketEngine.cachedSnapshot = null;
@@ -10990,6 +11022,7 @@ server.listen(PORT, async () => {
       MomentumMarketEngine.lastSnapshotTime = 0;
       MomentumMarketEngine.lastBreadthTime = 0;
       MomentumMarketEngine.lastSectorShareTime = 0;
+      MomentumMarketEngine.refreshLiveSectors().catch(() => { });
     }
   }
 
@@ -11042,6 +11075,7 @@ server.listen(PORT, async () => {
     }
   }
 
+  setTimeout(() => { nseEodStore.getLatest(false).catch(() => { }); }, 2 * 1000);
   setTimeout(() => { checkAndAutoUpdateMarketData().catch(() => { }); }, 12 * 1000);
   setInterval(() => { checkAndAutoUpdateMarketData().catch(() => { }); }, 5 * 60 * 1000);
 });
