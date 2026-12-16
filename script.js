@@ -13276,7 +13276,7 @@
         const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
         const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
         const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
-        const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
+        const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && ((s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450) || s[8].isNewListing));
         const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
         const above10 = smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0];
@@ -13313,7 +13313,7 @@
         const candles = rec15 ? rec15.emaCrossCandles : (smRec ? (smRec.ema15mCrossCandles ?? smRec.emaCrossCandles) : null);
         const crossDate = rec15 ? rec15.emaCrossDate : (smRec ? (smRec.ema15mCrossDate ?? smRec.emaCrossDate) : null);
         const dateTag = formatEmaCrossDateLabel(crossDate, candles, (rec15 || (smRec && smRec.ema15mCrossDate)) ? "15m" : "d");
-        const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
+        const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && ((s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450) || s[8].isNewListing));
         const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[sSym] && CHART_DATA[sSym].isLive) || isNewSmePlaceholder);
 
         if (hasLiveEma && (e50 == null || e200 == null)) {
@@ -14218,8 +14218,48 @@
         }
         _matchedIpoRealSyms.add(realSym);
         updated++;
+      } else {
+        const cmp = Number(r[6]) || Number(r[2]) || 0;
+        if (cmp > 0) {
+          const chg = Number.isFinite(Number(r[7])) ? Number(r[7]) : 0;
+          const mcapCr = Number(r[3]) > 0 ? Number(r[3]) : 450;
+          const capClass = mcapCr >= 20000 ? "LC" : mcapCr >= 5000 ? "MC" : "SC";
+          const metaObj = {
+            name: rawName,
+            listingDate: r[1] || "",
+            issuePrice: Number(r[2]) || 0,
+            mcapCr,
+            pe: null,
+            pb: null,
+            isIpo: true,
+            isNewListing: true
+          };
+          const newRow = [sym, capClass, "IPO & Recent Listing", cmp, chg, "c", "g", 0, metaObj];
+          ST.push(newRow);
+          ST_MAP[sym] = {
+            symbol: sym,
+            cap: capClass,
+            sector: "IPO & Recent Listing",
+            price: cmp,
+            chg,
+            emas: "c",
+            cross: "g",
+            score: 0,
+            name: rawName,
+            listingDate: r[1] || "",
+            issuePrice: Number(r[2]) || 0,
+            mcapCr,
+            isIpo: true,
+            isNewListing: true
+          };
+          _matchedIpoRealSyms.add(sym);
+          updated++;
+        }
       }
-      // Never inject synthetic/slugified IPO rows without real EOD quotes/EMAs into ST
+    }
+    if (updated > 0) {
+      _screenerFilteredCache = null;
+      _screenerFilterKey = "";
     }
     return updated;
   }
@@ -14976,7 +15016,7 @@
             const e20Val = smRec ? (isW ? smRec.wEma20 : smRec.ema20) : null;
             const e50Val = smRec ? (isW ? smRec.wEma50 : smRec.ema50) : null;
             const e200Val = smRec ? (isW ? smRec.wEma200 : smRec.ema200) : null;
-            const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
+            const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && ((s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450) || s[8].isNewListing));
             const hasLiveEma = Boolean(smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
             const above10 = (e10Val != null && typeof price === "number" && price > 0) ? (price >= e10Val) : (smRec ? Boolean(isW ? (smRec.wAboveEma10 !== undefined ? smRec.wAboveEma10 : smRec.aboveEma10) : smRec.aboveEma10) : emas[0]);
@@ -15013,7 +15053,7 @@
             const candles = rec15 ? rec15.emaCrossCandles : (smRec ? (smRec.ema15mCrossCandles ?? smRec.emaCrossCandles) : null);
             const crossDate = rec15 ? rec15.emaCrossDate : (smRec ? (smRec.ema15mCrossDate ?? smRec.emaCrossDate) : null);
             const dateTag = formatEmaCrossDateLabel(crossDate, candles, (rec15 || (smRec && smRec.ema15mCrossDate)) ? "15m" : "d");
-            const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450);
+            const isNewSmePlaceholder = Boolean(Array.isArray(s) && s[8] && ((s[8].pe === 22.4 && s[8].pb === 2.1 && s[8].mcapCr === 450) || s[8].isNewListing));
             const hasLiveEma = Boolean(rec15 || smRec || (typeof CHART_DATA !== "undefined" && CHART_DATA[s[0]] && CHART_DATA[s[0]].isLive) || isNewSmePlaceholder);
 
             if (hasLiveEma && (e50 == null || e200 == null)) {
@@ -18981,7 +19021,14 @@
               }
               if (Array.isArray(json.performance) && json.performance.length) {
                 IPO_PERF.splice(0, IPO_PERF.length, ...json.performance);
-                mergeIpoPerfIntoUniverse();
+                const mergedCount = mergeIpoPerfIntoUniverse();
+                if (mergedCount > 0 && State.view === "screener") {
+                  if (typeof updateScreenerResultsInPlace === "function" && document.querySelector(".screener-table tbody")) {
+                    updateScreenerResultsInPlace();
+                  } else {
+                    renderActiveView();
+                  }
+                }
               }
               await fetchIPOPdfsRegistry(localBase);
               YahooFinanceLiveService.syncIPOQuotes();
