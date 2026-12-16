@@ -12845,7 +12845,11 @@
             if (any && (State.view === 'screener' || State.view === 'stock')) {
               _screenerFilterKey = null;
               _screenerFilteredCache = null;
-              if (typeof renderActiveView === 'function') renderActiveView();
+              if (State.view === 'screener' && typeof updateScreenerResultsInPlace === 'function') {
+                updateScreenerResultsInPlace();
+              } else if (typeof renderActiveView === 'function') {
+                renderActiveView();
+              }
             }
           } else {
             batch.forEach(s => { window._ema15mCache[s] = { _na: true }; });
@@ -15053,11 +15057,19 @@
 
   // Fast In-Place Pagination for Screener (0ms DOM teardown, instant smooth page transition)
   function updateScreenerPage(newPage) {
-    const tableBody = document.querySelector(".data-table-main tbody");
+    const tableBody = document.querySelector(".screener-table tbody") || document.querySelector(".data-table-main tbody");
     if (!tableBody || State.view !== "screener") {
       State.screenerPage = newPage;
       renderActiveView();
       return;
+    }
+
+    if (typeof window !== "undefined") {
+      if (window._screenerChunkRaf) {
+        cancelAnimationFrame(window._screenerChunkRaf);
+        window._screenerChunkRaf = null;
+      }
+      window._screenerRenderToken = (window._screenerRenderToken || 0) + 1;
     }
 
     const filteredStocks = getFilteredScreenerStocks();
@@ -15111,6 +15123,139 @@
     if (tableWrap) {
       tableWrap.scrollTop = 0;
     }
+  }
+
+    // Fast In-Place Results Update for Screener Search & Background Refreshes (never tears down search input or steals focus)
+  function updateScreenerResultsInPlace() {
+    const clearBtn = document.getElementById("screener-clear-search");
+    if (clearBtn) {
+      if (State.searchQuery) {
+        clearBtn.style.removeProperty("display");
+      } else {
+        clearBtn.style.setProperty("display", "none", "important");
+      }
+    }
+    const tableBody = document.querySelector(".screener-table tbody") || document.querySelector(".data-table-main tbody");
+    if (!tableBody || State.view !== "screener") {
+      renderActiveView();
+      return;
+    }
+
+    const filteredStocks = getFilteredScreenerStocks();
+    const pageSize = State.screenerPageSize || 50;
+    const totalMatching = filteredStocks.length;
+    const totalPages = pageSize === "all" ? 1 : Math.max(1, Math.ceil(totalMatching / (Number(pageSize) || 50)));
+    const curPage = Math.min(Math.max(1, State.screenerPage || 1), totalPages);
+    State.screenerPage = curPage;
+
+    const startIdx = pageSize === "all" ? 0 : (curPage - 1) * (Number(pageSize) || 50);
+    const endIdx = pageSize === "all" ? totalMatching : Math.min(startIdx + (Number(pageSize) || 50), totalMatching);
+    const visibleStocks = pageSize === "all" ? filteredStocks : filteredStocks.slice(startIdx, endIdx);
+
+    const initialSlice = visibleStocks.length > 100 ? visibleStocks.slice(0, 100) : visibleStocks;
+    const remainingSlice = visibleStocks.length > 100 ? visibleStocks.slice(100) : [];
+
+    if (typeof window !== "undefined") {
+      if (window._screenerChunkRaf) {
+        cancelAnimationFrame(window._screenerChunkRaf);
+        window._screenerChunkRaf = null;
+      }
+      window._screenerRenderToken = (window._screenerRenderToken || 0) + 1;
+      const myToken = window._screenerRenderToken;
+      tableBody.innerHTML = renderScreenerRows(initialSlice);
+      if (remainingSlice.length > 0) {
+        let offset = 0;
+        const CHUNK = 120;
+        const pump = () => {
+          if (window._screenerRenderToken !== myToken || State.view !== "screener") return;
+          const tbody = document.querySelector(".screener-table tbody") || document.querySelector(".data-table-main tbody");
+          if (!tbody) return;
+          const batch = remainingSlice.slice(offset, offset + CHUNK);
+          if (batch.length > 0) {
+            tbody.insertAdjacentHTML("beforeend", renderScreenerRows(batch));
+            offset += batch.length;
+          }
+          if (offset < remainingSlice.length) {
+            window._screenerChunkRaf = requestAnimationFrame(pump);
+          } else {
+            window._screenerChunkRaf = null;
+          }
+        };
+        window._screenerChunkRaf = requestAnimationFrame(pump);
+      }
+    } else {
+      tableBody.innerHTML = renderScreenerRows(initialSlice);
+    }
+
+    // Update top match counter
+    const counterText = document.querySelector(".match-counter-text");
+    if (counterText) {
+      counterText.innerHTML = `Showing <strong>${totalMatching > 0 ? (startIdx + 1).toLocaleString("en-IN") : 0}–${endIdx.toLocaleString("en-IN")}</strong> of ${totalMatching.toLocaleString("en-IN")} stocks matching criteria`;
+    }
+
+    // Update top mini pagination
+    const topPag = document.querySelector(".screener-top-pagination");
+    if (topPag) {
+      if (totalPages > 1) {
+        topPag.innerHTML = `
+          <button class="pagination-btn ${curPage <= 1 ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''} style="height:24px;padding:1px 7px;font-size:11px;" title="Previous page">«</button>
+          <span class="screener-top-page-text" style="font-size:11px;font-weight:700;color:var(--ink);padding:0 3px;">Page ${curPage} / ${totalPages}</span>
+          <button class="pagination-btn ${curPage >= totalPages ? 'disabled' : ''}" data-action="set-screener-page" data-page="${curPage + 1}" ${curPage >= totalPages ? 'disabled' : ''} style="height:24px;padding:1px 7px;font-size:11px;" title="Next page">»</button>
+        `;
+        topPag.style.display = "inline-flex";
+      } else {
+        topPag.style.display = "none";
+      }
+    }
+
+    // Update bottom pagination
+    const bottomPag = document.getElementById("screener-bottom-pagination");
+    if (bottomPag) {
+      const pageInfo = bottomPag.querySelector(".screener-page-info");
+      if (pageInfo) {
+        pageInfo.textContent = `Page ${curPage} of ${totalPages} (${totalMatching} stocks)`;
+      }
+      let pagControls = bottomPag.querySelector(".screener-pagination-controls");
+      if (totalPages > 1) {
+        if (!pagControls) {
+          pagControls = document.createElement("div");
+          pagControls.className = "screener-pagination-controls";
+          if (pageInfo && pageInfo.parentNode === bottomPag) {
+            pageInfo.insertAdjacentElement("afterend", pagControls);
+          } else {
+            bottomPag.appendChild(pagControls);
+          }
+        }
+        pagControls.innerHTML = buildScreenerPaginationNav(curPage, totalPages);
+      } else if (pagControls) {
+        pagControls.remove();
+      }
+      const allOpt = bottomPag.querySelector('#screener-page-size-select option[value="all"]');
+      if (allOpt) {
+        allOpt.textContent = `All (${totalMatching})`;
+      }
+    }
+
+    // Sync clear button inside .screener-search-wrap without touching the input
+    const searchWrap = document.querySelector(".screener-search-wrap");
+    if (searchWrap) {
+      let existingClear = searchWrap.querySelector("#screener-clear-search");
+      if (!existingClear) {
+        existingClear = document.createElement("button");
+        existingClear.id = "screener-clear-search";
+        existingClear.className = "mc-search-clear";
+        existingClear.title = "Clear search";
+        existingClear.textContent = "✕";
+        searchWrap.appendChild(existingClear);
+      }
+      if (State.searchQuery) {
+        existingClear.style.removeProperty("display");
+      } else {
+        existingClear.style.setProperty("display", "none", "important");
+      }
+    }
+
+    if (typeof syncVisibleScreenerQuotes === "function") syncVisibleScreenerQuotes();
   }
 
   window.hideScreenerCol = function (e, col) {
@@ -15530,7 +15675,7 @@
             <div class="screener-search-wrap mc-search-wrap">
               <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
               <input type="text" id="screener-search-input" class="mc-search-input" placeholder="Search 2,600+ stocks..." value="${escapeHtml(State.searchQuery || '')}" />
-              ${State.searchQuery ? `<button id="screener-clear-search" class="mc-search-clear" title="Clear search">✕</button>` : ''}
+              <button id="screener-clear-search" class="mc-search-clear" title="Clear search" style="${State.searchQuery ? '' : 'display:none !important;'}">✕</button>
             </div>
 
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;">
@@ -19371,12 +19516,16 @@
     const searchInput = document.getElementById("netflow-sector-search");
     if (searchInput) {
       searchInput.addEventListener("input", e => {
+        const selStart = e.target.selectionStart;
+        const selEnd = e.target.selectionEnd;
         State.netflowSearch = e.target.value;
         renderActiveView();
         const input = document.getElementById("netflow-sector-search");
         if (input) {
           input.focus();
-          input.setSelectionRange(input.value.length, input.value.length);
+          const posStart = typeof selStart === "number" ? Math.min(selStart, input.value.length) : input.value.length;
+          const posEnd = typeof selEnd === "number" ? Math.min(selEnd, input.value.length) : posStart;
+          input.setSelectionRange(posStart, posEnd);
         }
       });
     }
@@ -30780,6 +30929,8 @@
     const searchInput = document.getElementById("valuation-search-input");
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
+        const selStart = e.target.selectionStart;
+        const selEnd = e.target.selectionEnd;
         State.valuationSearch = e.target.value;
         const container = document.getElementById("view-container");
         if (container) {
@@ -30788,7 +30939,9 @@
           const newInput = document.getElementById("valuation-search-input");
           if (newInput) {
             newInput.focus();
-            newInput.setSelectionRange(newInput.value.length, newInput.value.length);
+            const posStart = typeof selStart === "number" ? Math.min(selStart, newInput.value.length) : newInput.value.length;
+            const posEnd = typeof selEnd === "number" ? Math.min(selEnd, newInput.value.length) : posStart;
+            newInput.setSelectionRange(posStart, posEnd);
           }
         }
       });
@@ -31943,8 +32096,13 @@
   }
 
   window.__onIpoSearchInput = function (inputEl) {
-    const pos = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : (inputEl.value || "").length;
     State.ipoSearchQuery = inputEl.value || "";
+    const tableWrap = document.getElementById("ipoGuruTableContainer");
+    if (tableWrap && typeof window.__renderIPOTimetableTableOnly === "function") {
+      tableWrap.innerHTML = window.__renderIPOTimetableTableOnly();
+      return;
+    }
+    const pos = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : (inputEl.value || "").length;
     renderActiveView();
     const fresh = document.getElementById("ipoGuruSearchInput");
     if (fresh) {
@@ -31953,17 +32111,25 @@
     }
   };
 
-  function renderIPOTimetable() {
+  function getIPOTimetableContext() {
     const openList = IPO_CURRENT.map(i => ({ ...i, status: "open" }));
     const upcomingList = IPO_UPCOMING.map(i => ({ ...i, status: "upcoming" }));
     const awaitingList = IPO_AWAITING.map(i => ({ ...i, status: "awaiting" }));
     const all = [...openList, ...upcomingList, ...awaitingList];
+    return { openList, upcomingList, awaitingList, all };
+  }
+
+  function renderIPOTimetableTableCard() {
+    const { openList, upcomingList, awaitingList, all } = getIPOTimetableContext();
 
     const statusFilter = State.ipoFilterStatus || "open";
     const typeFilter = State.ipoFilterType || "all";
     const searchQ = (State.ipoSearchQuery || "").trim().toLowerCase();
 
     const getDaysLeftInfo = (ipo) => {
+      if (ipo.status === "listed") {
+        return { pill: "● Listed", cls: "open", sub: ipo.listing && ipo.listing !== "TBA" ? `Listed ${formatDateDDMMYY(ipo.listing)}` : "Listed" };
+      }
       if (ipo.status === "upcoming") {
         return { pill: "◷ Upcoming", cls: "upcoming", sub: ipo.opens && ipo.opens !== "TBA" ? `Opens ${formatDateDDMMYY(ipo.opens)}` : "Dates TBA" };
       }
@@ -31987,13 +32153,47 @@
       return m ? parseFloat(m[1]) : -1;
     };
 
-    const basePool = statusFilter === "open"
-      ? openList
-      : statusFilter === "upcoming"
-        ? upcomingList
-        : statusFilter === "awaiting"
-          ? awaitingList
-          : all;
+    let basePool;
+    if (searchQ) {
+      // When searching, search across all timetable statuses plus recently listed IPO_PERF entries
+      const seenKeys = new Set(all.map(i => `${(i.symbol || "").toUpperCase()}|${(i.company || "").toLowerCase()}`));
+      const listedExtras = [];
+      if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+        for (const r of IPO_PERF) {
+          const comp = r[0] || "";
+          const sym = r[9] || "";
+          const key = `${sym.toUpperCase()}|${comp.toLowerCase()}`;
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
+          const gainNum = Number(r[5]);
+          const cmpNum = Number(r[6]);
+          listedExtras.push({
+            company: comp,
+            symbol: sym,
+            status: "listed",
+            listing: r[1] || "TBA",
+            issuePrice: r[2],
+            priceMax: r[2],
+            size: r[3] ? `₹${formatNumber(r[3], 0)} Cr` : "TBA",
+            type: "Mainboard",
+            exchange: "NSE / BSE",
+            subscribed: Number.isFinite(gainNum) ? `${gainNum >= 0 ? "+" : ""}${formatNumber(gainNum, 1)}% Day 1` : "Listed",
+            gmp: Number.isFinite(cmpNum) && Number.isFinite(Number(r[2])) ? Number((cmpNum - Number(r[2])).toFixed(2)) : null,
+            gmpPct: Number.isFinite(cmpNum) && Number(r[2]) > 0 ? ((cmpNum - Number(r[2])) / Number(r[2])) * 100 : null,
+            _cmp: Number.isFinite(cmpNum) ? cmpNum : null
+          });
+        }
+      }
+      basePool = [...all, ...listedExtras];
+    } else {
+      basePool = statusFilter === "open"
+        ? openList
+        : statusFilter === "upcoming"
+          ? upcomingList
+          : statusFilter === "awaiting"
+            ? awaitingList
+            : all;
+    }
 
     const filtered = basePool.filter(ipo => {
       const isSme = String(ipo.type || ipo.category || "").toUpperCase() === "SME";
@@ -32013,57 +32213,6 @@
       }
       return 0;
     });
-
-    const withGmp = all.filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
-    const activeWithGmp = [...openList, ...upcomingList].filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
-    const positiveGmpCount = activeWithGmp.filter(i => Number(i.gmp) > 0).length;
-    const topGmpIssue = [...activeWithGmp].sort((a, b) => (Number(b.gmpPct) || 0) - (Number(a.gmpPct) || 0))[0];
-    const attachedOpinionsCount = all.filter(i => !!findIPOPdfForIssue(i)).length;
-
-    const kpiStrip = `
-      <div class="ipo-kpi-grid" style="margin-bottom:14px">
-        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="open" style="cursor:pointer" title="Show Open IPOs">
-          <div class="ipo-kpi-label">Open for Bidding</div>
-          <div class="ipo-kpi-val val-green">${openList.length} Live</div>
-          <div class="ipo-kpi-sub">${openList.filter(i => String(i.type).toUpperCase() !== "SME").length} Mainboard · ${openList.filter(i => String(i.type).toUpperCase() === "SME").length} SME</div>
-        </div>
-        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="upcoming" style="cursor:pointer" title="Show Upcoming IPOs">
-          <div class="ipo-kpi-label">Upcoming &amp; Awaiting</div>
-          <div class="ipo-kpi-val">${upcomingList.length} + ${awaitingList.length}</div>
-          <div class="ipo-kpi-sub">${upcomingList.length} Upcoming · ${awaitingList.length} Awaiting Listing</div>
-        </div>
-        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs">
-          <div class="ipo-kpi-label">Top Rumors (Est.)</div>
-          <div class="ipo-kpi-val ${topGmpIssue && Number(topGmpIssue.gmp) > 0 ? "val-green" : ""}">${topGmpIssue ? `${Number(topGmpIssue.gmp) >= 0 ? "+" : ""}₹${formatNumber(Number(topGmpIssue.gmp), 0)}${topGmpIssue.gmpPct != null ? ` (${formatNumber(Number(topGmpIssue.gmpPct), 1)}%)` : ""}` : "—"}</div>
-          <div class="ipo-kpi-sub">${topGmpIssue ? `${escapeHtml(topGmpIssue.company)} · ${positiveGmpCount} positive` : "Awaiting updates"}</div>
-        </div>
-        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs with Our Opinion">
-          <div class="ipo-kpi-label">Our Research Notes</div>
-          <div class="ipo-kpi-val">${attachedOpinionsCount} PDF${attachedOpinionsCount === 1 ? "" : "s"}</div>
-          <div class="ipo-kpi-sub">Curated in Our Opinion column</div>
-        </div>
-      </div>`;
-
-    const toolbar = `
-      <div class="ipoguru-toolbar" style="justify-content:space-between;gap:12px;">
-        <div class="mc-search-wrap ipoguru-search-wrap" style="min-width:240px;max-width:300px;flex:0 1 280px;">
-          <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="ipoGuruSearchInput" type="search" class="mc-search-input ipoguru-search-input" placeholder="Search IPO name or exchange..." value="${escapeHtml(State.ipoSearchQuery || "")}" oninput="window.__onIpoSearchInput && window.__onIpoSearchInput(this)" />
-        </div>
-        <div class="ipoguru-filter-groups">
-          <div class="ipoguru-pill-group" role="group" aria-label="IPO Status Filter">
-            <button type="button" class="ipoguru-pill ${statusFilter === "open" ? "active" : ""}" data-action="ipo-filter-status" data-status="open">Open (${openList.length})</button>
-            <button type="button" class="ipoguru-pill ${statusFilter === "upcoming" ? "active" : ""}" data-action="ipo-filter-status" data-status="upcoming">Upcoming (${upcomingList.length})</button>
-            <button type="button" class="ipoguru-pill ${statusFilter === "awaiting" ? "active" : ""}" data-action="ipo-filter-status" data-status="awaiting">Awaiting Listing (${awaitingList.length})</button>
-            <button type="button" class="ipoguru-pill ${statusFilter === "all" ? "active" : ""}" data-action="ipo-filter-status" data-status="all">All (${all.length})</button>
-          </div>
-          <div class="ipoguru-pill-group" role="group" aria-label="IPO Category Filter">
-            <button type="button" class="ipoguru-pill ${typeFilter === "all" ? "active" : ""}" data-action="ipo-filter-type" data-type="all">All</button>
-            <button type="button" class="ipoguru-pill ${typeFilter === "mainboard" ? "active" : ""}" data-action="ipo-filter-type" data-type="mainboard">Mainboard</button>
-            <button type="button" class="ipoguru-pill ${typeFilter === "sme" ? "active" : ""}" data-action="ipo-filter-type" data-type="sme">SME</button>
-          </div>
-        </div>
-      </div>`;
 
     let rows = filtered.map(ipo => {
       const isSme = String(ipo.type || ipo.category || "").toUpperCase() === "SME";
@@ -32145,11 +32294,9 @@
     }
 
     return `
-      ${kpiStrip}
-      ${toolbar}
       <div class="table-card-container">
         <div class="table-summary-bar">
-          <span class="match-counter-text">Showing ${filtered.length} Issues · ${openList.length} Open, ${upcomingList.length} Upcoming, ${awaitingList.length} Awaiting Listing</span>
+          <span class="match-counter-text">Showing ${filtered.length} Issues${searchQ ? " (all statuses + listed)" : ""} · ${openList.length} Open, ${upcomingList.length} Upcoming, ${awaitingList.length} Awaiting Listing</span>
           <span style="font-size:11px;color:var(--mu)">Sorted by Closing Soonest · NSE &amp; BSE Mainboard + SME</span>
         </div>
         <div class="table-scroll-wrapper">
@@ -32174,7 +32321,71 @@
             <tbody>${rows}</tbody>
           </table>
         </div>
-      </div>
+      </div>`;
+  }
+
+  window.__renderIPOTimetableTableOnly = renderIPOTimetableTableCard;
+
+  function renderIPOTimetable() {
+    const { openList, upcomingList, awaitingList, all } = getIPOTimetableContext();
+    const statusFilter = State.ipoFilterStatus || "open";
+    const typeFilter = State.ipoFilterType || "all";
+
+    const withGmp = all.filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
+    const activeWithGmp = [...openList, ...upcomingList].filter(i => i.gmp != null && Number.isFinite(Number(i.gmp)));
+    const positiveGmpCount = activeWithGmp.filter(i => Number(i.gmp) > 0).length;
+    const topGmpIssue = [...activeWithGmp].sort((a, b) => (Number(b.gmpPct) || 0) - (Number(a.gmpPct) || 0))[0];
+    const attachedOpinionsCount = all.filter(i => !!findIPOPdfForIssue(i)).length;
+
+    const kpiStrip = `
+      <div class="ipo-kpi-grid" style="margin-bottom:14px">
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="open" style="cursor:pointer" title="Show Open IPOs">
+          <div class="ipo-kpi-label">Open for Bidding</div>
+          <div class="ipo-kpi-val val-green">${openList.length} Live</div>
+          <div class="ipo-kpi-sub">${openList.filter(i => String(i.type).toUpperCase() !== "SME").length} Mainboard · ${openList.filter(i => String(i.type).toUpperCase() === "SME").length} SME</div>
+        </div>
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="upcoming" style="cursor:pointer" title="Show Upcoming IPOs">
+          <div class="ipo-kpi-label">Upcoming &amp; Awaiting</div>
+          <div class="ipo-kpi-val">${upcomingList.length} + ${awaitingList.length}</div>
+          <div class="ipo-kpi-sub">${upcomingList.length} Upcoming · ${awaitingList.length} Awaiting Listing</div>
+        </div>
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs">
+          <div class="ipo-kpi-label">Top Rumors (Est.)</div>
+          <div class="ipo-kpi-val ${topGmpIssue && Number(topGmpIssue.gmp) > 0 ? "val-green" : ""}">${topGmpIssue ? `${Number(topGmpIssue.gmp) >= 0 ? "+" : ""}₹${formatNumber(Number(topGmpIssue.gmp), 0)}${topGmpIssue.gmpPct != null ? ` (${formatNumber(Number(topGmpIssue.gmpPct), 1)}%)` : ""}` : "—"}</div>
+          <div class="ipo-kpi-sub">${topGmpIssue ? `${escapeHtml(topGmpIssue.company)} · ${positiveGmpCount} positive` : "Awaiting updates"}</div>
+        </div>
+        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs with Our Opinion">
+          <div class="ipo-kpi-label">Our Research Notes</div>
+          <div class="ipo-kpi-val">${attachedOpinionsCount} PDF${attachedOpinionsCount === 1 ? "" : "s"}</div>
+          <div class="ipo-kpi-sub">Curated in Our Opinion column</div>
+        </div>
+      </div>`;
+
+    const toolbar = `
+      <div class="ipoguru-toolbar" style="justify-content:space-between;gap:12px;">
+        <div class="mc-search-wrap ipoguru-search-wrap" style="min-width:240px;max-width:300px;flex:0 1 280px;">
+          <span class="mc-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input id="ipoGuruSearchInput" type="search" class="mc-search-input ipoguru-search-input" placeholder="Search IPO name or symbol..." value="${escapeHtml(State.ipoSearchQuery || "")}" oninput="window.__onIpoSearchInput && window.__onIpoSearchInput(this)" />
+        </div>
+        <div class="ipoguru-filter-groups">
+          <div class="ipoguru-pill-group" role="group" aria-label="IPO Status Filter">
+            <button type="button" class="ipoguru-pill ${statusFilter === "open" ? "active" : ""}" data-action="ipo-filter-status" data-status="open">Open (${openList.length})</button>
+            <button type="button" class="ipoguru-pill ${statusFilter === "upcoming" ? "active" : ""}" data-action="ipo-filter-status" data-status="upcoming">Upcoming (${upcomingList.length})</button>
+            <button type="button" class="ipoguru-pill ${statusFilter === "awaiting" ? "active" : ""}" data-action="ipo-filter-status" data-status="awaiting">Awaiting Listing (${awaitingList.length})</button>
+            <button type="button" class="ipoguru-pill ${statusFilter === "all" ? "active" : ""}" data-action="ipo-filter-status" data-status="all">All (${all.length})</button>
+          </div>
+          <div class="ipoguru-pill-group" role="group" aria-label="IPO Category Filter">
+            <button type="button" class="ipoguru-pill ${typeFilter === "all" ? "active" : ""}" data-action="ipo-filter-type" data-type="all">All</button>
+            <button type="button" class="ipoguru-pill ${typeFilter === "mainboard" ? "active" : ""}" data-action="ipo-filter-type" data-type="mainboard">Mainboard</button>
+            <button type="button" class="ipoguru-pill ${typeFilter === "sme" ? "active" : ""}" data-action="ipo-filter-type" data-type="sme">SME</button>
+          </div>
+        </div>
+      </div>`;
+
+    return `
+      ${kpiStrip}
+      ${toolbar}
+      <div id="ipoGuruTableContainer">${renderIPOTimetableTableCard()}</div>
       <div class="ipoguru-disclaimer">
         <span>Note: Grey Market Premium (GMP) &amp; Est. Listing figures are unofficial market indicators and may fluctuate rapidly.</span>
         <span>Auto-cached 15 min · Owner PDFs via Our Opinion</span>
@@ -32343,7 +32554,7 @@
                 <th style="text-align:right">Current Price (₹)</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="ipo-tracker-tbody">
               ${rows || `<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:32px">No results found.</td></tr>`}
             </tbody>
           </table>
@@ -34998,6 +35209,16 @@
       countBadge.textContent = `${getFilteredDeals().length} Deals`;
     }
 
+    const clearIcon = document.getElementById("deals-search-clear-icon");
+    if (clearIcon) {
+      const hasDealsQuery = (State.dealsSelectedStock && State.dealsSelectedStock !== "all") || Boolean(State.dealsSearch && State.dealsSearch.trim());
+      if (hasDealsQuery) {
+        clearIcon.style.removeProperty("display");
+      } else {
+        clearIcon.style.setProperty("display", "none", "important");
+      }
+    }
+
     // Update Quick Chips Scroll
     const chipsWrap = document.getElementById("deals-quick-chips-scroll");
     if (chipsWrap) {
@@ -35142,9 +35363,7 @@
                 autocomplete="off"
                 spellcheck="false"
               >
-              ${((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') || State.dealsSearch) ? `
-                <button id="deals-search-clear-icon" class="mc-search-clear" title="Clear search">✕</button>
-              ` : ''}
+              <button id="deals-search-clear-icon" class="mc-search-clear" title="Clear search" style="${((State.dealsSelectedStock && State.dealsSelectedStock !== 'all') || State.dealsSearch) ? '' : 'display:none !important;'}">✕</button>
               <div id="deals-stock-suggestions" class="deals-stock-suggestions" style="display:none;"></div>
             </div>
 
@@ -35264,15 +35483,6 @@
       });
     }
 
-    // Client/Counterparty Search Input
-    const searchInput = document.getElementById("deals-search-input");
-    if (searchInput) {
-      searchInput.addEventListener("input", e => {
-        State.dealsSearch = e.target.value;
-        renderDealsContent();
-      });
-    }
-
     // Stock Search Input & Autocomplete Popover
     const stockSearchInput = document.getElementById("deals-stock-search-input");
     const suggestionsPanel = document.getElementById("deals-stock-suggestions");
@@ -35346,63 +35556,20 @@
       });
     }
 
-    // Click outside closes suggestion popover
-    document.addEventListener("click", e => {
-      if (!e.target.closest(".deals-search-input-wrap")) {
-        const p = document.getElementById("deals-stock-suggestions");
-        if (p) p.style.display = "none";
-      }
+    // Click outside closes suggestion popover (bind once)
+    if (!window._dealsDocClickBound) {
+      window._dealsDocClickBound = true;
+      document.addEventListener("click", e => {
+        if (!document.querySelector(".deals-container")) return;
+        if (!e.target.closest(".deals-search-input-wrap")) {
+          const p = document.getElementById("deals-stock-suggestions");
+          if (p) p.style.display = "none";
+        }
 
-      // Suggestion item selection
-      const suggestionItem = e.target.closest("[data-select-stock]");
-      if (suggestionItem) {
-        const stk = suggestionItem.getAttribute("data-select-stock");
-        State.dealsSelectedStock = stk;
-        State.dealsSearch = "";
-        const input = document.getElementById("deals-stock-search-input");
-        if (input) input.value = stk;
-        const p = document.getElementById("deals-stock-suggestions");
-        if (p) p.style.display = "none";
-        renderDealsContent();
-        return;
-      }
-
-      // Quick Stock Chip click
-      const chip = e.target.closest("[data-deals-stock-chip]");
-      if (chip) {
-        const stk = chip.getAttribute("data-deals-stock-chip");
-        State.dealsSelectedStock = stk;
-        State.dealsSearch = "";
-        const input = document.getElementById("deals-stock-search-input");
-        if (input) input.value = stk === "all" ? "" : stk;
-        const p = document.getElementById("deals-stock-suggestions");
-        if (p) p.style.display = "none";
-        renderDealsContent();
-        return;
-      }
-
-      // Clear / Reset buttons
-      if (e.target.closest("#deals-clear-all-stock-filter-btn, #deals-search-clear-icon, #deals-reset-banner-btn")) {
-        State.dealsSelectedStock = "all";
-        State.dealsSearch = "";
-        const input = document.getElementById("deals-stock-search-input");
-        if (input) input.value = "";
-        const input2 = document.getElementById("deals-search-input");
-        if (input2) input2.value = "";
-        const sel = document.getElementById("deals-stock-select");
-        if (sel) sel.value = "all";
-        const p = document.getElementById("deals-stock-suggestions");
-        if (p) p.style.display = "none";
-        renderDealsContent();
-        return;
-      }
-
-      // Stock row filter click from table
-      const filterBtn = e.target.closest("[data-action='filter-deal-stock']");
-      if (filterBtn) {
-        e.stopPropagation();
-        const stk = filterBtn.getAttribute("data-stock");
-        if (stk) {
+        // Suggestion item selection
+        const suggestionItem = e.target.closest("[data-select-stock]");
+        if (suggestionItem) {
+          const stk = suggestionItem.getAttribute("data-select-stock");
           State.dealsSelectedStock = stk;
           State.dealsSearch = "";
           const input = document.getElementById("deals-stock-search-input");
@@ -35410,11 +35577,56 @@
           const p = document.getElementById("deals-stock-suggestions");
           if (p) p.style.display = "none";
           renderDealsContent();
-          showToast(`Filtered deals for ${stk}`, "🎯");
+          return;
         }
-        return;
-      }
-    });
+
+        // Quick Stock Chip click
+        const chip = e.target.closest("[data-deals-stock-chip]");
+        if (chip) {
+          const stk = chip.getAttribute("data-deals-stock-chip");
+          State.dealsSelectedStock = stk;
+          State.dealsSearch = "";
+          const input = document.getElementById("deals-stock-search-input");
+          if (input) input.value = stk === "all" ? "" : stk;
+          const p = document.getElementById("deals-stock-suggestions");
+          if (p) p.style.display = "none";
+          renderDealsContent();
+          return;
+        }
+
+        // Clear / Reset buttons
+        if (e.target.closest("#deals-clear-all-stock-filter-btn, #deals-search-clear-icon, #deals-reset-banner-btn")) {
+          State.dealsSelectedStock = "all";
+          State.dealsSearch = "";
+          const input = document.getElementById("deals-stock-search-input");
+          if (input) input.value = "";
+          const sel = document.getElementById("deals-stock-select");
+          if (sel) sel.value = "all";
+          const p = document.getElementById("deals-stock-suggestions");
+          if (p) p.style.display = "none";
+          renderDealsContent();
+          return;
+        }
+
+        // Stock row filter click from table
+        const filterBtn = e.target.closest("[data-action='filter-deal-stock']");
+        if (filterBtn) {
+          e.stopPropagation();
+          const stk = filterBtn.getAttribute("data-stock");
+          if (stk) {
+            State.dealsSelectedStock = stk;
+            State.dealsSearch = "";
+            const input = document.getElementById("deals-stock-search-input");
+            if (input) input.value = stk;
+            const p = document.getElementById("deals-stock-suggestions");
+            if (p) p.style.display = "none";
+            renderDealsContent();
+            showToast(`Filtered deals for ${stk}`, "🎯");
+          }
+          return;
+        }
+      });
+    }
 
     // Sync Button
     const syncBtn = document.getElementById("deals-sync-btn");
@@ -35975,7 +36187,7 @@
           <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:540px;">
             <div style="position:relative;width:100%;">
               <input type="text" id="news-search-input" class="screener-input" placeholder="Search Moneycontrol news, stock ticker or company (e.g. Tata, Reliance)..." value="${escapeHtml(State.newsQuery || '')}" style="width:100%;padding:9px 36px 9px 14px;font-size:13px;border-radius:var(--radius-sm);" />
-              ${State.newsQuery ? `<button id="news-clear-search-btn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px;padding:2px 6px;" title="Clear search">✕</button>` : ''}
+              <button id="news-clear-search-btn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px;padding:2px 6px;${State.newsQuery ? '' : 'display:none;'}" title="Clear search">✕</button>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -36007,26 +36219,32 @@
       });
     }
 
-    // Search input
+    // Search input & Clear search button
     const searchInput = document.getElementById("news-search-input");
+    const clearBtn = document.getElementById("news-clear-search-btn");
+    let newsDebounceTimer = null;
     if (searchInput) {
-      let debounceTimer = null;
       searchInput.addEventListener("input", e => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
+        if (clearBtn) {
+          clearBtn.style.display = e.target.value ? "" : "none";
+        }
+        clearTimeout(newsDebounceTimer);
+        newsDebounceTimer = setTimeout(() => {
           State.newsQuery = e.target.value.trim();
           NewsLiveService.fetchNews("all", State.newsQuery, true);
         }, 450);
       });
     }
 
-    // Clear search button
-    const clearBtn = document.getElementById("news-clear-search-btn");
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
+        clearTimeout(newsDebounceTimer);
         State.newsQuery = "";
         const sInput = document.getElementById("news-search-input");
-        if (sInput) sInput.value = "";
+        if (sInput) {
+          sInput.value = "";
+          sInput.focus();
+        }
         clearBtn.style.display = "none";
         NewsLiveService.fetchNews("all", "", true);
       });
@@ -38130,6 +38348,35 @@
     };
     container.style.zoom = VIEW_ZOOM_MAP[State.view] || "100%";
 
+    // Cancel any in-flight chunked screener row pump before re-rendering
+    if (typeof window !== "undefined") {
+      if (window._screenerChunkRaf) {
+        cancelAnimationFrame(window._screenerChunkRaf);
+        window._screenerChunkRaf = null;
+      }
+      window._screenerRenderToken = (window._screenerRenderToken || 0) + 1;
+    }
+
+    // Preserve live screener search input without tearing down its DOM node if already mounted
+    let _preserveScreenerSearch = null;
+    if (State.view === "screener") {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === "screener-search-input" || activeEl.id === "screener-table-search-input")) {
+        State.searchQuery = activeEl.value;
+        const existingTbody = container.querySelector(".screener-table tbody") || container.querySelector(".data-table-main tbody");
+        if (existingTbody && typeof updateScreenerResultsInPlace === "function") {
+          updateScreenerResultsInPlace();
+          return;
+        }
+        _preserveScreenerSearch = {
+          id: activeEl.id,
+          value: activeEl.value,
+          start: activeEl.selectionStart,
+          end: activeEl.selectionEnd
+        };
+      }
+    }
+
     // Dispatch view
     switch (State.view) {
       case "home":
@@ -38139,6 +38386,20 @@
       case "screener":
         container.innerHTML = renderScreenerView();
         if (typeof initScreenerChipsStarBorder === "function") initScreenerChipsStarBorder();
+        if (_preserveScreenerSearch) {
+          const restoredInp = document.getElementById(_preserveScreenerSearch.id);
+          if (restoredInp) {
+            if (restoredInp.value !== _preserveScreenerSearch.value) {
+              restoredInp.value = _preserveScreenerSearch.value;
+            }
+            restoredInp.focus({ preventScroll: true });
+            try {
+              const s = _preserveScreenerSearch.start !== null ? _preserveScreenerSearch.start : restoredInp.value.length;
+              const e = _preserveScreenerSearch.end !== null ? _preserveScreenerSearch.end : s;
+              restoredInp.setSelectionRange(s, e);
+            } catch (_) { }
+          }
+        }
         if (typeof syncVisibleScreenerQuotes === "function") syncVisibleScreenerQuotes();
         break;
       case "breadth":
@@ -39171,6 +39432,7 @@
         document.querySelectorAll(".symbol-filter-pill").forEach(p => p.classList.remove("active"));
         sFilterPill.classList.add("active");
         activeSymbolSearchFilter = sFilterPill.dataset.symbolFilter || "all";
+        symbolSearchActiveIndex = 0;
         const input = document.getElementById("symbol-search-input");
         renderSymbolSearchResults(input ? input.value : "", activeSymbolSearchFilter);
         return;
@@ -40405,66 +40667,61 @@
 
     // Real-time Sector Indices Search input
     document.addEventListener("input", e => {
+      if (e.target && e.target.id === "symbol-search-input") {
+        symbolSearchActiveIndex = 0;
+        renderSymbolSearchResults(e.target.value, activeSymbolSearchFilter);
+        return;
+      }
       if (e.target && (e.target.id === "screener-search-input" || e.target.id === "screener-table-search-input")) {
         const activeId = e.target.id;
         State.searchQuery = e.target.value;
+        const clearBtn = document.getElementById("screener-clear-search");
+        if (clearBtn) {
+          if (State.searchQuery) {
+            clearBtn.style.removeProperty("display");
+          } else {
+            clearBtn.style.setProperty("display", "none", "important");
+          }
+        }
         State.screenerPage = 1;
         clearTimeout(window._screenerSearchTimer);
         window._screenerSearchTimer = setTimeout(() => {
           const curInp = document.getElementById(activeId);
-          const wasFocused = curInp && document.activeElement === curInp;
-          const liveStart = curInp ? curInp.selectionStart : null;
-          const liveEnd = curInp ? curInp.selectionEnd : null;
           if (curInp) State.searchQuery = curInp.value;
-          renderActiveView();
-          if (wasFocused) {
-            const restoreCaret = () => {
-              const inp = document.getElementById(activeId);
-              if (!inp) return;
-              inp.focus({ preventScroll: true });
-              const pos = liveStart !== null ? liveStart : inp.value.length;
-              const end = liveEnd !== null ? liveEnd : pos;
-              try { inp.setSelectionRange(pos, end); } catch (_) { }
-            };
-            restoreCaret();
-            requestAnimationFrame(restoreCaret);
+          if (typeof updateScreenerResultsInPlace === "function") {
+            updateScreenerResultsInPlace();
+          } else {
+            renderActiveView();
           }
-        }, 160);
+        }, 120);
         return;
       }
       if (e.target.id === "ipo-search-box") {
         const input = e.target;
-        const selectionStart = input.selectionStart;
-        const selectionEnd = input.selectionEnd;
         State.ipoSearch = input.value;
-        renderActiveView();
+        const updateTrackerBody = () => {
+          const tbody = document.getElementById("ipo-tracker-tbody");
+          if (tbody) {
+            const rowsHtml = getFilteredIPOTrackerRows().map(r => renderIPOTrackerRow(r)).join("");
+            tbody.innerHTML = rowsHtml || `<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:32px">No results found.</td></tr>`;
+            return true;
+          }
+          return false;
+        };
+        if (!updateTrackerBody()) {
+          renderActiveView();
+        }
         clearTimeout(IPOLiveService.searchTimer);
         const query = State.ipoSearch.trim();
         if (query.length >= 2) {
           IPOLiveService.searchTimer = setTimeout(async () => {
             await IPOLiveService.searchLive(query);
             if (State.view === "ipo" && State.ipoSearch.trim() === query) {
-              const curIpo = document.getElementById("ipo-search-box");
-              const hadFocus = curIpo && document.activeElement === curIpo;
-              const sPos = curIpo ? curIpo.selectionStart : null;
-              const ePos = curIpo ? curIpo.selectionEnd : null;
-              renderActiveView();
-              if (hadFocus) {
-                const nextIpo = document.getElementById("ipo-search-box");
-                if (nextIpo) {
-                  nextIpo.focus({ preventScroll: true });
-                  try { nextIpo.setSelectionRange(sPos ?? nextIpo.value.length, ePos ?? nextIpo.value.length); } catch (_) { }
-                }
+              if (!updateTrackerBody()) {
+                renderActiveView();
               }
             }
           }, 350);
-        }
-        const refreshedInput = document.getElementById("ipo-search-box");
-        if (refreshedInput) {
-          refreshedInput.focus({ preventScroll: true });
-          if (selectionStart !== null && selectionEnd !== null) {
-            refreshedInput.setSelectionRange(selectionStart, selectionEnd);
-          }
         }
       } else if (e.target.id === "sector-indices-search") {
         const input = e.target;
@@ -40572,13 +40829,26 @@
     // Clear All Filters in Screener
     document.addEventListener("click", e => {
 
-      if (e.target.id === "screener-clear-search") {
+      const clearSearchBtn = e.target.closest ? e.target.closest("#screener-clear-search") : (e.target.id === "screener-clear-search" ? e.target : null);
+      if (clearSearchBtn) {
+        clearTimeout(window._screenerSearchTimer);
         State.searchQuery = "";
         State.screenerPage = 1;
-        renderActiveView();
+        const inp = document.getElementById("screener-search-input") || document.getElementById("screener-table-search-input");
+        if (inp) {
+          inp.value = "";
+          inp.focus({ preventScroll: true });
+        }
+        clearSearchBtn.style.setProperty("display", "none", "important");
+        if (typeof updateScreenerResultsInPlace === "function") {
+          updateScreenerResultsInPlace();
+        } else {
+          renderActiveView();
+        }
         return;
       }
       if (e.target.id === "screener-clear-all") {
+        clearTimeout(window._screenerSearchTimer);
         State.marketCap = "all";
         State.sector = "all";
         State.selectedPresets = [];
@@ -40661,8 +40931,37 @@
       }
     });
 
-    // Close any open modal on Escape key
+    // Close any open modal on Escape key + Symbol Search keyboard navigation
     document.addEventListener("keydown", e => {
+      const sm = document.getElementById("symbol-search-modal");
+      const symbolModalOpen = sm && sm.style.display !== "none";
+
+      if (symbolModalOpen && (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter")) {
+        const items = Array.from(document.querySelectorAll("#symbol-search-results .symbol-search-item"));
+        if (items.length > 0) {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            symbolSearchActiveIndex = (symbolSearchActiveIndex + 1) % items.length;
+            items.forEach((el, idx) => el.classList.toggle("selected", idx === symbolSearchActiveIndex));
+            items[symbolSearchActiveIndex].scrollIntoView({ block: "nearest" });
+            return;
+          }
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            symbolSearchActiveIndex = (symbolSearchActiveIndex - 1 + items.length) % items.length;
+            items.forEach((el, idx) => el.classList.toggle("selected", idx === symbolSearchActiveIndex));
+            items[symbolSearchActiveIndex].scrollIntoView({ block: "nearest" });
+            return;
+          }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const targetItem = items[symbolSearchActiveIndex] || items[0];
+            if (targetItem) targetItem.click();
+            return;
+          }
+        }
+      }
+
       if (e.key === "Escape") {
         const tm = document.getElementById("ticker-modal");
         const um = document.getElementById("user-profile-modal");
@@ -40671,8 +40970,10 @@
         const anyModalOpen = (tm && tm.style.display !== "none") ||
                              (um && um.style.display !== "none") ||
                              (up && up.style.display !== "none") ||
-                             (hm && hm.style.display !== "none");
+                             (hm && hm.style.display !== "none") ||
+                             symbolModalOpen;
         closeEventsDayModal();
+        if (symbolModalOpen) closeSymbolSearchModal();
         if (hm && hm.style.display !== "none") hm.style.display = "none";
         if (tm && tm.style.display !== "none") tm.style.display = "none";
         if (um && um.style.display !== "none") um.style.display = "none";
@@ -41224,13 +41525,17 @@
 
   document.addEventListener("input", e => {
     if (e.target && e.target.id === "portfolio-search-input") {
+      const selStart = e.target.selectionStart;
+      const selEnd = e.target.selectionEnd;
       State.portfolioSearch = e.target.value;
       if (State.view === "portfolio") {
         renderActiveView();
         const inp = document.getElementById("portfolio-search-input");
         if (inp) {
           inp.focus();
-          inp.setSelectionRange(inp.value.length, inp.value.length);
+          const posStart = typeof selStart === "number" ? Math.min(selStart, inp.value.length) : inp.value.length;
+          const posEnd = typeof selEnd === "number" ? Math.min(selEnd, inp.value.length) : posStart;
+          inp.setSelectionRange(posStart, posEnd);
         }
       }
     }

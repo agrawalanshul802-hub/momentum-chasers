@@ -7430,8 +7430,19 @@ const server = http.createServer(async (req, res) => {
 
     const qLower = q.toLowerCase();
 
-    // 1. Search local registry first
-    const localMatches = IPO_PERFORMANCE_REGISTRY.filter(r => {
+    // 1. Search local registry + cached live performance list
+    const diskPerf = (() => {
+      try {
+        const ipoCacheFile = path.join(__dirname, 'data', 'ipo-live-cache.json');
+        if (fs.existsSync(ipoCacheFile)) {
+          const disk = JSON.parse(fs.readFileSync(ipoCacheFile, 'utf8'));
+          return Array.isArray(disk.performance) ? disk.performance : [];
+        }
+      } catch (_) { }
+      return [];
+    })();
+    const localPool = [...IPO_PERFORMANCE_REGISTRY, ...diskPerf];
+    const localMatches = localPool.filter(r => {
       const comp = (r[0] || '').toLowerCase();
       const sym = (r[9] || '').toLowerCase();
       return comp.includes(qLower) || sym.includes(qLower);
