@@ -6602,6 +6602,15 @@
           if (raw !== null) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
+              // One-time cleanup of legacy auto-seeded demo holdings on guest accounts
+              const legacyDemoIds = new Set(["h_ttkprestig", "h_infy", "h_reliance", "h_hdfcbank", "h_suraksha", "h_tcs", "h_paytm"]);
+              const userEmail = (typeof State !== "undefined" && State.user && State.user.email) ? String(State.user.email).toLowerCase() : "";
+              const isGuest = !userEmail || userEmail === "guest@momentumchasers.in";
+              if (isGuest && parsed.length > 0 && parsed.every(h => h && legacyDemoIds.has(h.id)) && !localStorage.getItem("mc_guest_demo_cleared_v1")) {
+                localStorage.setItem("mc_guest_demo_cleared_v1", "1");
+                localStorage.setItem(this.STORAGE_KEY, "[]");
+                return [];
+              }
               let needsRepair = false;
               parsed.forEach((h, idx) => {
                 if (!h.id) h.id = "h_" + (h.symbol || "stock").toLowerCase() + "_" + idx;
@@ -31454,7 +31463,7 @@
               </tr>
             </thead>
             <tbody>
-              ${rows || `<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:36px">No holdings found matching criteria. Tap <strong>+ Add holding</strong> to add a position.</td></tr>`}
+              ${rows || `<tr><td colspan="9" style="text-align:center;color:var(--mu);padding:36px">No holdings found matching criteria. Tap <strong>+ Add holding</strong> to add a position.${allHoldings.length === 0 ? ` <button type="button" onclick="DematPortfolioService.saveHoldings(DematPortfolioService.getDefaultHoldings()); renderActiveView();" style="margin-left:10px;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--sf2);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;">Load Sample Portfolio</button>` : ''}</td></tr>`}
             </tbody>
           </table>
         </div>
