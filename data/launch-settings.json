@@ -6,12 +6,5 @@
   "announcementEnabled": true,
   "announcementText": "hello",
   "announcementTone": "success",
-  "announcementHistory": [
-    {
-      "id": "ann_mxqgcwuk",
-      "text": "hello",
-      "tone": "success",
-      "createdAt": "2026-12-16T18:17:04.076Z"
-    }
-  ]
+  "announcementHistory": []
 }
