@@ -12674,7 +12674,7 @@
     if (!sym) return ST[0];
     let cleanSym = String(sym).trim().toUpperCase();
     if (typeof resolveStockSymbol === "function") {
-      cleanSym = resolveStockSymbol(cleanSym) || cleanSym;
+      cleanSym = resolveStockSymbol(cleanSym, false) || cleanSym;
     }
     const found = ST.find(s => s[0] === cleanSym || s[0] === sym);
     if (found) return found;
@@ -12803,7 +12803,76 @@
       }
     }
 
-    return ST[0] || [cleanSym, "MC", "Equities", 500, 1.0, "abr", "a", 1, { name: cleanSym, high52: 600, low52: 400 }];
+    // Check liveDealsData for company name & deal price, and cross-match IPO_PERF by normalized name
+    let dealMatch = null;
+    if (typeof liveDealsData !== "undefined" && Array.isArray(liveDealsData)) {
+      dealMatch = liveDealsData.find(d => d && String(d.symbol || "").trim().toUpperCase() === cleanSym) || null;
+    }
+    if (dealMatch && dealMatch.stock && typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+      const normCo = s => String(s || "").toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, "").replace(/[^A-Z0-9]/g, "");
+      const targetNorm = normCo(dealMatch.stock);
+      if (targetNorm) {
+        const ipoByName = IPO_PERF.find(r => r && r[0] && normCo(r[0]) === targetNorm);
+        if (ipoByName) {
+          const p = Number(ipoByName[6]) || Number(ipoByName[4]) || Number(dealMatch.price) || 450;
+          const c = Number(ipoByName[7]) || 0;
+          return [
+            cleanSym,
+            p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
+            "IPO & Recent Listing",
+            p,
+            c,
+            c >= 0 ? "abr" : "c",
+            c >= 0 ? "ab" : "c",
+            1,
+            {
+              pe: null,
+              pb: null,
+              rev: null,
+              profit: null,
+              name: dealMatch.stock || ipoByName[0],
+              high52: Math.round(Math.max(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 1.04 * 100) / 100,
+              low52: Math.round(Math.min(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 0.96 * 100) / 100,
+              results: "Recent Listing",
+              resultsStatus: "Active",
+              currency: "INR",
+              isIpo: true,
+              isNewListing: true,
+              ipoData: ipoByName
+            }
+          ];
+        }
+      }
+    }
+
+    // Check CHART_DATA / LIVE_PRICE_CACHE / dealMatch — never fall back to ST[0] (ABB) for a non-empty symbol
+    const cd = (typeof CHART_DATA !== "undefined" && CHART_DATA[cleanSym]) ? CHART_DATA[cleanSym] : null;
+    const lc = (typeof LIVE_PRICE_CACHE !== "undefined" && LIVE_PRICE_CACHE[cleanSym]) ? LIVE_PRICE_CACHE[cleanSym] : null;
+    const liveP = (lc && Number(lc.price) > 0) ? Number(lc.price)
+      : (cd && Array.isArray(cd.c) && cd.c.length > 0 ? Number(cd.c[cd.c.length - 1])
+        : (dealMatch && Number(dealMatch.price) > 0 ? Number(dealMatch.price) : 0));
+    const liveChg = (lc && Number.isFinite(Number(lc.chg))) ? Number(lc.chg) : 0;
+    const displayName = (dealMatch && dealMatch.stock) ? dealMatch.stock : cleanSym;
+    const pSafe = liveP > 0 ? liveP : 100;
+    return [
+      cleanSym,
+      pSafe > 1000 ? "LC" : pSafe > 200 ? "MC" : "SC",
+      "NSE / BSE",
+      liveP,
+      liveChg,
+      liveChg >= 0 ? "abr" : "c",
+      liveChg >= 0 ? "ab" : "c",
+      0,
+      {
+        pe: null,
+        pb: null,
+        name: displayName,
+        high52: liveP > 0 ? Math.round(liveP * 1.15 * 100) / 100 : 0,
+        low52: liveP > 0 ? Math.round(liveP * 0.85 * 100) / 100 : 0,
+        currency: "INR",
+        isNewListing: true
+      }
+    ];
   };
 
   function formatEmaCrossDateLabel(crossDate, candles, tf) {
@@ -32819,7 +32888,7 @@
     return dp[m][n];
   }
 
-  function resolveStockSymbol(q) {
+  function resolveStockSymbol(q, allowFuzzy = true) {
     if (!q) return null;
     const clean = String(q).trim().toUpperCase().replace(/[^A-Z0-9&-]/g, '');
     if (!clean) return null;
@@ -32838,6 +32907,8 @@
     if (exactPopular) return exactPopular.symbol;
 
     if (STOCK_TYPO_ALIASES[clean]) return STOCK_TYPO_ALIASES[clean];
+
+    if (!allowFuzzy) return clean;
 
     // Fuzzy distance <= 2 across known tickers
     const allKnown = [
