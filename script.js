@@ -31234,7 +31234,7 @@
           <td class="font-mono" style="text-align:right">${formatMoney(buyVal, 0)}</td>
           <td class="font-mono" style="text-align:right">
             ₹${formatNumber(h.cmp, 2)}
-            <div class="holding-cmp-day ${dayChg >= 0 ? 'val-green' : 'val-red'}">${dayChg >= 0 ? '+' : ''}${formatNumber(dayChg, 2)}% today ${dayPL !== 0 ? `(${formatSignedMoney(dayPL, 0)})` : ''}</div>
+            <div class="holding-cmp-day ${dayChg >= 0 ? 'is-pos' : 'is-neg'}">${dayChg >= 0 ? '+' : ''}${formatNumber(dayChg, 2)}% today ${dayPL !== 0 ? `(${formatSignedMoney(dayPL, 0)})` : ''}</div>
           </td>
           <td class="font-mono" style="text-align:right">
             ${formatMoney(curVal, 0)}
@@ -31411,8 +31411,8 @@
             <button class="pill-segment-btn ${State.portfolioFilter === 'loss' ? 'active' : ''}" data-action="set-portfolio-filter" data-filter="loss" title="Positions with overall negative return">Losers (${losersCount})</button>
           </div>
 
-          <div style="display:inline-flex;align-items:center;gap:4px;">
-            <select class="styled-select-input" id="portfolio-sort-select" style="height:32px;padding:2px 10px;font-size:12px;cursor:pointer">
+          <div class="portfolio-sort-group" role="group" aria-label="Sort Holdings">
+            <select class="styled-select-input portfolio-sort-select" id="portfolio-sort-select" style="height:32px;padding:2px 10px;font-size:12px;cursor:pointer">
               <option value="default" ${State.portfolioSort === 'default' ? 'selected' : ''}>Sort: Default order</option>
               <option value="gainPct_desc" ${(State.portfolioSort === 'gainPct_desc' || (State.portfolioSort === 'gainPct' && State.portfolioSortDir !== 'asc')) ? 'selected' : ''}>Sort: % Gain (High to Low ▼)</option>
               <option value="gainPct_asc" ${(State.portfolioSort === 'gainPct_asc' || (State.portfolioSort === 'gainPct' && State.portfolioSortDir === 'asc')) ? 'selected' : ''}>Sort: % Gain (Low to High / Losers First ▲)</option>
@@ -31427,13 +31427,13 @@
               <option value="symbol_desc" ${(State.portfolioSort === 'symbol_desc' || (State.portfolioSort === 'symbol' && State.portfolioSortDir !== 'asc')) ? 'selected' : ''}>Sort: Symbol Z-A</option>
             </select>
 
-            <button class="portfolio-sort-dir-btn" data-action="toggle-portfolio-sort-dir" title="Toggle Ascending / Descending (${State.portfolioSortDir === 'asc' ? 'Ascending ▲' : 'Descending ▼'})" style="height:32px;padding:0 8px;background:var(--sf2);border:1px solid var(--ln);border-radius:6px;color:var(--ink);cursor:pointer;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
+            <button class="portfolio-sort-dir-btn" data-action="toggle-portfolio-sort-dir" title="Toggle Ascending / Descending (${State.portfolioSortDir === 'asc' ? 'Ascending ▲' : 'Descending ▼'})">
               <span>${State.portfolioSortDir === 'asc' ? '▲ ASC' : '▼ DESC'}</span>
             </button>
           </div>
-        </div>
 
-        <span style="font-size:12px;color:var(--mu);font-weight:600;white-space:nowrap">${list.length} of ${allHoldings.length} holdings</span>
+          <span class="portfolio-holdings-count" style="font-size:12px;color:var(--mu);font-weight:600;white-space:nowrap;padding-left:4px;">${list.length} of ${allHoldings.length} holdings</span>
+        </div>
       </div>
 
       <!-- Holdings Table -->
@@ -31588,7 +31588,7 @@
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.5"/></svg>
                     <span>Sector Allocation</span>
                   </span>
-                  <span style="font-size:10.5px;color:var(--mu);">Capital Weight &amp; P&amp;L</span>
+                  <span style="font-size:12px;color:var(--mu);">Capital Weight &amp; P&amp;L</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:var(--sf2);border:1px solid var(--ln);">
                   <div class="${animDonutCls}" style="width:92px;height:92px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;">

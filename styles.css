@@ -6625,7 +6625,7 @@ body.theme-white .heatmap-treemap-tile {
 .portfolio-filter-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 14px;
@@ -6816,11 +6816,21 @@ body.theme-white .heatmap-treemap-tile {
 .holding-cmp-day {
     font-size: 11px;
     margin-top: 2px;
-    font-weight: 600;
+    font-weight: 500;
+    color: var(--mu);
+    opacity: 0.85;
+}
+
+.holding-cmp-day.is-pos {
+    color: var(--mu);
+}
+
+.holding-cmp-day.is-neg {
+    color: var(--mu);
 }
 
 .holding-weight-caption {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--mu);
     margin-top: 2px;
 }
@@ -6828,16 +6838,21 @@ body.theme-white .heatmap-treemap-tile {
 .holding-actions-cell {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .holding-btn {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--bdr);
-    border-radius: 6px;
+    border-radius: var(--mc-radius-control, 8px);
     color: var(--mu);
-    padding: 4px 8px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 6px 8px;
     font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition: var(--transition);
 }
@@ -19539,9 +19554,15 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
   transition: opacity 0.16s ease, stroke-width 0.16s ease;
 }
 
-/* Portfolio Usability Polish: consistent pill segments + low-noise row actions */
+/* Portfolio Usability Polish: consistent pill segments + joined sort group + accessible row actions */
 .portfolio-filter-bar .pill-segmented-control,
 .portfolio-toolbar .pill-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
   border-radius: 999px;
 }
 
@@ -19549,10 +19570,54 @@ body.view-screener .table-summary-bar .pill-segmented-control .pill-segment-btn 
 .app-shell .portfolio-toolbar .pill-segment-btn {
   border-radius: 999px;
   font-size: 12px;
+  padding: 5px 12px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--mu);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-shell .portfolio-filter-bar .pill-segment-btn.active,
+.app-shell .portfolio-toolbar .pill-segment-btn.active {
+  background: var(--g);
+  color: #060d09;
+  font-weight: 700;
+}
+
+.portfolio-sort-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.app-shell .portfolio-sort-group .portfolio-sort-select {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-right: none !important;
+}
+
+.app-shell .portfolio-sort-group .portfolio-sort-dir-btn {
+  height: 32px;
+  padding: 0 10px;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-top-right-radius: var(--mc-radius-control, 8px) !important;
+  border-bottom-right-radius: var(--mc-radius-control, 8px) !important;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 #portfolio-holdings-table .holding-actions-cell {
-  opacity: 0.28;
+  opacity: 0.72;
   transition: opacity 0.15s ease;
 }
 
