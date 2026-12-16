@@ -35278,6 +35278,12 @@
       stockSelect.innerHTML = renderDealsStockSelectOptionsHtml();
     }
 
+    // Update Deal Type Select Dropdown
+    const typeSelect = document.getElementById("deals-type-select");
+    if (typeSelect) {
+      typeSelect.innerHTML = renderDealsTypeOptionsHtml();
+    }
+
     // Update Duration Select Dropdown
     const durationSelect = document.getElementById("deals-duration-select");
     if (durationSelect) {
@@ -35355,18 +35361,26 @@
     `;
   }
 
-  function renderDealsView() {
-    const deals = getFilteredDeals();
-    const uniqueDates = [...new Set(liveDealsData.map(d => d.date))];
-    const latestDateStr = uniqueDates[0] || "Today";
-    const prevDateStr = uniqueDates.length > 1 ? uniqueDates[1] : "";
-
+  function renderDealsTypeOptionsHtml() {
     const typeCounts = {
       all: liveDealsData.length,
       bulk: liveDealsData.filter(d => (d.type || "").toLowerCase() === "bulk").length,
       block: liveDealsData.filter(d => (d.type || "").toLowerCase() === "block").length,
       insider: liveDealsData.filter(d => (d.type || "").toLowerCase() === "insider").length
     };
+    return `
+      <option value="all" ${State.dealsTypeFilter === 'all' ? 'selected' : ''}>All Deal Types (${typeCounts.all})</option>
+      <option value="Bulk" ${State.dealsTypeFilter === 'Bulk' ? 'selected' : ''}>Bulk Deals (${typeCounts.bulk})</option>
+      <option value="Block" ${State.dealsTypeFilter === 'Block' ? 'selected' : ''}>Block Deals (${typeCounts.block})</option>
+      <option value="Insider" ${State.dealsTypeFilter === 'Insider' ? 'selected' : ''}>Insider Trades (${typeCounts.insider})</option>
+    `;
+  }
+
+  function renderDealsView() {
+    const deals = getFilteredDeals();
+    const uniqueDates = [...new Set(liveDealsData.map(d => d.date))];
+    const latestDateStr = uniqueDates[0] || "Today";
+    const prevDateStr = uniqueDates.length > 1 ? uniqueDates[1] : "";
 
     return `
       <div class="deals-container">
@@ -35428,10 +35442,7 @@
 
             <!-- Deal Type Dropdown (Bulk, Block, Insider) -->
             <select class="screener-select" id="deals-type-select" style="min-width:140px;">
-              <option value="all" ${State.dealsTypeFilter === 'all' ? 'selected' : ''}>All Deal Types (${typeCounts.all})</option>
-              <option value="Bulk" ${State.dealsTypeFilter === 'Bulk' ? 'selected' : ''}>Bulk Deals (${typeCounts.bulk})</option>
-              <option value="Block" ${State.dealsTypeFilter === 'Block' ? 'selected' : ''}>Block Deals (${typeCounts.block})</option>
-              <option value="Insider" ${State.dealsTypeFilter === 'Insider' ? 'selected' : ''}>Insider Trades (${typeCounts.insider})</option>
+              ${renderDealsTypeOptionsHtml()}
             </select>
 
             <!-- Min Deal Size Dropdown -->
