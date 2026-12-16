@@ -32,7 +32,7 @@
     "errors": []
   },
   "fiiDii": {
-    "lastRun": "2026-12-16T06:41:04.759Z",
+    "lastRun": "2026-12-16T06:49:04.190Z",
     "status": "success",
     "date": "2026-12-15",
     "source": "Groww + ScreeningMantis Official Feeds",
@@ -61,10 +61,20 @@
         "30-11",
         "27-11",
         "26-11",
-        "25-11"
+        "25-11",
+        "23-11",
+        "20-11",
+        "19-11",
+        "18-11",
+        "17-11",
+        "16-11",
+        "13-11",
+        "12-11",
+        "11-11",
+        "09-11"
       ],
       "sectorsCount": 44,
-      "source": "ScreeningMantis Fallback"
+      "source": "NSE Official"
     },
     "errors": []
   }
