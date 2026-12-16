@@ -4,7 +4,14 @@
   "launchIso": "2027-01-01T09:15:00+05:30",
   "guestLoginEnabled": true,
   "announcementEnabled": true,
-  "announcementText": "",
-  "announcementTone": "warning",
-  "announcementHistory": []
+  "announcementText": "hello",
+  "announcementTone": "success",
+  "announcementHistory": [
+    {
+      "id": "ann_mxqgcwuk",
+      "text": "hello",
+      "tone": "success",
+      "createdAt": "2026-12-16T18:17:04.076Z"
+    }
+  ]
 }
