@@ -11111,7 +11111,7 @@
     ipoTab: "tracker",          // "dashboard"|"current"|"upcoming"|"calendar"|"tracker"
     ipoYear: "all",             // Active year filter in Performance Tracker: "all", 2025, 2024, 2023
     ipoSearch: "",              // Column search in tracker
-    eventsTab: "economic",      // "economic"|"earnings"|"concall"|"actions"|"holidays"
+    eventsTab: "all",           // "all"|"economic"|"earnings"|"concall"|"actions"|"holidays"
     eventsMonth: new Date().getMonth(),
     eventsYear: new Date().getFullYear(),
     eventsSearch: "",           // Text filter in events
