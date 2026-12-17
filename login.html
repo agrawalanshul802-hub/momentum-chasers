@@ -8049,6 +8049,9 @@
           --auth-close-text: #94a3b8;
           color-scheme: dark;
         }
+        .auth-logo-light-bg { display: none !important; }
+        html[data-auth-theme="light"] .auth-logo-dark-bg { display: none !important; }
+        html[data-auth-theme="light"] .auth-logo-light-bg { display: inline-block !important; }
 
         html[data-auth-theme="light"] #auth-modal,
         html[data-auth-theme="light"] #tool-access-modal {
@@ -8057,10 +8060,6 @@
           --auth-card-border: rgba(15, 23, 42, 0.09);
           --auth-card-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04);
           --auth-text: #0f172a;
-        }
-        .auth-logo-light-bg { display: none !important; }
-        html[data-auth-theme="light"] .auth-logo-dark-bg { display: none !important; }
-        html[data-auth-theme="light"] .auth-logo-light-bg { display: inline-block !important; }
           --auth-text-secondary: #334155;
           --auth-text-muted: #475569;
           --auth-text-subtle: #64748b;
