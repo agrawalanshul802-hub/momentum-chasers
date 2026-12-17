@@ -10962,6 +10962,7 @@
     stockAlerts: getStoredStockAlerts(), // User configured stock alerts
     alertsFilter: "all",        // "all", "active", "triggered"
     selectedPresets: [],        // Active technical or financial preset keys
+    ipoPresetYear: "all",       // IPO Stocks preset year filter: "all", "2026", "2025", "2024", "2023"
     presetsCollapsed: true,
     ownerIdeas: [],             // Live owner ideas published from Owner Studio
     activeOwnerIdeaId: null,    // Currently filtered owner idea in screener
@@ -14348,10 +14349,14 @@
 
   // Authentic Recent 3-Year IPOs Lookup Cache for O(1) matching
   let _recentIpoCache = null;
+  let _recentIpoCacheByYear = {};
   let _matchedIpoRealSyms = new Set();
+  let _matchedIpoYearBySym = new Map();
   function mergeIpoPerfIntoUniverse() {
     _recentIpoCache = null;
+    _recentIpoCacheByYear = {};
     _matchedIpoRealSyms = new Set();
+    _matchedIpoYearBySym = new Map();
     if (typeof IPO_PERF === "undefined" || !Array.isArray(IPO_PERF) || !Array.isArray(ST)) return 0;
 
     const normName = (s) => String(s || "").toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, "").replace(/[^A-Z0-9]/g, "");
@@ -14388,6 +14393,7 @@
           if (!rowObj[8].issuePrice && Number(r[2]) > 0) rowObj[8].issuePrice = Number(r[2]);
         }
         _matchedIpoRealSyms.add(realSym);
+        if (Number(r[8]) >= 2023) _matchedIpoYearBySym.set(realSym, Number(r[8]));
         updated++;
       } else {
         const cmp = Number(r[6]) || Number(r[2]) || 0;
@@ -14424,6 +14430,7 @@
             isNewListing: true
           };
           _matchedIpoRealSyms.add(sym);
+          if (Number(r[8]) >= 2023) _matchedIpoYearBySym.set(sym, Number(r[8]));
           updated++;
         }
       }
@@ -14435,18 +14442,31 @@
     return updated;
   }
 
-  function getRecentIpoCache() {
-    if (_recentIpoCache) return _recentIpoCache;
-    _recentIpoCache = new Set();
-    _matchedIpoRealSyms.forEach(s => _recentIpoCache.add(s));
-    // 1. All IPOs in IPO_PERF from the recent 3 years (2024, 2025, 2026, and 2023)
-    if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
-      IPO_PERF.forEach(r => {
-        if (r[9] && r[8] >= 2023) _recentIpoCache.add(String(r[9]).trim().toUpperCase());
-        if (r[0] && r[8] >= 2023) _recentIpoCache.add(String(r[0]).trim().toUpperCase());
+  function getRecentIpoCache(yearFilter = "all") {
+    const yKey = String(yearFilter || "all");
+    if (yKey === "all" && _recentIpoCache) return _recentIpoCache;
+    if (yKey !== "all" && _recentIpoCacheByYear[yKey]) return _recentIpoCacheByYear[yKey];
+
+    const targetYear = yKey === "all" ? null : Number(yKey);
+    const set = new Set();
+    if (!targetYear) {
+      _matchedIpoRealSyms.forEach(s => set.add(s));
+    } else {
+      _matchedIpoYearBySym.forEach((yr, s) => {
+        if (yr === targetYear) set.add(s);
       });
     }
-    // 2. All verified landmark recent 3-year Indian IPO listings (2023–2026) present in ST
+    // 1. All IPOs in IPO_PERF from the recent 3+ years (2023–2026)
+    if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+      IPO_PERF.forEach(r => {
+        const yr = Number(r[8]);
+        if (yr >= 2023 && (!targetYear || yr === targetYear)) {
+          if (r[9]) set.add(String(r[9]).trim().toUpperCase());
+          if (r[0]) set.add(String(r[0]).trim().toUpperCase());
+        }
+      });
+    }
+    // 2. Verified landmark recent 3-year Indian IPO listings (2023–2026) present in ST
     const verifiedRecentIpos = [
       // 2025–2026 Major Listings
       "ICICIAMC", "VMM", "QPOWER", "LAXMIDENTL", "SGLTL", "DENTA", "DIFFNKG",
@@ -14472,8 +14492,13 @@
       "RRKABEL", "CONCORDBIO", "SBFC", "NETWEB", "UTKARSHBNK", "SENCO",
       "CYIENTDLM", "IDEAFORGE", "AEROFLEX", "CELLO", "MANKIND"
     ];
-    verifiedRecentIpos.forEach(s => _recentIpoCache.add(s));
-    return _recentIpoCache;
+    if (!targetYear) {
+      verifiedRecentIpos.forEach(s => set.add(s));
+      _recentIpoCache = set;
+    } else {
+      _recentIpoCacheByYear[yKey] = set;
+    }
+    return set;
   }
 
   function stockMatchesPreset(stock, k) {
@@ -14571,9 +14596,13 @@
         return false;
       }
 
-      case "i": { // IPO Stocks: All authentic recent 3-year Indian IPO listings (2024–2026)
-        const ipoSet = getRecentIpoCache();
-        return ipoSet.has((sym || "").toUpperCase());
+      case "i": { // IPO Stocks: All authentic recent 3+ year Indian IPO listings (2023–2026) or selected year
+        const yrFilter = State.ipoPresetYear || "all";
+        const ipoSet = getRecentIpoCache(yrFilter);
+        const symUpper = (sym || "").toUpperCase();
+        if (ipoSet.has(symUpper)) return true;
+        if (yrFilter !== "all" && meta && meta.listingDate && String(meta.listingDate).includes(String(yrFilter))) return true;
+        return false;
       }
 
       // --- Financial & Results Presets (EARNINGS GROWTH) ---
@@ -14849,6 +14878,7 @@
       State.sector,
       State.searchQuery,
       (State.selectedPresets || []).slice().sort().join(","),
+      State.ipoPresetYear || "all",
       State.activeOwnerIdeaId || "",
       State.timeframe,
       State.screenerSortCol,
@@ -15812,12 +15842,31 @@
               Technical Presets (Price & Momentum Setups)
             </div>
             <div class="chips-wrap-group">
-              ${PR.map(p => `
-                <button class="preset-chip-btn ${State.selectedPresets.includes(p[0]) ? "active" : ""}" data-action="toggle-preset" data-preset="${p[0]}">
-                  <span>${State.selectedPresets.includes(p[0]) ? "✓" : "＋"}</span>
-                  <span>${p[1]}</span>
-                </button>
-              `).join("")}
+              ${PR.map(p => {
+                if (p[0] === "i") {
+                  const isActive = State.selectedPresets.includes("i");
+                  const yr = State.ipoPresetYear || "all";
+                  return `
+                    <div class="ipo-preset-group ${isActive ? "active" : ""}" style="display:inline-flex;align-items:center;gap:0;">
+                      <button class="preset-chip-btn ${isActive ? "active" : ""}" data-action="toggle-preset" data-preset="i" style="border-top-right-radius:0;border-bottom-right-radius:0;">
+                        <span>${isActive ? "✓" : "＋"}</span>
+                        <span>${p[1]}</span>
+                      </button>
+                      <select id="screener-ipo-year-select" class="ipo-preset-year-select ${isActive ? "active" : ""}" aria-label="Filter IPO Stocks by Year" title="Filter IPO stocks by listing year (New / Recent / Old)" style="height:28px;padding:0 8px;font-size:11.5px;font-weight:600;background:var(--sf2);color:var(--ink);border:1px solid ${isActive ? "var(--g)" : "var(--ln)"};border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:999px;border-bottom-right-radius:999px;cursor:pointer;outline:none;">
+                        <option value="all" ${yr === "all" ? "selected" : ""}>All Years (2023–26)</option>
+                        <option value="2026" ${yr === "2026" ? "selected" : ""}>2026 (New)</option>
+                        <option value="2025" ${yr === "2025" ? "selected" : ""}>2025 (Recent)</option>
+                        <option value="2024" ${yr === "2024" ? "selected" : ""}>2024</option>
+                        <option value="2023" ${yr === "2023" ? "selected" : ""}>2023 (Old)</option>
+                      </select>
+                    </div>`;
+                }
+                return `
+                  <button class="preset-chip-btn ${State.selectedPresets.includes(p[0]) ? "active" : ""}" data-action="toggle-preset" data-preset="${p[0]}">
+                    <span>${State.selectedPresets.includes(p[0]) ? "✓" : "＋"}</span>
+                    <span>${p[1]}</span>
+                  </button>`;
+              }).join("")}
             </div>
           </div>
 
@@ -40477,6 +40526,7 @@
             State.sector = "all";
             State.searchQuery = "";
             State.selectedPresets = [];
+        State.ipoPresetYear = "all";
           }
           renderActiveView();
         }
@@ -40949,6 +40999,15 @@
         renderActiveView();
         return;
       }
+      if (e.target.id === "screener-ipo-year-select") {
+        State.ipoPresetYear = e.target.value || "all";
+        if (!State.selectedPresets.includes("i")) {
+          State.selectedPresets.push("i");
+        }
+        State.screenerPage = 1;
+        renderActiveView();
+        return;
+      }
       if (e.target.id === "screener-sector-select") {
         State.sector = e.target.value;
         State.screenerPage = 1;
@@ -41205,6 +41264,7 @@
         State.marketCap = "all";
         State.sector = "all";
         State.selectedPresets = [];
+        State.ipoPresetYear = "all";
         State.activeOwnerIdeaId = null;
         State.watchlistFilterOn = false;
         State.searchQuery = "";
