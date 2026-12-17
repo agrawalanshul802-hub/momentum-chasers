@@ -4650,6 +4650,84 @@
 
 
 
+  <!-- ================= LIVE MARKET PULSE STRIP (L1) ================= -->
+  <section id="login-market-pulse-strip" aria-label="Live Market Pulse" style="padding:14px 0 6px;">
+    <div class="wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.68);border:1px solid rgba(148,163,184,0.16);backdrop-filter:blur(10px);">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#34d399;">
+            <span style="width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;display:inline-block;"></span>
+            Live Market Pulse
+          </span>
+          <span style="font-size:12.5px;color:#e2e8f0;font-weight:600;">Nifty 50: <strong id="lp-nifty-val">--</strong> <span id="lp-nifty-chg" style="font-size:11.5px;color:#94a3b8;">--</span></span>
+          <span style="font-size:12.5px;color:#e2e8f0;font-weight:600;">Bank Nifty: <strong id="lp-bnifty-val">--</strong> <span id="lp-bnifty-chg" style="font-size:11.5px;color:#94a3b8;">--</span></span>
+          <span id="lp-mmi-pill" style="font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(34,197,94,0.14);color:#4ade80;border:1px solid rgba(34,197,94,0.3);">MMI: --</span>
+        </div>
+        <div id="lp-top-movers" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#94a3b8;">
+          <span>Top Movers: Loading...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      function fmtChg(el, pct) {
+        if (!el || !Number.isFinite(pct)) return;
+        el.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+        el.style.color = pct >= 0 ? '#4ade80' : '#f87171';
+      }
+      fetch('/api/quote?symbols=' + encodeURIComponent('^NSEI,^NSEBANK'), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = (d && d.quoteResponse && Array.isArray(d.quoteResponse.result)) ? d.quoteResponse.result : [];
+          var n = arr.find(function (x) { return x.symbol === '^NSEI'; });
+          var b = arr.find(function (x) { return x.symbol === '^NSEBANK'; });
+          if (n && n.regularMarketPrice) {
+            var nv = document.getElementById('lp-nifty-val');
+            if (nv) nv.textContent = Number(n.regularMarketPrice).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            fmtChg(document.getElementById('lp-nifty-chg'), Number(n.regularMarketChangePercent || 0));
+          }
+          if (b && b.regularMarketPrice) {
+            var bv = document.getElementById('lp-bnifty-val');
+            if (bv) bv.textContent = Number(b.regularMarketPrice).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            fmtChg(document.getElementById('lp-bnifty-chg'), Number(b.regularMarketChangePercent || 0));
+          }
+        }).catch(function () {});
+      fetch('/api/mmi', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var pill = document.getElementById('lp-mmi-pill');
+          if (!pill || !d) return;
+          var val = Number(d.current ?? d.value ?? (d.data && d.data.currentValue));
+          var zone = d.zone || (d.data && d.data.zone) || (val >= 70 ? 'Extreme Greed' : val >= 55 ? 'Greed' : val <= 30 ? 'Extreme Fear' : val <= 45 ? 'Fear' : 'Neutral');
+          if (Number.isFinite(val)) pill.textContent = 'MMI: ' + zone + ' (' + Math.round(val) + ')';
+        }).catch(function () {});
+      fetch('/api/stocks-universe', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var box = document.getElementById('lp-top-movers');
+          var arr = d && (d.stocks || d.data || d);
+          if (!box || !Array.isArray(arr) || !arr.length) return;
+          var top3 = arr.slice().filter(function (s) {
+            var pr = Array.isArray(s) ? Number(s[3]) : Number(s && s.price);
+            var ch = Array.isArray(s) ? Number(s[4]) : Number(s && (s.dayChg ?? s.chg));
+            return pr > 20 && Number.isFinite(ch);
+          }).sort(function (a, b) {
+            var ca = Array.isArray(a) ? Number(a[4]) : Number(a.dayChg ?? a.chg);
+            var cb = Array.isArray(b) ? Number(b[4]) : Number(b.dayChg ?? b.chg);
+            return cb - ca;
+          }).slice(0, 3);
+          if (!top3.length) return;
+          box.innerHTML = '<span style="font-weight:700;color:#cbd5e1;">Top Movers:</span>' + top3.map(function (s) {
+            var sym = Array.isArray(s) ? s[0] : s.symbol;
+            var ch = Array.isArray(s) ? Number(s[4]) : Number(s.dayChg ?? s.chg);
+            return '<span style="padding:2px 8px;border-radius:999px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:#e2e8f0;font-weight:600;">' +
+              String(sym).replace(/[<>&"]/g, '') + ' <strong style="color:#4ade80;">+' + ch.toFixed(2) + '%</strong></span>';
+          }).join('');
+        }).catch(function () {});
+    })();
+  </script>
+
   <!-- ================= PLATFORM SCALE & STATS RIBBON ================= -->
   <section class="mc-stats-ribbon" aria-label="Platform Highlights">
     <div class="wrap">

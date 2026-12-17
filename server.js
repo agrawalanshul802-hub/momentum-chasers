@@ -6490,6 +6490,234 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 4b-US. US Market Intelligence Engine (Indices, 11 GICS Sector ETFs, Top 50 US Stocks, Breadth & VIX Mood): /api/us-market
+  if (pathname === '/api/us-market') {
+    const cacheKey = 'us_market_snapshot_v1';
+    const cached = CACHE.get(cacheKey);
+    const forceRefresh = parsedUrl.query.refresh === '1';
+    if (!forceRefresh && cached && (Date.now() - cached.time < 300 * 1000)) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'HIT' });
+      res.end(cached.data);
+      return;
+    }
+
+    const US_INDICES = [
+      { symbol: '^GSPC', name: 'S&P 500' },
+      { symbol: '^NDX', name: 'NASDAQ 100' },
+      { symbol: '^DJI', name: 'Dow Jones' },
+      { symbol: '^RUT', name: 'Russell 2000' },
+      { symbol: '^VIX', name: 'CBOE VIX' }
+    ];
+    const US_SECTORS = [
+      { symbol: 'XLK', name: 'Technology' },
+      { symbol: 'XLF', name: 'Financials' },
+      { symbol: 'XLV', name: 'Healthcare' },
+      { symbol: 'XLE', name: 'Energy' },
+      { symbol: 'XLY', name: 'Consumer Discretionary' },
+      { symbol: 'XLP', name: 'Consumer Staples' },
+      { symbol: 'XLI', name: 'Industrials' },
+      { symbol: 'XLB', name: 'Materials' },
+      { symbol: 'XLU', name: 'Utilities' },
+      { symbol: 'XLRE', name: 'Real Estate' },
+      { symbol: 'XLC', name: 'Communication Services' }
+    ];
+    const US_STOCKS_META = [
+      { symbol: 'AAPL', name: 'Apple Inc.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'MSFT', name: 'Microsoft Corp.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'NVDA', name: 'NVIDIA Corp.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'AVGO', name: 'Broadcom Inc.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'AMD', name: 'Advanced Micro Devices', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'ORCL', name: 'Oracle Corp.', sector: 'Technology', exchange: 'NYSE' },
+      { symbol: 'CRM', name: 'Salesforce Inc.', sector: 'Technology', exchange: 'NYSE' },
+      { symbol: 'ADBE', name: 'Adobe Inc.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'CSCO', name: 'Cisco Systems', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'QCOM', name: 'QUALCOMM Inc.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'PLTR', name: 'Palantir Technologies', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'PANW', name: 'Palo Alto Networks', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'MU', name: 'Micron Technology', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'INTC', name: 'Intel Corp.', sector: 'Technology', exchange: 'NASDAQ' },
+      { symbol: 'GOOGL', name: 'Alphabet Inc.', sector: 'Communication Services', exchange: 'NASDAQ' },
+      { symbol: 'META', name: 'Meta Platforms Inc.', sector: 'Communication Services', exchange: 'NASDAQ' },
+      { symbol: 'NFLX', name: 'Netflix Inc.', sector: 'Communication Services', exchange: 'NASDAQ' },
+      { symbol: 'DIS', name: 'Walt Disney Co.', sector: 'Communication Services', exchange: 'NYSE' },
+      { symbol: 'AMZN', name: 'Amazon.com Inc.', sector: 'Consumer Discretionary', exchange: 'NASDAQ' },
+      { symbol: 'TSLA', name: 'Tesla Inc.', sector: 'Consumer Discretionary', exchange: 'NASDAQ' },
+      { symbol: 'HD', name: 'Home Depot Inc.', sector: 'Consumer Discretionary', exchange: 'NYSE' },
+      { symbol: 'MCD', name: "McDonald's Corp.", sector: 'Consumer Discretionary', exchange: 'NYSE' },
+      { symbol: 'UBER', name: 'Uber Technologies', sector: 'Industrials', exchange: 'NYSE' },
+      { symbol: 'CAT', name: 'Caterpillar Inc.', sector: 'Industrials', exchange: 'NYSE' },
+      { symbol: 'BA', name: 'Boeing Co.', sector: 'Industrials', exchange: 'NYSE' },
+      { symbol: 'GE', name: 'GE Aerospace', sector: 'Industrials', exchange: 'NYSE' },
+      { symbol: 'JPM', name: 'JPMorgan Chase & Co.', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'V', name: 'Visa Inc.', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'MA', name: 'Mastercard Inc.', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'BAC', name: 'Bank of America', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'GS', name: 'Goldman Sachs Group', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'BRK-B', name: 'Berkshire Hathaway', sector: 'Financials', exchange: 'NYSE' },
+      { symbol: 'COIN', name: 'Coinbase Global', sector: 'Financials', exchange: 'NASDAQ' },
+      { symbol: 'LLY', name: 'Eli Lilly and Co.', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'UNH', name: 'UnitedHealth Group', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'JNJ', name: 'Johnson & Johnson', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'ABBV', name: 'AbbVie Inc.', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'MRK', name: 'Merck & Co.', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'TMO', name: 'Thermo Fisher Scientific', sector: 'Healthcare', exchange: 'NYSE' },
+      { symbol: 'COST', name: 'Costco Wholesale', sector: 'Consumer Staples', exchange: 'NASDAQ' },
+      { symbol: 'WMT', name: 'Walmart Inc.', sector: 'Consumer Staples', exchange: 'NYSE' },
+      { symbol: 'PG', name: 'Procter & Gamble', sector: 'Consumer Staples', exchange: 'NYSE' },
+      { symbol: 'KO', name: 'Coca-Cola Co.', sector: 'Consumer Staples', exchange: 'NYSE' },
+      { symbol: 'PEP', name: 'PepsiCo Inc.', sector: 'Consumer Staples', exchange: 'NASDAQ' },
+      { symbol: 'XOM', name: 'Exxon Mobil Corp.', sector: 'Energy', exchange: 'NYSE' },
+      { symbol: 'CVX', name: 'Chevron Corp.', sector: 'Energy', exchange: 'NYSE' },
+      { symbol: 'LIN', name: 'Linde plc', sector: 'Materials', exchange: 'NASDAQ' },
+      { symbol: 'FCX', name: 'Freeport-McMoRan', sector: 'Materials', exchange: 'NYSE' },
+      { symbol: 'NEE', name: 'NextEra Energy', sector: 'Utilities', exchange: 'NYSE' },
+      { symbol: 'AMT', name: 'American Tower', sector: 'Real Estate', exchange: 'NYSE' }
+    ];
+
+    const allSyms = [
+      ...US_INDICES.map(i => i.symbol),
+      ...US_SECTORS.map(s => s.symbol),
+      ...US_STOCKS_META.map(s => s.symbol)
+    ];
+
+    try {
+      const qMap = {};
+      for (let i = 0; i < allSyms.length; i += 25) {
+        const chunk = allSyms.slice(i, i + 25);
+        try {
+          const raw = await fetchWithKeyPool(`/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(','))}`);
+          const parsed = JSON.parse(raw);
+          const list = parsed?.quoteResponse?.result || [];
+          list.forEach(q => {
+            if (q && q.symbol) qMap[String(q.symbol).toUpperCase()] = q;
+          });
+        } catch (_) { }
+      }
+
+      const indices = US_INDICES.map(idx => {
+        const q = qMap[idx.symbol.toUpperCase()] || {};
+        return {
+          symbol: idx.symbol,
+          name: idx.name,
+          price: Number(q.regularMarketPrice) || 0,
+          chg: Number(q.regularMarketChangePercent) || 0,
+          prevClose: Number(q.regularMarketPreviousClose) || 0
+        };
+      });
+
+      let above50 = 0, above200 = 0, advTotal = 0, decTotal = 0;
+      const sectorAd = {};
+      const stocks = US_STOCKS_META.map(meta => {
+        const q = qMap[meta.symbol.toUpperCase()] || {};
+        const price = Number(q.regularMarketPrice) || 0;
+        const chg = Number(q.regularMarketChangePercent) || 0;
+        const s50 = Number(q.fiftyDayAverage) || 0;
+        const s200 = Number(q.twoHundredDayAverage) || 0;
+        const h52 = Number(q.fiftyTwoWeekHigh) || (price * 1.15);
+        const l52 = Number(q.fiftyTwoWeekLow) || (price * 0.75);
+        const mcapB = Number(q.marketCap) ? Number(q.marketCap) / 1e9 : 150;
+        const cap = mcapB >= 200 ? 'LC' : mcapB >= 10 ? 'MC' : 'SC';
+        const isAbove50 = s50 > 0 ? price >= s50 : chg >= 0;
+        const isAbove200 = s200 > 0 ? price >= s200 : chg >= 0;
+        const isGolden = (s50 > 0 && s200 > 0) ? s50 >= s200 : isAbove200;
+        if (isAbove50) above50++;
+        if (isAbove200) above200++;
+        if (chg >= 0) advTotal++; else decTotal++;
+        if (!sectorAd[meta.sector]) sectorAd[meta.sector] = { adv: 0, dec: 0, total: 0 };
+        sectorAd[meta.sector].total++;
+        if (chg >= 0) sectorAd[meta.sector].adv++; else sectorAd[meta.sector].dec++;
+
+        const score = (isAbove50 ? 2 : 0) + (isAbove200 ? 2 : 0) + (isGolden ? 1 : 0) + (chg > 0 ? 1 : 0);
+        const emas = (isAbove50 ? 'ab' : 'c') + (isAbove200 ? 'r' : '');
+        const cross = isGolden ? 'g' : 'd';
+        return [
+          meta.symbol,
+          cap,
+          meta.sector,
+          Number(price.toFixed(2)),
+          Number(chg.toFixed(2)),
+          emas,
+          cross,
+          score,
+          {
+            name: meta.name,
+            exchange: meta.exchange,
+            currency: 'USD',
+            pe: Number.isFinite(Number(q.trailingPE)) ? Number(Number(q.trailingPE).toFixed(1)) : null,
+            pb: Number.isFinite(Number(q.priceToBook)) ? Number(Number(q.priceToBook).toFixed(2)) : null,
+            high52: Number(h52.toFixed(2)),
+            low52: Number(l52.toFixed(2)),
+            sma50: s50 ? Number(s50.toFixed(2)) : null,
+            sma200: s200 ? Number(s200.toFixed(2)) : null,
+            mcapB: Number(mcapB.toFixed(1)),
+            vol: Number(q.regularMarketVolume) || 0,
+            avgVol: Number(q.averageDailyVolume3Month) || 0
+          }
+        ];
+      });
+
+      const sectors = US_SECTORS.map(sec => {
+        const q = qMap[sec.symbol.toUpperCase()] || {};
+        const price = Number(q.regularMarketPrice) || 0;
+        const chg = Number(q.regularMarketChangePercent) || 0;
+        const vol = Number(q.regularMarketVolume) || 0;
+        const turnoverB = price > 0 && vol > 0 ? Number(((price * vol) / 1e9).toFixed(2)) : 1.5;
+        const ad = sectorAd[sec.name] || { adv: chg >= 0 ? 1 : 0, dec: chg < 0 ? 1 : 0, total: 1 };
+        return {
+          symbol: sec.symbol,
+          name: sec.name,
+          price: Number(price.toFixed(2)),
+          chg: Number(chg.toFixed(2)),
+          turnoverB,
+          adv: ad.adv,
+          dec: ad.dec,
+          netFlow: ad.adv - ad.dec
+        };
+      });
+
+      const nStocks = stocks.length || 1;
+      const vix = indices.find(i => i.symbol === '^VIX')?.price || 18;
+      const advPct = Math.round((advTotal / nStocks) * 100);
+      const above50Pct = Math.round((above50 / nStocks) * 100);
+      const above200Pct = Math.round((above200 / nStocks) * 100);
+      // Derive US Fear & Greed score from VIX (10..40) + breadth
+      const vixScore = Math.max(0, Math.min(100, ((35 - vix) / 23) * 100));
+      const moodVal = Number(((vixScore * 0.55) + (above50Pct * 0.25) + (advPct * 0.20)).toFixed(2));
+      const moodZone = moodVal >= 70 ? 'Extreme Greed' : moodVal >= 55 ? 'Greed' : moodVal <= 30 ? 'Extreme Fear' : moodVal <= 45 ? 'Fear' : 'Neutral';
+
+      const payload = JSON.stringify({
+        success: true,
+        region: 'US',
+        updatedAt: new Date().toISOString(),
+        indices,
+        sectors,
+        stocks,
+        breadth: {
+          total: stocks.length,
+          advances: advTotal,
+          declines: decTotal,
+          advPct,
+          above50Pct,
+          above200Pct
+        },
+        mmi: {
+          current: moodVal,
+          zone: moodZone,
+          vix: Number(vix.toFixed(2)),
+          source: 'US Market Engine (VIX + S&P Breadth)'
+        }
+      });
+
+      CACHE.set(cacheKey, { time: Date.now(), data: payload });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'MISS' });
+      res.end(payload);
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
   // 4b. Market Mood Index (MMI) Quant Engine & Cache: /api/mmi
   if (pathname === '/api/mmi') {
     const cacheKey = 'mmi_sentiment';

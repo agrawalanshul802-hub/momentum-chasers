@@ -10957,6 +10957,7 @@
     user: savedUser,            // Active user object { name, email, plan, avatar, broker }
     authTab: "signin",          // "signin" or "signup"
     timeframe: "d",           // "d" = Daily (default), "w" = Weekly
+    marketRegion: (typeof localStorage !== "undefined" && localStorage.getItem("mc_market_region") === "US") ? "US" : "IN",
     marketCap: "all",           // "all", "LC", "MC", "SC"
     sector: "all",              // "all" or specific sector
     stockAlerts: getStoredStockAlerts(), // User configured stock alerts
@@ -12709,6 +12710,12 @@
     const found = ST.find(s => stripExch(s[0]) === cleanSym || stripExch(s[0]) === rawUpper);
     if (found) return found;
 
+    // 1b. Exact symbol match in US Market Universe (NASDAQ / NYSE)
+    if (typeof window !== "undefined" && window._usMarketData && Array.isArray(window._usMarketData.stocks)) {
+      const usFound = window._usMarketData.stocks.find(s => s && String(s[0]).toUpperCase() === cleanSym);
+      if (usFound) return usFound;
+    }
+
     // 2. Exact alias in STOCK_TYPO_ALIASES -> look up canonical target in ST
     if (typeof STOCK_TYPO_ALIASES !== "undefined") {
       const aliasTarget = STOCK_TYPO_ALIASES[rawUpper] || STOCK_TYPO_ALIASES[cleanSym];
@@ -14077,7 +14084,123 @@
     }
   }
 
+  function getUsCurrencyPrefix(stockOrSym) {
+    if (State.marketRegion === "US") return "$";
+    const meta = stockOrSym && Array.isArray(stockOrSym) ? stockOrSym[8] : null;
+    if (meta && meta.currency === "USD") return "$";
+    return "₹";
+  }
+
+  function updateSidebarRegionBadges() {
+    const isUs = State.marketRegion === "US";
+    const us = window._usMarketData;
+    const scrBtn = document.querySelector('.nav-link[data-view="screener"] .nav-badge, .nav-link[data-view="screener"] .nav-count');
+    if (scrBtn) scrBtn.textContent = isUs ? String((us && us.stocks ? us.stocks.length : 50)) : String(typeof ST !== "undefined" ? ST.length : 2697);
+    const secBtn = document.querySelector('.nav-link[data-view="sectors"] .nav-badge, .nav-link[data-view="sectors"] .nav-count');
+    if (secBtn) secBtn.textContent = isUs ? String((us && us.sectors ? us.sectors.length : 11)) : "44";
+    const mmiPill = document.getElementById("mmi-nav-pill");
+    if (mmiPill && isUs && us && us.mmi) {
+      const shortZ = us.mmi.zone === "Extreme Greed" ? "Ext. Greed" : us.mmi.zone === "Extreme Fear" ? "Ext. Fear" : us.mmi.zone;
+      mmiPill.textContent = `${shortZ} ${Math.round(us.mmi.current)}`;
+    } else if (mmiPill && !isUs && State.mmi && Number.isFinite(State.mmi.current)) {
+      const shortZ = State.mmi.zone === "Extreme Greed" ? "Ext. Greed" : State.mmi.zone === "Extreme Fear" ? "Ext. Fear" : State.mmi.zone;
+      mmiPill.textContent = `${shortZ} ${Math.round(State.mmi.current)}`;
+    }
+  }
+
+  async function syncUsMarketData(force = false) {
+    if (window._usMarketFetching) return window._usMarketFetching;
+    if (!force && window._usMarketData && (Date.now() - (window._usMarketFetchedAt || 0) < 180000)) {
+      updateSidebarRegionBadges();
+      return window._usMarketData;
+    }
+    const base = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+    window._usMarketFetching = fetch(`${base}/api/us-market${force ? "?refresh=1" : ""}`, { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.success) {
+          window._usMarketData = d;
+          window._usMarketFetchedAt = Date.now();
+          _screenerFilteredCache = null;
+          _screenerFilterKey = "";
+          updateSidebarRegionBadges();
+          if (State.marketRegion === "US") renderActiveView();
+        }
+        return d;
+      })
+      .catch(() => null)
+      .finally(() => { window._usMarketFetching = null; });
+    return window._usMarketFetching;
+  }
+
+  window.setMarketRegion = function (region) {
+    const next = region === "US" ? "US" : "IN";
+    if (State.marketRegion === next) return;
+    State.marketRegion = next;
+    try { localStorage.setItem("mc_market_region", next); } catch (_) { }
+    State.sector = "all";
+    State.marketCap = "all";
+    State.searchQuery = "";
+    State.screenerPage = 1;
+    State.selectedPresets = [];
+    _screenerFilteredCache = null;
+    _screenerFilterKey = "";
+    if (typeof renderUserAuthUI === "function") renderUserAuthUI();
+    updateSidebarRegionBadges();
+    if (next === "US") {
+      syncUsMarketData(false);
+    }
+    renderActiveView();
+    if (typeof showToast === "function") {
+      showToast(next === "US" ? "Switched to 🇺🇸 US Market (NASDAQ / NYSE)" : "Switched to 🇮🇳 India Market (NSE / BSE)", next === "US" ? "🇺🇸" : "🇮🇳");
+    }
+  };
+
+  if (State.marketRegion === "US") {
+    setTimeout(() => { syncUsMarketData(false); }, 150);
+  }
+
   function renderBreadthView() {
+    if (State.marketRegion === "US") {
+      const us = window._usMarketData;
+      if (!us) syncUsMarketData(false);
+      const b = (us && us.breadth) ? us.breadth : { total: 50, advances: 0, declines: 0, advPct: 0, above50Pct: 0, above200Pct: 0 };
+      const vix = us && us.mmi ? us.mmi.vix : "—";
+      return `
+        <div class="view-title-bar">
+          <div class="view-title-left">
+            <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)"><span class="back-arrow">←</span> <span>Back</span></button>
+            <div>
+              <h2 class="view-heading">🇺🇸 US Market Breadth Intelligence</h2>
+              <div style="font-size:12px;color:var(--mu);margin-top:4px;">S&amp;P 500 &amp; NASDAQ 100 Leaders (${b.total} stocks) · CBOE VIX: ${vix}</div>
+            </div>
+          </div>
+          <button type="button" class="toolbar-refresh-btn" onclick="syncUsMarketData(true)">⚡ Refresh US Feed</button>
+        </div>
+        <div class="breadth-kpi-grid">
+          <div class="breadth-kpi-card c-10ema">
+            <div class="breadth-kpi-header"><span class="breadth-kpi-label"><span class="breadth-dot d-10"></span> Advancing Today</span></div>
+            <div class="breadth-metric-row"><span class="breadth-pct-val ${b.advPct >= 50 ? "val-green" : "val-amber"}">${b.advPct}%</span></div>
+            <div class="breadth-progress-bg"><div class="breadth-progress-fill ${b.advPct >= 50 ? "bg-green" : "bg-amber"}" style="width:${b.advPct}%"></div></div>
+          </div>
+          <div class="breadth-kpi-card c-50ema">
+            <div class="breadth-kpi-header"><span class="breadth-kpi-label"><span class="breadth-dot d-50"></span> % Above 50 SMA</span></div>
+            <div class="breadth-metric-row"><span class="breadth-pct-val ${b.above50Pct >= 55 ? "val-green" : "val-amber"}">${b.above50Pct}%</span></div>
+            <div class="breadth-progress-bg"><div class="breadth-progress-fill ${b.above50Pct >= 55 ? "bg-green" : "bg-amber"}" style="width:${b.above50Pct}%"></div></div>
+          </div>
+          <div class="breadth-kpi-card c-200ema">
+            <div class="breadth-kpi-header"><span class="breadth-kpi-label"><span class="breadth-dot d-200"></span> % Above 200 SMA</span></div>
+            <div class="breadth-metric-row"><span class="breadth-pct-val ${b.above200Pct >= 55 ? "val-green" : "val-amber"}">${b.above200Pct}%</span></div>
+            <div class="breadth-progress-bg"><div class="breadth-progress-fill ${b.above200Pct >= 55 ? "bg-green" : "bg-amber"}" style="width:${b.above200Pct}%"></div></div>
+          </div>
+          <div class="breadth-kpi-card c-20ema">
+            <div class="breadth-kpi-header"><span class="breadth-kpi-label"><span class="breadth-dot d-20"></span> Advances / Declines</span></div>
+            <div class="breadth-metric-row"><span class="breadth-pct-val val-green">${b.advances} / <span style="color:var(--r)">${b.declines}</span></span></div>
+            <div style="font-size:11.5px;color:var(--mu);margin-top:6px;">${b.total} tracked US equities</div>
+          </div>
+        </div>
+      `;
+    }
     calculateLiveMarketBreadth();
     const b = BREADTH.nifty50;
 
@@ -14874,6 +14997,7 @@
     const activeWl = getActiveScreenerWatchlist();
     const wlKey = State.watchlistFilterOn ? `${activeWl.id}:${activeWl.symbols.join(",")}` : "";
     const key = [
+      State.marketRegion || "IN",
       State.marketCap,
       State.sector,
       State.searchQuery,
@@ -14896,7 +15020,13 @@
     const activeSortDir = State.screenerSortDir || (activeSortCol === "ticker" || activeSortCol === "sector" ? "asc" : "desc");
 
     // Filter logic
-    const filteredStocks = ST.map((stock, idx) => {
+    const universeSource = (State.marketRegion === "US")
+      ? ((typeof window !== "undefined" && window._usMarketData && Array.isArray(window._usMarketData.stocks)) ? window._usMarketData.stocks : [])
+      : ST;
+    if (State.marketRegion === "US" && universeSource.length === 0) {
+      syncUsMarketData(false);
+    }
+    const filteredStocks = universeSource.map((stock, idx) => {
       stock._origIdx = idx;
       return stock;
     }).filter(stock => {
@@ -15207,7 +15337,7 @@
           </td>` : ''}
           ${State.screenerCols.price !== false ? `
           <td class="font-mono stock-price-cell" style="text-align:right;font-weight:600">
-            ₹${formatNumber(s[3])}
+            ${getUsCurrencyPrefix(s)}${formatNumber(s[3])}
           </td>` : ''}
           ${State.screenerCols.chg !== false ? `
           <td class="font-mono ${getColorClass(Math.max(-20, Math.min(20, s[4])))} stock-chg-cell" style="text-align:right;font-weight:700;color:${s[4] >= 0 ? 'var(--g)' : 'var(--r)'}">
@@ -17650,6 +17780,37 @@
   }
 
   function renderSectorTurnoverContent() {
+    if (State.marketRegion === "US") {
+      const us = window._usMarketData;
+      if (!us) syncUsMarketData(false);
+      const secs = (us && Array.isArray(us.sectors)) ? us.sectors.slice().sort((a, b) => b.turnoverB - a.turnoverB) : [];
+      const rows = secs.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong> <span style="font-size:11px;color:var(--mu);">(${escapeHtml(s.symbol)})</span></td>
+          <td class="font-mono" style="text-align:right">$${formatNumber(s.price, 2)}</td>
+          <td class="font-mono ${s.chg >= 0 ? 'val-green' : 'val-red'}" style="text-align:right;font-weight:700">${s.chg >= 0 ? '+' : ''}${formatNumber(s.chg, 2)}%</td>
+          <td class="font-mono" style="text-align:right;font-weight:700">$${formatNumber(s.turnoverB, 2)} B</td>
+        </tr>
+      `).join("");
+      return `
+        <div class="sector-turnover-view">
+          <div class="turnover-header-row">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)"><span class="back-arrow">← </span> <span>Back</span></button>
+              <div><h2 class="turnover-title">🇺🇸 US Sector Turnover (GICS ETFs)</h2></div>
+            </div>
+            <button class="toolbar-refresh-btn" onclick="syncUsMarketData(true)"><span>⚡</span> Refresh</button>
+          </div>
+          <div class="table-card-container" style="margin-top:12px;">
+            <div class="table-scroll-wrapper">
+              <table class="data-table-main">
+                <thead><tr><th>US Sector (ETF)</th><th style="text-align:right">Price ($)</th><th style="text-align:right">Day % Chg</th><th style="text-align:right">Est. Dollar Turnover</th></tr></thead>
+                <tbody>${rows || `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--mu);">Loading US Sector Turnover...</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+    }
     const data = State.sectorTurnoverData || getFallbackSectorTurnoverData();
 
     return `
@@ -17722,6 +17883,38 @@
   }
 
   function renderSectorIndicesContent() {
+    if (State.marketRegion === "US") {
+      const us = window._usMarketData;
+      if (!us) syncUsMarketData(false);
+      const secs = (us && Array.isArray(us.sectors)) ? us.sectors : [];
+      const rows = secs.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong> <span style="font-size:11px;color:var(--mu);">(${escapeHtml(s.symbol)})</span></td>
+          <td class="font-mono" style="text-align:right">$${formatNumber(s.price, 2)}</td>
+          <td class="font-mono ${s.chg >= 0 ? 'val-green' : 'val-red'}" style="text-align:right;font-weight:700">${s.chg >= 0 ? '+' : ''}${formatNumber(s.chg, 2)}%</td>
+          <td style="text-align:center"><span style="color:var(--g);font-weight:700">${s.adv}</span> / <span style="color:var(--r);font-weight:700">${s.dec}</span></td>
+        </tr>
+      `).join("");
+      return `
+        <div class="view-title-bar">
+          <div class="view-title-left">
+            <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)"><span class="back-arrow">←</span> <span>Back</span></button>
+            <div>
+              <h2 class="view-heading">🇺🇸 US Sector Indices (11 GICS ETFs)</h2>
+              <div style="font-size:12px;color:var(--mu);margin-top:4px;">Tracking 11 US S&amp;P Select Sector ETFs (XLK, XLF, XLV, XLE...)</div>
+            </div>
+          </div>
+          <button type="button" class="toolbar-refresh-btn" onclick="syncUsMarketData(true)">⚡ Refresh</button>
+        </div>
+        <div class="table-card-container">
+          <div class="table-scroll-wrapper">
+            <table class="data-table-main">
+              <thead><tr><th>Sector Index / ETF</th><th style="text-align:right">Price ($)</th><th style="text-align:right">Day % Chg</th><th style="text-align:center">Leaders A / D</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--mu);">Loading US Sectors...</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
     const tf = State.timeframe || "15m";
     const tfLabel = tf === "w" ? "Weekly (W) Macro" : tf === "15m" ? "15 Min (15m) Session" : tf === "d" ? "Daily (D) Session" : "All-Time High / Low";
     const chgColHeader = tf === "w" ? "Week % Chg" : "Day % Chg";
@@ -18591,6 +18784,29 @@
   }
 
   function renderMMIView() {
+    if (State.marketRegion === "US") {
+      const us = window._usMarketData;
+      if (!us) syncUsMarketData(false);
+      const um = (us && us.mmi) ? us.mmi : { current: 55, zone: "Greed", vix: 18, source: "US Market Engine (VIX + S&P Breadth)" };
+      const score = Number(um.current) || 50;
+      const zColor = getZoneColor(score);
+      return `
+        <div class="view-title-bar">
+          <div class="view-title-left">
+            <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)"><span class="back-arrow">←</span> <span>Back</span></button>
+            <div>
+              <h2 class="view-heading">🇺🇸 US Market Mood (Fear &amp; Greed)</h2>
+              <div style="font-size:12px;color:var(--mu);margin-top:4px;">${escapeHtml(um.source)} · CBOE VIX: ${escapeHtml(String(um.vix))}</div>
+            </div>
+          </div>
+          <button type="button" class="toolbar-refresh-btn" onclick="syncUsMarketData(true)">⚡ Refresh</button>
+        </div>
+        <div class="table-card-container" style="padding:28px;text-align:center;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mu);letter-spacing:0.08em;">US Market Sentiment Score</div>
+          <div style="font-size:52px;font-weight:900;color:${zColor};margin:8px 0;">${score.toFixed(1)}</div>
+          <div style="display:inline-block;padding:6px 18px;border-radius:999px;font-size:14px;font-weight:800;background:${getZoneBadgeBg(score)};color:${zColor};">${escapeHtml(um.zone)}</div>
+        </div>`;
+    }
     const m = State.mmi;
     const hasLiveScore = m.status === "live" && Number.isFinite(m.current);
     const score = hasLiveScore ? m.current : 0;
@@ -19430,6 +19646,39 @@
   }
 
   function renderNetFlowView() {
+    if (State.marketRegion === "US") {
+      const us = window._usMarketData;
+      if (!us) syncUsMarketData(false);
+      const secs = (us && Array.isArray(us.sectors)) ? us.sectors.slice().sort((a, b) => b.netFlow - a.netFlow) : [];
+      const rows = secs.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong> <span style="font-size:11px;color:var(--mu);">(${escapeHtml(s.symbol)})</span></td>
+          <td style="text-align:center;color:var(--g);font-weight:700">${s.adv}</td>
+          <td style="text-align:center;color:var(--r);font-weight:700">${s.dec}</td>
+          <td class="font-mono" style="text-align:right;font-weight:800;color:${s.netFlow >= 0 ? 'var(--g)' : 'var(--r)'}">${s.netFlow >= 0 ? '+' : ''}${s.netFlow}</td>
+          <td class="font-mono ${s.chg >= 0 ? 'val-green' : 'val-red'}" style="text-align:right">${s.chg >= 0 ? '+' : ''}${formatNumber(s.chg, 2)}%</td>
+        </tr>
+      `).join("");
+      return `
+        <div class="view-title-bar">
+          <div class="view-title-left">
+            <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)"><span class="back-arrow">←</span> <span>Back</span></button>
+            <div>
+              <h2 class="view-heading">🇺🇸 US Sector Advance / Decline Net Flow</h2>
+              <div style="font-size:12px;color:var(--mu);margin-top:4px;">Live breadth across 11 US GICS sectors</div>
+            </div>
+          </div>
+          <button type="button" class="toolbar-refresh-btn" onclick="syncUsMarketData(true)">⚡ Refresh</button>
+        </div>
+        <div class="table-card-container">
+          <div class="table-scroll-wrapper">
+            <table class="data-table-main">
+              <thead><tr><th>US Sector</th><th style="text-align:center">Advancing</th><th style="text-align:center">Declining</th><th style="text-align:right">Net Flow</th><th style="text-align:right">ETF % Chg</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--mu);">Loading US Net Flow...</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
     loadAdNetFlowHistory();
     const tf = State.netflowTab || "10";
     let visibleCount = 10;
@@ -20120,6 +20369,13 @@
     let sym = String(rawSymbol).trim().toUpperCase();
     if (typeof resolveStockSymbol === "function") {
       sym = resolveStockSymbol(sym, false) || sym;
+    }
+    if (typeof window !== "undefined" && window._usMarketData && Array.isArray(window._usMarketData.stocks)) {
+      const usStk = window._usMarketData.stocks.find(s => s && String(s[0]).toUpperCase() === sym);
+      if (usStk) {
+        const ex = (usStk[8] && usStk[8].exchange) ? String(usStk[8].exchange).toUpperCase() : "NASDAQ";
+        return `${ex}:${sym}`;
+      }
     }
 
     const SPECIAL_TV_MAP = {
@@ -36875,7 +37131,11 @@
 
   function renderHomeView() {
     // Quick chip stocks
-    const quickChips = ["BAJAJ-AUTO", "RELIANCE", "HDFCBANK", "TCS", "SUNPHARMA", "BSE"].map(sym => `
+    const isUsHome = State.marketRegion === "US";
+    const chipList = isUsHome
+      ? ["AAPL", "NVDA", "MSFT", "TSLA", "AMZN", "META"]
+      : ["BAJAJ-AUTO", "RELIANCE", "HDFCBANK", "TCS", "SUNPHARMA", "BSE"];
+    const quickChips = chipList.map(sym => `
           <button class="home-quick-chip" data-action="home-chip-search" data-symbol="${sym}">
             <span class="home-chip-dot" aria-hidden="true"></span>
             <span>${sym}</span>
@@ -36912,7 +37172,7 @@
             </div>
 
             <h1 class="home-hero-title">
-              <span class="home-hero-title-main">Stock Screener</span>
+              <span class="home-hero-title-main">${isUsHome ? "🇺🇸 US Stock Screener" : "Stock Screener"}</span>
             </h1>
             <p class="home-hero-subtitle">
               Identify market trends. Track momentum. Discover opportunities.
@@ -38533,6 +38793,15 @@
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                       </svg>
                     </button>
+                  </div>
+                </div>
+
+                <!-- Market Region Switch Row (India NSE/BSE <-> US NASDAQ/NYSE) -->
+                <div class="kokonut-control-row" id="profile-market-switch-row">
+                  <span class="kokonut-row-label">Market</span>
+                  <div class="kokonut-theme-group" role="group" aria-label="Market Region Switch">
+                    <button type="button" class="kokonut-theme-btn ${(State.marketRegion || 'IN') === 'IN' ? 'active' : ''}" data-action="set-market-region" data-region="IN" title="India Market (NSE / BSE)" style="width:auto;padding:0 8px;font-size:11px;font-weight:700;">🇮🇳 IN</button>
+                    <button type="button" class="kokonut-theme-btn ${State.marketRegion === 'US' ? 'active' : ''}" data-action="set-market-region" data-region="US" title="US Market (NASDAQ / NYSE)" style="width:auto;padding:0 8px;font-size:11px;font-weight:700;">🇺🇸 US</button>
                   </div>
                 </div>
 
@@ -40926,6 +41195,10 @@
       else if (action === "toggle-login-theme") {
         const nextTheme = State.theme === "midnight" ? "white" : "midnight";
         applyTheme(nextTheme);
+      }
+      else if (action === "set-market-region") {
+        const reg = target.dataset.region === "US" ? "US" : "IN";
+        if (typeof window.setMarketRegion === "function") window.setMarketRegion(reg);
       }
       else if (action === "autofill-demo") {
         const emailInput = document.getElementById("auth-email");
