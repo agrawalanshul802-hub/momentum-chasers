@@ -7916,7 +7916,8 @@
     <div class="auth-card" role="dialog" style="max-width:440px;text-align:center;padding:32px 24px;">
       <button class="auth-close" onclick="closeToolAccessModal()" aria-label="Close dialog">&times;</button>
       <div class="auth-logo-badge" style="margin:0 auto 16px;display:inline-flex;">
-        <img src="logo-icon.png?v=2" alt="Momentum Chasers Logo" class="auth-badge-logo">
+        <img src="logo-icon.png?v=2" alt="Momentum Chasers Logo" class="auth-badge-logo auth-logo-dark-bg">
+        <img src="logo-icon-dark.png?v=2" alt="Momentum Chasers Logo" class="auth-badge-logo auth-logo-light-bg">
         <span>MOMENTUM CHASERS</span>
       </div>
       <h2 id="access-modal-tool-title" class="access-modal-title">Smart
@@ -7980,7 +7981,8 @@
 
       <div class="auth-header" style="margin-bottom:10px;">
         <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:8px;">
-          <img src="logo-icon.png?v=2" alt="Momentum Chasers" width="28" height="28" style="border-radius:7px;object-fit:contain;">
+          <img src="logo-icon.png?v=2" alt="Momentum Chasers" width="28" height="28" class="auth-logo-dark-bg" style="border-radius:7px;object-fit:contain;">
+          <img src="logo-icon-dark.png?v=2" alt="Momentum Chasers" width="28" height="28" class="auth-logo-light-bg" style="border-radius:7px;object-fit:contain;">
           <span class="auth-brand-name">Momentum <span>Chasers</span></span>
         </div>
         <h2 class="auth-title" id="auth-card-title" style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:0 0 2px;">Welcome back</h2>
@@ -8055,6 +8057,10 @@
           --auth-card-border: rgba(15, 23, 42, 0.09);
           --auth-card-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04);
           --auth-text: #0f172a;
+        }
+        .auth-logo-light-bg { display: none !important; }
+        html[data-auth-theme="light"] .auth-logo-dark-bg { display: none !important; }
+        html[data-auth-theme="light"] .auth-logo-light-bg { display: inline-block !important; }
           --auth-text-secondary: #334155;
           --auth-text-muted: #475569;
           --auth-text-subtle: #64748b;
