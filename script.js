@@ -15800,16 +15800,39 @@
             </select>
           </div>
 
-          <!-- Sector Dropdown (All 44 Nifty Sectoral & Thematic Indices) -->
+          <!-- Sector Searchable Picker (All 44 Nifty Sectoral & Thematic Indices) -->
           <div style="display:inline-flex;align-items:center;gap:8px;">
             <span class="screener-label">Sector</span>
-            <select class="styled-select-input" id="screener-sector-select" aria-label="Sector Filter">
-              <option value="all" ${State.sector === "all" ? "selected" : ""}>All Sectors (${screenerSectors.length})</option>
-              ${screenerSectors.map(sec => {
-      const isSelected = State.sector === sec.key || State.sector === sec.broad;
-      return `<option value="${sec.key}" ${isSelected ? "selected" : ""}>${sec.label}</option>`;
-    }).join("")}
-            </select>
+            ${(() => {
+              const selectedSec = screenerSectors.find(sec => State.sector === sec.key || State.sector === sec.broad);
+              const activeLabel = selectedSec ? selectedSec.label : `All Sectors (${screenerSectors.length})`;
+              return `
+                <div class="hm-picker" id="screener-sector-picker">
+                  <button type="button" class="styled-select-input hm-picker-trigger" id="screener-sector-trigger" aria-haspopup="listbox" aria-expanded="false" style="display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:190px;max-width:260px;text-align:left;cursor:pointer;">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(activeLabel)}</span>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.7;"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="hm-picker-menu" id="screener-sector-menu" style="display:none;min-width:290px;">
+                    <div class="hm-picker-search-wrap">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--mu);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <input type="text" id="screener-sector-search" class="hm-picker-search" placeholder="Search sector (e.g. IT, Defence, Auto)..." autocomplete="off" />
+                    </div>
+                    <div class="hm-picker-list" id="screener-sector-list">
+                      <button type="button" class="hm-picker-item ${State.sector === "all" ? "active" : ""}" data-screener-sector="all" data-search="all sectors">
+                        <span>All Sectors (${screenerSectors.length})</span>
+                      </button>
+                      ${screenerSectors.map(sec => {
+                        const isSel = State.sector === sec.key || State.sector === sec.broad;
+                        return `
+                          <button type="button" class="hm-picker-item ${isSel ? "active" : ""}" data-screener-sector="${escapeHtml(sec.key)}" data-search="${escapeHtml((sec.label + " " + sec.key).toLowerCase())}">
+                            <span>${escapeHtml(sec.label)}</span>
+                          </button>`;
+                      }).join("")}
+                      <div id="screener-sector-empty" style="display:none;padding:14px 12px;text-align:center;font-size:12px;color:var(--mu);">No matching sector found</div>
+                    </div>
+                  </div>
+                </div>`;
+            })()}
           </div>
 
 
@@ -39723,6 +39746,39 @@
         return;
       }
 
+      const pickerMenu = document.getElementById("screener-sector-menu");
+      const pickerTrigger = document.getElementById("screener-sector-trigger");
+      if (e.target.closest("#screener-sector-trigger")) {
+        if (pickerMenu) {
+          const isOpen = pickerMenu.style.display !== "none";
+          pickerMenu.style.display = isOpen ? "none" : "block";
+          if (pickerTrigger) pickerTrigger.setAttribute("aria-expanded", String(!isOpen));
+          if (!isOpen) {
+            const pSearch = document.getElementById("screener-sector-search");
+            if (pSearch) {
+              pSearch.value = "";
+              document.querySelectorAll("#screener-sector-list .hm-picker-item").forEach(it => { it.style.display = ""; });
+              const emp = document.getElementById("screener-sector-empty");
+              if (emp) emp.style.display = "none";
+              setTimeout(() => pSearch.focus(), 10);
+            }
+          }
+        }
+        return;
+      }
+      const sectorOpt = e.target.closest("#screener-sector-list [data-screener-sector]");
+      if (sectorOpt) {
+        State.sector = sectorOpt.getAttribute("data-screener-sector") || "all";
+        State.screenerPage = 1;
+        if (pickerMenu) pickerMenu.style.display = "none";
+        renderActiveView();
+        return;
+      }
+      if (pickerMenu && pickerMenu.style.display !== "none" && !e.target.closest("#screener-sector-picker")) {
+        pickerMenu.style.display = "none";
+        if (pickerTrigger) pickerTrigger.setAttribute("aria-expanded", "false");
+      }
+
       // 4. User Profile Dropdown & Modal Triggers
       if (e.target.closest("#header-user-dropdown-btn, [data-action='toggle-user-dropdown']")) {
         const dropdown = document.getElementById("header-user-dropdown-menu");
@@ -41105,6 +41161,20 @@
       if (e.target && e.target.id === "symbol-search-input") {
         symbolSearchActiveIndex = 0;
         renderSymbolSearchResults(e.target.value, activeSymbolSearchFilter);
+        return;
+      }
+      if (e.target && e.target.id === "screener-sector-search") {
+        const q = (e.target.value || "").trim().toLowerCase();
+        const items = document.querySelectorAll("#screener-sector-list .hm-picker-item");
+        let vis = 0;
+        items.forEach(it => {
+          const hay = it.dataset.search || "";
+          const show = !q || hay.includes(q);
+          it.style.display = show ? "" : "none";
+          if (show) vis++;
+        });
+        const emp = document.getElementById("screener-sector-empty");
+        if (emp) emp.style.display = vis === 0 ? "block" : "none";
         return;
       }
       if (e.target && (e.target.id === "screener-search-input" || e.target.id === "screener-table-search-input")) {
