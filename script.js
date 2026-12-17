@@ -15018,6 +15018,25 @@
     const chain = (Array.isArray(State.screenerSorts) && State.screenerSorts.length > 0)
       ? State.screenerSorts
       : [{ col: activeSortCol, dir: activeSortDir }];
+    if (State.selectedPresets && State.selectedPresets.includes("i") && activeSortCol === "default" && (!Array.isArray(State.screenerSorts) || State.screenerSorts.length === 0)) {
+      const getListTs = (s) => {
+        const ld = s && s[8] && s[8].listingDate;
+        if (ld) {
+          const t = Date.parse(ld);
+          if (!isNaN(t)) return t;
+        }
+        const yr = typeof getStockIpoListingYear === "function" ? getStockIpoListingYear(s && s[0], s) : null;
+        return yr ? Date.UTC(yr, 0, 1) : 0;
+      };
+      return arr.sort((a, b) => {
+        const ta = getListTs(a);
+        const tb = getListTs(b);
+        if (tb !== ta) return tb - ta;
+        const res = compareScreenerCol(a, b, activeSortCol, activeSortDir);
+        if (res !== 0) return res;
+        return (a._origIdx || 0) - (b._origIdx || 0);
+      });
+    }
     return arr.sort((a, b) => {
       for (let i = 0; i < chain.length; i++) {
         const res = compareScreenerCol(a, b, chain[i].col, chain[i].dir);
