@@ -30957,8 +30957,12 @@
       });
     }
 
-    // Interactive Hover Tooltip with screen boundary detection
+    // Interactive Hover Tooltip with screen boundary detection (mounted on body so ancestor transform/zoom never offsets fixed coords)
     if (tooltip && stage) {
+      document.querySelectorAll("body > #heatmap-tooltip").forEach(el => { if (el !== tooltip) el.remove(); });
+      if (tooltip.parentNode !== document.body) {
+        document.body.appendChild(tooltip);
+      }
       let currentTileSym = null;
       let rafPending = false;
       let lastClientX = 0;

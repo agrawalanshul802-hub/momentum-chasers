@@ -6323,7 +6323,6 @@ body.theme-white .heatmap-treemap-tile {
     font-size: 12px;
     z-index: 99999;
     display: none;
-    transform: translate(14px, 14px);
     will-change: left, top;
     min-width: 220px;
 }
