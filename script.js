@@ -15894,7 +15894,7 @@
                         <span>${isActive ? "✓" : "＋"}</span>
                         <span>${p[1]}</span>
                       </button>
-                      <select id="screener-ipo-year-select" class="ipo-preset-year-select ${isActive ? "active" : ""}" aria-label="Filter IPO Stocks by Year" title="Filter IPO stocks by listing year (New / Recent / Old)" style="height:28px;padding:0 8px;font-size:11.5px;font-weight:600;background:var(--sf2);color:var(--ink);border:1px solid ${isActive ? "var(--g)" : "var(--ln)"};border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:999px;border-bottom-right-radius:999px;cursor:pointer;outline:none;">
+                      <select id="screener-ipo-year-select" class="ipo-preset-year-select ${isActive ? "active" : ""}" aria-label="Filter IPO Stocks by Year" title="Filter IPO stocks by listing year (New / Recent / Old)" style="height:28px;padding:0 26px 0 10px;font-size:11.5px;font-weight:600;background:var(--sf2);color:var(--ink);border:1px solid ${isActive ? "var(--g)" : "var(--ln)"};border-left:none;border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:999px;border-bottom-right-radius:999px;cursor:pointer;outline:none;">
                         <option value="all" ${yr === "all" ? "selected" : ""}>All Years (2023–26)</option>
                         <option value="2026" ${yr === "2026" ? "selected" : ""}>2026 (New)</option>
                         <option value="2025" ${yr === "2025" ? "selected" : ""}>2025 (Recent)</option>
