@@ -10992,6 +10992,7 @@
     tickerMode: "combined",     // "combined", "watchlist", "indices"
     hiddenIndices: [],          // Hidden index names
     activeStock: "INDUSINDBK",  // Currently inspected stock in Deep Dive
+    activeDealContext: null,    // Context from clicked Bulk/Block/Insider Deal row/card
     chartEngine: "tradingview", // "tradingview" (live TradingView advanced widget)
     chartFullWidth: false,      // Toggle full width chart vs split view
     stockTab: "technical",      // "technical", "fundamentals", "results"
@@ -11560,10 +11561,26 @@
 
       if (validPoints.length < 1) {
         // For brand-new Day-1 / recent IPOs not yet indexed on Yahoo Finance, build authentic listing-session candles from IPO_PERF
-        const cleanSym = String(symbol || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
-        const ipoRow = (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF))
-          ? IPO_PERF.find(r => String(r[9] || "").toUpperCase() === cleanSym)
+        const stripExchSym = v => String(v || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+        const cleanSym = stripExchSym(symbol);
+        let ipoRow = (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF))
+          ? IPO_PERF.find(r => r && r[9] && stripExchSym(r[9]) === cleanSym)
           : null;
+        if (!ipoRow && typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+          const ctx = (typeof State !== "undefined" && State.activeDealContext && stripExchSym(State.activeDealContext.symbol) === cleanSym && State.activeDealContext.stock)
+            ? State.activeDealContext
+            : null;
+          const dealMatch = ctx || (typeof liveDealsData !== "undefined" && Array.isArray(liveDealsData)
+            ? liveDealsData.find(d => d && stripExchSym(d.symbol) === cleanSym && d.stock)
+            : null);
+          if (dealMatch && dealMatch.stock) {
+            const normCo = s => String(s || "").toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, "").replace(/[^A-Z0-9]/g, "");
+            const targetNorm = normCo(dealMatch.stock);
+            if (targetNorm) {
+              ipoRow = IPO_PERF.find(r => r && r[0] && normCo(r[0]) === targetNorm) || null;
+            }
+          }
+        }
         if (ipoRow) {
           const issueP = Number(ipoRow[2]) || 0;
           const listCloseP = Number(ipoRow[4]) || issueP;
@@ -12421,6 +12438,7 @@
       // 0. Exact symbol match in ST catalog FIRST (before any fuzzy name lookup)
       const exactSt = ST.find(s => String(s[0] || "").toUpperCase() === clean);
       if (exactSt) {
+        State.activeDealContext = null;
         State.activeStock = exactSt[0];
         State.view = "stock";
         window.location.hash = "stock";
@@ -12488,6 +12506,7 @@
       // Check if already in ST catalog
       const existing = ST.find(s => s[0] === canonicalSymbol || s[0] === clean);
       if (existing) {
+        State.activeDealContext = null;
         State.activeStock = existing[0];
         State.view = "stock";
         window.location.hash = "stock";
@@ -12552,6 +12571,7 @@
         if (State.view !== "stock" && State.view !== "login") {
           State.previousView = State.view;
         }
+        State.activeDealContext = null;
         State.activeStock = baseSymbol;
         State.view = "stock";
         window.location.hash = "stock";
@@ -12600,6 +12620,7 @@
           if (State.view !== "stock" && State.view !== "login") {
             State.previousView = State.view;
           }
+          State.activeDealContext = null;
           State.activeStock = baseSymbol;
           State.view = "stock";
           window.location.hash = "stock";
@@ -12670,18 +12691,36 @@
     return "eval-red";
   };
 
-  const getStockBySymbol = sym => {
-    if (!sym) return ST[0];
-    let cleanSym = String(sym).trim().toUpperCase();
+  const getStockBySymbol = (sym, opts = {}) => {
+    if (!sym) return null;
+    const stripExch = v => String(v || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+    const rawUpper = stripExch(sym);
+    let cleanSym = rawUpper.replace(/[^A-Z0-9&-]/g, "");
+    if (!cleanSym || cleanSym === "UNDEFINED" || cleanSym === "NULL") return null;
+
     if (typeof resolveStockSymbol === "function") {
-      cleanSym = resolveStockSymbol(cleanSym, false) || cleanSym;
+      const resolved = resolveStockSymbol(rawUpper, false);
+      if (resolved) cleanSym = resolved;
     }
-    const found = ST.find(s => s[0] === cleanSym || s[0] === sym);
+    if (!cleanSym || cleanSym === "UNDEFINED" || cleanSym === "NULL") return null;
+
+    // 1. Exact symbol match in ST
+    const found = ST.find(s => stripExch(s[0]) === cleanSym || stripExch(s[0]) === rawUpper);
     if (found) return found;
 
-    // Check INDIAN_POPULAR_STOCKS
+    // 2. Exact alias in STOCK_TYPO_ALIASES -> look up canonical target in ST
+    if (typeof STOCK_TYPO_ALIASES !== "undefined") {
+      const aliasTarget = STOCK_TYPO_ALIASES[rawUpper] || STOCK_TYPO_ALIASES[cleanSym];
+      if (aliasTarget) {
+        const aliasClean = stripExch(aliasTarget).replace(/[^A-Z0-9&-]/g, "");
+        const aliasFound = ST.find(s => stripExch(s[0]) === aliasClean);
+        if (aliasFound) return aliasFound;
+      }
+    }
+
+    // 3. Exact symbol match in INDIAN_POPULAR_STOCKS (strictly by ticker, never company-name substring)
     if (typeof INDIAN_POPULAR_STOCKS !== "undefined") {
-      const pop = INDIAN_POPULAR_STOCKS.find(s => s.symbol === cleanSym || s.name.toUpperCase().includes(cleanSym));
+      const pop = INDIAN_POPULAR_STOCKS.find(s => stripExch(s.symbol).replace(/[^A-Z0-9&-]/g, "") === cleanSym);
       if (pop) {
         return [
           pop.symbol,
@@ -12708,14 +12747,14 @@
       }
     }
 
-    // Check IPO_PERF
+    // Exact symbol match in IPO_PERF (strictly by ticker, never company-name substring)
     if (typeof IPO_PERF !== "undefined") {
-      const ipo = IPO_PERF.find(r => (r[9] && r[9].toUpperCase() === cleanSym) || (r[0] && r[0].toUpperCase().includes(cleanSym)));
+      const ipo = IPO_PERF.find(r => r && r[9] && stripExch(r[9]).replace(/[^A-Z0-9&-]/g, "") === cleanSym);
       if (ipo) {
-        const p = ipo[6] || ipo[4] || 450;
-        const c = ipo[7] || 0;
+        const p = Number(ipo[6]) || Number(ipo[4]) || 450;
+        const c = Number(ipo[7]) || 0;
         return [
-          ipo[9] || cleanSym,
+          stripExch(ipo[9]) || cleanSym,
           p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
           "Landmark IPO",
           p,
@@ -12741,14 +12780,21 @@
       }
     }
 
-    // Check IPO_CURRENT
-    if (typeof IPO_CURRENT !== "undefined") {
-      const cur = IPO_CURRENT.find(r => (r.symbol && r.symbol.toUpperCase() === cleanSym) || (r.company && r.company.toUpperCase().includes(cleanSym)));
+    // Exact symbol match in IPO_CURRENT / IPO_UPCOMING (strictly by ticker, safe numeric parsing)
+    const ipoLivePool = [
+      ...(typeof IPO_CURRENT !== "undefined" && Array.isArray(IPO_CURRENT) ? IPO_CURRENT : []),
+      ...(typeof IPO_UPCOMING !== "undefined" && Array.isArray(IPO_UPCOMING) ? IPO_UPCOMING : [])
+    ];
+    if (ipoLivePool.length > 0) {
+      const cur = ipoLivePool.find(r => r && r.symbol && stripExch(r.symbol).replace(/[^A-Z0-9&-]/g, "") === cleanSym);
       if (cur) {
-        const p = cur.issuePrice || 450;
-        const c = cur.gmp ? Math.round((cur.gmp / p) * 1000) / 10 : 0;
+        const issueNum = Number(cur.issuePrice);
+        const minNum = Number(cur.priceMin);
+        const p = (Number.isFinite(issueNum) && issueNum > 0) ? issueNum : ((Number.isFinite(minNum) && minNum > 0) ? minNum : 0);
+        const gmpNum = Number(cur.gmp);
+        const c = (Number.isFinite(gmpNum) && p > 0) ? Math.round((gmpNum / p) * 1000) / 10 : 0;
         return [
-          cur.symbol || cleanSym,
+          stripExch(cur.symbol) || cleanSym,
           p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
           cur.category || "IPO",
           p,
@@ -12762,11 +12808,12 @@
             rev: 14,
             profit: 15,
             name: cur.company,
-            high52: Math.round(p * 1.25 * 100) / 100,
-            low52: Math.round(p * 0.75 * 100) / 100,
-            results: "2026-11-20",
-            resultsStatus: "Confirmed",
-            currency: "INR"
+            high52: p > 0 ? Math.round(p * 1.25 * 100) / 100 : 0,
+            low52: p > 0 ? Math.round(p * 0.75 * 100) / 100 : 0,
+            results: cur.listing || "2026-11-20",
+            resultsStatus: cur.status || "Confirmed",
+            currency: "INR",
+            isIpo: true
           }
         ];
       }
@@ -12774,7 +12821,10 @@
 
     // Check SC (44 Sector Benchmarks & Thematic Indices)
     if (typeof SC !== "undefined") {
-      const sec = SC.find(s => s[0].toUpperCase() === cleanSym || s[0].toUpperCase() === sym.toUpperCase());
+      const sec = SC.find(s => {
+        const u = String(s[0] || "").toUpperCase();
+        return u === cleanSym || u === rawUpper || u.replace(/[^A-Z0-9&-]/g, "") === cleanSym;
+      });
       if (sec) {
         const p = sec[1] || 1000;
         const c = sec[2] || 0;
@@ -12803,76 +12853,119 @@
       }
     }
 
-    // Check liveDealsData for company name & deal price, and cross-match IPO_PERF by normalized name
+    // 4. Deal-backed lookup (opts.dealContext preferred when symbol matches, else liveDealsData)
     let dealMatch = null;
-    if (typeof liveDealsData !== "undefined" && Array.isArray(liveDealsData)) {
-      dealMatch = liveDealsData.find(d => d && String(d.symbol || "").trim().toUpperCase() === cleanSym) || null;
+    if (opts && opts.dealContext && stripExch(opts.dealContext.symbol).replace(/[^A-Z0-9&-]/g, "") === cleanSym) {
+      dealMatch = opts.dealContext;
+    } else if (typeof liveDealsData !== "undefined" && Array.isArray(liveDealsData)) {
+      dealMatch = liveDealsData.find(d => d && stripExch(d.symbol).replace(/[^A-Z0-9&-]/g, "") === cleanSym && d.stock)
+        || liveDealsData.find(d => d && stripExch(d.symbol).replace(/[^A-Z0-9&-]/g, "") === cleanSym)
+        || null;
     }
-    if (dealMatch && dealMatch.stock && typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+    const dealPrice = Number(dealMatch?.avgPrice) || Number(dealMatch?.price) || 0;
+
+    if (dealMatch && dealMatch.stock) {
       const normCo = s => String(s || "").toUpperCase().replace(/\b(LIMITED|LTD|PVT|PRIVATE|INDIA|SME)\b/g, "").replace(/[^A-Z0-9]/g, "");
       const targetNorm = normCo(dealMatch.stock);
       if (targetNorm) {
-        const ipoByName = IPO_PERF.find(r => r && r[0] && normCo(r[0]) === targetNorm);
-        if (ipoByName) {
-          const p = Number(ipoByName[6]) || Number(ipoByName[4]) || Number(dealMatch.price) || 450;
-          const c = Number(ipoByName[7]) || 0;
-          return [
-            cleanSym,
-            p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
-            "IPO & Recent Listing",
-            p,
-            c,
-            c >= 0 ? "abr" : "c",
-            c >= 0 ? "ab" : "c",
-            1,
-            {
-              pe: null,
-              pb: null,
-              rev: null,
-              profit: null,
-              name: dealMatch.stock || ipoByName[0],
-              high52: Math.round(Math.max(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 1.04 * 100) / 100,
-              low52: Math.round(Math.min(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 0.96 * 100) / 100,
-              results: "Recent Listing",
-              resultsStatus: "Active",
-              currency: "INR",
-              isIpo: true,
-              isNewListing: true,
-              ipoData: ipoByName
-            }
-          ];
+        // (a) Exact normalized company name against IPO_PERF
+        if (typeof IPO_PERF !== "undefined" && Array.isArray(IPO_PERF)) {
+          const ipoByName = IPO_PERF.find(r => r && r[0] && normCo(r[0]) === targetNorm);
+          if (ipoByName) {
+            const p = Number(ipoByName[6]) || Number(ipoByName[4]) || dealPrice;
+            const c = Number(ipoByName[7]) || 0;
+            return [
+              cleanSym,
+              p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
+              "IPO & Recent Listing",
+              p,
+              c,
+              c >= 0 ? "abr" : "c",
+              c >= 0 ? "ab" : "c",
+              1,
+              {
+                pe: null,
+                pb: null,
+                rev: null,
+                profit: null,
+                name: dealMatch.stock || ipoByName[0],
+                high52: p > 0 ? Math.round(Math.max(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 1.04 * 100) / 100 : 0,
+                low52: p > 0 ? Math.round(Math.min(Number(ipoByName[2]) || p, Number(ipoByName[4]) || p, p) * 0.96 * 100) / 100 : 0,
+                results: "Recent Listing",
+                resultsStatus: "Active",
+                currency: "INR",
+                isIpo: true,
+                isNewListing: true,
+                ipoData: ipoByName
+              }
+            ];
+          }
+        }
+
+        // (b) Exact normalized company name against IPO_CURRENT / IPO_UPCOMING
+        if (ipoLivePool.length > 0) {
+          const curByName = ipoLivePool.find(r => r && r.company && normCo(r.company) === targetNorm);
+          if (curByName) {
+            const issueNum = Number(curByName.issuePrice);
+            const minNum = Number(curByName.priceMin);
+            const p = (Number.isFinite(issueNum) && issueNum > 0) ? issueNum : ((Number.isFinite(minNum) && minNum > 0) ? minNum : dealPrice);
+            const gmpNum = Number(curByName.gmp);
+            const c = (Number.isFinite(gmpNum) && p > 0) ? Math.round((gmpNum / p) * 1000) / 10 : 0;
+            return [
+              cleanSym,
+              p > 1000 ? "LC" : p > 200 ? "MC" : "SC",
+              curByName.category || "IPO",
+              p,
+              c,
+              c >= 0 ? "abr" : "c",
+              c >= 0 ? "ab" : "c",
+              1,
+              {
+                pe: null,
+                pb: null,
+                rev: null,
+                profit: null,
+                name: dealMatch.stock || curByName.company,
+                high52: p > 0 ? Math.round(p * 1.25 * 100) / 100 : 0,
+                low52: p > 0 ? Math.round(p * 0.75 * 100) / 100 : 0,
+                results: curByName.listing || "Recent Listing",
+                resultsStatus: curByName.status || "Active",
+                currency: "INR",
+                isIpo: true,
+                isNewListing: true
+              }
+            ];
+          }
+        }
+
+        // (c) Exact normalized company name against ST
+        if (typeof ST !== "undefined" && Array.isArray(ST)) {
+          const stByName = ST.find(r => r && r[8] && r[8].name && normCo(r[8].name) === targetNorm);
+          if (stByName) {
+            const p = Number(stByName[3]) > 0 ? Number(stByName[3]) : dealPrice;
+            const c = Number(stByName[4]) || 0;
+            const stMeta = stByName[8] || {};
+            return [
+              cleanSym,
+              stByName[1] || (p > 1000 ? "LC" : p > 200 ? "MC" : "SC"),
+              stByName[2] || "Equities",
+              p,
+              c,
+              stByName[5] || (c >= 0 ? "abr" : "c"),
+              stByName[6] || (c >= 0 ? "ab" : "c"),
+              stByName[7] ?? 1,
+              {
+                ...stMeta,
+                name: dealMatch.stock
+              }
+            ];
+          }
         }
       }
     }
 
-    // Check CHART_DATA / LIVE_PRICE_CACHE / dealMatch — never fall back to ST[0] (ABB) for a non-empty symbol
-    const cd = (typeof CHART_DATA !== "undefined" && CHART_DATA[cleanSym]) ? CHART_DATA[cleanSym] : null;
-    const lc = (typeof LIVE_PRICE_CACHE !== "undefined" && LIVE_PRICE_CACHE[cleanSym]) ? LIVE_PRICE_CACHE[cleanSym] : null;
-    const liveP = (lc && Number(lc.price) > 0) ? Number(lc.price)
-      : (cd && Array.isArray(cd.c) && cd.c.length > 0 ? Number(cd.c[cd.c.length - 1])
-        : (dealMatch && Number(dealMatch.price) > 0 ? Number(dealMatch.price) : 0));
-    const liveChg = (lc && Number.isFinite(Number(lc.chg))) ? Number(lc.chg) : 0;
-    const displayName = (dealMatch && dealMatch.stock) ? dealMatch.stock : cleanSym;
-    const pSafe = liveP > 0 ? liveP : 100;
-    return [
-      cleanSym,
-      pSafe > 1000 ? "LC" : pSafe > 200 ? "MC" : "SC",
-      "NSE / BSE",
-      liveP,
-      liveChg,
-      liveChg >= 0 ? "abr" : "c",
-      liveChg >= 0 ? "ab" : "c",
-      0,
-      {
-        pe: null,
-        pb: null,
-        name: displayName,
-        high52: liveP > 0 ? Math.round(liveP * 1.15 * 100) / 100 : 0,
-        low52: liveP > 0 ? Math.round(liveP * 0.85 * 100) / 100 : 0,
-        currency: "INR",
-        isNewListing: true
-      }
-    ];
+    // 5. Unmatched lookup: NEVER fall back to ST[0] (ABB) or substitute another stock
+    return null;
   };
 
   function formatEmaCrossDateLabel(crossDate, candles, tf) {
@@ -13253,13 +13346,13 @@
         });
       } else {
         const s = getStockBySymbol(disp.id);
-        const name = disp.name || s[8]?.name || s[0];
+        const name = disp.name || (s && s[8] && s[8].name) || (s && s[0]) || disp.id;
         items.push({
           id: disp.id,
           name,
           type: "stock",
-          price: s[3],
-          chg: s[4],
+          price: s ? (Number(s[3]) || 0) : 0,
+          chg: s ? (Number(s[4]) || 0) : 0,
           targetView: "stock"
         });
       }
@@ -19958,7 +20051,7 @@
     if (!rawSymbol) return "NSE:INDUSINDBK";
     let sym = String(rawSymbol).trim().toUpperCase();
     if (typeof resolveStockSymbol === "function") {
-      sym = resolveStockSymbol(sym) || sym;
+      sym = resolveStockSymbol(sym, false) || sym;
     }
 
     const SPECIAL_TV_MAP = {
@@ -20675,7 +20768,44 @@
   }
 
   function renderStockView() {
-    const s = getStockBySymbol(State.activeStock);
+    const s = getStockBySymbol(State.activeStock, { dealContext: State.activeDealContext });
+    if (!s) {
+      const missingSym = escapeHtml(String(State.activeStock || "Unknown").trim() || "Unknown");
+      const missingTitle = escapeHtml((State.activeDealContext && State.activeDealContext.stock) ? State.activeDealContext.stock : missingSym);
+      return `
+        <div class="tv-terminal-container">
+          <div class="tv-topbar">
+            <div class="tv-topbar-left">
+              <button class="tv-back-btn" data-action="go-back" onclick="navigateBack(event)" title="Go back to previous page">
+                <span class="btn-back-arrow">←</span>
+                <span class="btn-back-text">Back</span>
+              </button>
+              <div class="tv-divider"></div>
+              <div class="tv-symbol-selector">
+                <span class="tv-symbol-ticker">${missingSym}</span>
+                <span class="tv-symbol-name">${missingTitle}</span>
+              </div>
+            </div>
+            <div class="tv-topbar-right">
+              <button class="tv-close-btn" data-action="go-back" onclick="navigateBack(event)" title="Close and return (Esc)">
+                <span>✕</span>
+              </button>
+            </div>
+          </div>
+          <div style="padding:48px 24px;text-align:center;max-width:540px;margin:40px auto;background:var(--sf2);border:1px solid var(--ln);border-radius:12px;">
+            <div style="font-size:32px;margin-bottom:12px;">🔍</div>
+            <h2 style="margin:0 0 8px;color:var(--ink);font-size:18px;">${missingTitle} (${missingSym}) is not available in the local stock list</h2>
+            <p style="margin:0 0 20px;color:var(--mu);font-size:13px;line-height:1.5;">
+              This symbol could not be matched directly in the Momentum Chasers equity catalog. No substitute stock has been loaded.
+            </p>
+            <button class="tv-back-btn" data-action="go-back" onclick="navigateBack(event)" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;">
+              <span>←</span>
+              <span>Back to Previous View</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
     const meta = s[8] || {};
     // Prefetch concall.in fundamentals/earnings in background as soon as stock view opens
     ConcallCompanyService.fetchCompany(s[0]);
@@ -20840,8 +20970,8 @@
             <div class="tv-divider"></div>
 
             <div class="tv-symbol-selector" data-action="open-symbol-search" title="Click to search / switch stock">
-              <span class="tv-symbol-ticker">${s[0]}</span>
-              <span class="tv-symbol-name">${meta.name}</span>
+              <span class="tv-symbol-ticker">${escapeHtml(s[0])}</span>
+              <span class="tv-symbol-name">${escapeHtml(meta.name || s[0])}</span>
               <span class="tv-exchange-badge">${exBadge}</span>
               <span class="tv-dropdown-caret">▼</span>
             </div>
@@ -20926,7 +21056,7 @@
             <!-- Candlestick Chart Stage (TradingView Lightweight Charts Engine) -->
             <div class="chart-stage-wrapper" style="position:relative;width:100%;height:520px;min-height:520px;background:#0c1017;border:1px solid var(--ln);border-radius:8px;overflow:hidden;">
               <div id="canvas-candlestick-box" style="width:100%;height:100%;min-height:520px;"></div>
-              <div class="chart-watermark-symbol" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;font-weight:900;color:rgba(255,255,255,0.035);pointer-events:none;user-select:none;font-family:var(--font-mono);letter-spacing:2px;">${s[0]}</div>
+              <div class="chart-watermark-symbol" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:72px;font-weight:900;color:rgba(255,255,255,0.035);pointer-events:none;user-select:none;font-family:var(--font-mono);letter-spacing:2px;">${escapeHtml(s[0])}</div>
 
               <!-- Corner TradingView Logo Action Button -->
               <a href="https://in.tradingview.com/chart/?symbol=${getTradingViewSymbol(s[0])}" target="_blank" rel="noopener noreferrer" class="tv-corner-logo-btn" title="Open ${s[0]} live chart on TradingView">
@@ -21007,8 +21137,8 @@
               <div class="tv-quote-brand-row">
                 <div class="tv-stock-avatar">${s[0].slice(0, 2)}</div>
                 <div style="flex:1;min-width:0">
-                  <div class="tv-quote-symbol">${s[0]}</div>
-                  <div class="tv-quote-fullname">${meta.name}</div>
+                  <div class="tv-quote-symbol">${escapeHtml(s[0])}</div>
+                  <div class="tv-quote-fullname">${escapeHtml(meta.name || s[0])}</div>
                 </div>
                 <button class="ticker-star ${State.watchlist.includes(s[0]) ? "active" : ""}" data-action="toggle-star" data-symbol="${s[0]}" style="font-size:16px;background:none;border:none;cursor:pointer;color:var(--amber)">
                   ${State.watchlist.includes(s[0]) ? "★" : "☆"}
@@ -21078,14 +21208,14 @@
               <div class="tv-news-card" id="tv-news-card">
                 <div class="tv-news-header" style="display:flex;justify-content:space-between;align-items:center;">
                   <span>Latest News Stories</span>
-                  <span id="tv-news-status" style="font-size:10px;color:var(--g);cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Click to refresh live news" onclick="loadStockNews('${meta.symbol}', '${(meta.name || '').replace(/'/g, "\\'")}')">
+                  <span id="tv-news-status" style="font-size:10px;color:var(--g);cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Click to refresh live news" onclick="loadStockNews('${escapeHtml(s[0])}', '${escapeHtml((meta.name || s[0] || '').replace(/'/g, "\\'"))}')">
                     <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);"></span> Live
                   </span>
                 </div>
                 <div id="tv-news-items-container">
                   <div class="tv-news-item">
                     <div class="tv-news-time font-mono">Real-Time Feed</div>
-                    <div class="tv-news-headline" style="color:var(--mu);">${meta.name} listed on NSE. Connecting live market wire...</div>
+                    <div class="tv-news-headline" style="color:var(--mu);">${escapeHtml(meta.name || s[0])} listed on NSE. Connecting live market wire...</div>
                   </div>
                 </div>
               </div>
@@ -32890,23 +33020,58 @@
 
   function resolveStockSymbol(q, allowFuzzy = true) {
     if (!q) return null;
-    const clean = String(q).trim().toUpperCase().replace(/[^A-Z0-9&-]/g, '');
-    if (!clean) return null;
+    const stripExch = v => String(v || "").trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+    const rawUpper = stripExch(q);
+    const clean = rawUpper.replace(/[^A-Z0-9&-]/g, "");
+    if (!clean || clean === "UNDEFINED" || clean === "NULL") return null;
 
-    // O(1) Check exact symbol match in ST catalog and fast lookup map FIRST
+    // 1. O(1) Check exact symbol match in ST / ST_MAP FIRST
     // so no alias or fuzzy match can ever hijack a real NSE/BSE ticker!
     if (typeof ST_MAP !== "undefined" && ST_MAP[clean]) return clean;
+    if (typeof ST !== "undefined" && Array.isArray(ST)) {
+      const exactSt = ST.find(s => stripExch(s[0]).replace(/[^A-Z0-9&-]/g, "") === clean);
+      if (exactSt) return exactSt[0];
+    }
 
-    // Check exact symbol match in master catalogs
-    const exactEarnings = MASTER_EVENTS_EARNINGS.find(e => e.symbol === clean);
-    if (exactEarnings) return exactEarnings.symbol;
+    // 2. Exact alias in STOCK_TYPO_ALIASES (before INDIAN_POPULAR_STOCKS so ZOMATO -> ETERNAL)
+    if (typeof STOCK_TYPO_ALIASES !== "undefined") {
+      if (STOCK_TYPO_ALIASES[rawUpper]) return STOCK_TYPO_ALIASES[rawUpper];
+      if (STOCK_TYPO_ALIASES[clean]) return STOCK_TYPO_ALIASES[clean];
+    }
+
+    // 3. Check exact symbol match in master catalogs
+    if (typeof MASTER_EVENTS_EARNINGS !== "undefined") {
+      const exactEarnings = MASTER_EVENTS_EARNINGS.find(e => stripExch(e.symbol).replace(/[^A-Z0-9&-]/g, "") === clean);
+      if (exactEarnings) return exactEarnings.symbol;
+    }
 
     const exactPopular = (typeof INDIAN_POPULAR_STOCKS !== "undefined")
-      ? INDIAN_POPULAR_STOCKS.find(s => s.symbol === clean)
+      ? INDIAN_POPULAR_STOCKS.find(s => stripExch(s.symbol).replace(/[^A-Z0-9&-]/g, "") === clean)
       : null;
     if (exactPopular) return exactPopular.symbol;
 
-    if (STOCK_TYPO_ALIASES[clean]) return STOCK_TYPO_ALIASES[clean];
+    if (typeof IPO_PERF !== "undefined") {
+      const exactIpoPerf = IPO_PERF.find(r => r && r[9] && stripExch(r[9]).replace(/[^A-Z0-9&-]/g, "") === clean);
+      if (exactIpoPerf) return stripExch(exactIpoPerf[9]);
+    }
+
+    if (typeof IPO_CURRENT !== "undefined") {
+      const exactIpoCur = IPO_CURRENT.find(r => r && r.symbol && stripExch(r.symbol).replace(/[^A-Z0-9&-]/g, "") === clean);
+      if (exactIpoCur) return stripExch(exactIpoCur.symbol);
+    }
+
+    if (typeof IPO_UPCOMING !== "undefined") {
+      const exactIpoUp = IPO_UPCOMING.find(r => r && r.symbol && stripExch(r.symbol).replace(/[^A-Z0-9&-]/g, "") === clean);
+      if (exactIpoUp) return stripExch(exactIpoUp.symbol);
+    }
+
+    if (typeof SC !== "undefined") {
+      const exactSc = SC.find(s => {
+        const u = String(s[0] || "").toUpperCase();
+        return u === rawUpper || u === clean || u.replace(/[^A-Z0-9&-]/g, "") === clean;
+      });
+      if (exactSc) return exactSc[0];
+    }
 
     if (!allowFuzzy) return clean;
 
@@ -35139,21 +35304,29 @@
     return topDeals.map(d => {
       const actionClass = (d.action || "buy").toLowerCase() === "buy" ? "buy" : "sell";
       const typeClass = (d.type || "bulk").toLowerCase();
+      const rawSym = d.symbol == null ? "" : String(d.symbol).trim();
+      const upperSym = rawSym.toUpperCase();
+      const validSym = (rawSym && upperSym !== "UNDEFINED" && upperSym !== "NULL") ? rawSym : "";
+      const dealStock = d.stock == null ? "" : String(d.stock).trim();
+      const dealType = d.type == null ? "" : String(d.type).trim();
+      const dealPriceNum = Number(d.avgPrice);
+      const dealPriceAttr = (Number.isFinite(dealPriceNum) && dealPriceNum > 0) ? String(dealPriceNum) : "";
+      const avatarChar = escapeHtml(d.avatar || (dealStock ? dealStock.charAt(0) : (validSym ? validSym.charAt(0) : "?")));
       return `
-        <div class="deals-highlight-card" data-action="deal-card-click" data-symbol="${d.symbol}" title="Click to view chart for ${d.stock}">
+        <div class="deals-highlight-card" data-action="deal-card-click" data-symbol="${escapeHtml(validSym)}" data-deal-stock="${escapeHtml(dealStock)}" data-deal-type="${escapeHtml(dealType)}" data-deal-price="${escapeHtml(dealPriceAttr)}" title="Click to view chart for ${escapeHtml(dealStock || validSym || "deal")}">
           <div class="deals-card-top">
             <div class="deals-card-brand">
-              <div class="deals-card-avatar">${d.avatar || d.stock.charAt(0)}</div>
-              <div class="deals-card-stock-name">${d.stock}</div>
+              <div class="deals-card-avatar">${avatarChar}</div>
+              <div class="deals-card-stock-name">${escapeHtml(dealStock || validSym || "Unknown")}</div>
             </div>
             <div style="display:flex;align-items:center;gap:4px;">
-              <span class="deal-type-badge ${typeClass}" style="margin:0;font-size:9.5px;padding:2px 5px;">${d.type}</span>
-              <span class="deal-badge-pill ${actionClass}">${d.action}</span>
+              <span class="deal-type-badge ${escapeHtml(typeClass)}" style="margin:0;font-size:9.5px;padding:2px 5px;">${escapeHtml(dealType || "Bulk")}</span>
+              <span class="deal-badge-pill ${actionClass}">${escapeHtml(d.action || "")}</span>
             </div>
           </div>
           <div class="deals-card-size-label">Deal Size</div>
           <div class="deals-card-size-val">₹${formatIndianCurrency(d.valueCr)} Cr</div>
-          <div class="deals-card-client" title="${d.client}">${d.type === 'Insider' ? '👤 ' : ''}by ${d.client}</div>
+          <div class="deals-card-client" title="${escapeHtml(d.client || "")}">${d.type === 'Insider' ? '👤 ' : ''}by ${escapeHtml(d.client || "")}</div>
         </div>
       `;
     }).join("");
@@ -35180,33 +35353,40 @@
       const actionClass = (d.action || "buy").toLowerCase() === "buy" ? "buy" : "sell";
       const typeClass = (d.type || "bulk").toLowerCase();
       const isInsider = typeClass === "insider";
+      const rawSym = d.symbol == null ? "" : String(d.symbol).trim();
+      const upperSym = rawSym.toUpperCase();
+      const validSym = (rawSym && upperSym !== "UNDEFINED" && upperSym !== "NULL") ? rawSym : "";
+      const dealStock = d.stock == null ? "" : String(d.stock).trim();
+      const dealType = d.type == null ? "" : String(d.type).trim();
+      const dealPriceNum = Number(d.avgPrice);
+      const dealPriceAttr = (Number.isFinite(dealPriceNum) && dealPriceNum > 0) ? String(dealPriceNum) : "";
       return `
-        <tr class="deals-table-row" data-action="deal-row-click" data-symbol="${d.symbol}" style="cursor:pointer;" title="Click row to open chart for ${d.stock}">
+        <tr class="deals-table-row" data-action="deal-row-click" data-symbol="${escapeHtml(validSym)}" data-deal-stock="${escapeHtml(dealStock)}" data-deal-type="${escapeHtml(dealType)}" data-deal-price="${escapeHtml(dealPriceAttr)}" style="cursor:pointer;" title="Click row to open chart for ${escapeHtml(dealStock || validSym || "deal")}">
           <td>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span style="font-weight:700;color:var(--ink);">${d.stock}</span>
-              <span class="deal-type-badge ${typeClass}">${d.type}</span>
-              <button class="deal-stock-filter-btn" data-action="filter-deal-stock" data-stock="${d.stock}" title="Filter all deals for ${d.stock}" style="background:rgba(255,255,255,0.05);border:1px solid var(--ln);border-radius:4px;color:var(--mu);padding:2px 6px;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;transition:all 0.15s;">
+              <span style="font-weight:700;color:var(--ink);">${escapeHtml(dealStock || validSym || "Unknown")}</span>
+              <span class="deal-type-badge ${escapeHtml(typeClass)}">${escapeHtml(dealType || "Bulk")}</span>
+              <button class="deal-stock-filter-btn" data-action="filter-deal-stock" data-stock="${escapeHtml(dealStock)}" title="Filter all deals for ${escapeHtml(dealStock)}" style="background:rgba(255,255,255,0.05);border:1px solid var(--ln);border-radius:4px;color:var(--mu);padding:2px 6px;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;transition:all 0.15s;">
                 <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filter</span>
               </button>
             </div>
           </td>
-          <td style="color:var(--mu);white-space:nowrap;font-weight:600;">${d.date}</td>
-          <td style="color:var(--ink);max-width:320px;white-space:normal;" title="${d.client}">
+          <td style="color:var(--mu);white-space:nowrap;font-weight:600;">${escapeHtml(d.date || "")}</td>
+          <td style="color:var(--ink);max-width:320px;white-space:normal;" title="${escapeHtml(d.client || "")}">
             <div>
-              <span style="font-weight:600;">${d.client}</span>
-              ${isInsider ? `<span class="insider-role-pill" title="${d.mode || 'SEBI PIT Continual Disclosure'}">${d.insiderRole || d.clientCategory || 'Insider'}</span>` : ''}
+              <span style="font-weight:600;">${escapeHtml(d.client || "")}</span>
+              ${isInsider ? `<span class="insider-role-pill" title="${escapeHtml(d.mode || 'SEBI PIT Continual Disclosure')}">${escapeHtml(d.insiderRole || d.clientCategory || 'Insider')}</span>` : ''}
             </div>
             ${isInsider && (d.mode || d.postHoldingPct) ? `
               <div style="font-size:11px;color:var(--mu);margin-top:2px;display:flex;gap:6px;align-items:center;">
-                ${d.mode ? `<span>${d.mode}</span>` : ''}
-                ${d.postHoldingPct ? `<span>• Post Stake: <strong style="color:var(--ink);">${d.postHoldingPct}</strong></span>` : ''}
+                ${d.mode ? `<span>${escapeHtml(d.mode)}</span>` : ''}
+                ${d.postHoldingPct ? `<span>• Post Stake: <strong style="color:var(--ink);">${escapeHtml(d.postHoldingPct)}</strong></span>` : ''}
               </div>
             ` : ''}
           </td>
           <td>
-            <span class="deal-action-text ${actionClass}">${d.action}</span>
+            <span class="deal-action-text ${actionClass}">${escapeHtml(d.action || "")}</span>
           </td>
           <td style="text-align:right;font-family:var(--font-mono);font-weight:600;color:var(--ink);">
             ${formatIndianQty(d.qty)}
@@ -35791,15 +35971,15 @@
 
         const target = e.target.closest("[data-action='deal-card-click'], [data-action='deal-row-click']");
         if (target) {
-          const sym = target.getAttribute("data-symbol");
-          if (sym) {
-            if (State.view !== "stock" && State.view !== "login") State.previousView = State.view;
-            State.activeStock = sym;
-            State.view = "stock";
-            window.location.hash = "stock";
-            renderActiveView();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
+          e.stopPropagation();
+          const sym = target.getAttribute("data-symbol") || "";
+          const dealContext = {
+            symbol: sym,
+            stock: target.getAttribute("data-deal-stock") || "",
+            type: target.getAttribute("data-deal-type") || "",
+            avgPrice: Number(target.getAttribute("data-deal-price")) || 0
+          };
+          openStockDetail(sym, dealContext);
         }
       });
     }
@@ -36404,6 +36584,7 @@
         const sym = btn.getAttribute("data-symbol");
         if (sym) {
           if (State.view !== "stock" && State.view !== "login") State.previousView = State.view;
+          State.activeDealContext = null;
           State.activeStock = sym;
           State.view = "stock";
           window.location.hash = "stock";
@@ -38568,20 +38749,30 @@
         container.innerHTML = renderNetFlowView();
         setupNetFlowEvents();
         break;
-      case "stock":
+      case "stock": {
+        const resolvedStock = getStockBySymbol(State.activeStock, { dealContext: State.activeDealContext });
+        if (!resolvedStock) {
+          container.innerHTML = renderStockView();
+          break;
+        }
+        State.activeStock = resolvedStock[0];
+        const resolvedMeta = resolvedStock[8] || {};
         container.innerHTML = renderStockView();
         try {
-          renderTradingViewAdvancedChart(State.activeStock);
+          renderTradingViewAdvancedChart(resolvedStock[0]);
         } catch (e) {
           console.warn("renderTradingViewAdvancedChart notice:", e);
         }
-        const curMeta = (typeof ST_MAP !== 'undefined' && ST_MAP[State.activeStock]) || (typeof HEATMAP_NIFTY50_DATA !== 'undefined' ? HEATMAP_NIFTY50_DATA.find(h => h.symbol === State.activeStock) : null);
+        const curMeta = resolvedMeta.name
+          ? resolvedMeta
+          : ((typeof ST_MAP !== 'undefined' && ST_MAP[resolvedStock[0]]) || (typeof HEATMAP_NIFTY50_DATA !== 'undefined' ? HEATMAP_NIFTY50_DATA.find(h => h.symbol === resolvedStock[0]) : null));
         try {
-          loadStockNews(State.activeStock, curMeta ? curMeta.name : State.activeStock);
+          loadStockNews(resolvedStock[0], curMeta ? curMeta.name : resolvedStock[0]);
         } catch (e) {
           console.warn("loadStockNews notice:", e);
         }
         break;
+      }
       case "news":
         container.innerHTML = renderNewsView();
         setupNewsEvents();
@@ -39363,17 +39554,37 @@
     return window.navigateBack(e);
   }
 
-  function openStockDetail(sym) {
-    if (!sym) return;
+  function openStockDetail(sym, dealContext = null) {
+    const rawUpper = String(sym == null ? "" : sym).trim().toUpperCase().replace(/\.(NS|BO)$/i, "");
+    const cleanSym = rawUpper.replace(/[^A-Z0-9&-]/g, "");
+    if (!cleanSym || cleanSym === "UNDEFINED" || cleanSym === "NULL") {
+      const label = (dealContext && dealContext.stock) ? dealContext.stock : "Selected deal";
+      if (typeof showToast === "function") {
+        showToast(`${label} has no valid stock symbol and cannot be opened`, "⚠️");
+      }
+      return false;
+    }
+
+    const s = getStockBySymbol(rawUpper, { dealContext });
+    if (!s) {
+      const label = (dealContext && dealContext.stock) ? `${dealContext.stock} (${cleanSym})` : cleanSym;
+      if (typeof showToast === "function") {
+        showToast(`${label} is not available in the local stock list`, "⚠️");
+      }
+      return false;
+    }
+
     if (State.view !== "stock" && State.view !== "login") {
       recordViewNavigation(State.view);
       State.previousView = State.view;
     }
-    State.activeStock = sym;
+    State.activeDealContext = dealContext || null;
+    State.activeStock = s[0];
     State.view = "stock";
     window.location.hash = "stock";
     renderActiveView();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
   }
 
   function setupGlobalEventListeners() {
@@ -39556,6 +39767,7 @@
         const sym = sItem.dataset.symbol;
         if (sym) {
           closeSymbolSearchModal();
+          State.activeDealContext = null;
           State.activeStock = sym;
           State.view = "stock";
           window.location.hash = "stock";
@@ -39576,9 +39788,9 @@
         return;
       }
 
-      // Direct Click on any Stock Row or Tile across Screener & Tables
-      const stockRow = e.target.closest("tr[data-symbol], .screener-row, [data-action='open-stock']");
-      if (stockRow && !e.target.closest("button, a, input, select, textarea, .sidebar-watchlist-remove-btn, [data-action='remove-watchlist-item'], .sidebar-tv-link, [data-action='toggle-star'], .ticker-star, .stock-tv-pill, [data-action='filter-sector'], .clickable-sector-badge, .col-close-btn, .col-action-btn, [data-action='select-netflow-session'], [data-action='filter-netflow-adv'], [data-action='filter-netflow-dec'], .idea-stock-photo-pill, .idea-stock-tv-action-btn")) {
+      // Direct Click on any Stock Row or Tile across Screener & Tables (excluding Deals rows handled by setupDealsEvents)
+      const stockRow = e.target.closest("tr[data-symbol]:not(.deals-table-row), .screener-row, [data-action='open-stock']");
+      if (stockRow && !e.target.closest("button, a, input, select, textarea, .deals-table-row, .deals-highlight-card, .sidebar-watchlist-remove-btn, [data-action='remove-watchlist-item'], .sidebar-tv-link, [data-action='toggle-star'], .ticker-star, .stock-tv-pill, [data-action='filter-sector'], .clickable-sector-badge, .col-close-btn, .col-action-btn, [data-action='select-netflow-session'], [data-action='filter-netflow-adv'], [data-action='filter-netflow-dec'], .idea-stock-photo-pill, .idea-stock-tv-action-btn")) {
         const sym = stockRow.dataset.symbol || stockRow.querySelector("[data-symbol]")?.dataset?.symbol;
         if (sym) {
           openStockDetail(sym);
@@ -39834,6 +40046,7 @@
             recordViewNavigation(State.view);
             State.previousView = State.view;
           }
+          State.activeDealContext = null;
           State.activeStock = sym;
           State.view = "stock";
           window.location.hash = "stock";
@@ -40402,6 +40615,7 @@
       else if (action === "analyze-netflow-stock") {
         const sym = target.dataset.symbol;
         if (sym) {
+          State.activeDealContext = null;
           State.activeStock = sym;
           State.view = "stock";
           window.location.hash = "stock";
@@ -40525,8 +40739,9 @@
       else if (action === "open-holding-chart") {
         const sym = target.dataset.symbol;
         if (sym) {
-          openStockDetail(sym);
-          showToast(`Opening ${sym} Candlestick Chart Workstation`, "📈");
+          if (openStockDetail(sym)) {
+            showToast(`Opening ${sym} Candlestick Chart Workstation`, "📈");
+          }
         }
       }
       else if (action === "toggle-portfolio-privacy") {
