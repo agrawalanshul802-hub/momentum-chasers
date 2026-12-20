@@ -398,8 +398,8 @@ async function syncLiveDealsData() {
       return (b.valueCr || 0) - (a.valueCr || 0);
     });
 
-    // Cap rolling archive cleanly at 600 newest entries
-    accumulatedDeals = merged.slice(0, 600);
+    // Cap rolling archive cleanly at 1500 newest entries (~7+ trading sessions)
+    accumulatedDeals = merged.slice(0, 1500);
     try {
       fs.writeFileSync(historyPath, JSON.stringify(accumulatedDeals, null, 2) + '\n', 'utf8');
     } catch (err) {

@@ -6955,14 +6955,20 @@ const server = http.createServer(async (req, res) => {
               deals: histDeals
             };
             const outStr = JSON.stringify(payload);
-            const todayDDMMMYYYY = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).replace(/ /g, '-').toUpperCase();
+            const monthsUpper = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
             const istNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-            const istDay = istNow.getDay();
-            const istHour = istNow.getHours();
-            const isWeekdayEvening = istDay >= 1 && istDay <= 5 && istHour >= 17;
+            const expectedDate = new Date(istNow);
+            if (expectedDate.getDay() === 0) expectedDate.setDate(expectedDate.getDate() - 2); // Sun -> Fri
+            else if (expectedDate.getDay() === 6) expectedDate.setDate(expectedDate.getDate() - 1); // Sat -> Fri
+            else if (expectedDate.getHours() < 17) {
+              expectedDate.setDate(expectedDate.getDate() - (expectedDate.getDay() === 1 ? 3 : 1));
+            }
+            const expectedDealDate = `${String(expectedDate.getDate()).padStart(2, '0')}-${monthsUpper[expectedDate.getMonth()]}-${expectedDate.getFullYear()}`;
             const latestDealDate = (histDeals[0] && histDeals[0].date) ? String(histDeals[0].date).toUpperCase() : '';
-            const needsRefresh = (Date.now() - stat.mtimeMs > 30 * 60 * 1000) || (isWeekdayEvening && latestDealDate !== todayDDMMMYYYY);
-            const isVeryStale = (Date.now() - stat.mtimeMs > 4 * 60 * 60 * 1000) || (isWeekdayEvening && latestDealDate !== todayDDMMMYYYY);
+            const missingLatestSession = Boolean(expectedDealDate && latestDealDate !== expectedDealDate);
+            const isWeekdayEvening = istNow.getDay() >= 1 && istNow.getDay() <= 5 && istNow.getHours() >= 17;
+            const needsRefresh = (Date.now() - stat.mtimeMs > 30 * 60 * 1000) || missingLatestSession;
+            const isVeryStale = (Date.now() - stat.mtimeMs > 4 * 60 * 60 * 1000) || missingLatestSession || (isWeekdayEvening && missingLatestSession);
             if (!isVeryStale) {
               CACHE.set(cacheKey, { time: Date.now(), data: outStr });
               res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
