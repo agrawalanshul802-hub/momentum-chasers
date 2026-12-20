@@ -1184,7 +1184,8 @@
   "premtehlani0017@gmail.com": {
     "watchlist": [
       "BBOX",
-      "KRISHNADEF"
+      "KRISHNADEF",
+      "BALKRISIND"
     ],
     "alerts": [
       {
@@ -1318,6 +1319,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-20T14:55:19.488Z"
+    "updatedAt": "2026-12-20T14:55:39.441Z"
   }
 }
