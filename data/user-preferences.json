@@ -1182,7 +1182,9 @@
     "updatedAt": "2026-12-12T22:49:21.528Z"
   },
   "premtehlani0017@gmail.com": {
-    "watchlist": [],
+    "watchlist": [
+      "BBOX"
+    ],
     "alerts": [
       {
         "id": "alert_symb_1",
@@ -1306,15 +1308,15 @@
     ],
     "theme": "midnight",
     "screenerCols": {
-      "cap": true,
-      "sector": true,
-      "price": true,
-      "chg": true,
+      "cap": false,
+      "sector": false,
+      "price": false,
+      "chg": false,
       "athDist": true,
       "earnings": true,
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-20T14:52:02.512Z"
+    "updatedAt": "2026-12-20T14:55:01.892Z"
   }
 }
