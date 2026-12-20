@@ -14841,11 +14841,12 @@ body.theme-white .dms-delay {
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    right: 0;
+    width: max(100%, 420px);
+    max-width: calc(100vw - 24px);
     background: var(--sf);
     border: 1px solid var(--ln);
-    border-radius: var(--radius-sm);
-    max-height: 290px;
+    border-radius: 10px;
+    max-height: 320px;
     overflow-y: auto;
     z-index: 1000;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);

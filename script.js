@@ -35927,27 +35927,27 @@
         }
 
         suggestionsPanel.innerHTML = matches.map(s => `
-          <div class="deals-suggestion-item" data-select-stock="${s.stock}">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <div style="width:28px;height:28px;border-radius:6px;background:var(--sf2);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--ink);">
-                ${s.stock.charAt(0)}
+          <div class="deals-suggestion-item" data-select-stock="${escapeHtml(s.stock)}">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div style="width:30px;height:30px;flex-shrink:0;border-radius:7px;background:var(--sf2);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--ink);">
+                ${escapeHtml(s.stock.charAt(0))}
               </div>
-              <div style="min-width:0;">
+              <div style="min-width:0;flex:1;">
                 <div style="font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  ${s.stock}
+                  ${escapeHtml(s.stock)}
                 </div>
-                <div style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:6px;">
-                  <span>${s.symbol || ''}</span>
+                <div style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:6px;white-space:nowrap;margin-top:2px;">
+                  <span>${escapeHtml(s.symbol || '')}</span>
                   <span>•</span>
-                  <span>${s.count} Deals</span>
-                  ${s.buyCount > 0 ? `<span style="color:var(--g);">Buy: ${s.buyCount}</span>` : ''}
-                  ${s.sellCount > 0 ? `<span style="color:var(--r);">Sell: ${s.sellCount}</span>` : ''}
+                  <span>${s.count} ${s.count === 1 ? 'Deal' : 'Deals'}</span>
+                  ${s.buyCount > 0 ? `<span style="color:var(--g);font-weight:600;">Buy: ${s.buyCount}</span>` : ''}
+                  ${s.sellCount > 0 ? `<span style="color:var(--r);font-weight:600;">Sell: ${s.sellCount}</span>` : ''}
                 </div>
               </div>
             </div>
-            <div style="text-align:right;white-space:nowrap;">
-              <div style="font-size:12px;font-weight:700;color:var(--ink);">₹${formatIndianCurrency(s.totalValueCr)} Cr</div>
-              <div style="font-size:10px;color:var(--mu);">Total Value</div>
+            <div style="text-align:right;white-space:nowrap;flex-shrink:0;padding-left:10px;">
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink);">₹${formatIndianCurrency(s.totalValueCr)} Cr</div>
+              <div style="font-size:10.5px;color:var(--mu);">Total Value</div>
             </div>
           </div>
         `).join("");
