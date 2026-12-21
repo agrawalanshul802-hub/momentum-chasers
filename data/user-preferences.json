@@ -1185,7 +1185,8 @@
     "watchlist": [
       "BBOX",
       "KRISHNADEF",
-      "BALKRISIND"
+      "BALKRISIND",
+      "21STCENMGM"
     ],
     "alerts": [
       {
@@ -1319,6 +1320,6 @@
       "ema": true,
       "cross": true
     },
-    "updatedAt": "2026-12-21T12:21:47.206Z"
+    "updatedAt": "2026-12-21T12:22:51.903Z"
   }
 }
