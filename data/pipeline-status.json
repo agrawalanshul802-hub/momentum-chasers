@@ -1,33 +1,33 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-21T21:19:10.308Z",
+    "lastRun": "2026-12-22T17:35:34.660Z",
     "status": "success",
-    "date": "2026-12-18",
-    "dateLabel": "18 Dec 2026 (3:30 pm Closing)",
-    "shortEodLabel": "18 Dec EOD",
+    "date": "2026-12-22",
+    "dateLabel": "22 Dec 2026 (3:30 pm Closing)",
+    "shortEodLabel": "22 Dec EOD",
     "quoteMatches": 2705,
     "updatedSectors": 46,
-    "updatedHeatmapStocks": 984,
+    "updatedHeatmapStocks": 956,
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 1168,
-      "declines": 1448,
-      "unchanged": 81,
-      "netAD": -280,
-      "adRatio": 0.81
+      "advances": 706,
+      "declines": 1936,
+      "unchanged": 55,
+      "netAD": -1230,
+      "adRatio": 0.36
     },
     "nifty50": {
-      "price": "25,728.55",
-      "chg": "68.30",
-      "pct": "0.27",
-      "isUp": true
+      "price": "25,465.20",
+      "chg": "-97.35",
+      "pct": "-0.38",
+      "isUp": false
     },
     "bankNifty": {
-      "price": "63,909.60",
-      "chg": "329.85",
-      "pct": "0.52",
-      "isUp": true
+      "price": "62,739.00",
+      "chg": "-167.95",
+      "pct": "-0.27",
+      "isUp": false
     },
     "errors": []
   },
