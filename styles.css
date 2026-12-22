@@ -19805,3 +19805,10 @@ body.theme-white .app-shell table th {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Performance: skip layout/paint for off-screen table rows */
+.screener-table tbody tr,
+.deals-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: 56px;
+}

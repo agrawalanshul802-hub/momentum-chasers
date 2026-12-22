@@ -35444,7 +35444,10 @@
       `;
     }
 
-    return deals.map(d => {
+    const limit = State.dealsVisibleLimit || 150;
+    const visibleDeals = deals.slice(0, limit);
+    const remaining = Math.max(0, deals.length - visibleDeals.length);
+    const rowsHtml = visibleDeals.map(d => {
       const actionClass = (d.action || "buy").toLowerCase() === "buy" ? "buy" : "sell";
       const typeClass = (d.type || "bulk").toLowerCase();
       const isInsider = typeClass === "insider";
@@ -35495,6 +35498,17 @@
         </tr>
       `;
     }).join("");
+    if (remaining > 0) {
+      return rowsHtml + `
+        <tr class="deals-show-more-row">
+          <td colspan="7" style="text-align:center;padding:16px;">
+            <button type="button" onclick="State.dealsVisibleLimit = (State.dealsVisibleLimit || 150) + 150; renderDealsContent();" style="padding:8px 18px;border-radius:999px;border:1px solid var(--g);background:rgba(34,197,94,0.12);color:var(--g);font-size:12.5px;font-weight:700;cursor:pointer;">
+              Show More (${Math.min(150, remaining)} of ${remaining} remaining deals)
+            </button>
+          </td>
+        </tr>`;
+    }
+    return rowsHtml;
   }
 
   function renderDealsQuickChipsHtml() {
@@ -35958,8 +35972,12 @@
         const val = e.target.value;
         State.dealsSearch = val;
         State.dealsSelectedStock = "all";
+        State.dealsVisibleLimit = 150;
         showSuggestions(val);
-        renderDealsContent();
+        clearTimeout(window._dealsSearchTimer);
+        window._dealsSearchTimer = setTimeout(() => {
+          renderDealsContent();
+        }, 120);
       });
 
       stockSearchInput.addEventListener("focus", () => {
@@ -43862,7 +43880,7 @@
     evaluateStockAlerts(true);
     setInterval(() => {
       if (!document.hidden) evaluateStockAlerts();
-    }, 8000);
+    }, 20000);
 
     // Verified EOD Market Status Mode (3:45 PM EOD & 7:00 PM FII/DII)
     LiveWebSocketService.connect();
@@ -44057,7 +44075,7 @@
     });
     setInterval(() => {
       if (!document.hidden) syncOwnerLiveChanges(false);
-    }, 20000);
+    }, 45000);
 
     console.log("Momentum Chasers v2.5 initialized with Yahoo Finance Live Data Engine & BananaPatterns architecture.");
   }
