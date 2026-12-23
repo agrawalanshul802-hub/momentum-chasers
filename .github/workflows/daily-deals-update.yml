@@ -1,0 +1,57 @@
+name: Automated Daily Deals Update
+
+on:
+  schedule:
+    # Mon-Fri IST evening windows (5:30 PM, 6:30 PM, 7:30 PM, 9:00 PM IST)
+    - cron: '0 12 * * 1-5'
+    - cron: '0 13 * * 1-5'
+    - cron: '0 14 * * 1-5'
+    - cron: '30 15 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-deals-update
+  cancel-in-progress: false
+
+jobs:
+  sync-deals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch Latest NSE Bulk, Block & Insider Deals
+        run: node scripts/fetch-deals.js
+
+      - name: Commit and Push Updated Deals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/deals-history.json
+          if git diff --staged --quiet; then
+            echo "No new deals to commit."
+          else
+            git commit -m "chore(data): update daily bulk/block/insider deals [skip ci]"
+            git pull --rebase -X theirs origin main
+            git push origin main
+            echo "Pushed updated deals-history.json to main."
+          fi
+
+      - name: Trigger Render Production Deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -s -X POST "$RENDER_DEPLOY_HOOK_URL" || true
+            echo "Render deploy triggered."
+          fi
