@@ -3423,7 +3423,7 @@
     "nextChange": -3.5
   },
   "ICICIGI": {
-    "date": "2027-01-12",
+    "date": "2027-01-13",
     "pastDate": "2026-10-14",
     "priorChange": 1.1,
     "dayChange": 1.3,
@@ -9534,7 +9534,7 @@
     "nextChange": 0.6
   },
   "TCS": {
-    "date": "2027-01-11",
+    "date": "2027-01-12",
     "pastDate": "2026-10-08",
     "priorChange": -0.9,
     "dayChange": -0.2,
@@ -9604,7 +9604,7 @@
     "nextChange": -9.5
   },
   "HCLTECH": {
-    "date": "2027-01-11",
+    "date": "2027-01-12",
     "pastDate": "2026-10-12",
     "priorChange": 3.4,
     "dayChange": 0.5,
