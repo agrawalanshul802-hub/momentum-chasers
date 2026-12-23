@@ -5512,7 +5512,7 @@ function summarizeFiiDii(rows) {
   return Object.fromEntries(fields.map(field => [field, Number(rows.reduce((sum, row) => sum + row[field], 0).toFixed(2))]));
 }
 
-function buildFiiDiiPayload(records, stale = false, error = '', source = 'NSE Official & Groww') {
+function buildFiiDiiPayload(records, stale = false, error = '', source = 'Public EOD Disclosures & Market Feeds') {
   const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date));
   const latest = sorted[0];
   const weekRows = sorted.slice(0, 5);
@@ -5522,7 +5522,7 @@ function buildFiiDiiPayload(records, stale = false, error = '', source = 'NSE Of
     success: true,
     stale,
     error,
-    source: source || 'NSE Official & Groww',
+    source: source || 'Public EOD Disclosures & Market Feeds',
     sourceUrl: 'https://groww.in/fii-dii-data',
     updatedAt: new Date().toISOString(),
     latestDate: latest.date,
@@ -5738,7 +5738,7 @@ function getSectorTurnoverPayload(baseline = 8) {
   // Graceful fallback if file is missing
   return {
     success: true,
-    source: "Momentum Chasers In-House Market Engine & NSE Official Bhavcopy",
+    source: "Momentum Chasers In-House Market Engine & EOD Bhavcopy",
     metric: "Today's turnover vs the sector's own trailing " + baselineN + "-session average",
     baselineSessions: baselineN,
     dates: ['19-11', '18-11', '17-11', '16-11', '13-11', '12-11', '11-11', '09-11', '08-11', '06-11', '05-11', '04-11', '03-11', '02-11', '30-10'],
@@ -6942,7 +6942,7 @@ const server = http.createServer(async (req, res) => {
           if (histDeals.length > 0) {
             const payload = {
               status: "success",
-              source: "NSE Official Bulk, Block & Insider Deals Feed",
+              source: "Public Exchange Disclosures (Delayed/EOD)",
               timestamp: new Date(stat.mtimeMs).toISOString(),
               marketSession: "NSE Equities Trading Session",
               totalDeals: histDeals.length,
@@ -6973,7 +6973,8 @@ const server = http.createServer(async (req, res) => {
               CACHE.set(cacheKey, { time: Date.now(), data: outStr });
               res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'DISK-FAST' });
               res.end(outStr);
-              if (needsRefresh) {
+              if (needsRefresh && (!global._dealsBgRetryAt || Date.now() - global._dealsBgRetryAt > 5 * 60 * 1000)) {
+                global._dealsBgRetryAt = Date.now();
                 fetchLiveDealsData().then(() => CACHE.delete(cacheKey)).catch(() => { });
               }
               return;
@@ -6985,7 +6986,7 @@ const server = http.createServer(async (req, res) => {
             if (raceDeals && raceDeals.length > 0) {
               const livePayload = JSON.stringify({
                 status: "success",
-                source: "NSE Official Bulk, Block & Insider Deals Feed",
+                source: "Public Exchange Disclosures (Delayed/EOD)",
                 timestamp: new Date().toISOString(),
                 marketSession: "NSE Equities Trading Session",
                 totalDeals: raceDeals.length,
@@ -7016,7 +7017,7 @@ const server = http.createServer(async (req, res) => {
       if (liveDeals && liveDeals.length > 0) {
         const payload = {
           status: "success",
-          source: "NSE Official Bulk, Block & Insider Deals Feed",
+          source: "Public Exchange Disclosures (Delayed/EOD)",
           timestamp: new Date().toISOString(),
           marketSession: "NSE Equities Trading Session",
           totalDeals: liveDeals.length,
