@@ -9964,6 +9964,7 @@ const server = http.createServer(async (req, res) => {
         launchDateLabel: (body.launchDateLabel || prev.launchDateLabel || '1st January 2027').toString().trim(),
         launchIso: (body.launchIso || prev.launchIso || '2027-01-01T09:15:00+05:30').toString().trim(),
         guestLoginEnabled: typeof body.guestLoginEnabled === 'boolean' ? body.guestLoginEnabled : (prev.guestLoginEnabled !== false),
+        paidFeaturesEnabled: typeof body.paidFeaturesEnabled === 'boolean' ? body.paidFeaturesEnabled : (prev.paidFeaturesEnabled === true),
         announcementEnabled: nextEnabled,
         announcementText: nextText,
         announcementTone: nextTone,
@@ -9978,6 +9979,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (typeof body.guestLoginEnabled === 'boolean') {
         recordOwnerAudit('Guest Login Mode', updated.guestLoginEnabled ? 'Enabled (ON)' : 'Disabled (OFF)');
+      }
+      if (typeof body.paidFeaturesEnabled === 'boolean') {
+        recordOwnerAudit('Paid / PRO Features', updated.paidFeaturesEnabled ? 'Visible (ON)' : 'Hidden (OFF)');
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, ...updated }));

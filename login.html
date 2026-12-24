@@ -9458,6 +9458,25 @@
         }
       });
 
+      // Default-hide all paid/pricing/offer UI until Owner enables paidFeaturesEnabled
+      document.documentElement.classList.add("mc-paid-hidden");
+      if (!document.getElementById("mc-paid-hidden-css")) {
+        const s = document.createElement("style");
+        s.id = "mc-paid-hidden-css";
+        s.textContent = 'html.mc-paid-hidden #pricing, html.mc-paid-hidden a[href="#pricing"], html.mc-paid-hidden a[data-nav-target="pricing"], html.mc-paid-hidden #mc-gift-fab, html.mc-paid-hidden #mc-gift-reveal-modal { display: none !important; }';
+        document.head.appendChild(s);
+      }
+      fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.success && d.paidFeaturesEnabled === true) {
+            document.documentElement.classList.remove("mc-paid-hidden");
+          } else {
+            document.documentElement.classList.add("mc-paid-hidden");
+          }
+        })
+        .catch(() => { });
+
       // Temporary 1-Click Guest Login for Backtesting (controlled by Owner Panel)
       const guestBtn = document.getElementById("auth-guest-btn");
       if (guestBtn) {

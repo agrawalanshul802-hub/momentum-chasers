@@ -1302,6 +1302,12 @@
       </div>
     </div>
     <div class="studio-header-actions">
+      <button type="button" id="btn-paid-features-toggle" class="btn-outline" onclick="togglePaidFeaturesMode()"
+        title="Show or hide all Paid/PRO/Pricing features on login.html and main app"
+        style="border-color:rgba(148,163,184,0.35);color:#94a3b8;display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span>Paid / PRO: HIDDEN</span>
+      </button>
       <button type="button" id="btn-guest-login-toggle" class="btn-outline" onclick="toggleGuestLoginMode()"
         title="Enable or disable temporary Guest Login on login.html"
         style="border-color:rgba(34,197,94,0.45);color:#4ade80;display:inline-flex;align-items:center;gap:6px;">
@@ -2157,6 +2163,15 @@
         <div class="card-title"><span>🎛️</span> <span>Quick Launch &amp; Auth Switches</span></div>
         <div class="card-subtitle">Control temporary testing features and public access in 1 click.</div>
         <div style="display:flex;flex-direction:column;gap:14px;margin-top:12px;">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#f1f5f9;">Paid / PRO &amp; Pricing Features</div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Shows or hides Pricing section, Gift Offer, PRO badges &amp; VIP Billing across login.html and main app.</div>
+            </div>
+            <button type="button" id="ctrl-paid-btn" class="btn-outline" onclick="togglePaidFeaturesMode()"
+              style="border-color:rgba(148,163,184,0.35);color:#94a3b8;min-width:92px;">HIDDEN</button>
+          </div>
           <div
             style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
             <div>
@@ -5082,6 +5097,7 @@
 
     var _currentLaunchLocked = true;
     var _currentGuestEnabled = true;
+    var _currentPaidEnabled = false;
     function renderLaunchGateButton(isLocked) {
       _currentLaunchLocked = !!isLocked;
       var btn = document.getElementById('btn-launch-gate-toggle');
@@ -5124,6 +5140,24 @@
       }
     }
 
+    function renderPaidFeaturesButton(isEnabled) {
+      _currentPaidEnabled = isEnabled === true;
+      var btn = document.getElementById('btn-paid-features-toggle');
+      var ctrlBtn = document.getElementById('ctrl-paid-btn');
+      if (btn) {
+        btn.style.borderColor = _currentPaidEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.35)';
+        btn.style.color = _currentPaidEnabled ? '#4ade80' : '#94a3b8';
+        btn.style.background = _currentPaidEnabled ? 'rgba(34,197,94,0.08)' : 'transparent';
+        var paidSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+        btn.innerHTML = _currentPaidEnabled ? (paidSvg + '<span>Paid / PRO: ON</span>') : (paidSvg + '<span>Paid / PRO: HIDDEN</span>');
+      }
+      if (ctrlBtn) {
+        ctrlBtn.textContent = _currentPaidEnabled ? 'ON' : 'HIDDEN';
+        ctrlBtn.style.color = _currentPaidEnabled ? '#4ade80' : '#94a3b8';
+        ctrlBtn.style.borderColor = _currentPaidEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.35)';
+      }
+    }
+
     function syncOwnerPreviewAndLaunchState() {
       var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
       if (pin) {
@@ -5139,6 +5173,7 @@
           if (data && data.success) {
             renderLaunchGateButton(data.locked);
             renderGuestLoginButton(data.guestLoginEnabled !== false);
+            renderPaidFeaturesButton(data.paidFeaturesEnabled === true);
             var annCb = document.getElementById('ctrl-ann-enabled');
             var annTxt = document.getElementById('ctrl-ann-text');
             var annTone = document.getElementById('ctrl-ann-tone');
@@ -5250,6 +5285,26 @@
             loadOwnerPublishHistory();
           } else {
             showToast((data && data.error) || 'Failed to update guest login setting', '❌');
+          }
+        });
+    }
+
+    function togglePaidFeaturesMode() {
+      var nextPaid = !_currentPaidEnabled;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/owner/launch-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin, paidFeaturesEnabled: nextPaid })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            renderPaidFeaturesButton(data.paidFeaturesEnabled === true);
+            showToast(data.paidFeaturesEnabled === true ? '💰 Paid / PRO features are now VISIBLE' : '🔒 Paid / PRO features are now HIDDEN', data.paidFeaturesEnabled === true ? '💰' : '🔒');
+            loadOwnerPublishHistory();
+          } else {
+            showToast((data && data.error) || 'Failed to update paid features setting', '❌');
           }
         });
     }

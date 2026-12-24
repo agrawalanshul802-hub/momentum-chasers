@@ -38408,13 +38408,13 @@
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px">
             <h4 style="margin:0;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(rawName)}</h4>
-            ${isPro ? `<span style="font-size:10px;font-weight:800;background:rgba(5,150,105,0.18);color:var(--g);border:1px solid rgba(5,150,105,0.3);padding:1px 6px;border-radius:6px">PRO</span>` : ''}
+            ${isPro ? `<span class="mc-paid-only" style="font-size:10px;font-weight:800;background:rgba(5,150,105,0.18);color:var(--g);border:1px solid rgba(5,150,105,0.3);padding:1px 6px;border-radius:6px">PRO</span>` : ''}
           </div>
           <div style="font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(user.email || "trader@momentumchasers.in")}</div>
         </div>
       </div>
 
-      ${vipSectionHTML}
+      <div class="mc-paid-only">${vipSectionHTML}</div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;font-size:12px">
         <div style="background:var(--sf);border:1px solid var(--ln);padding:10px 12px;border-radius:var(--radius-sm)">
@@ -43984,6 +43984,9 @@
         fetch(apiBase + "/api/owner/launch-settings?_t=" + now, { cache: "no-store" })
           .then(r => r.json())
           .then(d => {
+            if (document.body) {
+              document.body.classList.toggle("mc-paid-hidden", !(d && d.success && d.paidFeaturesEnabled === true));
+            }
             const existingBar = document.getElementById("mc-owner-announcement-bar");
             if (!d || !d.success || !d.announcementEnabled || !d.announcementText) {
               _lastAnnouncementSig = "";

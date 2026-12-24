@@ -19812,3 +19812,15 @@ body.theme-white .app-shell table th {
   content-visibility: auto;
   contain-intrinsic-size: 56px;
 }
+
+/* Global Owner Toggle: Hide Paid / PRO / VIP / Pricing features when disabled */
+body.mc-paid-hidden .header-pro-badge,
+body.mc-paid-hidden .hud-badge,
+body.mc-paid-hidden .ob-pro-badge,
+body.mc-paid-hidden .mc-paid-only,
+body.mc-paid-hidden #idea-unlock-modal,
+body.mc-paid-hidden #mc-owner-idea-payment-modal,
+body.mc-paid-hidden button[onclick*="openOwnerIdeaPaymentModal"],
+body.mc-paid-hidden a[href="/login#pricing"] {
+  display: none !important;
+}
