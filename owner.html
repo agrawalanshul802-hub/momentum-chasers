@@ -1905,11 +1905,12 @@
               <th>VIP Status</th>
               <th>Watchlist / Alerts</th>
               <th>Joined / Last Active</th>
+              <th style="text-align:right;">Access</th>
             </tr>
           </thead>
           <tbody id="owner-users-tbody">
             <tr>
-              <td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading registered
+              <td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Loading registered
                 users...</td>
             </tr>
           </tbody>
@@ -3605,21 +3606,61 @@
       var tbody = document.getElementById('owner-users-tbody');
       if (!tbody) return;
       if (!list || list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No users found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No users found.</td></tr>';
         return;
       }
       tbody.innerHTML = list.map(function (u) {
         var joined = u.createdAt ? String(u.createdAt).slice(0, 10) : '-';
         var lastSign = u.lastSignInAt ? String(u.lastSignInAt).slice(0, 10) : '-';
         var isVip = u.vipStatus && u.vipStatus.indexOf('VIP') === 0;
-        return '<tr>' +
-          '<td><strong>' + escapeHtml(u.name || 'User') + '</strong><br><span style="font-size:11px;color:#38bdf8;">' + escapeHtml(u.email || '-') + '</span></td>' +
+        var isBlocked = u.blocked === true;
+        var safeEmailJs = String(u.email || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        var accessBtn = u.email
+          ? '<button type="button" class="btn-outline" onclick="toggleOwnerUserBlock(\'' + safeEmailJs + '\',' + (!isBlocked) + ')" style="padding:4px 10px;font-size:11px;font-weight:700;border-color:' + (isBlocked ? 'rgba(34,197,94,0.55)' : 'rgba(239,68,68,0.55)') + ';color:' + (isBlocked ? '#4ade80' : '#f87171') + ';background:' + (isBlocked ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)') + ';">' + (isBlocked ? 'Unblock' : 'Block') + '</button>'
+          : '-';
+        return '<tr style="' + (isBlocked ? 'opacity:0.78;' : '') + '">' +
+          '<td><strong>' + escapeHtml(u.name || 'User') + '</strong>' + (isBlocked ? ' <span class="badge-status disabled" style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.35);font-size:9.5px;margin-left:4px;">BLOCKED</span>' : '') + '<br><span style="font-size:11px;color:#38bdf8;">' + escapeHtml(u.email || '-') + '</span></td>' +
           '<td><span style="text-transform:uppercase;font-size:11px;font-weight:700;color:#cbd5e1;">' + escapeHtml(u.provider || 'email') + '</span></td>' +
           '<td><span class="badge-status ' + (isVip ? 'active' : 'disabled') + '">' + escapeHtml(u.vipStatus || 'Free') + '</span></td>' +
           '<td style="font-size:12px;">★ ' + (u.watchlistCount || 0) + ' Watchlist · 🔔 ' + (u.alertsCount || 0) + ' Alerts</td>' +
           '<td style="font-size:11px;color:#94a3b8;">Joined: ' + escapeHtml(joined) + '<br>Last: ' + escapeHtml(lastSign) + '</td>' +
+          '<td style="text-align:right;white-space:nowrap;">' + accessBtn + '</td>' +
           '</tr>';
       }).join('');
+    }
+
+    function toggleOwnerUserBlock(email, makeBlocked) {
+      if (!email) return;
+      var activePin = ownerPin || sessionStorage.getItem('mc_owner_pin') || '';
+      var reason = '';
+      if (makeBlocked) {
+        reason = window.prompt('Block reason for ' + email + ' (optional):', 'Access restricted by administrator.') || 'Access restricted by administrator.';
+      }
+      fetch('/api/owner/users/block', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': activePin },
+        body: JSON.stringify({ pin: activePin, email: email, blocked: !!makeBlocked, reason: reason })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            allOwnerUsers = allOwnerUsers.map(function (u) {
+              if (u.email && String(u.email).toLowerCase() === String(email).toLowerCase()) {
+                return Object.assign({}, u, { blocked: !!d.blocked, blockReason: reason });
+              }
+              return u;
+            });
+            var qEl = document.getElementById('owner-users-search');
+            filterOwnerUsersTable(qEl ? qEl.value : '');
+            showToast(d.blocked ? ('🚫 Blocked ' + email) : ('✅ Unblocked ' + email), d.blocked ? '🚫' : '✅');
+            if (typeof loadOwnerPublishHistory === 'function') loadOwnerPublishHistory();
+          } else {
+            showToast((d && d.error) || 'Failed to update access status', '❌');
+          }
+        })
+        .catch(function () {
+          showToast('Network error updating user access', '❌');
+        });
     }
 
     function filterOwnerUsersTable(q) {

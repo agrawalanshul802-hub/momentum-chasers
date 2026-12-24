@@ -44029,6 +44029,47 @@
           .catch(() => { });
       } catch (e) { }
 
+      try {
+        const uEmail = (typeof State !== "undefined" && State.user && State.user.email)
+          ? String(State.user.email).trim().toLowerCase()
+          : String(localStorage.getItem("mc_user_email") || "").trim().toLowerCase();
+        if (uEmail && uEmail.includes("@")) {
+          const apiBase = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+          fetch(`${apiBase}/api/user/access-status?email=${encodeURIComponent(uEmail)}&_t=${now}`, { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+              const existingLock = document.getElementById("mc-user-blocked-overlay");
+              if (d && d.success && d.blocked === true) {
+                if (existingLock) return;
+                const overlay = document.createElement("div");
+                overlay.id = "mc-user-blocked-overlay";
+                overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.96);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#f8fafc;";
+                overlay.innerHTML = `<div style="max-width:440px;width:100%;padding:28px 24px;border-radius:16px;background:#0f172a;border:1px solid rgba(239,68,68,0.45);box-shadow:0 24px 60px rgba(0,0,0,0.55);">
+                  <div style="font-size:38px;margin-bottom:10px;">🚫</div>
+                  <h2 style="margin:0 0 8px;font-size:20px;font-weight:800;color:#f87171;">Access Restricted</h2>
+                  <p style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:#cbd5e1;">${escapeHtml(d.reason || "Your account access has been blocked by the administrator.")}</p>
+                  <button type="button" id="mc-blocked-signout-btn" style="padding:10px 20px;border-radius:10px;border:none;background:#ef4444;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Sign Out</button>
+                </div>`;
+                document.body.appendChild(overlay);
+                const btn = document.getElementById("mc-blocked-signout-btn");
+                if (btn) {
+                  btn.onclick = () => {
+                    try { localStorage.removeItem("mc_user_email"); } catch (_) { }
+                    if (window.MomentumAuth && typeof window.MomentumAuth.signOut === "function") {
+                      window.MomentumAuth.signOut().finally(() => { window.location.href = "/login.html"; });
+                    } else {
+                      window.location.href = "/login.html";
+                    }
+                  };
+                }
+              } else if (existingLock) {
+                existingLock.remove();
+              }
+            })
+            .catch(() => { });
+        }
+      } catch (e) { }
+
       const paidHidden = document.body && document.body.classList.contains("mc-paid-hidden");
       if (!force && !paidHidden && typeof window.syncVipSubscriptionFromServer === "function") {
         try { window.syncVipSubscriptionFromServer(); } catch (e) { }

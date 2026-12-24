@@ -10330,6 +10330,70 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  const blockedUsersPath = path.join(__dirname, 'data', 'blocked-users.json');
+  let _blockedUsersMemory = null;
+  function getStoredBlockedUsers() {
+    if (Array.isArray(_blockedUsersMemory)) return _blockedUsersMemory;
+    try {
+      if (fs.existsSync(blockedUsersPath)) {
+        const parsed = JSON.parse(fs.readFileSync(blockedUsersPath, 'utf8'));
+        if (Array.isArray(parsed)) {
+          _blockedUsersMemory = parsed;
+          return _blockedUsersMemory;
+        }
+      }
+    } catch (_) { }
+    _blockedUsersMemory = [];
+    return _blockedUsersMemory;
+  }
+  function saveStoredBlockedUsers(list) {
+    _blockedUsersMemory = Array.isArray(list) ? list : [];
+    const jsonStr = JSON.stringify(_blockedUsersMemory, null, 2) + '\n';
+    try { fs.writeFileSync(blockedUsersPath, jsonStr, 'utf8'); } catch (_) { }
+    queueGitHubSync('data/blocked-users.json', jsonStr);
+  }
+
+  // Public single-user access status check (no user list leaked)
+  if (pathname === '/api/user/access-status' && req.method === 'GET') {
+    const email = (parsedUrl.query.email || '').toString().trim().toLowerCase();
+    const list = getStoredBlockedUsers();
+    const entry = email ? list.find(b => b && String(b.email || '').toLowerCase() === email) : null;
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      success: true,
+      blocked: !!entry,
+      reason: entry ? String(entry.reason || 'Access restricted by administrator.') : ''
+    }));
+    return;
+  }
+
+  if (pathname === '/api/owner/users/block' && req.method === 'POST') {
+    const body = await parseRequestBody(req);
+    const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized PIN' }));
+      return;
+    }
+    const email = (body.email || '').toString().trim().toLowerCase().slice(0, 120);
+    if (!email || !email.includes('@')) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Valid email is required' }));
+      return;
+    }
+    const makeBlocked = body.blocked === true;
+    const reason = (body.reason || 'Access restricted by administrator.').toString().trim().slice(0, 200);
+    let list = getStoredBlockedUsers().filter(b => b && String(b.email || '').toLowerCase() !== email);
+    if (makeBlocked) {
+      list.unshift({ email, reason, blockedAt: new Date().toISOString() });
+    }
+    saveStoredBlockedUsers(list);
+    recordOwnerAudit('User Access', `${makeBlocked ? 'BLOCKED' : 'UNBLOCKED'} ${email}${makeBlocked ? ' — ' + reason : ''}`);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, email, blocked: makeBlocked, blockedCount: list.length }));
+    return;
+  }
+
   if (pathname === '/api/owner/users' && req.method === 'GET') {
     const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
     if (!isAuthorizedOwnerPin(pin)) {
@@ -10341,6 +10405,8 @@ const server = http.createServer(async (req, res) => {
       const clerkUsers = await supabaseStore.fetchClerkUsers();
       const purchases = getStoredPurchases();
       const prefsMap = getStoredUserPrefs();
+      const blockedList = getStoredBlockedUsers();
+      const blockedMap = new Map(blockedList.map(b => [String(b.email || '').toLowerCase(), b]));
       const now = Date.now();
       const enriched = clerkUsers.map(u => {
         const emailLower = (u.email || '').toLowerCase();
@@ -10350,8 +10416,11 @@ const server = http.createServer(async (req, res) => {
           return (p.status === 'Active' || p.status === 'Active (Auto-Verified)') && (!exp || exp > now);
         });
         const pref = prefsMap[emailLower] || null;
+        const blockEntry = blockedMap.get(emailLower) || null;
         return {
           ...u,
+          blocked: !!blockEntry,
+          blockReason: blockEntry ? String(blockEntry.reason || '') : '',
           vipStatus: activePass ? `VIP (${activePass.planTier || 'Active'})` : (userPasses[0]?.status || 'Free'),
           watchlistCount: pref && Array.isArray(pref.watchlist) ? pref.watchlist.length : 0,
           alertsCount: pref && Array.isArray(pref.alerts) ? pref.alerts.length : 0
@@ -10901,7 +10970,7 @@ const server = http.createServer(async (req, res) => {
   const privateDataFiles = new Set([
     'purchases.json', 'coupons.json', 'gateway-settings.json',
     'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json',
-    'user-preferences.json', 'stock-doubts.json', 'launch-settings.json'
+    'user-preferences.json', 'stock-doubts.json', 'launch-settings.json', 'blocked-users.json'
   ]);
   if (basename === 'owner.html') {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
