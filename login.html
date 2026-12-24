@@ -9541,6 +9541,7 @@
         s.textContent = 'html.mc-paid-hidden #pricing, html.mc-paid-hidden a[href="#pricing"], html.mc-paid-hidden a[data-nav-target="pricing"], html.mc-paid-hidden #mc-gift-fab, html.mc-paid-hidden #mc-gift-reveal-modal { display: none !important; }';
         document.head.appendChild(s);
       }
+      const guestBtn = document.getElementById("auth-guest-btn");
       fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
         .then(r => r.json())
         .then(d => {
@@ -9549,20 +9550,14 @@
           } else {
             document.documentElement.classList.add("mc-paid-hidden");
           }
+          if (guestBtn && d && d.success && d.guestLoginEnabled === false) {
+            guestBtn.style.display = "none";
+          }
         })
         .catch(() => { });
 
       // Temporary 1-Click Guest Login for Backtesting (controlled by Owner Panel)
-      const guestBtn = document.getElementById("auth-guest-btn");
       if (guestBtn) {
-        fetch("/api/owner/launch-settings?_t=" + Date.now(), { cache: "no-store" })
-          .then(r => r.json())
-          .then(d => {
-            if (d && d.success && d.guestLoginEnabled === false) {
-              guestBtn.style.display = "none";
-            }
-          })
-          .catch(() => { });
         guestBtn.addEventListener("click", () => {
           clearMsg();
           if (!requireAgeAndTermsConsent()) return;
@@ -11056,8 +11051,9 @@
     (function initLoginGiftBoxOffer() {
       var lastSyncAt = 0;
       function syncGiftOffer(force) {
+        if (document.documentElement.classList.contains('mc-paid-hidden')) return;
         var now = Date.now();
-        if (!force && now - lastSyncAt < 2000) return;
+        if (!force && now - lastSyncAt < 30000) return;
         lastSyncAt = now;
         fetch('/api/gift-offer?_t=' + now, { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -11113,8 +11109,8 @@
         if (!document.hidden) syncGiftOffer(false);
       });
       setInterval(function () {
-        if (!document.hidden) syncGiftOffer(false);
-      }, 20000);
+        if (!document.hidden && !document.documentElement.classList.contains('mc-paid-hidden')) syncGiftOffer(false);
+      }, 120000);
     })();
   </script>
 

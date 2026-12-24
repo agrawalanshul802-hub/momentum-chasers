@@ -44029,12 +44029,13 @@
           .catch(() => { });
       } catch (e) { }
 
-      if (!force && typeof window.syncVipSubscriptionFromServer === "function") {
+      const paidHidden = document.body && document.body.classList.contains("mc-paid-hidden");
+      if (!force && !paidHidden && typeof window.syncVipSubscriptionFromServer === "function") {
         try { window.syncVipSubscriptionFromServer(); } catch (e) { }
       }
 
       // Check for new Owner replies on user's Stock Doubt tickets & notify in-app
-      try {
+      if (!paidHidden) try {
         const uEmail = (typeof State !== "undefined" && State.user && State.user.email) ? State.user.email : "";
         const cid = typeof getStockDoubtClientId === "function" ? getStockDoubtClientId() : "";
         const ids = typeof getSavedStockDoubtIds === "function" ? getSavedStockDoubtIds().join(",") : "";
@@ -44078,7 +44079,7 @@
     });
     setInterval(() => {
       if (!document.hidden) syncOwnerLiveChanges(false);
-    }, 45000);
+    }, 120000);
 
     console.log("Momentum Chasers v2.5 initialized with Yahoo Finance Live Data Engine & BananaPatterns architecture.");
   }
