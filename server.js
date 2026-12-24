@@ -10394,6 +10394,80 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const ipoPollsPath = path.join(__dirname, 'data', 'ipo-polls.json');
+  let _ipoPollsMemory = null;
+  function getStoredIpoPolls() {
+    if (_ipoPollsMemory && typeof _ipoPollsMemory === 'object') return _ipoPollsMemory;
+    try {
+      if (fs.existsSync(ipoPollsPath)) {
+        const parsed = JSON.parse(fs.readFileSync(ipoPollsPath, 'utf8'));
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          _ipoPollsMemory = parsed;
+          return _ipoPollsMemory;
+        }
+      }
+    } catch (_) { }
+    _ipoPollsMemory = {};
+    return _ipoPollsMemory;
+  }
+  function saveStoredIpoPolls(obj) {
+    _ipoPollsMemory = (obj && typeof obj === 'object') ? obj : {};
+    const jsonStr = JSON.stringify(_ipoPollsMemory, null, 2) + '\n';
+    try { fs.writeFileSync(ipoPollsPath, jsonStr, 'utf8'); } catch (_) { }
+    queueGitHubSync('data/ipo-polls.json', jsonStr);
+  }
+  function summarizeIpoPoll(entry) {
+    const voters = (entry && entry.voters && typeof entry.voters === 'object') ? entry.voters : {};
+    let applying = 0;
+    let notApplying = 0;
+    for (const v of Object.values(voters)) {
+      if (v === 'apply') applying++;
+      else if (v === 'skip') notApplying++;
+    }
+    const total = applying + notApplying;
+    const applyPct = total > 0 ? Math.round((applying / total) * 100) : 0;
+    const skipPct = total > 0 ? (100 - applyPct) : 0;
+    return { applying, notApplying, total, applyPct, skipPct };
+  }
+
+  // Public IPO Community Poll Counts (no voter IDs/emails leaked)
+  if (pathname === '/api/ipo-polls' && req.method === 'GET') {
+    const all = getStoredIpoPolls();
+    const out = {};
+    for (const [k, v] of Object.entries(all)) {
+      out[k] = summarizeIpoPoll(v);
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ success: true, polls: out }));
+    return;
+  }
+
+  if (pathname === '/api/ipo-polls/vote' && req.method === 'POST') {
+    try {
+      const body = await parseRequestBody(req);
+      const ipoKey = String(body.ipoKey || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 80);
+      const vote = body.vote === 'apply' ? 'apply' : (body.vote === 'skip' ? 'skip' : '');
+      const voterId = String(body.voterId || '').trim().toLowerCase().slice(0, 120);
+      if (!ipoKey || !vote || !voterId) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'ipoKey, vote (apply/skip), and voterId are required' }));
+        return;
+      }
+      const all = getStoredIpoPolls();
+      if (!all[ipoKey] || typeof all[ipoKey] !== 'object') all[ipoKey] = { voters: {} };
+      if (!all[ipoKey].voters || typeof all[ipoKey].voters !== 'object') all[ipoKey].voters = {};
+      all[ipoKey].voters[voterId] = vote;
+      saveStoredIpoPolls(all);
+      const stats = summarizeIpoPoll(all[ipoKey]);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, ipoKey, vote, stats }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Could not save vote' }));
+    }
+    return;
+  }
+
   if (pathname === '/api/owner/users' && req.method === 'GET') {
     const pin = (req.headers['x-owner-pin'] || parsedUrl.query.pin || '').toString().trim();
     if (!isAuthorizedOwnerPin(pin)) {
@@ -10970,7 +11044,7 @@ const server = http.createServer(async (req, res) => {
   const privateDataFiles = new Set([
     'purchases.json', 'coupons.json', 'gateway-settings.json',
     'master-code.json', 'feedback.json', 'waitlist.json', 'owner-ideas.json',
-    'user-preferences.json', 'stock-doubts.json', 'launch-settings.json', 'blocked-users.json'
+    'user-preferences.json', 'stock-doubts.json', 'launch-settings.json', 'blocked-users.json', 'ipo-polls.json'
   ]);
   if (basename === 'owner.html') {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

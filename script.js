@@ -32607,6 +32607,8 @@
         : `<div class="ipoguru-logo-box">${escapeHtml(initials)}</div>`;
 
       const statusMeta = getDaysLeftInfo(ipo);
+      const ipoPollKey = String(ipo.symbol || ipo.company || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 64) || 'ipo';
+      const pollHtml = renderIPOPollCellHTML(ipoPollKey);
 
       return `
           <tr>
@@ -32630,6 +32632,7 @@
               <div style="font-weight:700">${priceText}</div>
               <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${lotSub}</div>
             </td>
+            <td style="text-align:center">${pollHtml}</td>
             <td style="text-align:center">${subHtml}</td>
             <td style="text-align:right">
               <div><span class="ipo-status-badge ${statusMeta.cls}">${statusMeta.pill}</span></div>
@@ -32639,7 +32642,7 @@
     }).join("");
 
     if (!filtered.length) {
-      rows = `<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
+      rows = `<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
     }
 
     return `
@@ -32662,6 +32665,7 @@
                   </span>
                 </th>
                 <th style="text-align:right">Price Band</th>
+                <th style="text-align:center">Poll</th>
                 <th style="text-align:center">Subscription</th>
                 <th style="text-align:right">Status</th>
               </tr>
@@ -32673,6 +32677,99 @@
   }
 
   window.__renderIPOTimetableTableOnly = renderIPOTimetableTableCard;
+
+  // IPO Community Poll (Applying / Not Applying)
+  const _ipoPollCache = { loaded: false, loadedAt: 0, polls: {} };
+  function getIpoPollVoterId() {
+    const email = (typeof State !== "undefined" && State.user && State.user.email)
+      ? String(State.user.email).trim().toLowerCase()
+      : "";
+    if (email && email.includes("@")) return "u_" + email;
+    try {
+      let vid = localStorage.getItem("mc_ipo_voter_id");
+      if (!vid) {
+        vid = "b_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem("mc_ipo_voter_id", vid);
+      }
+      return vid;
+    } catch (_) {
+      return "b_anon";
+    }
+  }
+  function getLocalIpoVoteMap() {
+    try { return JSON.parse(localStorage.getItem("mc_ipo_my_votes") || "{}") || {}; } catch (_) { return {}; }
+  }
+  function setLocalIpoVote(ipoKey, vote) {
+    try {
+      const m = getLocalIpoVoteMap();
+      m[ipoKey] = vote;
+      localStorage.setItem("mc_ipo_my_votes", JSON.stringify(m));
+    } catch (_) { }
+  }
+  function renderIPOPollCellHTML(ipoKey) {
+    const s = _ipoPollCache.polls[ipoKey] || { applying: 0, notApplying: 0, total: 0, applyPct: 0, skipPct: 0 };
+    const myVote = getLocalIpoVoteMap()[ipoKey] || "";
+    const applyActive = myVote === "apply";
+    const skipActive = myVote === "skip";
+    const applyStyle = applyActive
+      ? "background:rgba(16,185,129,0.22);border-color:#10b981;color:#10b981;font-weight:700;"
+      : "background:transparent;border-color:var(--ln);color:var(--mu);font-weight:600;";
+    const skipStyle = skipActive
+      ? "background:rgba(239,68,68,0.2);border-color:#ef4444;color:#ef4444;font-weight:700;"
+      : "background:transparent;border-color:var(--ln);color:var(--mu);font-weight:600;";
+    const metaText = s.total > 0
+      ? `<span style="color:#10b981;font-weight:700;">${s.applyPct}%</span> Apply · <span style="color:#ef4444;font-weight:700;">${s.skipPct}%</span> Skip (${s.total})`
+      : "Vote to see trend";
+    return `<div class="ipo-poll-cell" style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:146px;">
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button type="button" onclick="event.stopPropagation();window.__castIpoPollVote('${escapeHtml(ipoKey)}','apply')" style="padding:3px 7px;border-radius:6px;border:1px solid;font-size:10px;cursor:pointer;white-space:nowrap;${applyStyle}">✓ Apply</button>
+        <button type="button" onclick="event.stopPropagation();window.__castIpoPollVote('${escapeHtml(ipoKey)}','skip')" style="padding:3px 7px;border-radius:6px;border:1px solid;font-size:10px;cursor:pointer;white-space:nowrap;${skipStyle}">✕ Skip</button>
+      </div>
+      ${s.total > 0 ? `<div style="width:120px;height:4px;border-radius:999px;background:rgba(239,68,68,0.35);overflow:hidden;"><div style="width:${s.applyPct}%;height:100%;background:#10b981;"></div></div>` : ""}
+      <div style="font-size:9.5px;color:var(--mu);white-space:nowrap;">${metaText}</div>
+    </div>`;
+  }
+  window.__loadIpoPollsIfNeeded = function (force) {
+    if (!force && _ipoPollCache.loaded && (Date.now() - _ipoPollCache.loadedAt < 60000)) return;
+    const base = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+    fetch(`${base}/api/ipo-polls?_t=${Date.now()}`, { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.success && d.polls && typeof d.polls === "object") {
+          _ipoPollCache.polls = d.polls;
+          _ipoPollCache.loaded = true;
+          _ipoPollCache.loadedAt = Date.now();
+          const c = document.getElementById("ipoGuruTableContainer");
+          if (c) c.innerHTML = renderIPOTimetableTableCard();
+        }
+      })
+      .catch(() => { });
+  };
+  window.__castIpoPollVote = function (ipoKey, vote) {
+    if (!ipoKey || (vote !== "apply" && vote !== "skip")) return;
+    setLocalIpoVote(ipoKey, vote);
+    const base = (typeof getApiBase === "function" ? getApiBase() : "") || "";
+    const voterId = getIpoPollVoterId();
+    fetch(`${base}/api/ipo-polls/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ipoKey, vote, voterId })
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.success && d.stats) {
+          _ipoPollCache.polls[ipoKey] = d.stats;
+          _ipoPollCache.loaded = true;
+          _ipoPollCache.loadedAt = Date.now();
+          const c = document.getElementById("ipoGuruTableContainer");
+          if (c) c.innerHTML = renderIPOTimetableTableCard();
+          if (typeof showToast === "function") {
+            showToast(vote === "apply" ? "✓ Voted: Applying" : "✕ Voted: Not Applying", vote === "apply" ? "✅" : "⏭️");
+          }
+        }
+      })
+      .catch(() => { });
+  };
 
   function renderIPOTimetable() {
     const { openList, upcomingList, awaitingList, all } = getIPOTimetableContext();
@@ -32724,6 +32821,8 @@
           </div>
         </div>
       </div>`;
+
+    setTimeout(() => { if (window.__loadIpoPollsIfNeeded) window.__loadIpoPollsIfNeeded(false); }, 50);
 
     return `
       ${kpiStrip}
