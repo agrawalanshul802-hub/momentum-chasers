@@ -1291,6 +1291,9 @@
                             sentiment: fb.sentiment,
                             message: msgParts.join(' | ') || ('Rated ' + fb.rating + '/5 (' + fb.sentiment + ')')
                         };
+                        try {
+                            sessionStorage.setItem('mc_feedback_submitted_session', '1');
+                        } catch (_) { }
                         var emailDispatched = false;
                         try {
                             var res = await fetch('/api/feedback', {
@@ -1325,6 +1328,22 @@
             var m = document.getElementById('app-feedback-modal');
             if (m) m.style.display = 'none';
         };
+        // Auto-popup feedback modal every 5 minutes (stops for session after submission)
+        (function initAutoFeedbackPopup() {
+            var INTERVAL_MS = 5 * 60 * 1000;
+            if (window._mcFeedbackPopupTimer) clearInterval(window._mcFeedbackPopupTimer);
+            window._mcFeedbackPopupTimer = setInterval(function () {
+                try {
+                    if (document.hidden) return;
+                    if (sessionStorage.getItem('mc_feedback_submitted_session') === '1') return;
+                    var m = document.getElementById('app-feedback-modal');
+                    if (m && m.style.display === 'flex') return;
+                    if (typeof window.openAppFeedbackModal === 'function') {
+                        window.openAppFeedbackModal();
+                    }
+                } catch (_) { }
+            }, INTERVAL_MS);
+        })();
     </script>
 
     <!-- ScreeningMantis Live Authentic Technical Indicators Feed -->

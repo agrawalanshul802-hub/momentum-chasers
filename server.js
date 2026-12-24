@@ -9197,6 +9197,34 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // 6.6b Public Sanitized Community Feedback Feed (no email/IP exposed)
+  if (pathname === '/api/feedback/public' && req.method === 'GET') {
+    const feedbackPath = path.join(__dirname, 'data', 'feedback.json');
+    let list = [];
+    try {
+      if (fs.existsSync(feedbackPath)) {
+        const raw = JSON.parse(fs.readFileSync(feedbackPath, 'utf8'));
+        if (Array.isArray(raw)) list = raw;
+      }
+    } catch (_) { list = []; }
+    const publicItems = list
+      .filter(f => f && f.message && !/test feedback message/i.test(String(f.message)))
+      .slice()
+      .sort((a, b) => new Date(b.receivedAt || 0).getTime() - new Date(a.receivedAt || 0).getTime())
+      .slice(0, 24)
+      .map(f => ({
+        id: String(f.id || ''),
+        name: String(f.name || 'Trader').slice(0, 60),
+        topic: String(f.topic || 'Feedback').slice(0, 60),
+        sentiment: String(f.sentiment || '').slice(0, 40),
+        message: String(f.message || '').slice(0, 400),
+        receivedAt: f.receivedAt || ''
+      }));
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ success: true, count: publicItems.length, feedback: publicItems }));
+    return;
+  }
+
   if (pathname === '/api/feedback' && req.method === 'GET') {
     const pin = (parsedUrl.query.pin || req.headers['x-owner-pin'] || '').toString().trim();
     if (!isAuthorizedOwnerPin(pin)) {

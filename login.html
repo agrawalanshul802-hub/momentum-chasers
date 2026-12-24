@@ -6836,6 +6836,81 @@
     })();
   </script>
 
+  <!-- ================= SECTION: LIVE TRADER FEEDBACK ================= -->
+  <section class="sec" id="community-feedback" aria-label="Trader Feedback" style="display:none;padding:56px 0 48px;">
+    <style>
+      .mc-fb-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+      .mc-fb-head { text-align: center; margin-bottom: 28px; }
+      .mc-fb-head h2 { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; }
+      .mc-fb-head p { margin: 0 auto; max-width: 560px; color: var(--muted, #94a3b8); font-size: 0.96rem; }
+      .mc-fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+      .mc-fb-card {
+        border: 1px solid rgba(148,163,184,0.2);
+        background: rgba(15,23,42,0.52);
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      html[data-auth-theme="light"] .mc-fb-card {
+        background: rgba(255,255,255,0.88);
+        border-color: rgba(15,23,42,0.12);
+      }
+      .mc-fb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .mc-fb-name { font-weight: 700; font-size: 0.92rem; }
+      .mc-fb-badge {
+        font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+        background: rgba(34,197,94,0.14); color: #22c55e; border: 1px solid rgba(34,197,94,0.28);
+        white-space: nowrap;
+      }
+      .mc-fb-msg { font-size: 0.88rem; line-height: 1.5; color: var(--muted, #cbd5e1); margin: 0; }
+      html[data-auth-theme="light"] .mc-fb-msg { color: #334155; }
+      .mc-fb-meta { font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: space-between; gap: 8px; margin-top: auto; }
+    </style>
+    <div class="mc-fb-wrap">
+      <div class="mc-fb-head">
+        <h2>What Traders <span class="ser" style="font-style:italic;color:#22c55e;">Say</span></h2>
+        <p>Live feedback submitted directly from Momentum Chasers users.</p>
+      </div>
+      <div class="mc-fb-grid" id="mc-public-feedback-grid"></div>
+    </div>
+    <script>
+      (function loadPublicFeedback() {
+        var sec = document.getElementById('community-feedback');
+        var grid = document.getElementById('mc-public-feedback-grid');
+        if (!sec || !grid) return;
+        function esc(s) {
+          return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function fmtDate(iso) {
+          if (!iso) return '';
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return '';
+          return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+        fetch('/api/feedback/public?_t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var items = (d && d.success && Array.isArray(d.feedback)) ? d.feedback : [];
+            if (!items.length) return;
+            grid.innerHTML = items.map(function (f) {
+              return '<article class="mc-fb-card">'
+                + '<div class="mc-fb-top">'
+                + '<span class="mc-fb-name">' + esc(f.name || 'Trader') + '</span>'
+                + (f.sentiment ? '<span class="mc-fb-badge">' + esc(f.sentiment) + '</span>' : '')
+                + '</div>'
+                + '<p class="mc-fb-msg">' + esc(f.message) + '</p>'
+                + '<div class="mc-fb-meta"><span>' + esc(f.topic || 'Feedback') + '</span><span>' + esc(fmtDate(f.receivedAt)) + '</span></div>'
+                + '</article>';
+            }).join('');
+            sec.style.display = 'block';
+          })
+          .catch(function () { });
+      })();
+    </script>
+  </section>
+
   <footer
     style="padding:48px 0 100px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(5,8,15,0.72);backdrop-filter:blur(10px);color:var(--muted,#94a3b8);font-size:0.92rem;">
     <div class="wrap" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:24px;">
