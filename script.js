@@ -32630,7 +32630,6 @@
               <div style="font-weight:700">${priceText}</div>
               <div style="font-size:10.5px;color:var(--mu);margin-top:2px">${lotSub}</div>
             </td>
-            <td style="text-align:right">${gmpHtml}</td>
             <td style="text-align:center">${subHtml}</td>
             <td style="text-align:right">
               <div><span class="ipo-status-badge ${statusMeta.cls}">${statusMeta.pill}</span></div>
@@ -32640,7 +32639,7 @@
     }).join("");
 
     if (!filtered.length) {
-      rows = `<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
+      rows = `<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:32px">${all.length ? "No IPOs match the selected filters or search query." : "0 IPOs currently active or upcoming."}</td></tr>`;
     }
 
     return `
@@ -32663,7 +32662,6 @@
                   </span>
                 </th>
                 <th style="text-align:right">Price Band</th>
-                <th style="text-align:right">Rumors</th>
                 <th style="text-align:center">Subscription</th>
                 <th style="text-align:right">Status</th>
               </tr>
@@ -32688,7 +32686,7 @@
     const attachedOpinionsCount = all.filter(i => !!findIPOPdfForIssue(i)).length;
 
     const kpiStrip = `
-      <div class="ipo-kpi-grid" style="margin-bottom:14px">
+      <div class="ipo-kpi-grid" style="margin-bottom:14px;grid-template-columns:repeat(3,minmax(0,1fr));">
         <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="open" style="cursor:pointer" title="Show Open IPOs">
           <div class="ipo-kpi-label">Open for Bidding</div>
           <div class="ipo-kpi-val val-green">${openList.length} Live</div>
@@ -32698,11 +32696,6 @@
           <div class="ipo-kpi-label">Upcoming &amp; Awaiting</div>
           <div class="ipo-kpi-val">${upcomingList.length} + ${awaitingList.length}</div>
           <div class="ipo-kpi-sub">${upcomingList.length} Upcoming · ${awaitingList.length} Awaiting Listing</div>
-        </div>
-        <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs">
-          <div class="ipo-kpi-label">Top Rumors (Est.)</div>
-          <div class="ipo-kpi-val ${topGmpIssue && Number(topGmpIssue.gmp) > 0 ? "val-green" : ""}">${topGmpIssue ? `${Number(topGmpIssue.gmp) >= 0 ? "+" : ""}₹${formatNumber(Number(topGmpIssue.gmp), 0)}${topGmpIssue.gmpPct != null ? ` (${formatNumber(Number(topGmpIssue.gmpPct), 1)}%)` : ""}` : "—"}</div>
-          <div class="ipo-kpi-sub">${topGmpIssue ? `${escapeHtml(topGmpIssue.company)} · ${positiveGmpCount} positive` : "Awaiting updates"}</div>
         </div>
         <div class="ipo-kpi-card" data-action="ipo-filter-status" data-status="all" style="cursor:pointer" title="Show all IPOs with Our Opinion">
           <div class="ipo-kpi-label">Our Research Notes</div>
