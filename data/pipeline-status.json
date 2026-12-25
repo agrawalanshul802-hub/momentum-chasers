@@ -1,6 +1,6 @@
 {
   "eodMarket": {
-    "lastRun": "2026-12-25T17:15:47.114Z",
+    "lastRun": "2026-12-25T17:18:29.537Z",
     "status": "success",
     "date": "2026-12-24",
     "dateLabel": "24 Dec 2026 (3:30 pm Closing)",
@@ -11,11 +11,11 @@
     "updatedUniverseStocks": 2660,
     "updatedEmasCount": 2661,
     "adNetFlow": {
-      "advances": 992,
-      "declines": 1619,
-      "unchanged": 86,
-      "netAD": -627,
-      "adRatio": 0.61
+      "advances": 986,
+      "declines": 1597,
+      "unchanged": 114,
+      "netAD": -611,
+      "adRatio": 0.62
     },
     "nifty50": {
       "price": "25,280.40",
