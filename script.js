@@ -32829,8 +32829,8 @@
       ${toolbar}
       <div id="ipoGuruTableContainer">${renderIPOTimetableTableCard()}</div>
       <div class="ipoguru-disclaimer">
-        <span>Note: Grey Market Premium (GMP) &amp; Est. Listing figures are unofficial market indicators and may fluctuate rapidly.</span>
-        <span>Auto-cached 15 min · Owner PDFs via Our Opinion</span>
+        <span>Source: Publicly available IPO filings, exchange disclosures (NSE/BSE) &amp; third-party market feeds — reference data only, not investment advice.</span>
+        <span>Community Poll reflects user sentiment only · Auto-refreshed</span>
       </div>`;
   }
 
