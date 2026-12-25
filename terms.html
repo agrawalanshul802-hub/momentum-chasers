@@ -423,13 +423,13 @@
           <li><strong>Market Mood Index (MMI) &amp; Heatmap:</strong> Aggregates market breadth and sentiment indicators to visualize broader market cycles and sector heatmaps.</li>
           <li><strong>IPO Tracker &amp; Informational Notes:</strong> Provides an upcoming and recent IPO calendar accompanied by factual, publicly sourced summary notes.</li>
           <li><strong>Stock Deep Dive &amp; Interactive Charts:</strong> Per-stock analytical view featuring embedded interactive charts and rule-based technical indicator summaries.</li>
-          <li><strong>Portfolio Tracker &amp; Watchlist Manager:</strong> Cloud-synced personal watchlist and holdings tracker via Supabase (linked to your authenticated Clerk account) allowing users to monitor their own self-entered positions.</li>
+          <li><strong>Portfolio Tracker &amp; Watchlist Manager:</strong> Cloud-synced personal watchlist and holdings tracker via Supabase (linked to your authenticated account) allowing users to monitor their own self-entered positions.</li>
           <li><strong>Bulk, Block &amp; Insider Deals Tracker:</strong> Displays publicly disclosed NSE bulk, block, and SEBI PIT insider deal filings for study and analysis.</li>
           <li><strong>Events Calendar &amp; Market News:</strong> Tracks corporate earnings dates, economic releases, holidays, and curated market news headlines.</li>
           <li><strong>IPO Community Poll:</strong> Optional anonymous/account-based &ldquo;Apply / Skip&rdquo; sentiment poll on active and upcoming IPOs for community engagement only.</li>
           <li><strong>Rule-Based Technical Scans:</strong> Algorithmic and rule-based chart observations highlighting specific technical setups (such as moving average crossovers or breakout structures) strictly for educational study — never as buy or sell recommendations.</li>
           <li><strong>Free Platform Access:</strong> All currently available tools, screeners, and market trackers on Momentum Chasers are provided free of charge. No paid plans or VIP subscriptions are currently active.</li>
-          <li><strong>User Authentication:</strong> Secure login via Email/Password or Google OAuth powered by Clerk Auth.</li>
+          <li><strong>User Authentication:</strong> Secure login via Email/Password or Google OAuth powered by secure authentication (Supabase Auth).</li>
         </ul>
       </section>
 
@@ -440,7 +440,7 @@
         <ul>
           <li><strong>Market &amp; Exchange Data Feeds:</strong> End-of-day (EOD) and delayed equity prices, index closes, corporate event calendars, bulk/block deal disclosures, institutional flow figures, and IPO filings compiled from publicly available exchange disclosures (NSE and BSE) and third-party market data feeds.</li>
           <li><strong>Interactive Charting (TradingView):</strong> Interactive charts displayed on Stock Deep Dive pages are powered by TradingView's embedded charting widget. Your interaction with embedded charts is also subject to TradingView's Terms of Use.</li>
-          <li><strong>Authentication &amp; Database Infrastructure:</strong> User sign-up, login (Email/Password and Google OAuth 2.0), and session security are managed by Clerk. User preferences, watchlists, and portfolio entries are stored securely via Supabase.</li>
+          <li><strong>Authentication &amp; Database Infrastructure:</strong> User sign-up, login (Email/Password and Google OAuth 2.0), and session security are managed by Supabase Auth. User preferences, watchlists, and portfolio entries are stored securely via Supabase.</li>
           <li><strong>Support Communications:</strong> Feedback and support inquiries submitted through the Platform are routed via FormSubmit to <code>support@momentumchasers.in</code>.</li>
           <li><strong>Google Fonts:</strong> Typography resources (Inter, JetBrains Mono, Manrope) loaded from Google's CDN for UI rendering.</li>
         </ul>
@@ -495,7 +495,7 @@
       <!-- Section 8 -->
       <section class="legal-section">
         <h2><span class="num">08</span> User Accounts, Security &amp; Data Deletion</h2>
-        <p>Authentication is handled via Clerk using industry-standard 256-bit SSL/TLS encryption. You are responsible for safeguarding your login credentials and notifying <strong>support@momentumchasers.in</strong> immediately of any unauthorized account access.</p>
+        <p>Authentication is handled via Supabase Auth using industry-standard 256-bit SSL/TLS encryption. You are responsible for safeguarding your login credentials and notifying <strong>support@momentumchasers.in</strong> immediately of any unauthorized account access.</p>
         <ul>
           <li><strong>Account Suspension:</strong> We reserve the right to suspend or terminate accounts that violate these Terms, attempt automated scraping, share login credentials commercially, or bypass access controls.</li>
           <li><strong>Account &amp; Data Deletion:</strong> You may request permanent deletion of your account and associated cloud data (email, watchlists, and portfolio records) by emailing <strong>support@momentumchasers.in</strong> from your <strong>registered email address</strong>. Verified deletion requests are completed within 7 business days.</li>
@@ -531,7 +531,7 @@
         <h2><span class="num">12</span> Cookies &amp; Browser Local Storage</h2>
         <p>Momentum Chasers uses minimal, strictly functional browser storage and cookies — and does not deploy third-party advertising or behavioral tracking cookies:</p>
         <ul>
-          <li><strong>Authentication Session Tokens:</strong> Managed by Clerk to maintain your logged-in session securely.</li>
+          <li><strong>Authentication Session Tokens:</strong> Managed by Supabase Auth to maintain your logged-in session securely.</li>
           <li><strong>Screener Preferences:</strong> Stored locally in browser localStorage to remember your preferred screener columns, filters, and sort orders.</li>
           <li><strong>Administrative Session Cookie:</strong> Internal session cookie used strictly by the operator for platform maintenance and pre-release verification.</li>
         </ul>

@@ -380,7 +380,7 @@
         <p>When you interact with our Platform, we may collect the following categories of information:</p>
         <ul>
           <li><strong>Authentication Data:</strong> Your email address and optional display name provided during Email/Password registration or Google OAuth sign-in. For Google sign-in, we receive only your name, email address, and profile picture URL — no access to your Google Drive, Gmail, or other Google services.</li>
-          <li><strong>Portfolio &amp; Watchlist Data:</strong> Stock holdings, purchase prices, quantities, and watchlisted symbols that you voluntarily enter into the Portfolio Tracker and Watchlist Manager. This data is stored securely in Supabase (linked to your authenticated Clerk account) and is accessible only by you.</li>
+          <li><strong>Portfolio &amp; Watchlist Data:</strong> Stock holdings, purchase prices, quantities, and watchlisted symbols that you voluntarily enter into the Portfolio Tracker and Watchlist Manager. This data is stored securely in Supabase (linked to your authenticated account) and is accessible only by you.</li>
           <li><strong>Screener Preferences:</strong> Your customized screener column configurations, sort orders, filters, and UI layout preferences (stored in browser localStorage and synced via Supabase where enabled).</li>
           <li><strong>Payment &amp; Billing Data:</strong> Momentum Chasers currently operates as a 100% free platform with no paid plans or payment collection. We do <strong>not</strong> collect or store UPI PINs, bank account details, or payment card credentials.</li>
           <li><strong>Feedback &amp; Correspondence:</strong> If you submit the in-app feedback form or email <strong>support@momentumchasers.in</strong>, we collect your name, email, rating, and message content. Publicly displayed testimonials on the login page show only display name, topic, sentiment, and message — never your email address or IP address.</li>
@@ -394,7 +394,7 @@
         <h2><span class="num">03</span> How We Use Your Information</h2>
         <p>We process your personal data only for the following legitimate operational purposes:</p>
         <ul>
-          <li>Authenticating your account via Clerk Auth (Email/Password or Google OAuth) and maintaining secure session tokens.</li>
+          <li>Authenticating your account (Email/Password or Google OAuth) and maintaining secure session tokens.</li>
           <li>Syncing your stock watchlists, portfolio holdings, and screener preferences across your devices via Supabase.</li>
           <li>Maintaining IPO community poll totals (&ldquo;Apply / Skip&rdquo;) without publicly exposing any user email or voter identifier.</li>
           <li>Responding to your feedback, bug reports, and support queries via <strong>support@momentumchasers.in</strong>.</li>
@@ -408,7 +408,7 @@
         <h2><span class="num">04</span> Third-Party Services &amp; Data Processors</h2>
         <p>To deliver the Platform, we rely on the following trusted third-party service providers. Each is subject to their own privacy policy:</p>
         <ul>
-          <li><strong>Clerk</strong> (<code>clerk.com</code>) — Secure user authentication, password hashing, session management, and Google OAuth integration. <a href="https://clerk.com/legal/privacy" target="_blank" style="color:#93c5fd;">Clerk Privacy Policy ↗</a></li>
+          <li><strong>Supabase Auth</strong> (<code>supabase.com</code>) — Secure user authentication, password hashing, session management, and Google OAuth integration. <a href="https://supabase.com/privacy" target="_blank" style="color:#93c5fd;">Supabase Privacy Policy ↗</a></li>
           <li><strong>Supabase</strong> (<code>supabase.com</code>) — Cloud PostgreSQL database with Row-Level Security (RLS) enforced for encrypted storage of user preferences, watchlists, and portfolio holdings. <a href="https://supabase.com/privacy" target="_blank" style="color:#93c5fd;">Supabase Privacy Policy ↗</a></li>
           <li><strong>Google Identity Services</strong> (OAuth 2.0) — Secure "Sign in with Google" authentication. Only your name, email, and profile photo are shared with our Platform. <a href="https://policies.google.com/privacy" target="_blank" style="color:#93c5fd;">Google Privacy Policy ↗</a></li>
           <li><strong>Render.com</strong> — Cloud hosting of the Node.js backend server and market data proxy. Server logs may be retained by Render per their policy. <a href="https://render.com/privacy" target="_blank" style="color:#93c5fd;">Render Privacy Policy ↗</a></li>
@@ -417,7 +417,7 @@
           <li><strong>Email &amp; Support Routing</strong> — In-app feedback and support messages are delivered securely to <code>support@momentumchasers.in</code>.</li>
           <li><strong>Google Fonts</strong> (CDN) — Typography resources loaded from Google's CDN. Google may log standard request metadata (such as IP address) for font delivery. <a href="https://fonts.google.com/about" target="_blank" style="color:#93c5fd;">Google Fonts Info ↗</a></li>
         </ul>
-        <p><strong>Cross-Border Cloud Processing Notice:</strong> Certain infrastructure providers listed above (including Clerk, Supabase, and Render) store and process data on secure cloud servers located outside India. By using the Platform, you consent to such cross-border processing in accordance with the DPDP Act, 2023. We do not engage advertising networks, data brokers, or behavioral tracking services.</p>
+        <p><strong>Cross-Border Cloud Processing Notice:</strong> Certain infrastructure providers listed above (including Supabase, Cloudflare, and Render) store and process data on secure cloud servers located outside India. By using the Platform, you consent to such cross-border processing in accordance with the DPDP Act, 2023. We do not engage advertising networks, data brokers, or behavioral tracking services.</p>
       </section>
 
       <!-- Section 5 -->
@@ -441,7 +441,7 @@
         <h2><span class="num">06</span> Cookies &amp; Browser Storage</h2>
         <p>Momentum Chasers uses only functional cookies and browser storage — <strong>zero advertising or tracking cookies</strong>:</p>
         <ul>
-          <li><strong>Clerk Auth Token</strong> (localStorage) — Keeps you logged in securely across browser sessions. Cleared on logout.</li>
+          <li><strong>Authentication Session Token</strong> (localStorage) — Keeps you logged in securely across browser sessions. Cleared on logout.</li>
           <li><strong>Screener Layout Preferences</strong> (localStorage) — Saves your column visibility, sort preferences, and filter states locally.</li>
           <li><strong>Watchlist &amp; Portfolio Cache</strong> (localStorage) — Temporarily caches your personal data for faster loading.</li>
           <li><strong>Administrative Session Cookie</strong> — A short-lived internal session cookie used strictly by the Platform operator for maintenance and pre-release verification. This cookie is not set for general users.</li>
@@ -453,7 +453,7 @@
       <section class="legal-section">
         <h2><span class="num">07</span> Data Retention</h2>
         <ul>
-          <li><strong>Account &amp; Portfolio Data (Clerk &amp; Supabase):</strong> Retained for the lifetime of your active account. Permanently deleted within 7 business days upon a verified deletion request from your registered email.</li>
+          <li><strong>Account &amp; Portfolio Data (Supabase):</strong> Retained for the lifetime of your active account. Permanently deleted within 7 business days upon a verified deletion request from your registered email.</li>
           <li><strong>Server Logs:</strong> Retained for up to 30 days for security and debugging purposes, then automatically purged.</li>
           <li><strong>Feedback Messages:</strong> Retained as long as necessary to respond and improve the Platform, and deleted upon request.</li>
           <li><strong>Waitlist Emails:</strong> Retained until the Platform launches publicly or you request removal.</li>
@@ -466,7 +466,7 @@
         <p>We employ defense-in-depth security measures to protect your personal information:</p>
         <ul>
           <li>All data transmissions between your browser and our servers use <strong>256-bit TLS/SSL HTTPS encryption</strong>.</li>
-          <li>Passwords are never stored in plaintext — they are cryptographically hashed using industry-standard algorithms managed by Clerk Auth.</li>
+          <li>Passwords are never stored in plaintext — they are cryptographically hashed using industry-standard algorithms managed by our authentication provider (Supabase Auth).</li>
           <li>Our <strong>Supabase PostgreSQL database</strong> enforces <strong>Row-Level Security (RLS)</strong> — your portfolio and watchlist rows are readable and writable only by your authenticated session, not by other users or public requests.</li>
           <li>Backend server access is protected by API key authentication and environment variable secrets stored securely on Render.</li>
         </ul>
