@@ -88,15 +88,28 @@
             });
           } catch (_) { }
         }
+        const isLoginPage = window.location.pathname.toLowerCase().includes('login');
         if (window.Clerk.user) {
           const profile = mapClerkUser(window.Clerk.user);
           syncLocalProfile(profile);
           authListeners.forEach(cb => {
             try { cb('SIGNED_IN', { user: profile }); } catch (_) { }
           });
-          if (window.location.pathname.toLowerCase().includes('login') && localStorage.getItem('momentum_signed_out') !== '1') {
+          if (isLoginPage && localStorage.getItem('momentum_signed_out') !== '1') {
             window.location.href = window.location.origin + '/index.html#screener';
           }
+        } else if (!isLoginPage && !isOAuthReturn) {
+          // Strict auth verification: no active Clerk session on app page -> clear stale cache & redirect
+          try {
+            localStorage.removeItem('momentum_user');
+            localStorage.removeItem('momentum_auth_user');
+            localStorage.setItem('momentum_signed_out', '1');
+          } catch (_) { }
+          authListeners.forEach(cb => {
+            try { cb('SIGNED_OUT', null); } catch (_) { }
+          });
+          window.location.replace(window.location.origin + '/login.html');
+          return window.Clerk;
         }
         window.Clerk.addListener(({ user }) => {
           if (user) {
@@ -109,6 +122,14 @@
             authListeners.forEach(cb => {
               try { cb('SIGNED_OUT', null); } catch (_) { }
             });
+            if (!window.location.pathname.toLowerCase().includes('login')) {
+              try {
+                localStorage.removeItem('momentum_user');
+                localStorage.removeItem('momentum_auth_user');
+                localStorage.setItem('momentum_signed_out', '1');
+              } catch (_) { }
+              window.location.replace(window.location.origin + '/login.html');
+            }
           }
         });
         console.log('✅ Clerk Auth Client successfully initialized.');

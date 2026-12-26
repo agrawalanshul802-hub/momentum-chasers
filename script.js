@@ -43718,12 +43718,21 @@
         if (typeof PortfolioService !== "undefined" && PortfolioService.syncFromCloud) {
           PortfolioService.syncFromCloud();
         }
-      } else if (!stored && State.user) {
-        const signedOut = localStorage.getItem("momentum_signed_out");
-        if (signedOut === "true" || signedOut === "1") {
-          State.user = null;
-          savedUser = null;
-          renderUserAuthUI();
+      } else if (!stored) {
+        const isOAuthReturn = window.location.hash.includes("sso-callback") ||
+          window.location.search.includes("__clerk") ||
+          localStorage.getItem("mc_clerk_oauth_pending") === "1";
+        if (State.user) {
+          const signedOut = localStorage.getItem("momentum_signed_out");
+          if (signedOut === "true" || signedOut === "1") {
+            State.user = null;
+            savedUser = null;
+            renderUserAuthUI();
+          }
+        }
+        if (!isOAuthReturn && !window.location.pathname.toLowerCase().includes("login")) {
+          window.location.replace("login.html");
+          return;
         }
       }
     }
