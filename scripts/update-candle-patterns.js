@@ -12,6 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const CHARTS_DIR = path.join(ROOT, 'data', 'charts');
 const EMAS_JSON = path.join(ROOT, 'data', 'screeningmantis-emas.json');
 const EMAS_JS = path.join(ROOT, 'data', 'screeningmantis-emas.js');
+const MARKET_EMAS_JSON = path.join(ROOT, 'data', 'market-emas.json');
 
 function computePatterns() {
   if (!fs.existsSync(CHARTS_DIR) || !fs.existsSync(EMAS_JSON)) {
@@ -109,6 +110,29 @@ function computePatterns() {
     const prefixMatch = existingJs.match(/^([\s\S]*?=\s*)/);
     if (prefixMatch) {
       fs.writeFileSync(EMAS_JS, `${prefixMatch[1]}${JSON.stringify(rawJson)};\n`, 'utf8');
+    }
+  }
+  if (fs.existsSync(MARKET_EMAS_JSON)) {
+    try {
+      const mRaw = JSON.parse(fs.readFileSync(MARKET_EMAS_JSON, 'utf8'));
+      const mMap = mRaw.emas || mRaw.stocks || mRaw;
+      for (const [sym, rec] of Object.entries(targetMap)) {
+        if (mMap[sym] && typeof mMap[sym] === 'object' && rec && typeof rec === 'object') {
+          mMap[sym].shakeoutPass = Boolean(rec.shakeoutPass);
+          mMap[sym].bambooPass = Boolean(rec.bambooPass);
+          if (rec.shakeoutPass) {
+            mMap[sym].shakeoutDropPct = rec.shakeoutDropPct;
+            mMap[sym].shakeoutRecoveryPct = rec.shakeoutRecoveryPct;
+          }
+          if (rec.bambooPass) {
+            mMap[sym].bambooBodyPct = rec.bambooBodyPct;
+            mMap[sym].bambooVolRatio = rec.bambooVolRatio;
+          }
+        }
+      }
+      fs.writeFileSync(MARKET_EMAS_JSON, JSON.stringify(mRaw), 'utf8');
+    } catch (e) {
+      console.warn('Could not sync market-emas.json:', e.message);
     }
   }
   console.log(`✓ Candle patterns updated: Shakeout=${shakeoutCount}, Bamboo=${bambooCount}`);

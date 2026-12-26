@@ -42562,7 +42562,9 @@
           for (const s of snapshotResults) {
             const sym = s.symbol;
             if (sym) {
+              const prevRec = this.cachedEmaMap[sym] || (window._screeningMantisEmaMap && window._screeningMantisEmaMap[sym]) || {};
               this.cachedEmaMap[sym] = {
+                ...prevRec,
                 aboveEma10: Boolean(s.aboveEma10),
                 aboveEma20: Boolean(s.aboveEma20),
                 aboveEma50: Boolean(s.aboveEma50),
@@ -42584,7 +42586,13 @@
                 emaCrossDate: s.emaCrossDate || null,
                 wEmaCross: s.wEmaCross,
                 wEmaCrossCandles: s.wEmaCrossCandles,
-                wEmaCrossDate: s.wEmaCrossDate || null
+                wEmaCrossDate: s.wEmaCrossDate || null,
+                shakeoutPass: s.shakeoutPass !== undefined ? Boolean(s.shakeoutPass) : Boolean(prevRec.shakeoutPass),
+                shakeoutDropPct: s.shakeoutDropPct !== undefined ? s.shakeoutDropPct : prevRec.shakeoutDropPct,
+                shakeoutRecoveryPct: s.shakeoutRecoveryPct !== undefined ? s.shakeoutRecoveryPct : prevRec.shakeoutRecoveryPct,
+                bambooPass: s.bambooPass !== undefined ? Boolean(s.bambooPass) : Boolean(prevRec.bambooPass),
+                bambooBodyPct: s.bambooBodyPct !== undefined ? s.bambooBodyPct : prevRec.bambooBodyPct,
+                bambooVolRatio: s.bambooVolRatio !== undefined ? s.bambooVolRatio : prevRec.bambooVolRatio
               };
             }
             const stock = (typeof ST_MAP !== "undefined" && ST_MAP[sym]) || (typeof ST !== "undefined" && ST.find(x => x[0] === sym));
