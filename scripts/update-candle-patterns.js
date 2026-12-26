@@ -1,7 +1,7 @@
 /**
  * Computes exact real OHLCV candle setups from data/charts/*.json:
  *  1. Shakeout Entry: fell >= 5% from recent swing high, recovered >= 70%, within -15% of 52W/ATH
- *  2. Bamboo Candle: green candle, +5%+ day move, solid body >= 65% of range, volume >= 1.5x avg20
+ *  2. Bamboo Candle: green candle, +5%+ day move, solid body >= 65% of range, volume >= 5x avg20
  *
  * Writes flags into data/screeningmantis-emas.json and data/screeningmantis-emas.js.
  */
@@ -88,14 +88,14 @@ function computePatterns() {
         }
       }
 
-      // 2. Bamboo Candle: green candle, +5%+ day move, solid body >= 65% of range, volume >= 1.5x avg20
+      // 2. Bamboo Candle: green candle, +5%+ day move, solid body >= 65% of range, volume >= 5x avg20
       const dayPct = ((cur - prevClose) / prevClose) * 100;
       const range = high - low;
       const bodyRatio = range > 0 ? (cur - open) / range : 0;
       const prev20 = c.slice(-21, -1);
       const avgVol = prev20.reduce((a, b) => a + (Number(b[5]) || 0), 0) / Math.max(1, prev20.length);
       const vRatio = avgVol > 0 ? vol / avgVol : 0;
-      if (cur > open && dayPct >= 5 && bodyRatio >= 0.65 && vRatio >= 1.5) {
+      if (cur > open && dayPct >= 5 && bodyRatio >= 0.65 && vRatio >= 5) {
         rec.bambooPass = true;
         rec.bambooBodyPct = Math.round(bodyRatio * 100);
         rec.bambooVolRatio = Math.round(vRatio * 100) / 100;
