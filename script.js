@@ -36693,9 +36693,9 @@
               <span class="back-arrow">←</span> <span>Back</span>
             </button>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h2 style="font-size:20px;font-weight:700;color:var(--ink);margin:0;display:flex;align-items:center;gap:8px;">
+              <h1 style="font-size:20px;font-weight:700;color:var(--ink);margin:0;display:flex;align-items:center;gap:8px;">
                 <span>📰 Moneycontrol Wire</span> <span style="font-size:14px;color:var(--mu);cursor:help;" title="Real-time news wire exclusively sourced from Moneycontrol.com">ⓘ</span>
-              </h2>
+              </h1>
               <span id="news-wire-status" class="nav-badge-pill" style="background:rgba(34,197,94,0.15);color:#22c55e;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
                 <span class="live-pulse" style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
                 <span data-news-wire-label>Live Wire</span>

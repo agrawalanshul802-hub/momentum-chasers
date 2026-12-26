@@ -2154,7 +2154,7 @@ body.theme-white .ticker-inline-suggestion-row:hover {
 
 .nav-badge-pill {
     margin-left: auto;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
