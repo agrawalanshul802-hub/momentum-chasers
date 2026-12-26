@@ -33483,7 +33483,7 @@
             <button class="section-back-btn" data-action="go-back" onclick="navigateBack(event)" title="Back to previous page">
               <span class="back-arrow">←</span> <span>Back</span>
             </button>
-            <h2 class="events-heading">
+            <h1 class="events-heading">
               <span class="events-heading-text">Economic Calendar</span>
               <span class="events-heading-divider">|</span>
               <div class="events-month-switcher">
@@ -33492,7 +33492,7 @@
                 <span class="events-month-display" id="events-month-display">${monthLabel}</span>
                 <button class="events-cal-quick-btn" data-action="events-reset-today" title="Go to Current Month">📅</button>
               </div>
-            </h2>
+            </h1>
           </div>
           <div class="events-header-actions">
             <div class="pill-segmented-control">
@@ -34652,7 +34652,7 @@
           <span class="match-counter-text">
             ${q ? `Search for "${escapeHtml(State.eventsSearch)}" — ` : ""}${filtered.length} Scheduled Events in ${monthLabel}
           </span>
-          <span style="font-size:11px;color:var(--g);font-weight:600">● Live NSE/BSE Feeds Connected</span>
+          <span style="font-size:12px;color:var(--g);font-weight:600">● Live NSE/BSE Feeds Connected</span>
         </div>
         <div class="table-scroll-wrapper">
           <table class="data-table-main events-table">
