@@ -6941,7 +6941,7 @@
         <span>&bull;</span>
         <a href="#pipeline" style="color:#ffffff;text-decoration:none;font-weight:600;"
           onmouseover="this.style.color='#22c55e'" onmouseout="this.style.color='#ffffff'">Data Engine</a>
-        <span>&bull;</span>
+        <span class="mc-paid-pricing-sep">&bull;</span>
         <a href="#pricing" style="color:#ffffff;text-decoration:none;font-weight:600;"
           onmouseover="this.style.color='#22c55e'" onmouseout="this.style.color='#ffffff'">Pricing</a>
         <span>&bull;</span>
@@ -9543,7 +9543,7 @@
       if (!document.getElementById("mc-paid-hidden-css")) {
         const s = document.createElement("style");
         s.id = "mc-paid-hidden-css";
-        s.textContent = 'html.mc-paid-hidden #pricing, html.mc-paid-hidden a[href="#pricing"], html.mc-paid-hidden a[data-nav-target="pricing"], html.mc-paid-hidden #mc-gift-fab, html.mc-paid-hidden #mc-gift-reveal-modal { display: none !important; }';
+        s.textContent = 'html.mc-paid-hidden #pricing, html.mc-paid-hidden a[href="#pricing"], html.mc-paid-hidden .mc-paid-pricing-sep, html.mc-paid-hidden a[data-nav-target="pricing"], html.mc-paid-hidden #mc-gift-fab, html.mc-paid-hidden #mc-gift-reveal-modal { display: none !important; }';
         document.head.appendChild(s);
       }
       const guestBtn = document.getElementById("auth-guest-btn");
