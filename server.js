@@ -9244,6 +9244,41 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/feedback/delete' && req.method === 'POST') {
+    const body = await parseRequestBody(req);
+    const pin = (body.pin || req.headers['x-owner-pin'] || '').toString().trim();
+    if (!isAuthorizedOwnerPin(pin)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Unauthorized: Invalid Owner PIN' }));
+      return;
+    }
+    const id = String(body.id || '').trim();
+    if (!id) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Feedback id is required' }));
+      return;
+    }
+    const feedbackPath = path.join(__dirname, 'data', 'feedback.json');
+    let list = [];
+    try {
+      if (fs.existsSync(feedbackPath)) {
+        const raw = JSON.parse(fs.readFileSync(feedbackPath, 'utf8'));
+        if (Array.isArray(raw)) list = raw;
+      }
+    } catch (_) { list = []; }
+    const before = list.length;
+    const filtered = list.filter(f => String((f && f.id) || '') !== id);
+    const jsonStr = JSON.stringify(filtered, null, 2) + '\n';
+    try { fs.writeFileSync(feedbackPath, jsonStr, 'utf8'); } catch (_) { }
+    queueGitHubSync('data/feedback.json', jsonStr);
+    if (filtered.length < before) {
+      recordOwnerAudit('Feedback Manager', `Deleted feedback ${id}`);
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, deleted: before - filtered.length, count: filtered.length }));
+    return;
+  }
+
   // 6.4b. Stock Doubt Tickets API (/api/stock-doubts & /api/stock-doubts/reply)
   const stockDoubtsPath = path.join(__dirname, 'data', 'stock-doubts.json');
   const readStockDoubts = () => {

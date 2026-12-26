@@ -2197,6 +2197,37 @@
       </div>
     </div>
 
+    <!-- IPO Community Polls Summary -->
+    <div class="studio-card" id="owner-ipo-polls-card" style="margin-bottom:20px;">
+      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>📊</span>
+          <span>IPO Community Polls Summary</span>
+          <span id="owner-ipo-polls-count" style="font-size:11px;font-weight:700;color:#94a3b8;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.12);">0</span>
+        </div>
+        <button type="button" class="btn-outline" onclick="loadOwnerIpoPollsSummary()" style="padding:5px 12px;font-size:12px;">↻ Refresh</button>
+      </div>
+      <div class="card-subtitle">Live Apply vs Skip community sentiment across active and upcoming IPOs.</div>
+      <div class="owner-table-wrap" style="margin-top:14px;">
+        <table class="owner-data-table">
+          <thead>
+            <tr>
+              <th>IPO</th>
+              <th>Apply</th>
+              <th>Skip</th>
+              <th>Total Votes</th>
+              <th>Sentiment Split</th>
+            </tr>
+          </thead>
+          <tbody id="owner-ipo-polls-tbody">
+            <tr>
+              <td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">Loading IPO polls...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Publish & Controls History -->
     <div class="studio-card" id="owner-publish-history-card" style="margin-bottom:20px;">
       <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -2239,11 +2270,12 @@
               <th>User Email</th>
               <th>Category</th>
               <th>Message</th>
+              <th style="text-align:right;">Action</th>
             </tr>
           </thead>
           <tbody id="owner-feedback-tbody">
             <tr>
-              <td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">Loading feedback...</td>
+              <td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading feedback...</td>
             </tr>
           </tbody>
         </table>
@@ -3569,7 +3601,7 @@
       else if (tabName === 'pipeline') { fetchPipelineStatus(); loadOwnerAuditLog(); }
       else if (tabName === 'ipo-pdfs') { loadOwnerIpoPdfsTab(); }
       else if (tabName === 'users-db') { loadUsersAndDbTab(); }
-      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerPublishHistory(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
+      else if (tabName === 'site-controls') { syncOwnerPreviewAndLaunchState(); loadOwnerIpoPollsSummary(); loadOwnerPublishHistory(); loadOwnerFeedbackInbox(); loadOwnerStockDoubts(); }
       else if (tabName === 'pricing') { loadOwnerPricingTab(); }
     }
 
@@ -5432,6 +5464,61 @@
         });
     }
 
+    function loadOwnerIpoPollsSummary() {
+      var tbody = document.getElementById('owner-ipo-polls-tbody');
+      var cntEl = document.getElementById('owner-ipo-polls-count');
+      if (!tbody) return;
+      fetch('/api/ipo-polls?_t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var polls = (data && data.success && data.polls && typeof data.polls === 'object') ? data.polls : {};
+          var rows = Object.keys(polls).map(function (k) {
+            return Object.assign({ key: k }, polls[k]);
+          }).filter(function (x) { return (x.total || 0) > 0; }).sort(function (a, b) {
+            return (b.total || 0) - (a.total || 0);
+          });
+          if (cntEl) cntEl.textContent = String(rows.length);
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No IPO poll votes yet.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = rows.map(function (p) {
+            var label = String(p.key || '').replace(/_/g, ' ').toUpperCase();
+            return '<tr>' +
+              '<td style="font-weight:700;color:#e2e8f0;">' + escapeHtml(label) + '</td>' +
+              '<td style="color:#4ade80;font-weight:700;">' + (p.applying || 0) + ' (' + (p.applyPct || 0) + '%)</td>' +
+              '<td style="color:#f87171;font-weight:700;">' + (p.notApplying || 0) + ' (' + (p.skipPct || 0) + '%)</td>' +
+              '<td style="font-weight:700;">' + (p.total || 0) + '</td>' +
+              '<td><div style="width:140px;height:6px;border-radius:999px;background:rgba(239,68,68,0.35);overflow:hidden;"><div style="width:' + (p.applyPct || 0) + '%;height:100%;background:#10b981;"></div></div></td>' +
+              '</tr>';
+          }).join('');
+        })
+        .catch(function () {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#f87171;">Could not load IPO polls.</td></tr>';
+        });
+    }
+
+    function deleteOwnerFeedback(id) {
+      if (!id) return;
+      if (!window.confirm('Delete this feedback entry permanently? (It will also be removed from login.html.)')) return;
+      var pin = sessionStorage.getItem('mc_owner_pin') || ownerPin || '';
+      fetch('/api/feedback/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-owner-pin': pin },
+        body: JSON.stringify({ pin: pin, id: id })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            showToast('🗑️ Feedback deleted', '🗑️');
+            loadOwnerFeedbackInbox();
+          } else {
+            showToast((d && d.error) || 'Failed to delete feedback', '❌');
+          }
+        })
+        .catch(function () { showToast('Network error deleting feedback', '❌'); });
+    }
+
     function loadOwnerFeedbackInbox() {
       var tbody = document.getElementById('owner-feedback-tbody');
       if (!tbody) return;
@@ -5440,27 +5527,32 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data || !data.success || !Array.isArray(data.feedback)) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#f87171;">Could not load feedback.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#f87171;">Could not load feedback.</td></tr>';
             return;
           }
           if (data.feedback.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);">No feedback submissions yet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No feedback submissions yet.</td></tr>';
             return;
           }
           var esc = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
           tbody.innerHTML = data.feedback.slice().reverse().map(function (f) {
-            var dt = f.createdAt || f.timestamp || f.date || '';
+            var dt = f.receivedAt || f.createdAt || f.timestamp || f.date || '';
             var formattedDt = dt ? new Date(dt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+            var safeId = String(f.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            var delBtn = f.id
+              ? '<button type="button" class="btn-outline" onclick="deleteOwnerFeedback(\'' + safeId + '\')" style="padding:4px 10px;font-size:11px;font-weight:700;border-color:rgba(239,68,68,0.5);color:#f87171;background:rgba(239,68,68,0.08);">Delete</button>'
+              : '—';
             return '<tr>' +
               '<td style="white-space:nowrap;font-size:12px;color:#94a3b8;">' + esc(formattedDt) + '</td>' +
-              '<td style="font-size:12.5px;font-weight:600;color:#e2e8f0;">' + esc(f.email || f.user || 'Anonymous') + '</td>' +
-              '<td><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.14);color:#38bdf8;">' + esc(f.category || f.type || 'General') + '</span></td>' +
+              '<td style="font-size:12.5px;font-weight:600;color:#e2e8f0;">' + esc(f.name ? (f.name + ' (' + (f.email || '') + ')') : (f.email || f.user || 'Anonymous')) + '</td>' +
+              '<td><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.14);color:#38bdf8;">' + esc(f.sentiment || f.topic || f.category || f.type || 'General') + '</span></td>' +
               '<td style="font-size:13px;color:#cbd5e1;max-width:460px;white-space:pre-wrap;">' + esc(f.message || f.feedback || f.text || '') + '</td>' +
+              '<td style="text-align:right;white-space:nowrap;">' + delBtn + '</td>' +
               '</tr>';
           }).join('');
         })
         .catch(function () {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:#f87171;">Network error loading feedback.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#f87171;">Network error loading feedback.</td></tr>';
         });
     }
 
