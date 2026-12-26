@@ -5175,8 +5175,8 @@
     ["b", "Breakout Stocks", "Trading at or within 3% of 52-Week High (within 25% of ATH)."],
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
     ["c", "EMA Milan", "Bullish alignment (10 > 20 > 50 > 200 EMA) within a tight 2.5% band."],
-    ["k", "Shakeout Entry", "Pullback recovery near 20 EMA in an uptrend (+2%+ bounce above 10/20 EMA with RSI/volume confirmation)."],
-    ["m", "Bamboo Candle", "Strong tall green expansion candle (+5%+ day move on 1.5x+ volume surge above 10 & 20 EMA)."],
+    ["k", "Shakeout Entry", "Fell >5% from recent swing high, recovered ≥70%, and trading within -15% of 52W/ATH."],
+    ["m", "Bamboo Candle", "Green expansion candle (+5%+ day move), solid body ≥65% of range, and 1.5x+ volume surge."],
     ["i", "IPO Stocks", "All recent IPO stocks listed on Indian exchanges within the past 3 years (2024–2026)."]
   ];
 
@@ -14598,29 +14598,14 @@
         return false;
       }
 
-      case "k": { // Shakeout Entry: Pullback recovery near 20 EMA in an uptrend with bounce confirmation
+      case "k": { // Shakeout Entry: fell >=5% from swing high, recovered >=70%, within -15% of 52W/ATH (real OHLCV)
         if (!sm) return false;
-        const cPrice = Number(sm.currentClose || price || 0);
-        const e20 = Number(isW ? sm.wEma20 : sm.ema20) || 0;
-        const e50 = Number(isW ? sm.wEma50 : sm.ema50) || 0;
-        const above10 = Boolean(isW ? sm.wAboveEma10 : sm.aboveEma10);
-        const above20 = Boolean(isW ? sm.wAboveEma20 : sm.aboveEma20);
-        const chgMove = Number(isW ? sm.chg1w : sm.chg1d);
-        const vRatio = Number(isW ? (sm.wVolRatio || sm.volRatio) : (sm.volRatio || sm.volRatio1d9d)) || 0;
-        const rsiOk = (isW ? sm.wRsiAboveMa : sm.rsiAboveMa) === true;
-        if (cPrice <= 0 || e20 <= 0 || e50 <= 0 || !Number.isFinite(chgMove)) return false;
-        const dist20 = ((cPrice - e20) / e20) * 100;
-        return above10 && above20 && e20 >= e50 * 0.98 && chgMove >= (isW ? 4 : 2) && dist20 >= -1 && dist20 <= (isW ? 15 : 10) && (rsiOk || vRatio >= 1.2);
+        return sm.shakeoutPass === true;
       }
 
-      case "m": { // Bamboo Candle: Strong green expansion candle (+5%+ day / +10%+ week) on 1.5x+ volume above 10 & 20 EMA
+      case "m": { // Bamboo Candle: green +5%+ move, body >=65% of range, vol >=1.5x avg20 (real OHLCV)
         if (!sm) return false;
-        const above10 = Boolean(isW ? sm.wAboveEma10 : sm.aboveEma10);
-        const above20 = Boolean(isW ? sm.wAboveEma20 : sm.aboveEma20);
-        const chgMove = Number(isW ? sm.chg1w : sm.chg1d);
-        const vRatio = Number(isW ? (sm.wVolRatio || sm.volRatio) : (sm.volRatio || sm.volRatio1d9d)) || 0;
-        if (!Number.isFinite(chgMove)) return false;
-        return above10 && above20 && chgMove >= (isW ? 10 : 5) && vRatio >= 1.5;
+        return sm.bambooPass === true;
       }
 
       case "i": { // IPO Stocks: All authentic recent 3+ year Indian IPO listings (2023–2026) or selected year
