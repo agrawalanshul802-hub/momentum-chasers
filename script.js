@@ -15171,6 +15171,10 @@
               </a>
             </div>
             <div class="screener-stock-subname" style="font-size:11px;color:var(--mu);cursor:pointer" data-action="open-stock" data-symbol="${s[0]}" title="${escapeHtml(s[8].name)}">${s[8].name}</div>
+            ${(State.view === "screener" && State.preset === "k" && smRec && smRec.shakeoutPass && smRec.shakeoutSwingHigh != null && smRec.shakeoutLow != null) ? (() => {
+              const shTip = `Shakeout Verified (${smRec.shakeoutLookback || 25}D): Swing High ₹${formatNumber(smRec.shakeoutSwingHigh, 2)}${smRec.shakeoutSwingHighDate ? ` (${smRec.shakeoutSwingHighDate})` : ''} → Low ₹${formatNumber(smRec.shakeoutLow, 2)}${smRec.shakeoutLowDate ? ` (${smRec.shakeoutLowDate})` : ''} · Fall -${smRec.shakeoutDropPct}% · Recovery ${smRec.shakeoutRecoveryPct}%${smRec.shakeoutAthDistPct != null ? ` · 52W/ATH ${smRec.shakeoutAthDistPct}%` : ''}`;
+              return `<div class="shakeout-verify-badge" title="${escapeHtml(shTip)}" style="font-size:9.5px;font-weight:600;color:var(--g);background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.22);padding:1px 5px;border-radius:3px;display:inline-block;margin-top:2px;white-space:nowrap;">SH ₹${formatNumber(smRec.shakeoutSwingHigh, 1)} → Low ₹${formatNumber(smRec.shakeoutLow, 1)} · -${smRec.shakeoutDropPct}% · Rec ${smRec.shakeoutRecoveryPct}%</div>`;
+            })() : ''}
           </td>
           ${State.screenerCols.sector !== false ? `<td class="screener-col-sector">
             ${(() => {
@@ -42582,8 +42586,14 @@
                 wEmaCrossCandles: s.wEmaCrossCandles,
                 wEmaCrossDate: s.wEmaCrossDate || null,
                 shakeoutPass: s.shakeoutPass !== undefined ? Boolean(s.shakeoutPass) : Boolean(prevRec.shakeoutPass),
+                shakeoutSwingHigh: s.shakeoutSwingHigh !== undefined ? s.shakeoutSwingHigh : prevRec.shakeoutSwingHigh,
+                shakeoutSwingHighDate: s.shakeoutSwingHighDate !== undefined ? s.shakeoutSwingHighDate : prevRec.shakeoutSwingHighDate,
+                shakeoutLow: s.shakeoutLow !== undefined ? s.shakeoutLow : prevRec.shakeoutLow,
+                shakeoutLowDate: s.shakeoutLowDate !== undefined ? s.shakeoutLowDate : prevRec.shakeoutLowDate,
                 shakeoutDropPct: s.shakeoutDropPct !== undefined ? s.shakeoutDropPct : prevRec.shakeoutDropPct,
                 shakeoutRecoveryPct: s.shakeoutRecoveryPct !== undefined ? s.shakeoutRecoveryPct : prevRec.shakeoutRecoveryPct,
+                shakeoutAthDistPct: s.shakeoutAthDistPct !== undefined ? s.shakeoutAthDistPct : prevRec.shakeoutAthDistPct,
+                shakeoutLookback: s.shakeoutLookback !== undefined ? s.shakeoutLookback : prevRec.shakeoutLookback,
                 bambooPass: s.bambooPass !== undefined ? Boolean(s.bambooPass) : Boolean(prevRec.bambooPass),
                 bambooBodyPct: s.bambooBodyPct !== undefined ? s.bambooBodyPct : prevRec.bambooBodyPct,
                 bambooVolRatio: s.bambooVolRatio !== undefined ? s.bambooVolRatio : prevRec.bambooVolRatio

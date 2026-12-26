@@ -22,7 +22,119 @@ const EMAS_JSON = path.join(ROOT, 'data', 'screeningmantis-emas.json');
 const EMAS_JS = path.join(ROOT, 'data', 'screeningmantis-emas.js');
 const MARKET_EMAS_JSON = path.join(ROOT, 'data', 'market-emas.json');
 
-function computePatterns() {
+const DEFAULT_LOOKBACK = 25;
+
+function parseCliLookback() {
+  const arg = process.argv.find(a => a.startsWith('--lookback='));
+  if (arg) {
+    const val = Number(arg.split('=')[1]);
+    if (Number.isFinite(val) && val >= 3) return Math.floor(val);
+  }
+  const envVal = Number(process.env.SHAKEOUT_LOOKBACK);
+  if (Number.isFinite(envVal) && envVal >= 3) return Math.floor(envVal);
+  return DEFAULT_LOOKBACK;
+}
+
+function fmtDate(ts) {
+  const n = Number(ts);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const ms = n > 1e12 ? n : n * 1000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/**
+ * Evaluates Shakeout Entry strictly from daily OHLCV candles [t, o, h, l, c, v].
+ * - swing_high = most recent highest high inside lookback window BEFORE latest candle
+ * - pullback_low = lowest low strictly AFTER that swing_high
+ * - fall % = (swing_high - pullback_low) / swing_high * 100 > minDropPct (default 5)
+ * - recovery % = (latest_close - pullback_low) / (swing_high - pullback_low) * 100 >= minRecoveryPct (default 70)
+ * - latest_close within maxAthDistPct (default -15%) of 52W/ATH
+ */
+function evaluateShakeout(candles, athRef, options = {}) {
+  const lookback = (Number.isFinite(Number(options.lookback)) && Number(options.lookback) >= 3)
+    ? Math.floor(Number(options.lookback))
+    : DEFAULT_LOOKBACK;
+  const minDropPct = Number.isFinite(Number(options.minDropPct)) ? Number(options.minDropPct) : 5;
+  const minRecoveryPct = Number.isFinite(Number(options.minRecoveryPct)) ? Number(options.minRecoveryPct) : 70;
+  const maxRecoveryPct = Number.isFinite(Number(options.maxRecoveryPct)) ? Number(options.maxRecoveryPct) : 150;
+  const maxAthDistPct = Number.isFinite(Number(options.maxAthDistPct)) ? Number(options.maxAthDistPct) : -15;
+
+  if (!Array.isArray(candles) || candles.length < Math.min(3, lookback) || !(athRef > 0)) {
+    return { pass: false };
+  }
+
+  const win = candles.slice(-lookback);
+  const lastIdx = win.length - 1;
+  const cur = Number(win[lastIdx][4]);
+  if (!(cur > 0)) return { pass: false };
+
+  const athDistPct = ((cur - athRef) / athRef) * 100;
+  if (athDistPct < maxAthDistPct) return { pass: false, athDistPct: Number(athDistPct.toFixed(2)) };
+
+  // Include up to win.length - 2 (yesterday); only exclude the latest candle itself.
+  // Use >= so tied highs resolve to the most recent swing high before the pullback.
+  let peak = -1;
+  let peakIdx = -1;
+  for (let i = 0; i < lastIdx; i++) {
+    const hi = Math.max(Number(win[i][2]) || 0, Number(win[i][4]) || 0);
+    if (hi > 0 && hi >= peak) {
+      peak = hi;
+      peakIdx = i;
+    }
+  }
+  if (peakIdx < 0 || peak <= 0) return { pass: false };
+
+  // Pullback low strictly AFTER the swing high
+  let trough = Infinity;
+  let troughIdx = -1;
+  for (let i = peakIdx + 1; i < win.length; i++) {
+    const lo = Math.min(Number(win[i][3]) || Infinity, Number(win[i][4]) || Infinity);
+    if (lo > 0 && lo < trough) {
+      trough = lo;
+      troughIdx = i;
+    }
+  }
+  if (troughIdx < 0 || trough >= peak) return { pass: false };
+
+  const dropPct = ((peak - trough) / peak) * 100;
+  const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
+  const pass = (dropPct > minDropPct) && (recoveryPct >= minRecoveryPct) && (recoveryPct <= maxRecoveryPct) && (athDistPct >= maxAthDistPct);
+
+  return {
+    pass,
+    lookback,
+    swingHigh: Number(peak.toFixed(2)),
+    swingHighDate: fmtDate(win[peakIdx][0]),
+    pullbackLow: Number(trough.toFixed(2)),
+    pullbackLowDate: fmtDate(win[troughIdx][0]),
+    latestClose: Number(cur.toFixed(2)),
+    latestDate: fmtDate(win[lastIdx][0]),
+    dropPct: Number(dropPct.toFixed(2)),
+    recoveryPct: Math.round(recoveryPct),
+    recoveryPctExact: Number(recoveryPct.toFixed(2)),
+    athDistPct: Number(athDistPct.toFixed(2)),
+    athRef: Number(athRef.toFixed(2))
+  };
+}
+
+const SHAKEOUT_FIELDS = [
+  'shakeoutSwingHigh',
+  'shakeoutSwingHighDate',
+  'shakeoutLow',
+  'shakeoutLowDate',
+  'shakeoutDropPct',
+  'shakeoutRecoveryPct',
+  'shakeoutAthDistPct',
+  'shakeoutLookback'
+];
+
+function clearShakeoutFields(rec) {
+  rec.shakeoutPass = false;
+  for (const key of SHAKEOUT_FIELDS) delete rec[key];
+}
+
+function computePatterns(options = {}) {
+  const lookback = options.lookback || parseCliLookback();
   if (!fs.existsSync(EMAS_JSON)) {
     console.warn('Missing screeningmantis-emas.json');
     return;
@@ -36,9 +148,7 @@ function computePatterns() {
   for (const sym of Object.keys(targetMap)) {
     const rec = targetMap[sym];
     if (rec && typeof rec === 'object') {
-      rec.shakeoutPass = false;
-      delete rec.shakeoutDropPct;
-      delete rec.shakeoutRecoveryPct;
+      clearShakeoutFields(rec);
       delete rec.bambooPass;
       delete rec.bambooBodyPct;
       delete rec.bambooVolRatio;
@@ -57,38 +167,24 @@ function computePatterns() {
       for (const [sym, o] of Object.entries(data)) {
         const c = o && Array.isArray(o.c) ? o.c : [];
         const h52 = Number(o && o.h52) || 0;
-        if (c.length < 25 || h52 <= 0) continue;
+        if (c.length < Math.min(3, lookback) || h52 <= 0) continue;
 
         const rec = targetMap[sym];
         if (!rec || typeof rec !== 'object') continue;
 
-        const cur = Number(c[c.length - 1][4]);
-        if (cur <= 0) continue;
-
-        const athDist = ((cur - h52) / h52) * 100;
-        if (athDist < -15) continue;
-
-        const win = c.slice(-25);
-        let peak = -1;
-        let peakIdx = 0;
-        for (let i = 0; i < win.length - 2; i++) {
-          const hi = Number(win[i][2]);
-          if (hi > peak) { peak = hi; peakIdx = i; }
-        }
-        let trough = peak;
-        for (let i = peakIdx + 1; i < win.length; i++) {
-          const lo = Number(win[i][3]);
-          if (lo > 0 && lo < trough) trough = lo;
-        }
-        if (peak > 0 && trough < peak) {
-          const dropPct = ((peak - trough) / peak) * 100;
-          const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
-          if (dropPct > 5 && recoveryPct >= 70 && recoveryPct <= 150) {
-            rec.shakeoutPass = true;
-            rec.shakeoutDropPct = Math.round(dropPct * 10) / 10;
-            rec.shakeoutRecoveryPct = Math.round(recoveryPct);
-            shakeoutCount++;
-          }
+        const athRef = Math.max(h52, Number(rec.ath5y) || 0);
+        const res = evaluateShakeout(c, athRef, { lookback });
+        if (res.pass) {
+          rec.shakeoutPass = true;
+          rec.shakeoutSwingHigh = res.swingHigh;
+          rec.shakeoutSwingHighDate = res.swingHighDate;
+          rec.shakeoutLow = res.pullbackLow;
+          rec.shakeoutLowDate = res.pullbackLowDate;
+          rec.shakeoutDropPct = Number(res.dropPct.toFixed(1));
+          rec.shakeoutRecoveryPct = res.recoveryPct;
+          rec.shakeoutAthDistPct = res.athDistPct;
+          rec.shakeoutLookback = res.lookback;
+          shakeoutCount++;
         }
       }
     }
@@ -108,13 +204,11 @@ function computePatterns() {
       const mMap = mRaw.emas || mRaw.stocks || mRaw;
       for (const [sym, rec] of Object.entries(targetMap)) {
         if (mMap[sym] && typeof mMap[sym] === 'object' && rec && typeof rec === 'object') {
-          mMap[sym].shakeoutPass = Boolean(rec.shakeoutPass);
           if (rec.shakeoutPass) {
-            mMap[sym].shakeoutDropPct = rec.shakeoutDropPct;
-            mMap[sym].shakeoutRecoveryPct = rec.shakeoutRecoveryPct;
+            mMap[sym].shakeoutPass = true;
+            for (const key of SHAKEOUT_FIELDS) mMap[sym][key] = rec[key];
           } else {
-            delete mMap[sym].shakeoutDropPct;
-            delete mMap[sym].shakeoutRecoveryPct;
+            clearShakeoutFields(mMap[sym]);
           }
           delete mMap[sym].bambooPass;
           delete mMap[sym].bambooBodyPct;
@@ -126,7 +220,11 @@ function computePatterns() {
       console.warn('Could not sync market-emas.json:', e.message);
     }
   }
-  console.log(`✓ Exact OHLCV Shakeout updated: ${shakeoutCount} verified matches (no approximation)`);
+  console.log(`✓ Exact OHLCV Shakeout updated (lookback=${lookback}): ${shakeoutCount} verified matches (no approximation)`);
 }
 
-computePatterns();
+if (require.main === module) {
+  computePatterns();
+}
+
+module.exports = { evaluateShakeout, computePatterns, DEFAULT_LOOKBACK };
