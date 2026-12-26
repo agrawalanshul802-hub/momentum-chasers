@@ -536,17 +536,30 @@ async function runEodMarketUpdate() {
     if (indRes.ok) {
       const csvTxt = await indRes.text();
       const lines = csvTxt.trim().split(/\r?\n/);
+      const headerCols = (lines[0] || '').split(',').map(h => h.trim().toLowerCase());
+      const colIdx = (pattern, fallback) => {
+        const found = headerCols.findIndex(h => pattern.test(h));
+        return found >= 0 ? found : fallback;
+      };
+      const iHigh = colIdx(/\bhigh\b/, 3);
+      const iLow = colIdx(/\blow\b/, 4);
+      const iClose = colIdx(/\bclos/, 5);
+      const iPts = colIdx(/points?\s*change/, 6);
+      const iChg = colIdx(/change\s*\(%\)/, 7);
+      const iPe = colIdx(/\bp\s*\/\s*e\b/, 10);
+      const iPb = colIdx(/\bp\s*\/\s*b\b/, 11);
+      const iDiv = colIdx(/div\s*yield/, 12);
       for (let i = 1; i < lines.length; i++) {
         const cols = lines[i].split(',');
         const idxName = (cols[0] || '').trim().toLowerCase();
-        const closeVal = parseFloat(cols[5]);
-        const highVal = parseFloat(cols[3]);
-        const lowVal = parseFloat(cols[4]);
-        const ptsVal = parseFloat(cols[6]);
-        const chgPct = parseFloat(cols[7]);
-        const peVal = parseFloat(cols[8]);
-        const pbVal = parseFloat(cols[9]);
-        const divVal = parseFloat(cols[10]);
+        const closeVal = parseFloat(cols[iClose]);
+        const highVal = parseFloat(cols[iHigh]);
+        const lowVal = parseFloat(cols[iLow]);
+        const ptsVal = parseFloat(cols[iPts]);
+        const chgPct = parseFloat(cols[iChg]);
+        const peVal = parseFloat(cols[iPe]);
+        const pbVal = parseFloat(cols[iPb]);
+        const divVal = parseFloat(cols[iDiv]);
         if (idxName && Number.isFinite(closeVal) && closeVal > 0) {
           nseIndexMap[idxName] = {
             close: Number(closeVal.toFixed(2)),
