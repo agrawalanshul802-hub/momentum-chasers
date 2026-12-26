@@ -5176,7 +5176,6 @@
     ["v", "Volume Breakout", "Session volume exceeds 2.0x of the 20-day moving average volume."],
     ["c", "EMA Milan", "Bullish alignment (10 > 20 > 50 > 200 EMA) within a tight 2.5% band."],
     ["k", "Shakeout Entry", "Fell >5% from recent swing high, recovered ≥70%, and trading within -15% of 52W/ATH."],
-    ["m", "Bamboo Candle", "Green expansion candle (+5%+ day move), solid body ≥65% of range, and 5x+ volume surge."],
     ["i", "IPO Stocks", "All recent IPO stocks listed on Indian exchanges within the past 3 years (2024–2026)."]
   ];
 
@@ -14601,11 +14600,6 @@
       case "k": { // Shakeout Entry: fell >=5% from swing high, recovered >=70%, within -15% of 52W/ATH (real OHLCV)
         if (!sm) return false;
         return sm.shakeoutPass === true;
-      }
-
-      case "m": { // Bamboo Candle: green +5%+ move, body >=65% of range, vol >=5x avg20 (real OHLCV)
-        if (!sm) return false;
-        return sm.bambooPass === true;
       }
 
       case "i": { // IPO Stocks: All authentic recent 3+ year Indian IPO listings (2023–2026) or selected year
