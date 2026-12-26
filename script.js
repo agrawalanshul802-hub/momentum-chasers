@@ -42296,7 +42296,7 @@
     async preloadStaticData() {
       // 1. Preload 1,630 authentic stock EMAs from local repository cache
       try {
-        const res = await fetch("./data/screeningmantis-emas.json?v=6.5.2", { cache: "no-store" });
+        const res = await fetch("./data/screeningmantis-emas.json?v=6.5.3", { cache: "no-store" });
         if (res.ok) {
           const map = await res.json();
           if (map && typeof map === "object") {
@@ -42517,8 +42517,8 @@
     async syncScannerSnapshot() {
       try {
         const urls = [
-          "./data/market-emas.json?v=6.5.1",
-          "./data/screeningmantis-emas.json?v=6.5.2"
+          "./data/market-emas.json?v=6.5.2",
+          "./data/screeningmantis-emas.json?v=6.5.3"
         ];
 
         let snapshotResults = null;

@@ -66,7 +66,6 @@ jobs:
         run: |
           node scripts/refresh-real-emas.js || true
           node scripts/update-15m-cross.js || true
-          node scripts/update-candle-patterns.js || true
 
       - name: Refresh Quarterly Financials & Earnings Dates via Yahoo Finance (at 8:30 PM IST / All)
         if: github.event.schedule == '0 15 * * 1-5' || env.MODE == 'all'

@@ -174,9 +174,44 @@ async function fetchOne(sym) {
       const chartCandles = daily.slice(startIdx).map(pt => [pt.t, r2(pt.o), r2(Math.max(pt.h, pt.o, pt.c)), r2(Math.min(pt.l, pt.o, pt.c)), r2(pt.c), pt.v]);
       const sliceEma = (arr) => arr.length ? arr.slice(startIdx).map(v => v != null ? r2(v) : null) : [];
 
+      // Exact Shakeout Entry: fell >5% from recent 25-day swing high, recovered >=70% from low, within -15% of 52W/ATH
+      let shakeoutPass = false;
+      let shakeoutDropPct = null;
+      let shakeoutRecoveryPct = null;
+      const athRef = Math.max(Number(high52) || 0, Number(ath5y) || 0);
+      if (athRef > 0 && cur > 0 && daily.length >= 25) {
+        const athDist = ((cur - athRef) / athRef) * 100;
+        if (athDist >= -15) {
+          const win = daily.slice(-25);
+          let peak = -1;
+          let peakIdx = 0;
+          for (let wi = 0; wi < win.length - 2; wi++) {
+            const hi = Math.max(Number(win[wi].h) || 0, Number(win[wi].c) || 0);
+            if (hi > peak) { peak = hi; peakIdx = wi; }
+          }
+          let trough = peak;
+          for (let wi = peakIdx + 1; wi < win.length; wi++) {
+            const lo = Math.min(Number(win[wi].l) || Infinity, Number(win[wi].c) || Infinity);
+            if (lo > 0 && lo < trough) trough = lo;
+          }
+          if (peak > 0 && trough < peak) {
+            const dropPct = ((peak - trough) / peak) * 100;
+            const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
+            if (dropPct > 5 && recoveryPct >= 70 && recoveryPct <= 150) {
+              shakeoutPass = true;
+              shakeoutDropPct = Number(dropPct.toFixed(1));
+              shakeoutRecoveryPct = Math.round(recoveryPct);
+            }
+          }
+        }
+      }
+
       return {
         currentClose: cur,
         chg1d,
+        shakeoutPass,
+        shakeoutDropPct,
+        shakeoutRecoveryPct,
         ema10: lastVal(d10),
         ema20: lastVal(d20),
         ema50: lastVal(d50),

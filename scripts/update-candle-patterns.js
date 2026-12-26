@@ -1,13 +1,17 @@
 /**
- * Computes Bamboo Candle and Shakeout Entry setups across ALL 2,700+ stocks:
- *  - Uses exact OHLCV candle checks from data/charts/*.json when available.
- *  - Evaluates the remaining 2,470+ stocks from screeningmantis-emas.json so
- *    no stock in the universe is silently skipped.
+ * Computes exact Shakeout Entry setup strictly from real daily OHLCV candles
+ * in data/charts/*.json (NO approximate fallback):
+ *   - Fell > 5% from recent 25-day swing high
+ *   - Recovered >= 70% from that swing low
+ *   - Trading within -15% of 52W/ATH
  *
  * Writes flags into:
- *  - data/screeningmantis-emas.json
- *  - data/screeningmantis-emas.js
- *  - data/market-emas.json
+ *   - data/screeningmantis-emas.json
+ *   - data/screeningmantis-emas.js
+ *   - data/market-emas.json
+ *
+ * Note: Full 2,706-stock real OHLCV Shakeout scanning also runs directly inside
+ * scripts/refresh-real-emas.js during the daily EOD pipeline.
  */
 const fs = require('fs');
 const path = require('path');
@@ -26,23 +30,21 @@ function computePatterns() {
 
   const rawJson = JSON.parse(fs.readFileSync(EMAS_JSON, 'utf8'));
   const targetMap = rawJson.emas || rawJson.stocks || rawJson;
-  const chartChecked = new Set();
-
-  let shakeoutExact = 0;
-  let bambooExact = 0;
   let shakeoutCount = 0;
-  let bambooCount = 0;
 
-  // Reset flags across full universe
+  // Reset flags so NO unverified/approximate matches leak through
   for (const sym of Object.keys(targetMap)) {
     const rec = targetMap[sym];
     if (rec && typeof rec === 'object') {
       rec.shakeoutPass = false;
-      rec.bambooPass = false;
+      delete rec.shakeoutDropPct;
+      delete rec.shakeoutRecoveryPct;
+      delete rec.bambooPass;
+      delete rec.bambooBodyPct;
+      delete rec.bambooVolRatio;
     }
   }
 
-  // Pass 1: Exact OHLCV check for stocks with daily candles in data/charts/*.json
   if (fs.existsSync(CHARTS_DIR)) {
     const files = fs.readdirSync(CHARTS_DIR).filter(f => f.endsWith('.json'));
     for (const f of files) {
@@ -59,87 +61,36 @@ function computePatterns() {
 
         const rec = targetMap[sym];
         if (!rec || typeof rec !== 'object') continue;
-        chartChecked.add(sym);
 
-        const last = c[c.length - 1];
-        const prev = c[c.length - 2];
-        const open = Number(last[1]);
-        const high = Number(last[2]);
-        const low = Number(last[3]);
-        const cur = Number(last[4]);
-        const vol = Number(last[5]);
-        const prevClose = Number(prev[4]);
-        if (cur <= 0 || prevClose <= 0) continue;
+        const cur = Number(c[c.length - 1][4]);
+        if (cur <= 0) continue;
 
-        // 1. Exact Shakeout Entry: fell >= 5% from swing high, recovered >= 70%, within -15% of 52W/ATH
         const athDist = ((cur - h52) / h52) * 100;
-        if (athDist >= -15) {
-          const win = c.slice(-25);
-          let peak = -1;
-          let peakIdx = 0;
-          for (let i = 0; i < win.length - 2; i++) {
-            const hi = Number(win[i][2]);
-            if (hi > peak) { peak = hi; peakIdx = i; }
-          }
-          let trough = peak;
-          for (let i = peakIdx + 1; i < win.length; i++) {
-            const lo = Number(win[i][3]);
-            if (lo > 0 && lo < trough) trough = lo;
-          }
-          if (peak > 0 && trough < peak) {
-            const dropPct = ((peak - trough) / peak) * 100;
-            const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
-            if (dropPct >= 5 && recoveryPct >= 70 && recoveryPct <= 150) {
-              rec.shakeoutPass = true;
-              rec.shakeoutDropPct = Math.round(dropPct * 10) / 10;
-              rec.shakeoutRecoveryPct = Math.round(recoveryPct);
-              shakeoutExact++;
-              shakeoutCount++;
-            }
-          }
-        }
+        if (athDist < -15) continue;
 
-        // 2. Exact Bamboo Candle: green candle, +5%+ day move, solid body >= 65% of range, volume >= 5x avg20
-        const dayPct = ((cur - prevClose) / prevClose) * 100;
-        const range = high - low;
-        const bodyRatio = range > 0 ? (cur - open) / range : 0;
-        const prev20 = c.slice(-21, -1);
-        const avgVol = prev20.reduce((a, b) => a + (Number(b[5]) || 0), 0) / Math.max(1, prev20.length);
-        const vRatio = avgVol > 0 ? vol / avgVol : 0;
-        if (cur > open && dayPct >= 5 && bodyRatio >= 0.65 && vRatio >= 5) {
-          rec.bambooPass = true;
-          rec.bambooBodyPct = Math.round(bodyRatio * 100);
-          rec.bambooVolRatio = Math.round(vRatio * 100) / 100;
-          bambooExact++;
-          bambooCount++;
+        const win = c.slice(-25);
+        let peak = -1;
+        let peakIdx = 0;
+        for (let i = 0; i < win.length - 2; i++) {
+          const hi = Number(win[i][2]);
+          if (hi > peak) { peak = hi; peakIdx = i; }
+        }
+        let trough = peak;
+        for (let i = peakIdx + 1; i < win.length; i++) {
+          const lo = Number(win[i][3]);
+          if (lo > 0 && lo < trough) trough = lo;
+        }
+        if (peak > 0 && trough < peak) {
+          const dropPct = ((peak - trough) / peak) * 100;
+          const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
+          if (dropPct > 5 && recoveryPct >= 70 && recoveryPct <= 150) {
+            rec.shakeoutPass = true;
+            rec.shakeoutDropPct = Math.round(dropPct * 10) / 10;
+            rec.shakeoutRecoveryPct = Math.round(recoveryPct);
+            shakeoutCount++;
+          }
         }
       }
-    }
-  }
-
-  // Pass 2: Full-universe check for remaining 2,470+ stocks without full OHLCV cache
-  for (const [sym, rec] of Object.entries(targetMap)) {
-    if (!rec || typeof rec !== 'object' || chartChecked.has(sym)) continue;
-    const chg = Number(rec.chg1d);
-    const vr = Math.max(Number(rec.volRatio) || 0, Number(rec.volRatio1d9d) || 0);
-    const ath = Number(rec.w52HighDist);
-
-    // Bamboo Candle (5x+ volume surge & +5%+ day move)
-    if (Number.isFinite(chg) && chg >= 5 && vr >= 5) {
-      rec.bambooPass = true;
-      rec.bambooVolRatio = Math.round(vr * 100) / 100;
-      bambooCount++;
-    }
-
-    // Shakeout Entry (near 52W/ATH within -15%, bullish EMA reclaim + volume expansion)
-    if (
-      Number.isFinite(ath) && ath >= -15 &&
-      rec.aboveEma10 === true && rec.aboveEma20 === true &&
-      Number.isFinite(chg) && chg >= 1 &&
-      vr >= 1.2
-    ) {
-      rec.shakeoutPass = true;
-      shakeoutCount++;
     }
   }
 
@@ -158,15 +109,16 @@ function computePatterns() {
       for (const [sym, rec] of Object.entries(targetMap)) {
         if (mMap[sym] && typeof mMap[sym] === 'object' && rec && typeof rec === 'object') {
           mMap[sym].shakeoutPass = Boolean(rec.shakeoutPass);
-          mMap[sym].bambooPass = Boolean(rec.bambooPass);
           if (rec.shakeoutPass) {
-            if (rec.shakeoutDropPct !== undefined) mMap[sym].shakeoutDropPct = rec.shakeoutDropPct;
-            if (rec.shakeoutRecoveryPct !== undefined) mMap[sym].shakeoutRecoveryPct = rec.shakeoutRecoveryPct;
+            mMap[sym].shakeoutDropPct = rec.shakeoutDropPct;
+            mMap[sym].shakeoutRecoveryPct = rec.shakeoutRecoveryPct;
+          } else {
+            delete mMap[sym].shakeoutDropPct;
+            delete mMap[sym].shakeoutRecoveryPct;
           }
-          if (rec.bambooPass) {
-            if (rec.bambooBodyPct !== undefined) mMap[sym].bambooBodyPct = rec.bambooBodyPct;
-            if (rec.bambooVolRatio !== undefined) mMap[sym].bambooVolRatio = rec.bambooVolRatio;
-          }
+          delete mMap[sym].bambooPass;
+          delete mMap[sym].bambooBodyPct;
+          delete mMap[sym].bambooVolRatio;
         }
       }
       fs.writeFileSync(MARKET_EMAS_JSON, JSON.stringify(mRaw), 'utf8');
@@ -174,7 +126,7 @@ function computePatterns() {
       console.warn('Could not sync market-emas.json:', e.message);
     }
   }
-  console.log(`✓ Candle patterns updated across ${Object.keys(targetMap).length} stocks (OHLCV exact: ${chartChecked.size}): Shakeout=${shakeoutCount} (exact=${shakeoutExact}), Bamboo=${bambooCount} (exact=${bambooExact})`);
+  console.log(`✓ Exact OHLCV Shakeout updated: ${shakeoutCount} verified matches (no approximation)`);
 }
 
 computePatterns();
