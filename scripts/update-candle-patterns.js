@@ -2,8 +2,8 @@
  * Computes exact Shakeout Entry setup strictly from real daily OHLCV candles
  * in data/charts/*.json (NO approximate fallback):
  *   - Fell > 5% from recent 25-day swing high
- *   - Recovered >= 70% from that swing low
- *   - Trading within -15% of 52W/ATH
+ *   - Recovered >= 60% from that swing low
+ *   - Trading within -20% of 52W/ATH
  *
  * Writes flags into:
  *   - data/screeningmantis-emas.json
@@ -47,17 +47,17 @@ function fmtDate(ts) {
  * - swing_high = most recent highest high inside lookback window BEFORE latest candle
  * - pullback_low = lowest low strictly AFTER that swing_high
  * - fall % = (swing_high - pullback_low) / swing_high * 100 > minDropPct (default 5)
- * - recovery % = (latest_close - pullback_low) / (swing_high - pullback_low) * 100 >= minRecoveryPct (default 70)
- * - latest_close within maxAthDistPct (default -15%) of 52W/ATH
+ * - recovery % = (latest_close - pullback_low) / (swing_high - pullback_low) * 100 >= minRecoveryPct (default 60)
+ * - latest_close within maxAthDistPct (default -20%) of 52W/ATH
  */
 function evaluateShakeout(candles, athRef, options = {}) {
   const lookback = (Number.isFinite(Number(options.lookback)) && Number(options.lookback) >= 3)
     ? Math.floor(Number(options.lookback))
     : DEFAULT_LOOKBACK;
   const minDropPct = Number.isFinite(Number(options.minDropPct)) ? Number(options.minDropPct) : 5;
-  const minRecoveryPct = Number.isFinite(Number(options.minRecoveryPct)) ? Number(options.minRecoveryPct) : 70;
+  const minRecoveryPct = Number.isFinite(Number(options.minRecoveryPct)) ? Number(options.minRecoveryPct) : 60;
   const maxRecoveryPct = Number.isFinite(Number(options.maxRecoveryPct)) ? Number(options.maxRecoveryPct) : 150;
-  const maxAthDistPct = Number.isFinite(Number(options.maxAthDistPct)) ? Number(options.maxAthDistPct) : -15;
+  const maxAthDistPct = Number.isFinite(Number(options.maxAthDistPct)) ? Number(options.maxAthDistPct) : -20;
 
   if (!Array.isArray(candles) || candles.length < Math.min(3, lookback) || !(athRef > 0)) {
     return { pass: false };

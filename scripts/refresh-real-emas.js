@@ -174,7 +174,7 @@ async function fetchOne(sym) {
       const chartCandles = daily.slice(startIdx).map(pt => [pt.t, r2(pt.o), r2(Math.max(pt.h, pt.o, pt.c)), r2(Math.min(pt.l, pt.o, pt.c)), r2(pt.c), pt.v]);
       const sliceEma = (arr) => arr.length ? arr.slice(startIdx).map(v => v != null ? r2(v) : null) : [];
 
-      // Exact Shakeout Entry: fell >5% from recent configurable swing high, recovered >=70% from low, within -15% of 52W/ATH
+      // Exact Shakeout Entry: fell >5% from recent configurable swing high, recovered >=60% from low, within -20% of 52W/ATH
       const shakeoutLookback = (Number.isFinite(Number(process.env.SHAKEOUT_LOOKBACK)) && Number(process.env.SHAKEOUT_LOOKBACK) >= 3)
         ? Math.floor(Number(process.env.SHAKEOUT_LOOKBACK))
         : 25;
@@ -189,7 +189,7 @@ async function fetchOne(sym) {
       const athRef = Math.max(Number(high52) || 0, Number(ath5y) || 0);
       if (athRef > 0 && cur > 0 && daily.length >= Math.min(3, shakeoutLookback)) {
         const athDist = ((cur - athRef) / athRef) * 100;
-        if (athDist >= -15) {
+        if (athDist >= -20) {
           const win = daily.slice(-shakeoutLookback);
           const lastIdx = win.length - 1;
           // Include up to win.length - 2 (yesterday); only exclude the latest candle itself.
@@ -212,7 +212,7 @@ async function fetchOne(sym) {
           if (peak > 0 && troughIdx >= 0 && trough < peak) {
             const dropPct = ((peak - trough) / peak) * 100;
             const recoveryPct = ((cur - trough) / (peak - trough)) * 100;
-            if (dropPct > 5 && recoveryPct >= 70 && recoveryPct <= 150) {
+            if (dropPct > 5 && recoveryPct >= 60 && recoveryPct <= 150) {
               shakeoutPass = true;
               shakeoutSwingHigh = Number(peak.toFixed(2));
               shakeoutSwingHighDate = new Date(win[peakIdx].t * 1000).toISOString().slice(0, 10);
