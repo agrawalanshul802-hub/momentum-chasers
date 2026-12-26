@@ -35864,9 +35864,9 @@
               <span class="back-arrow">←</span> <span>Back</span>
             </button>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h2 style="font-size:20px;font-weight:700;color:var(--ink);margin:0;display:flex;align-items:center;gap:6px;">
+              <h1 style="font-size:20px;font-weight:700;color:var(--ink);margin:0;display:flex;align-items:center;gap:6px;">
                 Bulk, Block & Insider Deals
-              </h2>
+              </h1>
               <span id="deals-count-badge" class="nav-badge-pill">${deals.length} Deals</span>
             </div>
           </div>
