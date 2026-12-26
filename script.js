@@ -15788,7 +15788,7 @@
             <span class="back-arrow">←</span> <span>Back</span>
           </button>
           <div>
-            <h2 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Smart Stock Screener</h2>
+            <h1 class="view-heading" style="display:flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg> Smart Stock Screener</h1>
           </div>
         </div>
 
@@ -15974,7 +15974,7 @@
             <span class="match-counter-text">
               Showing <strong>${totalMatching > 0 ? (startIdx + 1).toLocaleString("en-IN") : 0}–${endIdx.toLocaleString("en-IN")}</strong> of ${totalMatching.toLocaleString("en-IN")} stocks matching criteria
             </span>
-            <span style="font-size:11px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
+            <span style="font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:4px;">
               <span>•</span> Sorted by <strong>${activeSortSummary}</strong> · ${State.timeframe === "15m" ? "15 Min" : (State.timeframe === "w" ? "Weekly" : "Daily")} timeframe
             </span>
             <div class="screener-top-pagination" style="display:inline-flex;align-items:center;gap:4px;margin-left:6px;${totalPages <= 1 ? 'display:none;' : ''}">

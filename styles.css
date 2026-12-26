@@ -2178,10 +2178,10 @@ body.theme-white .ticker-inline-suggestion-row:hover {
     justify-content: space-between;
     align-items: center;
     padding: 6px 10px 8px 10px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    text-transform: none;
+    letter-spacing: 0.01em;
     color: var(--mu);
     border-radius: var(--radius-sm);
     transition: all 0.2s ease;
@@ -7724,10 +7724,10 @@ body.theme-white ::-webkit-scrollbar-thumb:hover {
 }
 
 .home-idx-name {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    text-transform: none;
+    letter-spacing: 0.01em;
     color: var(--mu);
     margin-bottom: 6px;
 }
